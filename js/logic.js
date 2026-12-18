@@ -38,7 +38,11 @@ const HOUSES=["Haus Vandersee","Familie Grotkop","Witwe Ahlers","Gebrüder Tamm"
 
 let S;
 const sum=a=>a.reduce((x,y)=>x+y,0),load=s=>sum(s.hold),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Datum als TT.MM.JJJJ, Spielbeginn im Jahr 1400
+const p2=n=>String(n).padStart(2,"0"),year=t=>1400+Math.floor((Math.floor(t)+60)/360),dstr=t=>{const d=Math.floor(t)+60;return`${p2(d%30+1)}.${p2((d/30|0)%12+1)}.${year(t)}`};
 const say=x=>{S.log.unshift([Math.floor(S.t),x]);S.log.length=Math.min(S.log.length,60)};
+// Fertig gebaut: kommt ins Logbuch und als Fenster auf den Schirm (DONE liest main.js)
+const DONE=[],finMsg=x=>{say(x);DONE.push(x)};
 // Kalender: Spielbeginn ist der 1. März
 const month=()=>Math.floor((S.t+60)/30)%12,season=()=>[3,3,0,0,0,1,1,1,2,2,2,3][month()];
 const ICE_Y=380,iceOn=()=>[11,0,1].includes(month()),iceF=y=>y<ICE_Y?(month()===11?.7:month()<2?.45:1):1;
@@ -211,12 +215,12 @@ const whatName=(w,i)=>w==="h"?HOUSE[i][0]:w==="b"?bizName(i):FOUND[i][0];
 const BIZN=["Kornspeicher","Sägewerk","Räucherei","Saline","Brauerei","Eisenhütte","Weberei","Bernsteindreherei","Schäferei","Imkerei","Ziegelei","Gerberei","Käserei","Weinkelter","Pelzjägerhaus","Werkzeugschmiede","Hanffeld","Pechsiederei","Metzgerei","Gewürzkontor","Erzgrube","Kuhstall","Lehmgrube","Heringspackerei","Seilerei","Schneiderei","Kürschnerei","Böttcherei","Goldschmiede","Metsiederei"];
 const bizName=g=>BIZN[g]||G[g][0];
 function startWork(t,w,i,lot,cost){S.gold-=cost+matCost(t,w,i);useMat(t,w,i);const end=Math.floor(S.t)+bplan(w,i)[0];
- if(lot>=0)S.lots[t][lot]={w,i,end,b:Math.floor(S.t)};else S.fwork[t].push({i,end,b:Math.floor(S.t)});say(`Baubeginn in ${T[t][0]}: ${whatName(w,i)}. Fertig am ${end+1}. Tag.`);return true}
+ if(lot>=0)S.lots[t][lot]={w,i,end,b:Math.floor(S.t)};else S.fwork[t].push({i,end,b:Math.floor(S.t)});say(`Baubeginn in ${T[t][0]}: ${whatName(w,i)}. Fertig am ${dstr(end)}.`);return true}
 function finishWork(){T.forEach((_,t)=>{const a=S.lots[t];a.forEach(l=>{if(!l||!l.end||l.end>S.t)return;delete l.end;delete l.b;
-  if(l.w==="h"){S.homes[t][l.i]++;fame(t,1+l.i);merit(t,3+l.i);say(`${HOUSE[l.i][0]} in ${T[t][0]} ist fertig. Die ersten Mieter ziehen ein.`)}
-  else if(l.w==="b"){if(S.kon[t])S.kon[t].biz[l.i]++;fame(t,2);merit(t,6);say(`${bizName(l.i)} in ${T[t][0]} ist fertig und arbeitet für ${G[l.i][0]}.`)}
-  else{S.found[t].push(l.i);fame(t,FOUND[l.i][1]/800);merit(t,FOUND[l.i][1]/400);say(`${T[t][0]} feiert deine Stiftung: ${FOUND[l.i][0]}.`)}});
- S.fwork[t]=S.fwork[t].filter(f=>{if(f.end>S.t)return true;S.found[t].push(f.i);fame(t,FOUND[f.i][1]/800);merit(t,FOUND[f.i][1]/400);if(t===HOME)fame(t,FOUND[f.i][1]/1600);say(`${T[t][0]} feiert deine Stiftung: ${FOUND[f.i][0]}.`);return false})})}
+  if(l.w==="h"){S.homes[t][l.i]++;fame(t,1+l.i);merit(t,3+l.i);finMsg(`${HOUSE[l.i][0]} in ${T[t][0]} ist fertig. Die ersten Mieter ziehen ein.`)}
+  else if(l.w==="b"){if(S.kon[t])S.kon[t].biz[l.i]++;fame(t,2);merit(t,6);finMsg(`${bizName(l.i)} in ${T[t][0]} ist fertig und arbeitet für ${G[l.i][0]}.`)}
+  else{S.found[t].push(l.i);fame(t,FOUND[l.i][1]/800);merit(t,FOUND[l.i][1]/400);finMsg(`${T[t][0]} feiert deine Stiftung: ${FOUND[l.i][0]}.`)}});
+ S.fwork[t]=S.fwork[t].filter(f=>{if(f.end>S.t)return true;S.found[t].push(f.i);fame(t,FOUND[f.i][1]/800);merit(t,FOUND[f.i][1]/400);if(t===HOME)fame(t,FOUND[f.i][1]/1600);finMsg(`${T[t][0]} feiert deine Stiftung: ${FOUND[f.i][0]}.`);return false})})}
 const has=(t,i)=>S.found[t].includes(i),mayor=t=>!!S.mayor?.includes(t);
 // Bürgermeister: Verdienste für die Stadt, erledigte Aufträge, Wahl. Stimmen kaufen geht, kann aber auffliegen.
 const MERIT=60,VOTEREP=40,VOTEJOBS=2,VOTERANK=3,CAMPAIGN=500,VOTEDAYS=30;
@@ -224,7 +228,7 @@ const merit=(t,x)=>{S.merit[t]=Math.max(0,(S.merit[t]||0)+x)};
 const voteNeed=t=>[[`Verdienste ${Math.floor(S.merit[t]||0)} von ${MERIT}`,(S.merit[t]||0)>=MERIT],[`Ansehen ${Math.floor(S.rep[t])} von ${VOTEREP}`,S.rep[t]>=VOTEREP],[`Aufträge des Rathauses ${S.jobsDone[t]||0} von ${VOTEJOBS}`,(S.jobsDone[t]||0)>=VOTEJOBS],[`Rang ${RANKS[VOTERANK][0]}`,S.rank>=VOTERANK]];
 const voteCost=t=>Math.round(S.pop[t]/5/100)*100+500,oppScore=t=>60+S.pop[t]/150,myScore=t=>(S.merit[t]||0)+S.rep[t]/2+(S.vote[t]?.buy||0);
 const winP=t=>clamp(myScore(t)/(myScore(t)+oppScore(t))*1.25-.1,.05,.95);
-function runFor(t){if(mayor(t)||S.vote[t]||banned(t)||!atTown(t)||S.gold<CAMPAIGN||!voteNeed(t).every(x=>x[1]))return false;S.gold-=CAMPAIGN;S.vote[t]={end:S.t+VOTEDAYS,buy:0,n:0};say(`Du trittst in ${T[t][0]} zur Wahl an. Gewählt wird am ${Math.floor(S.vote[t].end)+1}. Tag.`);return true}
+function runFor(t){if(mayor(t)||S.vote[t]||banned(t)||!atTown(t)||S.gold<CAMPAIGN||!voteNeed(t).every(x=>x[1]))return false;S.gold-=CAMPAIGN;S.vote[t]={end:S.t+VOTEDAYS,buy:0,n:0};say(`Du trittst in ${T[t][0]} zur Wahl an. Gewählt wird am ${dstr(S.vote[t].end)}.`);return true}
 function buyVotes(t){const v=S.vote[t],c=voteCost(t);if(!v||S.gold<c)return false;S.gold-=c;v.n++;
  if(R()<.06*v.n){delete S.vote[t];fame(t,-25);merit(t,-20);S.ban[t]=Math.max(S.ban[t]||0,S.t+60);say(`Skandal in ${T[t][0]}! Gekaufte Stimmen fliegen auf. Deine Kandidatur ist geplatzt, und man jagt dich aus der Stadt.`);return"caught"}v.buy+=20;return true}
 function elections(){for(const k in S.vote){const t=+k,v=S.vote[t];if(v.end>S.t)continue;delete S.vote[t];
@@ -234,7 +238,7 @@ function elections(){for(const k in S.vote){const t=+k,v=S.vote[t];if(v.end>S.t)
 const ELDERPAY=250,ELDERCOST=8000,ELDERDAYS=60;
 const elderNeed=()=>{const h=S.hanse;return[[`Bürgermeister in mindestens 2 Städten (${S.mayor.length})`,S.mayor.length>=2],[`Rang ${RANKS[5][0]}`,S.rank>=5],[`Ansehen in ${T[h][0]} ${Math.floor(S.rep[h])} von 70`,S.rep[h]>=70],[`Verdienste in ${T[h][0]} ${Math.floor(S.merit[h]||0)} von 120`,(S.merit[h]||0)>=120]]};
 const elderP=()=>clamp(.15+.12*(S.mayor.length-2)+(S.rep[S.hanse]-70)/300+(S.merit[S.hanse]-120)/1200,.1,.6);
-function runElder(){if(S.elder.me||S.elder.vote||!atTown(S.hanse)||S.gold<ELDERCOST||!elderNeed().every(x=>x[1]))return false;S.gold-=ELDERCOST;S.elder.vote=S.t+ELDERDAYS;say(`Du bewirbst dich als Eldermann der Hanse. Die Bürgermeister stimmen am ${Math.floor(S.elder.vote)+1}. Tag ab.`);return true}
+function runElder(){if(S.elder.me||S.elder.vote||!atTown(S.hanse)||S.gold<ELDERCOST||!elderNeed().every(x=>x[1]))return false;S.gold-=ELDERCOST;S.elder.vote=S.t+ELDERDAYS;say(`Du bewirbst dich als Eldermann der Hanse. Die Bürgermeister stimmen am ${dstr(S.elder.vote)} ab.`);return true}
 function elderDay(){const e=S.elder;if(e.vote&&e.vote<=S.t){delete e.vote;if(R()<elderP()){e.me=true;e.since=S.t;fame(S.hanse,20);say(`Die Hanse wählt dich zum Eldermann! ${ELDERPAY} Taler am Tag, Aufträge der Hanse zahlen mehr, und in jeder Stadt achtet man dich.`)}else{merit(S.hanse,-40);say(`Die Bürgermeister wählen ${e.name} wieder zum Eldermann. Vielleicht beim nächsten Mal.`)}}
  if(e.me&&(S.mayor.length<1||S.rep[S.hanse]<45)){e.me=false;e.name=pick(CVN)+" "+pick(CNN);say(`Die Hanse setzt dich als Eldermann ab. Neuer Eldermann ist ${e.name}.`)}
  if(e.me&&Math.floor(S.t)%30===0)T.forEach((_,t)=>{S.rep[t]=Math.min(100,S.rep[t]+.5)})}
@@ -273,7 +277,7 @@ function gossip(t){const day=Math.floor(S.t),a=[];
 /* Wehrtürme: Stufe 0 bis 3, Bau dauert lange. Bürgermeister bauen sie; in der Heimatstadt bist das irgendwann du. */
 const TOWER=[["keine",0,0],["Wachturm",6000,35],["Wehrturm",12000,70],["Steinturm",20000,105],["Bastion",32000,145],["Festung",50000,200]],TOWERDAYS=60,AITOWER=120;
 const towerStr=t=>TOWER[S.tow[t].lv][2];
-function buildTower(t){const w=S.tow[t];if(!mayor(t)||w.b||w.lv>=5||S.gold<TOWER[w.lv+1][1])return false;S.gold-=TOWER[w.lv+1][1];w.b=Math.floor(S.t)+TOWERDAYS;w.bl=w.lv+1;say(`In ${T[t][0]} beginnt der Bau: ${TOWER[w.bl][0]}. Fertig in ${TOWERDAYS} Tagen.`);return true}
+function buildTower(t){const w=S.tow[t];if(!mayor(t)||w.b||w.lv>=5||S.gold<TOWER[w.lv+1][1])return false;S.gold-=TOWER[w.lv+1][1];w.b=Math.floor(S.t)+TOWERDAYS;w.bl=w.lv+1;say(`In ${T[t][0]} beginnt der Bau: ${TOWER[w.bl][0]}. Fertig am ${dstr(w.b)}.`);return true}
 // Weitere Vorhaben des Bürgermeisters
 const WIDEN=8000,FEAST=1500;
 function widen(t){if(!mayor(t)||(S.wide[t]||0)>=3||S.gold<WIDEN*((S.wide[t]||0)+1))return false;S.gold-=WIDEN*((S.wide[t]||0)+1);S.wide[t]=(S.wide[t]||0)+1;fame(t,4);say(`${T[t][0]} wächst über die alte Grenze hinaus: vier neue Bauplätze.`);return true}
@@ -533,7 +537,7 @@ function tick(){const day=Math.floor(S.t);finishWork();elections();elderDay();S.
  for(const k of kontors()){work(k);see(k.at)}
  if(day%30===0||S.yard.some(a=>!a.length))T.forEach((_,t)=>{if(day%30===0||!S.yard[t].length)stockYard(t)});
  // Türme: fertig werden, Bürgermeister der anderen Städte bauen im Spätspiel
- T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){w.lv=Math.max(w.lv,w.bl);w.b=0;w.bl=0;say(`${T[t][0]} hat einen neuen ${TOWER[w.lv][0]}.`)}
+ T.forEach((_,t)=>{const w=S.tow[t];if(w.b&&day>=w.b){w.lv=Math.max(w.lv,w.bl);w.b=0;w.bl=0;(mayor(t)?finMsg:say)(`${T[t][0]} hat einen neuen ${TOWER[w.lv][0]}.`)}
   if(!mayor(t)&&!w.b&&w.lv<Math.min(4,Math.floor((S.t-360)/360))&&R()<.004){w.b=day+AITOWER;w.bl=w.lv+1}
   if((S.fest[t]||0)>S.t)S.pop[t]=Math.min(25000,S.pop[t]*1.001)});
  if(S.t>540&&S.pir.length&&R()<.012){const p=pick(S.pir),t=nearest([p.x,p.y]);if(Math.hypot(T[t][1]-p.x,T[t][2]-p.y)<700&&!safe(T[t][1],T[t][2]))assault(t,p)}

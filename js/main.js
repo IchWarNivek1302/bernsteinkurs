@@ -12,7 +12,7 @@ const worldMap=()=>{if(cityOn>=0)leaveTown();if(sheet)shut();V.z=0;limit();V.x=W
 $("wmap").onclick=worldMap;
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
 const keys={Digit1:1,Digit2:5,Digit3:10,Digit4:20};
-addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===20?1:20);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||$("fin").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===20?1:20);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
@@ -106,11 +106,14 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
  if(k!=="yield")sfx("boom");const rk=x.r?.k??1,r=x.p?(k==="auto"?fight(s,x.p):k==="flee"?flee(s,x.p):yieldTo(s,x.p)):x.n?raid(s,x.n):board(s,x.r,k==="auto");
  $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/entert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p>${capHtml(s,/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"win":"lose")}<div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
 
+// Fenster, wenn etwas fertig gebaut ist
+function showDone(){const a=DONE.splice(0);sfx("build");$("fin").innerHTML=`<h2>Fertig!</h2>${a.map(x=>`<p style="margin-top:8px">${x}</p>`).join("")}<div class="row"><button class="go" id="finok">Schön</button></div>`;$("fin").showModal();$("finok").onclick=()=>$("fin").close();$("finok").focus()}
 let t0=0,painted=0,lastRank=-1;
 function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;if(cityOn>=0)cityStep(dt);
  if(speed&&!enc.length&&!war){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
   if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}
+ if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  cityStep(dt);if(cityOn>=0&&now-painted>300){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
