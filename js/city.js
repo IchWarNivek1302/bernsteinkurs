@@ -14,8 +14,11 @@ const isoX=(P,i,j)=>(i-j)*TW/2+P.n*TW/2,isoY=(P,i,j)=>(i+j)*TH/2+TOP;
 const CHOUSES=["haus/haus_fach","haus/haus_back","haus/haus_creme","haus/haus_ocker","haus/haus_blau","haus/haus_rot","haus/haus_fach","haus/haus_back","haus/kate","haus/patrizier"];
 const BIZIMG=["land/hof","haus/saege","haus/raeucherei","werk/salz","haus/brauerei","haus/schmiede","haus/weberei","werk/bernstein","land/schafe","werk/imker","haus/ziegelei","werk/gerber","werk/kaese","land/wein","werk/kuerschner","haus/werkstatt",
  "land/hanf","werk/pech","werk/metzger","haus/werkstatt","werk/mine","land/kuehe","werk/lehm","werk/hering","werk/seiler","werk/schneider","werk/kuerschner","werk/boettcher","werk/gold","werk/met"];
-const WINTER={"haus/haus_fach":"w_haus_fach","haus/haus_back":"w_haus_back","haus/haus_creme":"w_haus_creme","haus/haus_ocker":"w_haus_ocker","haus/haus_blau":"w_haus_blau","haus/haus_rot":"w_haus_rot","haus/kate":"w_kate","haus/patrizier":"w_patrizier",
- "geb/rathaus":"w_rathaus","geb/kirche":"w_kirche","geb/kontor":"w_kontor","geb/schenke":"w_schenke","bau/gras":"w_gras","bau/pflaster":"w_pflaster","bau/tanne":"w_tanne","bau/baum":"w_tanne"};
+const WINTER={"haus/haus_fach":"winter2/creme","haus/haus_back":"winter2/schmal","haus/haus_creme":"winter2/creme","haus/haus_ocker":"winter2/ocker","haus/haus_blau":"winter2/blau","haus/haus_rot":"winter2/rot","haus/kate":"winter2/kate","haus/patrizier":"winter2/eck",
+ "geb/rathaus":"winter/w_rathaus","geb/kirche":"winter/w_kirche","geb/kontor":"winter/w_kontor","geb/schenke":"winter/w_schenke","bau/gras":"winter/w_gras","bau/pflaster":"winter/w_pflaster"};
+// Bäume nach Jahreszeit, Leute aus Bildern
+const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel","weide","fichte","kirsche"],ctree=r=>"baum/"+TREES[Math.floor(r()*TREES.length)];
+const PEOPLE=["haendler","marktfrau","fischer","traeger","matrose","junge","gaensemagd","moench","ratsherr","wache","bauer","magd","schmied","zimmermann","dame","bettler"];
 
 const CP=new Map;
 function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(ck);const r=seeded(t*977+31),n=(T[t][5]>=5000?18:16)+2*(S.wide[t]||0),g=Array.from({length:n},()=>Array(n).fill(null));
@@ -50,7 +53,7 @@ function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(c
  // Bauplätze: die nächsten 30 freien Flächen
  for(let k=0;k<30&&cells.length;k++){const c=take();const o={lot:k};put(c[0],c[1],o);P.lots.push(o)}
  // Übrige Flächen: Bürgerhäuser, ab und zu ein Baum
- for(let i=a;i<=b;i++)for(let j=a;j<Q;j++){const c=g[i][j];if(c.k==="gras"&&!c.o)put(i,j,r()<.12?{img:r()<.5?"bau/baum":"bau/tanne",tree:1}:{img:CHOUSES[Math.floor(r()*CHOUSES.length)],house:1})}
+ for(let i=a;i<=b;i++)for(let j=a;j<Q;j++){const c=g[i][j];if(c.k==="gras"&&!c.o)put(i,j,r()<.12?{img:ctree(r),tree:1}:{img:CHOUSES[Math.floor(r()*CHOUSES.length)],house:1})}
  // Werft am Kai, Kran, Leuchtturm im Wasser, Kram am Kai
  P.yard=r()<.5?a-1:b;g[P.yard][Q].o=null;put(P.yard,Q,{img:"geb/werft",go:"werft",name:"Werft",pin:1,w:1.5});
  put(mi+3,Q,{img:"geb/kran",found:1});for(let i=a;i<=b;i+=3)if(!g[i][Q].o)put(i,Q,{img:pick2(r,["gasse/poller","gasse/saecke","bau/faesser","gasse/anker","gasse/netze"]),deco:1,w:.7});
@@ -58,26 +61,26 @@ function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(c
  // Mauer: Ecken, Tore, Türme; außerhalb Umland
  P.wall=[];for(let i=a-1;i<=b+1;i++)P.wall.push([i,a-1,"x"]);for(let j=a;j<Q;j++){P.wall.push([a-1,j,"y"]);P.wall.push([b+1,j,"y"])}
  P.gates=[[mi,a-1],[a-1,mj],[b+1,mj]];
- const land=["land/weizen","land/hof","land/schafe","land/kuehe","land/obst","land/gemuese","land/birken","land/fels","land/teich","land/holz","haus/muehle","bau/tanne","bau/baum","land/birken"];
+ const land=["land/weizen","land/hof","land/schafe","land/kuehe","land/obst","land/gemuese","land/birken","land/fels","land/teich","land/holz","haus/muehle","baum/fichte","baum/eiche","land/birken"];
  for(let i=0;i<n;i++)for(let j=0;j<Q;j++){if(i>=a-1&&i<=b+1&&j>=a-1)continue;if(r()<.55)put(i,j,{img:land[Math.floor(r()*land.length)],flat:/weizen|hanf|wein|schafe|kuehe|gemuese|teich/.test(land[0])?1:0})}
  // Ruderboot und Steg im Wasser
  put(a+1,WT+1,{img:"gasse/ruderboot",w:.8});
  // Umland ringsum: Felder, Wälder, Höfe; außen weiter Wiese und Meer
  P.out=[];const E=9,land2=["land/weizen","land/hof","land/schafe","land/kuehe","land/obst","land/gemuese","land/birken","land/fels","land/teich","land/holz","haus/muehle","land/hanf","land/wein","land/birken"];
- for(let i=-E;i<n+E;i++)for(let j=-E;j<WT;j++){if(i>=0&&i<n&&j>=0)continue;const q=r();if(q<.34)P.out.push([i,j,q<.2?pick2(r,["bau/tanne","bau/baum","bau/tanne","land/birken"]):pick2(r,land2)])}
+ for(let i=-E;i<n+E;i++)for(let j=-E;j<WT;j++){if(i>=0&&i<n&&j>=0)continue;const q=r();if(q<.34)P.out.push([i,j,q<.2?(r()<.8?ctree(r):"land/birken"):pick2(r,land2)])}
  P.W=n*TW;P.H=n*TH+TOP+60;P.E=E;P.bx=[isoX(P,0,n)-TW*1.5,isoX(P,n,0)+TW*1.5];P.by=[isoY(P,0,0)-TW*1.6,isoY(P,n,n)+TH];CP.set(ck,P);return P}
 const pick2=(r,a)=>a[Math.floor(r()*a.length)];
 
 /* Zeichnen als SVG: Boden hinten zuerst, dann alle Dinge nach i+j sortiert */
 let snowT=-1;const snowy=()=>{const m=month();return snowT>=0&&T[snowT][2]<950?[10,11,0,1,2,3].includes(m):season()===3};
 // Bodenmuster (nahtlos), in die Rautenebene gedreht
-const GROUND={gras:["karte/boden/wiese","karte/boden/schnee","karte/boden/grasland"],pflaster:["stadt/boden/pflaster","stadt/boden/pflaster_w"],kai:["stadt/boden/kai","stadt/boden/kai"],wasser:["karte/boden/see","karte/boden/eismeer"]};
+const GROUND={gras:["stadt/boden/gras","stadt/boden/schnee","karte/boden/grasland"],pflaster:["stadt/boden/pflaster","stadt/boden/pflaster_w"],kai:["stadt/boden/planken","stadt/boden/planken"],wasser:["stadt/boden/wasser","stadt/boden/eis"]};
 let pinLayer=null;
 const pin=(x,y,txt,cls="")=>{const w=txt.length*7.4+18,m=`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
 const hitBox=(go,label,x,y,w,h,inner,extra="")=>`<g class="hit" data-go="${go}" ${extra} role="button" tabindex="0" aria-label="${label}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
-const person=(x,y,c,cls="")=>`<g transform="translate(${x} ${y})"><g class="${cls}"><circle cy="-30" r="6" fill="#e2b985"/><path d="M-7 -23h14l2 18h-18z" fill="${c}"/><path d="M-5 -5v8M5 -5v8" stroke="#3b2418" stroke-width="3"/></g></g>`;
+const person=(x,y,c,cls="",who,flip)=>{who??=PEOPLE[[...String(c)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PEOPLE.length];return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
 // Ein Bild mit Fußpunkt unten Mitte; im Winter Schneebild oder weiße Schicht
-function spr(p,x,y,w,o={}){const sn=snowy(),win=sn&&WINTER[p];const src=win?"winter/"+win:sn?"schnee/"+p.replace("/","_"):p;const h=w*1.7;
+function spr(p,x,y,w,o={}){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&WINTER[p];const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn?"schnee/"+p.replace("/","_"):p;const h=w*1.7;
  return`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${o.flip?` transform="scale(-1 1) translate(${-2*x} 0)"`:""}/>`}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
@@ -115,15 +118,15 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
   add(o.i,o.j,hitBox(o.go,o.name,x-hw/2,y-hh,hw,hh,art,extra)+(o.pin?pin(x,y-hh-14,name,o.kontor&&S.kon[t]?"own":""):""))}
  // Mauer oder Palisade, Tore, Türme
  const wall=has(t,4),tw=S.tow[t],gate=(i,j)=>P.gates.some(q=>q[0]===i&&q[1]===j);
- for(const[i,j,ax]of wall?P.wall:[]){const x=X(i,j),y=Y(i,j)+TH/2;if(gate(i,j)){add(i,j,spr("geb/tor",x,y,TW*1.05,{flip:ax==="y"}));continue}
+ for(const[i,j,ax]of wall?P.wall:[]){const x=X(i,j),y=Y(i,j)+TH/2;if(gate(i,j)){add(i,j,spr(ax==="y"?"mauer/tor_a":"mauer/tor_b",x,y,TW*1.05));continue}
   const corner=(i===P.a-1||i===P.b+1)&&j===P.a-1;
-  if(corner){add(i,j,spr(wall?"bau/turm_stein":"bau/turm_holz",x,y,TW*.8));continue}
-  if(wall)add(i,j,spr("bau/mauer",x,y,TW*1.02,{flip:ax==="x"}))}
+  if(corner){add(i,j,spr("mauer/mturm",x,y,TW*.8));continue}
+  if(wall)add(i,j,spr(ax==="y"?"mauer/m_a":"mauer/m_b",x,y,TW*1.02))}
  if((S.fwork[t]||[]).some(f=>f.i===4))s+=pin(X(P.mi,P.a-1),Y(P.mi,P.a-1)-TW*1.2,"Stadtmauer im Bau","site");
  // Wehrtürme (Stufen) an der Mauer
  const tpos=[[P.a-1,P.mj-3],[P.b+1,P.mj-3],[P.mi+3,P.a-1],[P.a-1,P.Q-2],[P.b+1,P.Q-2]];
  for(let k=0;k<5;k++){const[i,j]=tpos[k],x=X(i,j),y=Y(i,j)+TH/2;
-  if(k<tw.lv)add(i,j,spr(tw.lv<3?"bau/turm_holz":"bau/turm_stein",x,y,TW*(.72+tw.lv*.08))+(k===0?pin(x,y-TW*(1.3+tw.lv*.1),`${TOWER[tw.lv][0]} · Stufe ${tw.lv} von 5`):""),.5);else if(k===tw.lv&&tw.b)add(i,j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.3,`${TOWER[tw.bl][0]} bis ${date(tw.b)}`,"site"),.5)}
+  if(k<tw.lv)add(i,j,spr("turm/t"+tw.lv,x,y,TW*(.95+tw.lv*.17))+(k===0?pin(x,y-TW*(1.3+tw.lv*.1),`${TOWER[tw.lv][0]} · Stufe ${tw.lv} von 5`):""),.5);else if(k===tw.lv&&tw.b)add(i,j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.3,`${TOWER[tw.bl][0]} bis ${date(tw.b)}`,"site"),.5)}
  // Leuchtturm im Wasser
  if(has(t,2)){const[i,j]=P.light;add(i,j,spr("geb/leuchtturm",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW*1.5,"Leuchtturm"))}
  else if((S.fwork[t]||[]).some(f=>f.i===2)){const[i,j]=P.light;add(i,j,spr("bau/bau1",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW,"Leuchtturm im Bau","site"))}
@@ -135,7 +138,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  // Leute auf Straßen und Platz (nur Deko)
  const pav=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(g[i][j].k==="pflaster"&&!g[i][j].o)pav.push([i,j]);
  for(let k=0;k<Math.min(26,pav.length/3);k++){const[i,j]=pav[Math.floor(r()*pav.length)],x=X(i,j),y=Y(i,j)+TH*.2,c=pick2(r,["#b92f1d","#1d6b74","#6b3a7a","#5c3b22","#f0b429","#2f8a4b"]),dir=r()<.5?1:-1,ax=r()<.5;
-  add(i,j,`<g class="istroll" style="--d:${14+r()*20}s;--dx:${dir*(ax?TW:-TW)}px;--dy:${dir*TH}px">${person(x,y,c)}</g>`,.3)}
+  add(i,j,`<g class="istroll" style="--d:${14+r()*20}s;--dx:${dir*(ax?TW:-TW)}px;--dy:${dir*TH}px">${person(x,y,c,"",PEOPLE[Math.floor(r()*PEOPLE.length)],dir*(ax?1:-1)<0)}</g>`,.3)}
  // Möwen über dem Wasser
  for(let k=0;k<4;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*200;L.push([999,`<path class="gull" style="--d:${8+r()*6}s" d="M${x-10} ${y}q5 -6 10 0q5 -6 10 0" stroke="#fff" stroke-width="3" fill="none"/>`])}
  L.sort((p,q)=>p[0]-q[0]);s+=L.map(x=>x[1]).join("");
