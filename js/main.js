@@ -41,7 +41,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="kontor"&&buildKontor(t))sfx("ach");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null)(+d.d>0?buildBiz:sellBiz)(t,+d.bz);
  const own=byId(d.rp??d.cr??d.gn??d.sl);
- if(d.rp&&own&&!repair(own,+(d.pt||100)))toast("Dafür fehlt das Geld.");if(d.bribe!=null&&!bribe(+d.bribe))toast("Das reicht nicht für die Ratsherren.");if(d.rumor!=null&&!rumor(+d.rumor))toast("Dafür fehlt das Geld.");if(d.cr&&own)hire(own,+d.n);if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
+ if(d.rp&&own&&!repair(own,+(d.pt||100)))toast("Dafür fehlt das Geld.");if(d.bribe!=null&&!bribe(+d.bribe))toast("Das reicht nicht für die Ratsherren.");if(d.rumor!=null&&!rumor(+d.rumor))toast("Dafür fehlt das Geld.");if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
  if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}}
  if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("ach");
  if(d.tw&&buildTower(t))sfx("build");if(d.wd&&widen(t))sfx("ach");if(d.fs&&feast(t))sfx("ach");

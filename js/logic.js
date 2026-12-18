@@ -18,11 +18,11 @@ const refit=s=>{const K=KINDS[s.k];s.cap=Math.round(K[1]*(1+bonus(s,"cap")/100))
 const label=s=>KINDS[s.k][0]+" "+grade(s);
 const bonusText=(q,tr)=>q?`Güte ${100+q}: ${TRAIT[tr]} ${q>0?"+":"−"}${Math.abs(tr==="spd"?Math.round(q/4):q)} %`:"Güte 100, gewöhnlich";
 // Waffe: Name, Preis, Laderaum, Reichweite, Schaden, Nachladen in Sekunden, Wucht (Schnellkampf), Waffenplätze, Besonderheit, Beschreibung. Nur hinten anhängen.
-const WPN=[["Steinschleuder",150,3,150,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",320,4,230,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",560,8,130,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],
- ["Armbrustbatterie",90,1,120,3,1.2,3,1,"crew","Leicht und günstig, lädt schnell. Trifft vor allem die Mannschaft."],["Langrohr",520,5,340,5,3.4,5,1,"","Schießt am weitesten, macht aber wenig Schaden."],["Kettenschleuder",380,4,170,4,3,5,1,"sails","Zerfetzt Segel und Takelage: der Gegner wird langsam."],
- ["Brandtopf-Blide",450,7,160,7,3.8,7,1,"fire","Wirft brennendes Pech. Das Feuer frisst weiter.."],["Donnerbüchse",1400,16,200,34,6.5,18,1,"","Riesiges Rohr, verheerender Schaden, sehr schwer.."]];
+const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",320,4,310,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",560,8,180,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],
+ ["Armbrustbatterie",90,1,160,3,1.2,3,1,"crew","Leicht und günstig, lädt schnell. Trifft vor allem die Mannschaft."],["Langrohr",520,5,460,5,3.4,5,1,"","Schießt am weitesten, macht aber wenig Schaden."],["Kettenschleuder",380,4,230,4,3,5,1,"sails","Zerfetzt Segel und Takelage: der Gegner wird langsam."],
+ ["Brandtopf-Blide",450,7,220,7,3.8,7,1,"fire","Wirft brennendes Pech. Das Feuer frisst weiter.."],["Donnerbüchse",1400,16,270,34,6.5,18,1,"","Riesiges Rohr, verheerender Schaden, sehr schwer.."]];
 const FXT={crew:"tötet Mannschaft",sails:"bremst",fire:"setzt in Brand"};
-const NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2])),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
+const KNIFE=.6,KNIFEP=12,NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2]))+Math.ceil((s.knives||0)/10),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
 const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walross","Morgenrot","Bernsteinherz","Graugans","Silberling","Hoffnung","Tide","Kranich","Abendstern","Lotte","Seebär","Brise","Margarete","Austernfischer"];
 // Rang: Titel, nötiges Vermögen, nötiges Ansehen in der Heimatstadt
 const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80]];
@@ -179,6 +179,7 @@ function sellShip(s){if(s.work||S.ships.length<2||s.at<0||load(s)||s.route)retur
 const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1),fixCost=s=>Math.ceil((100-s.hp)*fixPer(s));
 // Ausbessern ganz oder in Teilen, höchstens so weit das Geld reicht
 function repair(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;S.gold-=Math.ceil(p*per);s.hp=Math.min(100,s.hp+p);return true}
+function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.max(0,Math.min(n,s.crew-s.knives,Math.floor(S.gold/KNIFEP),(space(s)+(10-s.knives%10)%10)*1)):Math.max(n,-s.knives);if(!m)return 0;s.knives+=m;S.gold-=m>0?m*KNIFEP:Math.round(m*KNIFEP*.5);return m}
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/HIRE)):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){S.gold-=m*HIRE;S.sail[s.at]-=m}else S.sail[s.at]-=m;return m}
 /* Waffenschmiede: Waffen in Auftrag geben, sie landen im Kontor. Eisen und Holz kommen aus dem Kontor, was fehlt, kauft der Schmied auf dem Markt. */
 // Was der Schmied selbst auf dem Markt kauft, kostet 25 % Aufschlag
