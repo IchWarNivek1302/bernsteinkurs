@@ -3,6 +3,8 @@
 Endloses Handelsspiel im Browser: Segelschiffe, 23 Häfen, 20 Waren, Kontore, Betriebe, Piraten, Aufträge, Ränge. Zuerst für Handys gebaut.
 Eigenständiges Spiel: Name, Welt, Grafik und Texte sind selbst gemacht. Nichts aus anderen Spielen übernehmen.
 
+Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, nächste Schritte).
+
 ## Starten und testen
 - `npm start` zeigt die Adressen für PC und Handy (nur Node, keine Pakete)
 - `npm test` prüft Wegsuche, Markt, Handel nur im Hafen, Kontore, Betriebe, Routen, Piraten, Ränge, Langzeitlauf und alte Spielstände (nur Node, keine Pakete)
