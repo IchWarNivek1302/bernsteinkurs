@@ -54,12 +54,17 @@ function hit(u,b){sfx("hit",u.me||b.side===0?.9:.5);u.hp-=b.dmg*100/(u.pool*u.to
 // Kampfkraft beim Entern: jeder Mann zählt, mit Entermesser zählt er mehr
 const melee=u=>u.crew+KNIFE*Math.min(u.knives||0,u.crew);
 function canBoard(){const m=sel();return m&&war.units.find(o=>o.side===1&&alive(o)&&!o.still&&Math.hypot(o.x-m.x,o.y-m.y)<m.len+o.len)}
-function boardIt(o=canBoard(),m=sel()){if(!o||!m||(m.bcool||0)>war.t)return;sfx("board");m.bcool=war.t+4;const a=melee(m),b=melee(o);
+const SHOUT=["Entern!","Hurra!","Für die Hanse!","Ergebt euch!","Haut sie!","Klar zum Entern!","Aaargh!","Die Taue fest!"];
+function boardIt(o=canBoard(),m=sel()){if(!o||!m||war.melee||(m.bcool||0)>war.t)return;sfx("board");sfx("horn",.4);war.melee={m,o,end:war.t+2.6};war.msg=`Enterkampf! ${Math.round(melee(m))} gegen ${Math.round(melee(o))}.`}
+function meleeStep(dt){const g=war.melee;if(!g)return;const{m,o}=g;m.v=o.v=0;const a=Math.atan2(o.y-m.y,o.x-m.x),d=(m.len+o.len)*.45;o.x=m.x+Math.cos(a)*d;o.y=m.y+Math.sin(a)*d;
+ if(R()<dt*5)war.fx.push({x:(m.x+o.x)/2+(R()-.5)*70,y:(m.y+o.y)/2-30+(R()-.5)*30,t:0,k:"shout",s:pick(SHOUT)});if(R()<dt*4){sfx("hit",.35);war.fx.push({x:(m.x+o.x)/2+(R()-.5)*40,y:(m.y+o.y)/2+(R()-.5)*20,t:0,k:"puff"})}
+ if(war.t<g.end)return;war.melee=null;boardDone(o,m)}
+function boardDone(o,m){m.bcool=war.t+4;const a=melee(m),b=melee(o);
  // Wer angreift, hat den Schwung: bei Gleichstand gewinnt der Angreifer
  if(a>=b){o.gone=true;o.taken=true;const loss=Math.min(m.crew-1,Math.ceil(b*.5*m.crew/a));m.crew-=loss;m.knives=Math.min(m.knives||0,m.crew);war.msg=`Geentert! ${o.name} ist deine Prise. ${loss} deiner Leute sind gefallen.`}
  else{const loss=Math.ceil(a*.5*o.crew/b);o.crew=Math.max(1,o.crew-loss);m.crew=Math.max(1,Math.ceil(m.crew*.45));m.knives=Math.min(m.knives||0,m.crew);m.v=-20;war.msg=`Entern gescheitert: ${o.name} hat zu viele Leute (${Math.round(b)} gegen ${Math.round(a)}). Deine Leute ziehen sich zurück.`}}
 
-function wstep(dt){war.t+=dt;const m=me();for(const f of war.fog){f.x+=Math.cos(S.wind)*6*dt;f.y+=Math.sin(S.wind)*6*dt}
+function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){f.x+=Math.cos(S.wind)*6*dt;f.y+=Math.sin(S.wind)*6*dt}
  for(const u of war.units){for(const r of u.rl)for(let i=0;i<3;i++)r[i]=Math.max(0,r[i]-dt);if(u.dead){u.dead+=dt;continue}if(u.gone)continue;u.slow=Math.max(0,u.slow-dt);if(u.burn>0){u.burn-=dt;u.hp-=1.3*dt;if(R()<dt*6)war.fx.push({x:u.x+(R()-.5)*u.len,y:u.y+(R()-.5)*u.wid,t:0,k:"fire"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;war.msg=`${u.name} brennt nieder!`}}
   if(u.still){const t=war.units.filter(o=>o.side!==u.side&&alive(o)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(t){u.aim=Math.atan2(t.y-u.y,t.x-u.x)+(R()-.5)*.1;fire(u,0,Math.hypot(t.x-u.x,t.y-u.y))}continue}
   if(u.tgt&&!alive(u.tgt))u.tgt=null;
@@ -68,14 +73,14 @@ function wstep(dt){war.t+=dt;const m=me();for(const f of war.fog){f.x+=Math.cos(
   // Fliehende Händler werfen ab und zu Ladung ab, um schneller zu werden
   if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2])*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
   // Tempo: Wind, Segel, Schäden und Mannschaft
-  const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*(.15+.85*u.hp/100)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
+  const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*(.15+.85*u.hp/100)*(u.hp<35?.6:1)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
   u.a+=u.steer*u.turn*(u.side===0?1.5:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
   for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
   if(u.x<-60||u.x>AW+60||u.y<-60||u.y>AH+60){u.gone=true;u.fled=true;war.msg=`${u.name} ist entkommen.`}
-  if(u.hp<40&&R()<dt*3)war.fx.push({x:u.x-Math.cos(u.a)*u.len*.3,y:u.y-Math.sin(u.a)*u.len*.3,t:0,k:"smoke"})}
+  if(u.hp<70&&R()<dt*(2+(70-u.hp)/6))war.fx.push({x:u.x+(R()-.5)*u.len*.6,y:u.y-u.len*.4+(R()-.5)*u.wid,t:0,k:"smoke",s:1+(70-u.hp)/70})}
  for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(inIsle(b.x,b.y)){b.life=-1;war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});continue}for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1){war.fx.push({x:b.x,y:b.y,t:0,k:"splash"});sfx("splash",.4)}}
- war.balls=war.balls.filter(b=>b.life>0);war.fx=war.fx.filter(f=>(f.t+=dt)<(f.k==="smoke"?2.4:f.k==="fire"?.8:.7));
+ war.balls=war.balls.filter(b=>b.life>0);war.fx=war.fx.filter(f=>(f.t+=dt)<(f.k==="smoke"?2.4:f.k==="shout"?1.6:f.k==="fire"?.8:.7));
  // Ende des Gefechts
  const foes=war.units.filter(u=>u.side===1),left=foes.filter(alive);
  if(!m||m.dead>1.2)return end("lost");if(m.gone)return end("fled");if(!left.length)return end(foes.some(u=>u.taken)?"taken":foes.every(u=>u.fled)?"escaped":"won")}
@@ -101,11 +106,11 @@ const warImg=u=>u.pir?"pirat":u.side===1&&war.kind==="stadt"?"kriegsholk":"k"+(u
 // Schräge Ansicht wie auf der Karte: Bild je Kurs, dazwischen leicht gedreht
 const warShip=u=>u.pir?(u.len<45?"kaperjolle":"pirat"):u.side===1&&war.kind==="stadt"?"kriegsholk":MAPSHIP[u.k??1]||"kogge";
 function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiffe/r/"+n+"_"+v;if(!picOk(p))return false;const c=wcx,w=u.len*3;c.save();c.translate(u.x,u.y);
- if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);c.translate(0,u.dead*6);c.rotate(u.dead*.25)}
+ if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);c.translate(0,u.dead*6);c.rotate(u.dead*.25)}else if(u.hp<40){const k=(40-u.hp)/40;c.translate(0,k*u.wid*.7);c.rotate(k*.18*(u.side?1:-1))}
  if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
  c.rotate(rest*.5+Math.sin(war.t*1.3+u.x)*.025);if(fl)c.scale(-1,1);picDraw(c,p,0,u.wid*.9,w,.5,1);c.shadowBlur=0;c.restore();
  if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
- if(!u.dead){c.fillStyle=u.side?"#d8382a":"#f0b429";c.beginPath();c.arc(u.x,u.y-u.len*1.9,5,0,7);c.fill()}return true}
+ if(!u.dead){c.fillStyle=u.side?"#d8382a":"#f0b429";c.beginPath();c.arc(u.x,u.y-u.len*1.9,5,0,7);c.fill();const bw=u.len*1.3,by=u.y-u.len*1.9-14,h=clamp(u.hp,0,100)/100;c.fillStyle="#0009";c.fillRect(u.x-bw/2-1,by-1,bw+2,7);c.fillStyle=h>.6?"#4cc26a":h>.3?"#f0b429":"#e0442f";c.fillRect(u.x-bw/2,by,bw*h,5)}return true}
 function topShip(u){if(isoShip(u))return;const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;c.save();c.translate(u.x,u.y);
   if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);picDraw(c,"schiffe/kampf/sinkt",0,0,u.len*2.6,.5,.5);c.restore();return}
   if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
@@ -151,7 +156,8 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0],z=WV.z*w
   if(f.k==="fire"){c.fillStyle=`rgba(255,${120+Math.random()*80|0},30,${.8-a})`;c.beginPath();c.arc(f.x,f.y-a*10,3+a*6,0,7);c.fill()}
   if(f.k==="hit"){c.fillStyle=`rgba(255,170,40,${.9-a*1.2})`;c.beginPath();c.arc(f.x,f.y,6+a*14,0,7);c.fill()}
   if(f.k==="puff"){c.fillStyle=`rgba(235,235,225,${.7-a})`;c.beginPath();c.arc(f.x,f.y,5+a*16,0,7);c.fill()}
-  if(f.k==="smoke"){c.fillStyle=`rgba(60,60,60,${.45-a*.18})`;c.beginPath();c.arc(f.x+a*wx*20,f.y-a*10+a*wy*20,4+a*8,0,7);c.fill()}}
+  if(f.k==="smoke"){c.fillStyle=`rgba(55,52,50,${Math.max(0,.38-a*.16)})`;c.beginPath();c.arc(f.x+a*wx*26,f.y-a*34+a*wy*26,(4+a*9)*(f.s||1),0,7);c.fill()}
+  if(f.k==="shout"){c.globalAlpha=Math.max(0,1-a/1.6);c.font="bold 17px Alegreya Sans,sans-serif";c.textAlign="center";c.lineWidth=4;c.strokeStyle="#2a1508";c.fillStyle="#fff3d6";c.strokeText(f.s,f.x,f.y-a*30);c.fillText(f.s,f.x,f.y-a*30);c.globalAlpha=1}}
  // Gegner außerhalb des Bildes: Pfeil am Rand
  c.setTransform(r,0,0,r,0,0);for(const u of war.units){if(u.side!==1||!alive(u))continue;const sx=(u.x-cxp)*z+WV.w/2,sy=(u.y-cyp)*z+WV.h/2;if(sx>0&&sx<WV.w&&sy>0&&sy<WV.h)continue;if(!seen(u,m))continue;const a=Math.atan2(sy-WV.h/2,sx-WV.w/2),ex=clamp(sx,24,WV.w-24),ey=clamp(sy,70,WV.h-120);c.save();c.translate(ex,ey);c.rotate(a);c.fillStyle="#d8382a";c.beginPath();c.moveTo(12,0);c.lineTo(-8,-8);c.lineTo(-8,8);c.fill();c.restore()}
  // Übersicht oben rechts: Inseln, Nebel, Schiffe, sichtbarer Ausschnitt
