@@ -63,6 +63,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten. Auf der Karte sieht man nur das Führungsschiff mit kleiner Zahl (`badge` in `mapview.js`). Piraten fahren im Verband `p.n` (1 bis 3, Stärke steckt schon in `arms`/`crew`, im Gefecht aufgeteilt), Händler haben Begleitschiffe `r.esc` (zählen in `rstr`).
 
 ## Stellschrauben
+- Schwierigkeit im Kontorbuch, Reiter Einstellungen: `S.diff` (`kampf`, `pir`, `kost`, je 0,7 / 1 / 1,35), abgefragt mit `dif(k)`; Liste `DIFF`, Stufen `DLV`
 - Tempo: `SPEED`, Wind: `windF` (derzeit 45 % Einfluss), Tageslänge: 1,5 Sekunden bei 1× in `frame()`
 - Preise: `price()`, Marktgröße `baseT()` (Einwohner), Erholung der Lager: Faktor `.08` in `tick()`, Ereignisse: `R()<.24` in `tick()`
 - Jahreszeiten: `prodS`, `demS`, Eis `iceF`; Piraten: Anzahl und Pause in `tick()` (`S.calm`), Stärke `spawnPirate` (am besten Schiff gemessen), Kampf `winChance`
