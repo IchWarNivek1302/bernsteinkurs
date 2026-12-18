@@ -46,6 +46,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Güte: `grade(s)=100+plus(s)`, Werftbonus `q`/`tr`, Veredelungen `s.up`. `refit(s)` nach Änderungen aufrufen.
 - Bauen: nur mit Kontor, eigenem Schiff im Hafen und Ansehen ab `BAUREP` (`buildRight`). Jedes Bauwerk steht auf einem Bauplatz `S.lots[t][j]`, Baustellen haben `end`; `finishWork()` in `tick()` stellt sie fertig. Stiftungen ohne Bauplatz laufen in `S.fwork`. Bauzeit und Baustoffe in `BUILD`.
 - Pfandhaus: eigene Kredite nur über `borrow`, leere Kasse macht keine Schulden (`S.unpaid`). Kredite an Bürger `lend`, Fälligkeit `loansDue()` in `tick()`, `seize`/`defer`. Kosten nach Angestellten: `staff()`, `konStaff`, `WORKER`.
+- Kapern: `rivalWon` legt die Prise (`prize`) als Geleitschiff mit der Ladung des Händlers an. Volle Ladung macht langsamer (`loadF` in `eff` und im Gefecht), Händler werfen per Zufall Ladung ab (`jettison`, wird Treibgut). Gefahr vor dem Kampf in Bomben: `bombs(a,b)` (0,5 bis 5), Anzeige `dangerLine`.
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten.
 
 ## Stellschrauben

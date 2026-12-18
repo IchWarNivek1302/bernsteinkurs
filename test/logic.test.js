@@ -62,7 +62,7 @@ fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;fo
 {fresh();const s=S.ships[0];S.gold=1e5;assert.equal(arm(s,5,7),0,"Donnerbüchse passt nicht auf eine Schnigge");assert.equal(arm(s,5,2),1,"eine Bombarde füllt beide Plätze");const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
 ok("Veredelung, Schiffsbonus, Waffenplätze");
 fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2;townWon(s,3);assert(banned(3)&&S.rep[3]===0);const h=JSON.stringify(s.hold);trade(s,2,-5);trade(s,2,5);assert.equal(JSON.stringify(s.hold),h,"Geächtet: kein Handel")}
-{fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);assert(S.ships.length===before+1&&S.ships[1].anchor,"gekapertes Schiff ankert")}
+{fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);const p=S.ships[1];assert(S.ships.length===before+1&&p.lead===s.id&&p.hold[7]===10,"gekapertes Schiff fährt mit seiner Ladung im Geleit");p.hold[7]=0;const e0=eff(p);p.hold[0]=room(p);assert(eff(p)<e0,"volle Ladung macht langsamer")}
 ok("Stadtüberfall mit Ächtung, Kapern von Handelsschiffen");
 fresh();S.gold=1e6;assert(checkRank()&&S.rank>=1);ok("Aufstieg zum "+RANKS[S.rank][0]);
 fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");

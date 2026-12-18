@@ -157,3 +157,19 @@ b.up{color:#2f8a4b}b.down{color:#b92f1d}
 em.pb,em.ps{font-style:normal;font-weight:700;font-size:13px;margin-left:4px;border-radius:5px;padding:0 4px;background:#2f8a4b;color:#fff}em.ps{background:#b92f1d}
 
 input.num{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+/* Gefahr in Bomben und Kaper-Animation */
+.danger{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 10px;border-radius:8px;background:#0001}
+.danger small{opacity:.7}.danger b{margin-left:auto;color:#b92f1d}
+.bombs{font-size:20px;letter-spacing:1px;white-space:nowrap}.bombs i{font-style:normal;display:inline-block}
+.bombs i.no{filter:grayscale(1);opacity:.25}.bombs i.hb{width:.55em;overflow:hidden;vertical-align:bottom}
+.vs svg{width:64px;height:56px;display:block;margin:0 auto}
+.kaper{position:relative;height:84px;margin:10px 0;overflow:hidden;border-radius:10px;background:linear-gradient(#bfe0ea,#3d8aa0)}
+.kaper svg{width:84px;height:84px}
+.kaper .ka{position:absolute;left:-10px;top:0;animation:kA 1.4s ease-out forwards}
+.kaper .kb{position:absolute;right:8px;top:0;transform:scaleX(-1)}
+.kaper .kj{opacity:0;animation:kJ .5s 1.7s forwards}
+.kaper .kr{position:absolute;top:44px;left:50%;width:0;height:2px;background:#5b3a2a;animation:kR .4s 1.3s forwards}
+@keyframes kA{to{left:calc(100% - 170px)}}
+@keyframes kR{from{width:0}to{width:40px;margin-left:-30px}}
+@keyframes kJ{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.kaper *{animation-duration:.01s!important;animation-delay:0s!important}}

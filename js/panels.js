@@ -1,8 +1,8 @@
 // Inhalte des aufklappbaren Blatts: Stadt (Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch
 /* Blatt */
-const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["rathaus","Rathaus"],["pfand","Pfand"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["lage","Lage"],["besitz","Besitz"],["auftraege","Aufträge"],["chronik","Chronik"]]};
+const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["rathaus","Rathaus"],["pfand","Pfand"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["lage","Lage"],["besitz","Flotte"],["auftraege","Aufträge"],["chronik","Chronik"]]};
 let mgrOpen=false;
-const status=s=>s.at>=0?`in ${T[s.at][0]}`:s.anchor?"vor Anker":`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
+const status=s=>s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
 const avg=(x,g)=>x.hold[g]?x.paid[g]/x.hold[g]:0;
 const docked=t=>S.ships.filter(s=>s.at===t);
 const byId=id=>S.ships.find(s=>s.id===+id);
@@ -59,6 +59,12 @@ function kontorTab(t){const k=S.kon[t],n=kontors().length,lim=maxKontor();
 
 let fit={i:0,r:1,j:false};
 // Schiffsbild mit Glanz (hohe Güte) oder Verfall (niedrige Güte)
+// Gefahr in Bomben (halbe Bombe möglich) und Wort dazu
+const DANGER=[[1,"schwach"],[2,"leicht"],[3,"ebenbürtig"],[4,"stark"],[4.5,"sehr stark"],[5,"übermächtig"]];
+const bombHTML=n=>`<span class="bombs" title="${n} von 5 Bomben">${"<i>💣</i>".repeat(Math.floor(n))}${n%1?'<i class="hb">💣</i>':""}${"<i class=\"no\">💣</i>".repeat(5-Math.ceil(n))}</span>`;
+const dangerLine=(a,b)=>{const n=bombs(a,b);return`<div class="danger"><small>Gefahr</small>${bombHTML(n)}<b>${DANGER.find(d=>n<=d[0])[1]}</b></div>`};
+// Kaper-Animation: eigenes Schiff legt an, Enterhaken, Flagge wechselt
+const kaperAnim=(s,k,took)=>`<div class="kaper"><span class="ka">${shipPic(s.k,grade(s),s.jolly)}</span><span class="kr"></span><span class="kb">${shipPic(k,100,false)}</span>${took?`<span class="kb kj">${shipPic(k,100,true)}</span>`:""}</div>`;
 const shipPic=(k,g=100,jolly)=>`<svg viewBox="-44 -70 88 92" aria-hidden="true" class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}">${hull(jolly?"#26262a":"#fff",KINDS[k][4])}</svg>`;
 const gradeTag=g=>`<span class="grade ${g>=150?"epic":g>100?"good":g<100?"bad":""}">${g}</span>`;
 const armList=s=>WPN.map((w,i)=>s.arms[i]?`${s.arms[i]}× ${w[0]}`:"").filter(Boolean).join(", ")||"keine Waffen";
@@ -160,7 +166,8 @@ function lage(){const w=worth(),nx=nextRank(),me={n:"Du",w,me:1},list=[...S.hous
  <p class="ph">${SEASON[season()]}${iceOn()?": Im Norden treibt Packeis, Schiffe kommen dort nur langsam voran.":season()===2?": Erntezeit, Getreide, Wolle, Honig, Hanf und Wein sind billig.":season()===1?": Gutes Segelwetter, Bier und Wein gehen gut.":": Die Felder werden bestellt."}</p>
  <h3>Die reichsten Handelshäuser</h3><ol class="rank">${list.map(h=>`<li ${h.me?'class="me"':""}><span>${h.n}</span><b>${f(h.w)}</b></li>`).join("")}</ol>
  <p class="ph">Umsatz bisher ${f(S.turn)} Taler · Kämpfe ${S.fights}, Siege ${S.wins}, Kopfgeld ${f(S.bounty)}</p>`}
-function besitz(){return`<h3>Flotte <small>${S.ships.length} von ${maxShips()}</small></h3>${S.ships.map((s,i)=>`<button class="line" data-sel="${i}"><span>${shipPic(s.k,grade(s),s.jolly)}</span><span><b>${s.name}</b> ${gradeTag(grade(s))}<small>${kindOf(s)}${s.lead?", im Geleit":""}, ${s.route?"Route, ":""}${status(s)}, ${load(s)}/${room(s)}, Zustand ${Math.round(s.hp)} %</small></span></button>`).join("")}
+const cargoOf=s=>{const g=s.hold.map((n,i)=>[n,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);return g.length?g.slice(0,3).map(([n,i])=>`${n} ${G[i][0]}`).join(", ")+(g.length>3?" …":""):"leer"};
+function besitz(){return`<h3>Flotte <small>${S.ships.length} von ${maxShips()}</small></h3>${S.ships.map((s,i)=>`<button class="line" data-sel="${i}"><span>${shipPic(s.k,grade(s),s.jolly)}</span><span><b>${s.name}</b> ${gradeTag(grade(s))}<small>${kindOf(s)}${s.lead?", im Geleit":""}, ${s.route?"Route, ":""}${status(s)}, ${load(s)}/${room(s)}, Zustand ${Math.round(s.hp)} %<br>Ladung: ${cargoOf(s)}</small></span></button>`).join("")}
  <p class="ph">Meisterbriefe: ${S.jokers}</p><h3>Kontore <small>${kontors().length} von ${maxKontor()}</small></h3>${kontors().map(k=>`<button class="line" data-ko="${k.at}"><span></span><span><b>${T[k.at][0]}</b><small>Lager ${f(load(k))}/${k.cap}, ${sum(k.biz)} Betriebe, ${f(kontorCost(k))} Taler am Tag</small></span></button>`).join("")||"<p>Noch keine.</p>"}`}
 function jobsTab(){return S.jobs.length?S.jobs.map(j=>{const p=j.type==="jagd"&&S.pir.find(x=>x.id===j.pid),n=j.type==="nest"&&S.nests.find(x=>x.id===j.nid),hunt=j.type==="jagd"||j.type==="nest";
  const info=j.type==="jagd"?(p?`${armList(p)}, ${p.crew} Mann, ${where(p)}. Das Suchgebiet ist auf der Karte rot markiert`:"Verschollen"):j.type==="nest"?(n?(n.found?"Gefunden, auf der Karte mit Totenkopf markiert":`${where(n)}. Irgendwo an der Küste im roten Kreis, nah heransegeln`):"Ausgehoben"):j.type==="lief"?"Im Rathaus von "+T[dest(j)][0]+" abliefern":"Mit der "+(byId(j.ship)?.name||"?")+", ab "+T[j.t][0];
@@ -185,7 +192,7 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  if(mark&&s.route)mark=null;pv=mark?plan(s,{p:mark}):sheet&&mode==="town"&&view>=0&&view!==s.at&&!s.route&&!deal(view)?plan(s,{t:view}):null;
  $("sheet").classList.toggle("off",!sheet);if(cityOn>=0)cityRefresh();$("dock").style.visibility=sheet&&!wide()?"hidden":"";
  if(!force&&(down||/SELECT|INPUT/.test(document.activeElement?.tagName)))return;
- put($("fleet"),S.ships.map((v,i)=>`<button data-f="${i}" ${pr(i,cur)}>${shipPic(v.k,grade(v),v.jolly)}<span>${v.name}<small>${v.route?"Route: ":""}${status(v)}</small></span></button>`).join(""));put($("acts"),acts(s));
+ put($("fleet"),`<button data-fl title="Alle Schiffe">☰<span>Flotte<small>${S.ships.length} Schiff${S.ships.length>1?"e":""}</small></span></button>`+S.ships.map((v,i)=>`<button data-f="${i}" ${pr(i,cur)}>${shipPic(v.k,grade(v),v.jolly)}<span>${v.name}<small>${v.route?"Route: ":""}${status(v)}</small></span></button>`).join(""));put($("acts"),acts(s));
  if(!sheet)return;if(!TABS[mode].some(x=>x[0]===tab))tab=TABS[mode][0][0];
  put($("tabs"),TABS[mode].map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}>${n}</button>`).join(""));
  put($("ttl"),mode==="town"?`<h2>${crest(view)}${T[view][0]}</h2><small>${f(S.pop[view])} Einwohner · Ansehen: ${repWord(S.rep[view])}${S.kon[view]?" · Kontor":""}</small>`:mode==="ship"?`<h2>${s.name}</h2><small>${kindOf(s)}, ${status(s)}</small>`:`<h2>Kontorbuch</h2><small>${RANKS[S.rank][0]} aus ${T[HOME][0]}</small>`);

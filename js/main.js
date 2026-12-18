@@ -15,7 +15,7 @@ $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
  g.onpointermove=e=>{if(y0!==null)$("sheet").style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`};
  const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition=$("sheet").style.transform="";if(d>70)shut()};g.onpointerup=end;g.onpointercancel=end}
-$("fleet").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
+$("fleet").onclick=e=>{if(e.target.closest("[data-fl]"))return sheet&&mode==="book"&&tab==="besitz"?shut():book("besitz");const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
  if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s)){halt(s);save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
@@ -78,7 +78,7 @@ function showEnc(){speed=0;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S.
  const head=e.p?`<h2>Piraten!</h2><p style="margin-top:6px">${x.name} hält mit gehisster Flagge auf die ${s.name} zu.${shine}</p>`
   :e.n?`<h2>Das Versteck</h2><p style="margin-top:6px">Vor der ${s.name} liegt ${x.name}: Schanzen, Geschütze und eine Menge Gesindel. Dort lagert Beute.</p>`
   :`<h2>Prise in Sicht</h2><p style="margin-top:6px">Unter schwarzer Flagge kommt die ${s.name} an ein Handelsschiff von ${S.houses[x.house||0].n} heran: ${label(x)}.${shine}</p>`;
- $("enc").innerHTML=head+`<div class="vs"><div><small>${s.name}${fl?` + ${fl} im Geleit`:""}</small><b>${Math.round(a)}</b><small>${armList(s)}, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div><small>${e.n?"Versteck":e.r?"Händler":x.name}</small><b>${Math.round(b)}</b><small>${e.n?"befestigt":label(x)}, ${x.crew||"viele"} Mann</small></div></div>
+ $("enc").innerHTML=head+`${dangerLine(a,b)}<div class="vs"><div>${shipPic(s.k,grade(s),s.jolly)}<small>${s.name}${fl?` + ${fl} im Geleit`:""}</small><b>${Math.round(a)}</b><small>${armList(s)}, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div>${e.n?"":shipPic(x.k??1,100+plus(x),!!e.p)}<small>${e.n?"Versteck":e.r?"Händler":x.name}</small><b>${Math.round(b)}</b><small>${e.n?"befestigt":label(x)}, ${x.crew||"viele"} Mann</small></div></div>
  <p>Selbst gesteuert entscheidet dein Geschick. Im schnellen Kampf liegt die Siegchance bei etwa ${Math.round(winChance(a,b)*100)} %.${e.p?` Fluchtchance etwa ${Math.round(fleeChance(s)*100)} %. ${load(s)?"Gibst du auf, nehmen sie die Hälfte der Ladung.":"Gibst du auf, verlangen sie Lösegeld."}`:""}</p>
  <div class="row"><button class="go" data-en="steer" ${s.guns?"":"disabled"}>Selbst steuern</button><button data-en="auto">${e.r?"Entern":e.n?"Stürmen":"Kämpfen"}</button>${e.p?`<button data-en="flee">Fliehen</button><button data-en="yield">Aufgeben</button>`:`<button data-en="leave">${e.n?"Abziehen":"Vorbeiziehen"}</button>`}</div>`;
  if(!$("enc").open)$("enc").showModal();$("enc").querySelector("button:not([disabled])").focus()}
@@ -87,8 +87,8 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
  if(k==="ok"){enc.shift();encNow=null;$("enc").close();if(enc.length)return showEnc();save();draw(true);if(S.ships.includes(s)&&!moving(s)&&s.at<0)near(pos(s));return}
  if(k==="steer"){enc.shift();encNow=null;$("enc").close();return startBattle(x.p?"pirat":x.n?"nest":"handel",s,foeOf(x))}
  if(k==="leave"){foeOf(x).cool=S.t+3;enc.shift();encNow=null;$("enc").close();if(enc.length)showEnc();else draw(true);return}
- if(k!=="yield")sfx("boom");const r=x.p?(k==="auto"?fight(s,x.p):k==="flee"?flee(s,x.p):yieldTo(s,x.p)):x.n?raid(s,x.n):board(s,x.r);
- $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|gekapert|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2><p style="margin-top:8px">${r}</p><div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
+ if(k!=="yield")sfx("boom");const rk=x.r?.k??1,r=x.p?(k==="auto"?fight(s,x.p):k==="flee"?flee(s,x.p):yieldTo(s,x.p)):x.n?raid(s,x.n):board(s,x.r);
+ $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|kapert|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/kapert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p><div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
 
 let t0=0,painted=0,lastRank=-1;
 function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;
