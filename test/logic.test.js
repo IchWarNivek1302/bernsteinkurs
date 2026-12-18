@@ -74,7 +74,7 @@ fresh();{const s=S.ships[0],t=s.at,g=T[t][3][0];S.gold=1e5;const q1=quote(s,g,12
 ok("Warenkorb rechnet richtig, gesuchte Ware bringt 15 % mehr");
 fresh();{const t=S.ships[0].at;S.gold=1e5;const o=pawnOffers(t)[0];assert(lend(t,o.id)&&S.loans.length===1);const l=S.loans[0];l.risk=1;S.t=l.due;loansDue();assert(l.late,"Schuldner zahlt nicht");
  const h=S.kon[t].hold[l.g];assert(seize(l.id)&&S.kon[t].hold[l.g]>h&&!S.loans.length,"Pfand landet im Kontor");
- S.gold=0;S.debt=0;tick();assert(S.debt===0&&S.unpaid>0,"leere Kasse macht keine Schulden von selbst");assert(borrow(700)&&S.debt===700,"Kredit gezielt aufnehmen")}
+ S.gold=0;S.debt=0;S.t=Math.ceil(S.t/7+1)*7;tick();assert(S.debt===0&&S.unpaid>0,"leere Kasse macht keine Schulden von selbst");assert(borrow(700)&&S.debt===700,"Kredit gezielt aufnehmen")}
 ok("Pfandhaus: Kredite vergeben, pfänden, gezielt leihen");
 {fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;const c=fixCost(s);assert(repair(s,25)&&s.hp===65&&S.gold>100000-c,"Teilweise ausbessern");S.gold=1;assert(!repair(s),"ohne Geld kein Ausbessern");
 S.gold=100000;S.ban[t]=S.t+50;assert(banned(t)&&bribe(t)&&!banned(t),"Im Badehaus Ächtung wegschmieren");const r0=S.rep[t];assert(rumor(t)&&S.rep[t]>r0,"Gerüchte bringen Ansehen")}

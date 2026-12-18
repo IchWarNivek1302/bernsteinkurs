@@ -28,7 +28,7 @@ const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walros
 const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80]];
 const SEASON=["Frühling","Sommer","Herbst","Winter"],FARM=[0,8,9,13,16,21];
 const HOME=10,GUN=250,GUNROOM=4,HIRE=15,WAGE=.4,KONTOR=3000,STOREUP=1500,MAXBIZ=8;
-// Angestellte an Land: Lagerknechte im Kontor, Arbeiter in den Betrieben, ein Verwalter. Jeder kostet WORKER am Tag.
+// Angestellte an Land: Lagerknechte im Kontor, Arbeiter in den Betrieben, ein Verwalter. Jeder kostet WORKER pro Woche.
 const WORKER=1.5,BIZSTAFF=6,BIZWAGE=BIZSTAFF*WORKER;
 // Betriebe: Zutaten je hergestelltem Stück
 const NEED={4:[[0,.5],[9,.1]],5:[[20,.8],[1,.3]],6:[[8,.8]],10:[[22,.6],[1,.1]],11:[[18,.3],[3,.1]],12:[[21,.8],[3,.1]],15:[[5,.5],[1,.3]],17:[[1,.6]],23:[[2,.7],[3,.3]],24:[[16,.8]],25:[[6,.5],[16,.2]],26:[[14,.6],[6,.3]],27:[[1,.5],[5,.1]],28:[[7,.4],[5,.1]],29:[[9,.6]]};
@@ -520,7 +520,9 @@ function tick(){const day=Math.floor(S.t);finishWork();elections();elderDay();S.
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();
  // Kosten
  const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/120)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:SALARY*S.mayor.length+(S.elder?.me?ELDERPAY:0),caps:sum(S.caps.map(c=>c.train?0:capWage(c))),interest:S.debt*.0012};
- for(const k in L)L[k]=Math.round(L[k]);S.led=L;for(const k of["crew","hulls","kon","homes","caps"])L[k]=Math.round(L[k]*dif("kost"));S.cost=L.crew+L.hulls+L.kon+L.homes+L.caps;S.gold+=L.rent+L.pay-S.cost;
+ for(const k in L)L[k]=Math.round(L[k]);S.led=L;for(const k of["crew","hulls","kon","homes","caps"])L[k]=Math.round(L[k]*dif("kost"));S.cost=L.crew+L.hulls+L.kon+L.homes+L.caps;
+ // Löhne und Unterhalt werden einmal pro Woche fällig (Zahltag), Miete und Gehalt kommen täglich
+ S.gold+=L.rent+L.pay-(day%7===0?S.cost:0);
  if(S.debt){S.debt=Math.round(S.debt*1.0012)}
  // Keine Schulden von selbst: Reicht das Geld nicht, bleiben Löhne aus. Matrosen laufen davon, das Ansehen leidet.
  if(S.gold<0){S.gold=0;S.unpaid=(S.unpaid||0)+1;fame(HOME,-1);let gone=0;for(const s of S.ships)if(s.crew>0&&R()<.5){s.crew--;gone++}
