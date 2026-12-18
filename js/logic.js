@@ -370,7 +370,7 @@ function pirMove(p,d){p.hp??=70;const nest=S.nests.length?S.nests.reduce((a,b)=>
   if(!p.w||!p.goHome||p.dist>=p.w.len){const a=nearFree([p.x,p.y]),b=nearFree([nest.x,nest.y]);if(a!=null&&b!=null){p.w=find(a,b,[p.x,p.y],xy(b));p.dist=0;p.goHome=1}}
   if(p.w){p.dist+=SPEED*.5*d;const q=along(p.w,p.dist);p.x=q.x;p.y=q.y;p.ang=q.ang}return}
  p.goHome=0;p.hp=Math.min(88,p.hp+.15*d);
- const tg=S.ships.filter(s=>s.at<0&&strength(s)<pstr(p)*1.4).map(s=>[s,here(s)]).map(([s,q])=>[s,q,Math.hypot(q[0]-p.x,q[1]-p.y)]).filter(a=>a[2]<170&&!safe(...a[1])&&!nearPort(...a[1],260)&&clear([p.x,p.y],a[1])).sort((a,b)=>a[2]-b[2])[0];
+ const tg=S.ships.filter(s=>s.at<0&&strength(s)<pstr(p)*1.4&&sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))))>=1500).map(s=>[s,here(s)]).map(([s,q])=>[s,q,Math.hypot(q[0]-p.x,q[1]-p.y)]).filter(a=>a[2]<95&&!safe(...a[1])&&!nearPort(...a[1],260)&&clear([p.x,p.y],a[1])).sort((a,b)=>a[2]-b[2])[0];
  if(tg&&p.cool<=S.t){const[,q,l]=tg,v=Math.min(l,SPEED*Math.min(.75,eff(tg[0])*.8)*d);p.x+=(q[0]-p.x)/l*v;p.y+=(q[1]-p.y)/l*v;p.ang=Math.atan2(q[1]-p.y,q[0]-p.x);p.w=null;return}
  if(!p.w||p.dist>=p.w.len){let e;for(let k=0;k<30;k++){const i=Math.floor(R()*free.length),c=xy(i);if(free[i]&&Math.hypot(c[0]-p.x,c[1]-p.y)<700&&PORT.every(o=>Math.hypot(xy(o)[0]-c[0],xy(o)[1]-c[1])>320)){e=i;break}}if(e==null)return;p.w=find(nearFree([p.x,p.y]),e,[p.x,p.y],xy(e));p.dist=0}
  p.dist+=SPEED*.55*d;const a=along(p.w,p.dist);p.x=a.x;p.y=a.y;p.ang=a.ang}
@@ -506,7 +506,7 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const o of S.storms){o.x+=Math.cos(S.wind)*25*d;o.y+=Math.sin(S.wind)*25*d}
  for(const p of[...S.pir]){pirMove(p,d);if(p.cool>S.t)continue;
   for(const r of S.riv)if(r.at<0&&r.n){const q=here(r);if(Math.hypot(q[0]-p.x,q[1]-p.y)<45){r.n=0;p.cool=S.t+2;const h=pick(S.houses);h.w=Math.round(h.w*.97);if(R()<.4)say(`${p.name} hat ein Schiff von ${h.n} geplündert.`);break}}
-  if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30&&!safe(...q)){const full=sum(s.hold)/Math.max(1,s.cap);if(p.mend||nearPort(...q,260)||strength(s)>pstr(p)*1.3||R()>.15+.35*full){p.cool=S.t+8;break}p.cool=S.t+6;if(s.route)autoFight(s,p);else out.push({s,p});break}}}
+  if(p.cool>S.t)continue;for(const s of S.ships){if(s.at>=0||s.lead||!S.pir.includes(p))continue;const q=here(s);if(Math.hypot(q[0]-p.x,q[1]-p.y)<30&&!safe(...q)){const val=sum(members(s).map(m=>sum(m.hold.map((h,g)=>h*G[g][1]))));if(p.mend||val<1500||nearPort(...q,260)||strength(s)>pstr(p)*1.3||R()>.2+.4*Math.min(1,val/8000)){p.cool=S.t+8;break}p.cool=S.t+6;if(s.route)autoFight(s,p);else out.push({s,p});break}}}
  for(const s of S.ships){if(!s.jolly||s.lead||s.at>=0)continue;const q=here(s);for(const r of S.riv){if(r.at>=0||(r.cool||0)>S.t)continue;const o=here(r);if(Math.hypot(o[0]-q[0],o[1]-q[1])<34){r.cool=S.t+2;out.push({s,r});break}}}
  for(const n of S.nests)for(const s of S.ships){if(s.at>=0||s.lead)continue;const q=here(s),l=Math.hypot(q[0]-n.x,q[1]-n.y);
   if(!n.found&&l<170){n.found=true;say(`Die ${s.name} hat ein Piratenversteck entdeckt: ${n.name}! Schick ein starkes Schiff hin, um es auszuheben.`)}
