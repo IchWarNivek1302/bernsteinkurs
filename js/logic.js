@@ -180,13 +180,26 @@ const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1),fixCost=s=>Math.ce
 // Ausbessern ganz oder in Teilen, höchstens so weit das Geld reicht
 function repair(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;S.gold-=Math.ceil(p*per);s.hp=Math.min(100,s.hp+p);return true}
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/HIRE)):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){S.gold-=m*HIRE;S.sail[s.at]-=m}else S.sail[s.at]-=m;return m}
+/* Waffenschmiede: Waffen in Auftrag geben, sie landen im Kontor. Eisen und Holz kommen aus dem Kontor, was fehlt, kauft der Schmied auf dem Markt. */
+// Was der Schmied selbst auf dem Markt kauft, kostet 25 % Aufschlag
+const FORGEUP=1.25,konArms=(k,w)=>k?.arms?.[w]||0;
+const forgeNeed=(w,n)=>[[5,(2+WPN[w][2])*n],[1,n*2]],forgeWage=(w,n)=>Math.round(WPN[w][1]*.5*n),forgeDays=(w,n)=>Math.ceil(2+n*(1+WPN[w][2]/4));
+const forgeBuy=(t,w,n)=>forgeNeed(w,n).map(([g,m])=>[g,m,Math.min(m,S.kon[t]?.hold[g]||0)]);
+const forgeCost=(t,w,n)=>forgeWage(w,n)+Math.round(sum(forgeBuy(t,w,n).map(([g,m,o])=>(m-o)*buyP(t,g)*FORGEUP)));
+function forgeWhy(t,w,n){const k=S.kon[t];if(banned(t))return"Hier bist du geächtet.";if(!k)return"Nur mit eigenem Kontor in der Stadt.";if(k.forge)return`Der Schmied arbeitet schon für dich (fertig am ${dstr(k.forge.end)}).`;
+ for(const[g,m,o]of forgeBuy(t,w,n))if(o+Math.floor(S.stock[t][g])<m)return`Zu wenig ${G[g][0]}: ${m} nötig, ${o} im Kontor, ${Math.floor(S.stock[t][g])} auf dem Markt.`;
+ if(S.gold<forgeCost(t,w,n))return"Zu wenig Geld.";return""}
+function forge(t,w,n){if(forgeWhy(t,w,n))return false;const k=S.kon[t];S.gold-=forgeCost(t,w,n);
+ for(const[g,m,o]of forgeBuy(t,w,n)){if(o){k.paid[g]-=k.paid[g]/k.hold[g]*o;k.hold[g]-=o}S.stock[t][g]=Math.max(0,S.stock[t][g]-(m-o))}
+ const end=Math.floor(S.t)+forgeDays(w,n);k.forge={w,n,b:Math.floor(S.t),end};say(`Die Waffenschmiede in ${T[t][0]} fertigt ${n} × ${WPN[w][0]}. Fertig am ${dstr(end)}, dann liegen sie in deinem Kontor.`);return true}
+function forgeDay(){for(const k of kontors())if(k.forge&&k.forge.end<=S.t){const{w,n}=k.forge;k.arms??=WPN.map(()=>0);k.arms[w]+=n;delete k.forge;finMsg(`Die Waffenschmiede in ${T[k.at][0]} liefert ${n} × ${WPN[w][0]} in dein Kontor. In der Werft kannst du sie auf ein Schiff bringen.`)}}
 // Waffen gibt es nur, wo du ein Kontor hast, und nur so viele, wie die Stadt vorrätig hat (wächst wöchentlich nach)
 const WSTF=[1.4,1,.6,1.6,.6,.7,.6,.25],wMax=(t,w)=>Math.max(w===7?0:1,Math.round((2+S.pop[t]/2500)*WSTF[w]));
 const wHave=(t,w)=>{S.wst??=[];S.wst[t]??=WPN.map((_,i)=>wMax(t,i));return Math.floor(S.wst[t][w]??0)};
 const wRestock=()=>T.forEach((_,t)=>{if(!S.wst?.[t])return;WPN.forEach((_,w)=>{if(S.wst[t][w]<wMax(t,w))S.wst[t][w]=Math.min(wMax(t,w),S.wst[t][w]+Math.max(.34,wMax(t,w)/4))})});
 // Warum keine Waffe mehr dazu kann
-function armWhy(s,w,t=s.at){const W=WPN[w];if(t<0)return"Nur im Hafen";if(!S.kon[t])return"Kein Kontor hier";if(slotsUsed(s)+W[7]>slotMax(s))return"Alle Plätze voll";if(space(s)<W[2])return"Kein Laderaum";if(wHave(t,w)<1)return"Ausverkauft";if(S.gold<W[1])return"Zu wenig Geld";return""}
-function arm(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w];let m=0;if(n>0)while(m<n&&!armWhy(s,w)){s.arms[w]++;s.guns++;S.gold-=W[1];S.wst[s.at][w]--;useUp(s.at,[[5,2+W[2]],[1,1]]);m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;S.gold+=Math.round(W[1]*.6);wHave(s.at,w);S.wst[s.at][w]++;m++}return m}
+function armWhy(s,w,t=s.at){const W=WPN[w];if(t<0)return"Nur im Hafen";if(!S.kon[t])return"Kein Kontor hier";if(slotsUsed(s)+W[7]>slotMax(s))return"Alle Plätze voll";if(space(s)<W[2])return"Kein Laderaum";if(konArms(S.kon[t],w))return"";if(wHave(t,w)<1)return"Ausverkauft";if(S.gold<W[1])return"Zu wenig Geld";return""}
+function arm(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w],k=S.kon[s.at];let m=0;if(n>0)while(m<n&&!armWhy(s,w)){s.arms[w]++;s.guns++;if(konArms(k,w))k.arms[w]--;else{S.gold-=W[1];S.wst[s.at][w]--;useUp(s.at,[[5,2+W[2]],[1,1]])}m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;S.gold+=Math.round(W[1]*.6);wHave(s.at,w);S.wst[s.at][w]++;m++}return m}
 
 /* Kontore und Betriebe */
 const newKontor=t=>({at:t,kon:1,cap:300,hold:G.map(()=>0),paid:G.map(()=>0),biz:G.map(()=>0),mgr:G.map(()=>[0,0,0]),idle:-1});
@@ -542,7 +555,7 @@ function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe
  // Eisberg gestreift: kostet Rumpf
  if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
  if(s.dist<w.len)return false;if(s.to>=0)s.at=s.from=s.to;else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
-function tick(){const day=Math.floor(S.t);finishWork();if(day%7===0)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();S.loot=S.loot.filter(l=>l.end>S.t);taverns();capDay();if(S.loot.filter(l=>!l.rich).length<5&&R()<.3)drift();if(S.loot.length<5&&!S.loot.some(l=>l.rich)&&R()<.012)drift(true);S.wind+=(R()-.5)*.25;
+function tick(){const day=Math.floor(S.t);finishWork();forgeDay();if(day%7===0)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();S.loot=S.loot.filter(l=>l.end>S.t);taverns();capDay();if(S.loot.filter(l=>!l.rich).length<5&&R()<.3)drift();if(S.loot.length<5&&!S.loot.some(l=>l.rich)&&R()<.012)drift(true);S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Tuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();

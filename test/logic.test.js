@@ -100,5 +100,8 @@ fresh();{const s=S.ships[0],c=capOf(s);assert.ok(c,"Startschiff hat Kapitän");a
  assert.ok(seeR(s)>=PIRSEE*1.5&&seeR(s)<=PIRSEE*3);const i=CSK.findIndex((_,k)=>stars(p,k)<5),st=stars(p,i);assert.ok(train(p,i,s.at));assert.equal(capOf(s),undefined);S.t+=21;capDay();assert.equal(stars(p,i),st+1);
  for(let k=0;k<400;k++)tick();assert.ok(S.loot.filter(l=>!l.rich).length<=5&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
 ok("Kapitäne: anheuern, Piraterie ab 3 Sternen, Ausbildung, Sichtweite; Treibgut höchstens 5, ein Schatz");
+fresh();{const s=S.ships[0],t=s.at;S.gold=1e5;S.kon[t]=newKontor(t);S.kon[t].hold[5]=50;S.kon[t].hold[1]=50;const g0=S.gold;assert(forge(t,1,2),"Schmiede nimmt Auftrag");assert(S.kon[t].hold[5]===38&&S.gold<g0,"Eisen aus dem Kontor");
+ S.t=S.kon[t].forge.end;tick();assert.equal(konArms(S.kon[t],1),2);const g1=S.gold;assert.equal(arm(s,1,1),1);assert(S.gold===g1&&konArms(S.kon[t],1)===1,"Waffe aus dem Kontor kostet nichts mehr")}
+ok("Waffenschmiede liefert ins Kontor");
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));

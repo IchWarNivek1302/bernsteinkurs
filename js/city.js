@@ -50,7 +50,7 @@ function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(c
  const putAt=(c,o)=>c&&put(c[0],c[1],o);
  putAt(take(),{img:"geb/kontor",go:"kontor",name:"Kontorhaus",pin:1,kontor:1});putAt(take(),{img:"geb/schenke",go:"schenke",name:"Schenke · Kapitäne",pin:1});
  putAt(take(([i,j])=>j<mj),{img:"geb/bad",go:"bad",name:"Badehaus",pin:1,bath:1});putAt(take(),{img:"geb/pfand",go:"pfand",name:"Pfandhaus",pin:1,pawn:1});
- putAt(take(),{img:"geb/zunft",go:"info",name:"Zunfthaus",say:`Im Zunfthaus beraten die Meister von ${T[t][0]}. Wer hier baut, lässt die Zünfte gut verdienen.`});
+ putAt(take(),{img:"haus/schmiede",go:"schmiede",name:"Waffenschmiede",pin:1});putAt(take(),{img:"geb/zunft",go:"info",name:"Zunfthaus",say:`Im Zunfthaus beraten die Meister von ${T[t][0]}. Wer hier baut, lässt die Zünfte gut verdienen.`});
  putAt(take(([i,j])=>j<mj-1),{img:"geb/schule",go:"info",name:"Schule",say:"In der Lateinschule lernen die Kinder der Kaufleute Rechnen und Schreiben."});
  putAt(take(([i,j])=>j>=Q-2),{img:"geb/lager",go:"info",name:"Lagerhaus",say:`Im Lagerhaus der Stadt liegen ${T[t][3].map(x=>G[x][0]).join(", ")}.`});
  T[t][3].forEach(x=>putAt(take(([i,j])=>Math.abs(i-mi)>2||Math.abs(j-mj)>2),{img:BIZIMG[x],go:"info",name:bizName(x),say:`${bizName(x)} der Stadt: ${G[x][0]} gibt es hier auf dem Markt günstig.`}));
