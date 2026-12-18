@@ -515,6 +515,8 @@ function drink(t,i){const d=DRINKS[i];if(!d||!atTown(t)||S.gold<d[1]||(S.drink[t
 function taverns(){S.tav=S.tav.filter(c=>{if(c.until>S.t)return true;if(c.pir||R()<.5){c.t=(c.t+1+Math.floor(R()*(T.length-1)))%T.length;c.until=S.t+25+R()*20;return true}return false});
  if(R()<.04&&S.tav.filter(c=>!c.pir).length<3){const t=Math.floor(R()*T.length);if(!S.tav.some(c=>c.t===t&&!c.pir))S.tav.push(newCap(t))}
  if(S.tav.filter(c=>c.pir).length<1&&R()<.005)S.tav.push(newCap(Math.floor(R()*T.length),true))}
+// Wo ist der Kapitän? An Bord, in der Lehre oder an Land
+const capWhere=c=>{const v=shipOfId(c.ship);return c.train?`in der Lehre in ${T[c.t][0]} bis ${dstr(c.train.end)}${shipOfId(c.back)?`, danach zurück auf die ${shipOfId(c.back).name}, wenn sie dann dort liegt`:""}`:v?`an Bord der ${v.name} (${v.at>=0?"in "+T[v.at][0]:"auf See"})`:`wartet an Land in ${T[c.t][0]}`};
 const capHere=t=>S.caps.filter(c=>c.ship==null&&c.t===t&&!c.train);
 // Anheuern: mit Schiff an Bord, sonst wartet er im Hafen
 function hireCap(c,s){if(!S.tav.includes(c)||S.gold<capFee(c))return false;S.gold-=capFee(c);S.tav=S.tav.filter(x=>x!==c);delete c.until;S.caps.push(c);if(s&&s.at===c.t)seatCap(c,s);say(`Kapitän ${c.name} ist angeheuert.`);return true}
@@ -522,8 +524,8 @@ function seatCap(c,s){if(c.train||s.at<0)return false;const o=shipOfId(c.ship);i
 function landCap(c){const s=shipOfId(c.ship);if(!s||s.at<0)return false;c.ship=null;c.t=s.at;return true}
 const fireCap=c=>{landCap(c);S.caps=S.caps.filter(x=>x!==c)};
 const trainCost=(c,i)=>Math.round(900*stars(c,i)**2*(i?1:2.5));
-function train(c,i,t){if(stars(c,i)>=5||c.train||S.gold<trainCost(c,i))return false;const s=shipOfId(c.ship);if(s?s.at!==t:c.t!==t)return false;S.gold-=trainCost(c,i);if(s){c.ship=null;c.t=t}c.train={i,end:S.t+20};return true}
-function capDay(){for(const c of[...S.caps]){if(c.train&&c.train.end<=S.t){const i=c.train.i;c.sk[i]=Math.floor(c.sk[i])+1.05;delete c.train;say(`Kapitän ${c.name} ist aus der Lehre zurück in ${T[c.t][0]}: ${CSK[i]} jetzt ${stars(c,i)} Sterne.`)}
+function train(c,i,t){if(stars(c,i)>=5||c.train||S.gold<trainCost(c,i))return false;const s=shipOfId(c.ship);if(s?s.at!==t:c.t!==t)return false;S.gold-=trainCost(c,i);if(s){c.ship=null;c.t=t;c.back=s.id}c.train={i,end:S.t+20};return true}
+function capDay(){for(const c of[...S.caps]){if(c.train&&c.train.end<=S.t){const i=c.train.i;c.sk[i]=Math.floor(c.sk[i])+1.05;delete c.train;const v=shipOfId(c.back);delete c.back;const on=v&&v.at===c.t&&!capOf(v);if(on)c.ship=v.id;finMsg(`Kapitän ${c.name} ist aus der Lehre zurück: ${CSK[i]} jetzt ${stars(c,i)} Sterne. ${on?`Er ist wieder an Bord der ${v.name} in ${T[c.t][0]}.`:`Er wartet an Land in ${T[c.t][0]}. Hol ihn dort in der Schenke an Bord.`}`)}
   if(Math.floor(S.t)%30===0){const a=capAge(c);if(a>55&&R()<.15){const i=Math.floor(R()*5);c.sk[i]=Math.max(1,c.sk[i]-.3)}if(a>=68&&R()<.15){say(`Kapitän ${c.name} geht mit ${a} Jahren an Land und setzt sich zur Ruhe.`);fireCap(c)}}}}
 
 /* Zeit */
