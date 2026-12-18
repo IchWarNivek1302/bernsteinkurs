@@ -198,3 +198,50 @@ Seamless tileable texture, viewed straight from above (top-down, not isometric),
 3. W1, W3 (Türme und Mauer)
 4. K1 bis K10
 5. der Rest, dann M7 und M8 für die Kapitäne
+
+---
+
+## L – Laufbilder (je Figur ein eigenes Bild, 4 × 4)
+
+**Grundtext +** diesen Block, dann die Zeile der Figur:
+```
+Walk cycle sprite sheet of ONE character, grid of 4 columns and 4 rows, same character in every cell, same size in every cell (about half of the cell height), feet at the same height in every cell of a row.
+Each row is one walking direction: row 1 walking towards the lower right, row 2 walking towards the lower left, row 3 walking towards the upper right (back view), row 4 walking towards the upper left (back view).
+Each column is one frame of a smooth walk cycle: column 1 right foot forward with heel touching the ground, column 2 legs passing each other with the right foot carrying the weight, column 3 left foot forward with heel touching the ground, column 4 legs passing each other with the left foot carrying the weight.
+Arms swing opposite to the legs. Clothing, colours and proportions are identical in all 16 cells.
+```
+- L1: `The character: wealthy merchant in a long red fur-trimmed coat and a dark hat.`
+- L2: `The character: market woman with a white apron, headscarf and a basket on her arm.`
+- L3: `The character: dock worker carrying a grain sack on his shoulder.`
+- L4: `The character: sailor with a blue and white striped shirt and a woollen cap.`
+- L5: `The character: town guard in a padded jacket and iron helmet, holding a halberd upright.`
+- L6: `The character: maid in a simple grey dress carrying a wooden water bucket.`
+- L7: `The character: monk in a brown habit with a rope belt and tonsure.`
+- L8: `The character: boy in a short tunic and cap, walking quickly.`
+- L9: `The character: noble lady in a long blue dress with a white veil.`
+- L10: `The character: farmer in a straw hat carrying a hay fork over his shoulder.`
+- L11: `The character: carpenter with a leather apron carrying a wooden plank on his shoulder.`
+- L12: `The character: fisherman in an oilskin coat carrying a fishing net.`
+
+---
+
+## R – Schiffe in 8 Richtungen für die Karte (je Schiff ein eigenes Bild, 4 × 2)
+
+**Grundtext +** diesen Block, dann die Zeile des Schiffs:
+```
+Grid of 4 columns and 2 rows. The SAME ship in 8 directions, rotating in 45 degree steps, same size and same height of the waterline in every cell, sails filled by the wind.
+Row 1: column 1 sailing to the right (side view, bow points right), column 2 sailing towards the lower right, column 3 sailing straight towards the viewer (bow in front), column 4 sailing towards the lower left.
+Row 2: column 1 sailing to the left (side view, bow points left), column 2 sailing towards the upper left, column 3 sailing straight away from the viewer (stern in front), column 4 sailing towards the upper right.
+Only a small white bow wave at the hull, the water surface itself is the green background.
+```
+- R1: `The ship: small single-masted Hanseatic cog (kogge) with a square sail, castles at bow and stern.`
+- R2: `The ship: large three-masted holk with high castles.`
+- R3: `The ship: small fast single-masted boat (schnigge) with a lateen-like square sail.`
+- R4: `The ship: elegant two-masted caravel with triangular lateen sails.`
+- R5: `The ship: huge four-masted carrack with tall castles and many sails.`
+- R6: `The ship: small flat-bottomed river barge (ewer) with one brown sail.`
+- R7: `The ship: small pirate cutter with black sails and a skull flag.`
+- R8: `The ship: armed warship (orlog) with gun ports and red-white pennants.`
+- R9: `The ship: slim fast trading ship with three tall white sails (wind runner).`
+- R10: `The ship: heavy war holk with cannons and dark red sails.`
+- R11: `The ship: big pirate ship with black sails, a skull flag and gun ports.`
