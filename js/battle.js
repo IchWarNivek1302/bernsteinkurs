@@ -55,7 +55,7 @@ function wstep(dt){war.t+=dt;const m=me();
 
 /* Ergebnis an die Spielregeln geben */
 function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
- for(const u of war.units)if(u.side===0&&u.ref&&S.ships.includes(u.ref)){u.ref.hp=Math.max(u.dead?0:1,Math.round(u.hp));u.ref.crew=Math.max(0,Math.round(u.crew))}
+ for(const u of war.units)if(u.side===1&&u.ref&&S.pir?.includes(u.ref))u.ref.hp=Math.max(15,Math.round(u.hp));for(const u of war.units)if(u.side===0&&u.ref&&S.ships.includes(u.ref)){u.ref.hp=Math.max(u.dead?0:1,Math.round(u.hp));u.ref.crew=Math.max(0,Math.round(u.crew))}
  const take=res==="taken";let r;
  if(kind==="pirat")r=res==="won"||take?pirateWon(s,foe,take):res==="lost"?pirateLost(s,foe):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${s.name} ist entkommen.`);
  if(kind==="nest")r=res==="won"||take?nestWon(s,foe):res==="lost"?nestLost(s,foe):(foe.cool=S.t+3,`Die ${s.name} zieht sich vor ${foe.name} zurück.`);

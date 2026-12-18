@@ -22,7 +22,7 @@ cv.oncontextmenu=e=>{e.preventDefault();if(mouse)press(e.offsetX,e.offsetY)};
 cv.onpointerup=e=>{drop();if(!pts.delete(e.pointerId)||moved>9)return;const X=e.offsetX,Y=e.offsetY,[x,y]=world(X,Y),now=performance.now(),dbl=now-lastTap[0]<320&&Math.hypot(X-lastTap[1],Y-lastTap[2])<40;lastTap=[dbl?0:now,X,Y];
  const t=townAt(X,Y),P=spots(),i=P.findIndex((p,k)=>Math.hypot(p.x-x,p.y-18-y)<Math.max(26,22/V.z)&&!(k===cur&&t>=0));
  if(i>=0){cur=i;open(S.ships[i].at);return}
- const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){toast(`${pi.name}: ${pi.guns} Kanonen, ${pi.crew} Mann. Kopfgeld ${f(pi.bounty)} Taler.`);return}
+ const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){toast(`${pi.name}: ${pi.guns} Kanonen, ${pi.crew} Mann, Zustand ${Math.round(pi.hp??70)} %${pi.mend?", läuft zum Ausbessern ins Versteck":""}. Kopfgeld ${f(pi.bounty)} Taler.`);return}
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(dbl)enterTown(t);else open(t,"markt");return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
  if(sheet){shut();return}
