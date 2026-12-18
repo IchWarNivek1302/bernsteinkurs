@@ -197,3 +197,9 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 .deck{display:grid;grid-template-columns:repeat(var(--c),1fr);grid-auto-flow:row dense;gap:4px;padding:14px 26px 14px 14px;margin:6px 0;background:#8a5a33;border:3px solid #5c3b22;border-radius:12px 60px 60px 12px/12px 50% 50% 12px;background-image:repeating-linear-gradient(0deg,#0000 0 9px,#0002 9px 10px)}
 .slot{min-height:30px;display:grid;place-items:center;border:2px dashed #f4ead2aa;border-radius:6px;color:#f4ead2;font-weight:700;font-size:13px}.slot.full{border:2px solid #2a1b12;background:#3b2a1e;color:#f0b429}
 .wpn .delta{color:var(--ink);font-size:12px}.delta i{color:light-dark(#1d7a3a,#7fe09a);font-style:normal;font-weight:700}.delta em{color:light-dark(#b92f1d,#ff9a8a);font-style:normal;font-weight:700}
+/* Deck von oben mit Waffenplätzen links und rechts */
+.deck2{position:relative;margin:22px 0 26px}.deck2>img{width:100%;display:block;min-height:70px;object-fit:fill}
+.srow{position:absolute;left:13%;right:17%;display:grid;grid-template-columns:repeat(var(--c),minmax(0,34px));justify-content:space-evenly;gap:2px}.srow.top{top:-12px}.srow.bot{bottom:-12px}
+.srow span{aspect-ratio:1;border-radius:50%;border:2px dashed #f4ead2;background:#3b2a1ecc;display:grid;place-items:center;color:#f4ead2;font-weight:700;font-size:12px;overflow:hidden}
+.srow span.full{border:2px solid #f0b429;background:#2a1b12}.srow img{width:100%;height:100%;object-fit:contain}.srow.bot img{transform:rotate(180deg)}
+.deck2 .sl,.deck2 .sr{position:absolute;left:0;font-size:11px;opacity:.75}.deck2 .sl{top:-24px}.deck2 .sr{bottom:-26px}

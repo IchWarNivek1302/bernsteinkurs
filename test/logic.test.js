@@ -59,7 +59,7 @@ S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWER
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
 fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;for(let i=0;i<10;i++)if(upgradeShip(s,0,0)?.ok)ok2++;assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
-{fresh();const s=S.ships[0];S.gold=1e5;assert.equal(arm(s,5,7),0,"Donnerbüchse passt nicht auf eine Schnigge");assert.equal(arm(s,5,2),1,"eine Bombarde füllt beide Plätze");const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
+{fresh();const s=S.ships[0];S.gold=1e5;assert.equal(slotMax(s),4,"Schnigge hat 4 Plätze");assert.equal(arm(s,6,1),4,"jede Waffe braucht genau 1 Platz");arm(s,-4,1);assert(arm(s,5,7)<=2,"Donnerbüchse frisst Laderaum");arm(s,-5,7);s.up={...(s.up||{}),arm:10};assert.equal(slotMax(s),6,"Geschützdeck gibt 2 Plätze je Stufe");s.up.arm=0;arm(s,1,2);const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
 ok("Veredelung, Schiffsbonus, Waffenplätze");
 fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2;townWon(s,3);assert(banned(3)&&S.rep[3]===0);const h=JSON.stringify(s.hold);trade(s,2,-5);trade(s,2,5);assert.equal(JSON.stringify(s.hold),h,"Geächtet: kein Handel")}
 {fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);const p=S.ships[1];assert(S.ships.length===before+1&&p.lead===s.id&&p.hold[7]>0,"gekapertes Schiff fährt mit seiner Ladung im Geleit");p.hold[7]=0;const e0=eff(p);p.hold[0]=room(p);assert(eff(p)<e0,"volle Ladung macht langsamer")}

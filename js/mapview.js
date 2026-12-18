@@ -25,6 +25,8 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  if(moving(s))line(wayOf(s),s.dist,pv?"#ffffff77":"#fff");if(pv)line(pv,0,"#ffe08a");
  const bob=i=>still?0:Math.sin(now/600+i*2);
  for(const l of S.loot)if(on(l.x,l.y)){if(!picDraw(cx,"karte/meer/"+lootImg(l),l.x,l.y+10+bob(l.x)*2,l.rich?46:38))stamp(crate,l.x,l.y+bob(l.x)*2,1)}
+ // Eisberge treiben auf der Stelle
+ for(const[x,y,k,big]of BERGS)if(on(x,y)){const b=bob(x)*2;if(!picDraw(cx,"karte/meer/"+(k<3?"eisberg"+(k+1):"schollen"),x+b,y+(big?22:14)+b,big?66:40)){cx.fillStyle="#eef8fb";cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
  // Orte als Bild unter dem Stadtpunkt
  if(V.z>.32)T.forEach(([,x,y],i)=>{if(on(x,y))picDraw(cx,"karte/orte/"+townImg(i),x,y+16,i===HOME||T[i][5]>=6000?92:78)});
  // Türme der Städte: ein Strich je Stufe, eingerüstet wenn im Bau

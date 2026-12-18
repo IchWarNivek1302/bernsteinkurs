@@ -2,12 +2,12 @@
 const NG=G.length;
 // Schiffstyp: Name, Laderaum, Tempo, Preis, Farbe, Mannschaft mindestens, höchstens, Kanonen höchstens, ab Rang
 // Schiffstyp: Name, Laderaum, Tempo, Preis, Farbe, Mannschaft mindestens, höchstens, Waffenplätze, ab Rang, Rumpf, Rolle. Nur hinten anhängen.
-const KINDS=[["Schnigge",40,1.15,900,"#b92f1d",5,14,2,0,.8,"Kleiner, flinker Händler"],["Kogge",90,1,2600,"#1d6b74",10,26,4,0,1,"Solides Arbeitspferd für Handel und Wehr"],["Holk",170,.85,6500,"#6b3a7a",16,40,8,2,1.1,"Großer Frachter mit Platz für Geschütze"],["Kraweel",260,1.05,14000,"#2d6a3a",22,60,12,4,1.2,"Groß und trotzdem schnell"],["Karacke",380,.8,26000,"#8a6a1d",30,80,16,5,1.5,"Schwimmende Festung mit riesigem Laderaum"],
- ["Ewer",60,.9,1400,"#7a7f3a",4,10,1,0,.7,"Billiger Lastkahn, fast nur für den Handel"],["Kaperjolle",30,1.3,3200,"#30343a",12,30,6,1,1,"Schnelles Kampfschiff, kaum Laderaum"],["Hulk",320,.7,9000,"#8b5a2b",14,30,2,2,.8,"Riesiger, träger Frachter, fast wehrlos"],["Orlogkogge",70,1,9000,"#3b4f8a",25,60,10,3,1.5,"Kriegsschiff, ideal als Geleitschutz"],["Windläufer",140,1.25,16000,"#2a8a8a",18,40,6,4,1,"Schnell und geräumig, für eilige Fracht"],["Kriegsholk",120,.85,20000,"#5a1d1d",40,100,18,5,1.9,"Das stärkste Kriegsschiff der See"]];
+const KINDS=[["Schnigge",40,1.15,900,"#b92f1d",5,14,4,0,.8,"Kleiner, flinker Händler"],["Kogge",90,1,2600,"#1d6b74",10,26,6,0,1,"Solides Arbeitspferd für Handel und Wehr"],["Holk",170,.85,6500,"#6b3a7a",16,40,12,2,1.1,"Großer Frachter mit Platz für Geschütze"],["Kraweel",260,1.05,14000,"#2d6a3a",22,60,16,4,1.2,"Groß und trotzdem schnell"],["Karacke",380,.8,26000,"#8a6a1d",30,80,24,5,1.5,"Schwimmende Festung mit riesigem Laderaum"],
+ ["Ewer",60,.9,1400,"#7a7f3a",4,10,4,0,.7,"Billiger Lastkahn, fast nur für den Handel"],["Kaperjolle",30,1.3,3200,"#30343a",12,30,8,1,1,"Schnelles Kampfschiff, kaum Laderaum"],["Hulk",320,.7,9000,"#8b5a2b",14,30,6,2,.8,"Riesiger, träger Frachter, fast wehrlos"],["Orlogkogge",70,1,9000,"#3b4f8a",25,60,20,3,1.5,"Kriegsschiff, ideal als Geleitschutz"],["Windläufer",140,1.25,16000,"#2a8a8a",18,40,12,4,1,"Schnell und geräumig, für eilige Fracht"],["Kriegsholk",120,.85,20000,"#5a1d1d",40,100,30,5,1.9,"Das stärkste Kriegsschiff der See"]];
 // Bonus eines Schiffs: +0 bis +100 auf Laderaum, Rumpf oder Tempo. Je höher, desto seltener.
 const TRAIT={cap:"Laderaum",hull:"Rumpf",spd:"Tempo",arm:"Waffenplätze"};
 // Waffenplätze: Grundzahl des Schiffstyps plus Geschützdeck aus dem Meisterwerk
-const slotMax=(s,k=s.k)=>KINDS[k][7]+Math.floor(Math.max(0,s.up?.arm||0)/10);
+const slotMax=(s,k=s.k)=>KINDS[k][7]+2*Math.floor(Math.max(0,s.up?.arm||0)/10);
 const rollQ=()=>R()<.35?0:Math.max(1,Math.round(100*R()**4.5)),rollTr=()=>pick(["cap","hull","spd"]);
 const shipPrice=(k,q=0)=>Math.round(KINDS[k][3]*(1+q/100*.8)/50)*50;
 // Gesamtbonus eines Merkmals: Bonus ab Werft plus Veredelungen, höchstens +100
@@ -18,9 +18,9 @@ const refit=s=>{const K=KINDS[s.k];s.cap=Math.round(K[1]*(1+bonus(s,"cap")/100))
 const label=s=>KINDS[s.k][0]+" "+grade(s);
 const bonusText=(q,tr)=>q?`Güte ${100+q}: ${TRAIT[tr]} ${q>0?"+":"−"}${Math.abs(tr==="spd"?Math.round(q/4):q)} %`:"Güte 100, gewöhnlich";
 // Waffe: Name, Preis, Laderaum, Reichweite, Schaden, Nachladen in Sekunden, Wucht (Schnellkampf), Waffenplätze, Besonderheit, Beschreibung. Nur hinten anhängen.
-const WPN=[["Steinschleuder",150,3,150,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",320,4,230,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",560,6,130,16,4.4,9,2,"","Schwer und wuchtig, schlägt große Lecks. Braucht 2 Plätze."],
+const WPN=[["Steinschleuder",150,3,150,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",320,4,230,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",560,8,130,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],
  ["Armbrustbatterie",90,1,120,3,1.2,3,1,"crew","Leicht und günstig, lädt schnell. Trifft vor allem die Mannschaft."],["Langrohr",520,5,340,5,3.4,5,1,"","Schießt am weitesten, macht aber wenig Schaden."],["Kettenschleuder",380,4,170,4,3,5,1,"sails","Zerfetzt Segel und Takelage: der Gegner wird langsam."],
- ["Brandtopf-Blide",450,5,160,7,3.8,7,2,"fire","Wirft brennendes Pech. Das Feuer frisst weiter. Braucht 2 Plätze."],["Donnerbüchse",1400,12,200,34,6.5,18,3,"","Riesiges Rohr, verheerender Schaden, sehr schwer. Braucht 3 Plätze."]];
+ ["Brandtopf-Blide",450,7,160,7,3.8,7,1,"fire","Wirft brennendes Pech. Das Feuer frisst weiter.."],["Donnerbüchse",1400,16,200,34,6.5,18,1,"","Riesiges Rohr, verheerender Schaden, sehr schwer.."]];
 const FXT={crew:"tötet Mannschaft",sails:"bremst",fire:"setzt in Brand"};
 const NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2])),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
 const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walross","Morgenrot","Bernsteinherz","Graugans","Silberling","Hoffnung","Tide","Kranich","Abendstern","Lotte","Seebär","Brise","Margarete","Austernfischer"];
@@ -61,6 +61,14 @@ const icy=t=>ICY.includes(t),ICYBUY=.85,ICYSELL=1.3;
 const buyP=(t,g)=>Math.ceil(price(t,g)*1.04*(icy(t)&&T[t][3].includes(g)?ICYBUY:1)),sellP=(t,g)=>Math.max(1,Math.floor(price(t,g,S.stock[t][g]+1)*.96*(wanted(t,g)?WANTED:1)*(icy(t)?ICYSELL:1)));
 // Eiszonen um die eisigen Städte: halbe Fahrt und etwa 5 % mehr Schaden pro Anreise
 const ICEZ=ICY.map(t=>[T[t][1],T[t][2],t===5?520:t===3?420:280]),iceZone=(x,y)=>ICEZ.find(([a,b,r])=>Math.hypot(x-a,y-b)<r);
+// Eisberge: feste Felder in den Eisgebieten (fester Samen). Jeder sperrt 3×3 Zellen in offener See, die Wege führen drumherum.
+const BERGS=(()=>{let sd=4242;const rr=()=>(sd=sd*16807%2147483647)/2147483647,out=[],ok3=i=>{const x=i%NX,y=i/NX|0;for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)if(!free[(y+j)*NX+x+k])return false;return true};
+ // erst große (3×3 gesperrt, braucht offene See), dann kleine (1 Zelle, braucht 8 freie Nachbarn); Abstände halten den Ring drumherum frei
+ for(const big of[1,0])for(const[cx,cy,r]of ICEZ){let n=out.filter(b=>Math.hypot(b[0]-cx,b[1]-cy)<r).length;for(let k=0;k<4000&&n<Math.round(r/28);k++){const a=rr()*6.283,d=Math.sqrt(rr())*r,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(x<40||y<40||x>=W-40||y>=H-40)continue;const i=(y/C|0)*NX+(x/C|0);
+  if(!(big?openSea[i]:ok3(i))||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<110)||out.some(b=>Math.hypot(b[0]-x,b[1]-y)<(big&&b[3]?106:72)))continue;const[X,Y]=xy(i);out.push([X,Y,big?Math.floor(rr()*3):2+Math.floor(rr()*2),big]);n++;if(big){for(let j=-1;j<=1;j++)for(let q=-1;q<=1;q++)free[i+j*NX+q]=0}else free[i]=0}}
+ return out})();
+// Kostbares Treibgut im Eis: Bernstein, Pelzmantel, Schmuck, Gewürze
+const ICELOOT=[7,26,28,19];
 // Dringend gesuchte Ware bringt beim Verkauf etwas mehr
 const WANTED=1.15,wanted=(t,g)=>{const u=urgent(t);return!!u&&u.g===g&&u.d>0};
 // Preis für n Stück vorab berechnen, ohne etwas zu ändern: n > 0 kaufen, n < 0 verkaufen
@@ -401,7 +409,9 @@ function startRoute(s,stops){s.lead=null;s.route={stops:stops.map(x=>({t:x.t,loa
 
 /* Treibgut, Stürme, Ereignisse */
 function salvage(s){const[x,y]=here(s),i=S.loot.findIndex(l=>Math.hypot(l.x-x,l.y-y)<42);if(i<0)return false;const l=S.loot[i],n=Math.min(l.n,space(s));if(n<=0){if(l.full!==s.id){l.full=s.id;say(`Die ${s.name} findet Treibgut, hat aber keinen Platz im Laderaum.`)}return false}s.hold[l.g]+=n;l.n-=n;if(!l.n)S.loot.splice(i,1);say(`Treibgut geborgen! Die ${s.name} hat jetzt ${n} ${G[l.g][0]} mehr im Laderaum.`);return true}
-function drift(){for(let k=0;k<50;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(openSea[i]&&PORT.every(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)>130)){const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));S.loot.push({x,y,g,n:Math.max(2,Math.round((500+R()*900)/G[g][1])),end:S.t+40});return}}}
+function drift(rich){if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);S.loot.push({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),end:S.t+60,rich:true});return}return}
+ // Offene See: selten und klein
+ for(let k=0;k<50;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(openSea[i]&&free[i]&&PORT.every(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)>130)){const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));S.loot.push({x,y,g,n:Math.max(2,Math.round((200+R()*500)/G[g][1])),end:S.t+40});return}}}
 function storm(){const i=Math.floor(R()*free.length);if(!openSea[i])return;const[x,y]=xy(i);S.storms.push({x,y,r:110+R()*90,end:S.t+4+R()*6});say("Ein Sturm zieht über die See. Schiffe darin werden langsam und nehmen Schaden.")}
 function event(){const t=Math.floor(R()*T.length);if(S.ev.some(e=>e.t===t))return;const r=R();
  if(r<.08&&!has(t,4)){[1,10].forEach(g=>{S.ev.push({t,g,k:.05,end:S.t+30});S.stock[t][g]=Math.min(S.stock[t][g],baseT(t,g)*.1)});S.pop[t]*=.97;return say(`Feuer in ${T[t][0]}! Für den Wiederaufbau fehlen Holz und Ziegel.`)}
@@ -440,8 +450,10 @@ function rival(r){const a=r.at;if(r.n)S.stock[a][r.g]+=r.n;let best=0,to=(a+1)%T
  if(best){r.n=Math.min(25,Math.floor(S.stock[a][r.g]/2));S.stock[a][r.g]-=r.n}depart(r,to)}
 function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe(a.x,a.y),z=iceZone(a.x,a.y),dd=SPEED*eff(s)*windF(a.ang)*iceF(a.y)*(st?.55:1)*(z?.5:1)*d;s.dist+=dd;
  if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-(st?1.4:.05)*d-(z?dd*5/z[2]:0))}
+ // Eisberg gestreift: kostet Rumpf
+ if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
  if(s.dist<w.len)return false;if(s.to>=0)s.at=s.from=s.to;else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
-function tick(){const day=Math.floor(S.t);finishWork();elections();loansDue();S.loot=S.loot.filter(l=>l.end>S.t);if(R()<.025&&S.loot.length<2)drift();S.wind+=(R()-.5)*.25;
+function tick(){const day=Math.floor(S.t);finishWork();elections();loansDue();S.loot=S.loot.filter(l=>l.end>S.t);if(R()<.02&&S.loot.filter(l=>!l.rich).length<1)drift();if(R()<.1&&S.loot.filter(l=>l.rich).length<4)drift(true);S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Tuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();

@@ -15,6 +15,7 @@ Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, nächste Schr
 - Push auf `main` testet und veröffentlicht über `.github/workflows/pages.yml` auf GitHub Pages
 - Pfade immer relativ halten (`js/...`, nicht `/js/...`), die Seite liegt in einem Unterordner
 - Neue Dateien für das Spiel auch im Kopierschritt des Workflows und in der Liste `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen
+- Bilder liegen als webp in `img/karte`, `img/schiffe`, `img/stadt` (freigestellt mit `werkzeug/ausschneiden.py`), Zeichnen mit `picDraw(ctx,pfad,x,y,breite)` aus `art.js`, sonst Ersatzzeichnung.
 - Installierbar als App: `manifest.webmanifest`, Symbole in `icons/`, Offline-Speicher `sw.js` (erst Netz, dann Speicher)
 
 ## Aufbau
@@ -45,13 +46,13 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Oberfläche auf Deutsch, Bedienflächen mindestens 36 px hoch, bei 360 px Breite prüfen.
 - Schiffstypen `KINDS` und Waffen `WPN` nur hinten anhängen; `s.arms` hat eine Zahl je Waffe, `defaults()` füllt fehlende auf.
 - Werft baut neu nur die Grundtypen `BASE`, alle anderen entstehen durch `umbau(s,k)` nach der Tabelle `UMBAU`.
-- Güte: `grade(s)=100+plus(s)`, Werftbonus `q`/`tr`, Veredelungen `s.up`. `refit(s)` nach Änderungen aufrufen. Meisterwerk hat vier Rezepte `REFIT` (Tempo, Rumpf, Laderaum, Geschützdeck); Geschützdeck `s.up.arm` gibt je 10 Punkte einen Waffenplatz, Plätze immer über `slotMax(s)`.
+- Güte: `grade(s)=100+plus(s)`, Werftbonus `q`/`tr`, Veredelungen `s.up`. `refit(s)` nach Änderungen aufrufen. Meisterwerk hat vier Rezepte `REFIT` (Tempo, Rumpf, Laderaum, Geschützdeck); Geschützdeck `s.up.arm` gibt je 10 Punkte zwei Waffenplätze, Plätze immer über `slotMax(s)`. Jede Waffe braucht genau 1 Platz (`WPN[i][7]=1`), schwere kosten mehr Laderaum; Plätze je Typ 4 bis 30 (`KINDS[k][7]`), Anzeige als Deck von oben (`armBox`).
 - Bauen: nur mit Kontor, eigenem Schiff im Hafen und Ansehen ab `BAUREP` (`buildRight`). Jedes Bauwerk steht auf einem Bauplatz `S.lots[t][j]`, Baustellen haben `end`; `finishWork()` in `tick()` stellt sie fertig. Stiftungen ohne Bauplatz laufen in `S.fwork`. Bauzeit und Baustoffe in `BUILD`.
 - Pfandhaus: eigene Kredite nur über `borrow`, leere Kasse macht keine Schulden (`S.unpaid`). Kredite an Bürger `lend`, Fälligkeit `loansDue()` in `tick()`, `seize`/`defer`. Kosten nach Angestellten: `staff()`, `konStaff`, `WORKER`.
 - Kapern: `rivalWon` legt die Prise (`prize`) als Geleitschiff mit der Ladung des Händlers an. Volle Ladung macht langsamer (`loadF` in `eff` und im Gefecht), Händler werfen per Zufall Ladung ab (`jettison`, wird Treibgut). Gefahr vor dem Kampf in Bomben: `bombs(a,b)` (0,5 bis 5), Anzeige `dangerLine`.
 - Händler: `board(s,r,take)` entert (Schiff + Beute, etwas schwerer) oder versenkt (nur Beute). Badehaus `bathTab`: `bribe` hebt Ächtung auf, `rumor` bringt Ansehen. Ausbessern in Teilen `repair(s,pts)`, schwer beschädigt geht ab und zu eine Waffe verloren (`loseArm` in `hurt`).
 - Warenketten: Zutaten in `NEED`; Städte stellen Verarbeitetes nur gut her, wenn Zutaten da sind (`inputs` in `natural`). Schiffbau und Waffen verbrauchen Ware vor Ort (`useUp`, `shipMat`), Waffen nur mit Kontor.
-- Eisige Anreise: `ICY`, Zonen `ICEZ` (halbe Fahrt, etwa 5 % Schaden), Preise `ICYBUY`/`ICYSELL`. Normale Abnutzung 0,05 % am Tag auf See.
+- Eisige Anreise: `ICY`, Zonen `ICEZ` (halbe Fahrt, etwa 5 % Schaden), Preise `ICYBUY`/`ICYSELL`. Eisberge `BERGS` (fester Samen, sperren Zellen in `free`, Streifen kostet Rumpf in `move`), kostbares Treibgut `drift(true)` mit `rich` (Waren `ICELOOT`). Offene See `openSea` (5×5 frei) für Treibgut, Stürme, Wellen. Normale Abnutzung 0,05 % am Tag auf See.
 - Bürgermeister: nicht über den Rang, sondern `S.merit[t]`, `S.jobsDone[t]`, Wahl `runFor`/`elections`, Stimmenkauf `buyVotes`, Stadtkasse `skim`; Ämter in `S.mayor`.
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten.
 
