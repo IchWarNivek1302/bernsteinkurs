@@ -51,4 +51,5 @@ Auf Android in Chrome die Spielseite öffnen, dann im Menü (drei Punkte) „App
 - Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick, auch auf eine Stadt)
 - Meer antippen: Punkt markieren, Doppeltippen: zoomen
 - Tasten 1, 2, 3, 4 für das Tempo (1×, 5×, 10×, 20×), F12 für 20×, Leertaste für Pause, Esc schließt
+- Markt: Kaufen und Verkaufen legt Waren erst in den Warenkorb. Unten steht die Gesamtsumme, „OK“ je Position oder „Alles OK“ handelt. Dringend gesuchte Ware bringt 15 % mehr.
 - Gehandelt wird nur mit Schiffen, die im Hafen liegen, oder mit dem eigenen Kontor

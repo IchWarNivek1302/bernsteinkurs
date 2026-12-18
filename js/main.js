@@ -32,7 +32,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.pt!=null){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q)q=+d.q;
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
- if(d.g!=null){const x=deal(t);if(x&&x.m!=="x"&&x.x.at===t&&trade(x.x,+d.g,d.d*q)[0])sfx("coin")}
+ if(d.g!=null)cartAdd(t,+d.g,d.d*q);
+ if(d.co!=null){if(cartDo(t,d.co==="all"?null:+d.co))sfx("coin")}if(d.cx!=null){const x=deal(t);if(x&&x.m!=="x"){const it=cartOf(t,x);if(d.cx==="all")for(const k in it)delete it[k];else delete it[d.cx]}}
  if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")shift(x.x,x.k,+d.sh,d.d*q)}
  if(d.act==="kontor"&&buildKontor(t))sfx("up");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null)(+d.d>0?buildBiz:sellBiz)(t,+d.bz);

@@ -37,7 +37,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Spielstand ist `S` (Version `v:3`), gespeichert in localStorage unter `bernsteinkurs`. Alte Stände müssen weiter laden: neue Felder in `upgrade()` in `logic.js` mit Vorgabewert ergänzen (v1 und v2 werden dort umgewandelt).
 - Waren und Städte werden über ihren Index gespeichert. Neue nur hinten anhängen, nie umsortieren. Neue Ware: auch in `ICON` eintragen. Neuere Stände brauchen dann passende Längen in `hold`, `paid`, `stock`, `known`.
 - Ein Schiff ist im Hafen (`at >= 0`), vor Anker (`anchor`) oder unterwegs (`moving(s)`). `s.w` ist ein freier Weg, ohne `w` gilt der feste Weg `from` nach `to`.
-- Gehandelt wird nur mit Schiffen, die in der Stadt liegen (`trade` prüft `x.at`), oder mit dem Kontor `S.kon[t]`. Im Markt bestimmt `deal(t)` den Partner neu bei jedem Zeichnen.
+- Gehandelt wird nur mit Schiffen, die in der Stadt liegen (`trade` prüft `x.at`), oder mit dem Kontor `S.kon[t]`. Im Markt bestimmt `deal(t)` den Partner neu bei jedem Zeichnen. Der Markt sammelt erst im Warenkorb (`cart`, `cartAdd`, `cartDo` in `panels.js`), Preise vorab mit `quote()`.
 - Kontor und Schiff haben beide `hold`, `paid`, `at`; `space(x)` gilt für beide.
 - Nach Änderungen am Zustand `save(); draw(true)` aufrufen. Nur die Karte neu zeichnen: `dirty = true`.
 - Oberfläche auf Deutsch, Bedienflächen mindestens 36 px hoch, bei 360 px Breite prüfen.

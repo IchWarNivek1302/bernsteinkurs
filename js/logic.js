@@ -47,7 +47,13 @@ const demS=g=>g===1||g===14?[1,.8,1.1,1.6][season()]:g===4||g===13?[1,1.25,1,.9]
 const evt=(t,g)=>S.ev.find(e=>e.t===t&&e.g===g);
 const natural=(t,g)=>{const e=evt(t,g),own=T[t][3].includes(g);return baseT(t,g)*(e?e.k:own?1.7*prodS(g):T[t][4].includes(g)?.3:.85)/demS(g)};
 const price=(t,g,s=S.stock[t][g])=>G[g][1]*1.8*Math.exp(-.6*Math.max(0,s)/baseT(t,g));
-const buyP=(t,g)=>Math.ceil(price(t,g)*1.04),sellP=(t,g)=>Math.max(1,Math.floor(price(t,g,S.stock[t][g]+1)*.96));
+const buyP=(t,g)=>Math.ceil(price(t,g)*1.04),sellP=(t,g)=>Math.max(1,Math.floor(price(t,g,S.stock[t][g]+1)*.96*(wanted(t,g)?WANTED:1)));
+// Dringend gesuchte Ware bringt beim Verkauf etwas mehr
+const WANTED=1.15,wanted=(t,g)=>{const u=urgent(t);return!!u&&u.g===g&&u.d>0};
+// Preis für n Stück vorab berechnen, ohne etwas zu ändern: n > 0 kaufen, n < 0 verkaufen
+function quote(x,g,n){const t=x.at,st0=S.stock[t][g];let k=0,tot=0;
+ if(n>0)for(;k<n&&st0-k>=1;k++){S.stock[t][g]=st0-k;tot+=buyP(t,g)}else for(;k<-n&&k<x.hold[g];k++){S.stock[t][g]=st0+k;tot+=sellP(t,g)}
+ S.stock[t][g]=st0;return[k,tot]}
 const see=t=>{S.known[t]={d:Math.floor(S.t),p:G.map((_,g)=>sellP(t,g)),b:G.map((_,g)=>buyP(t,g))}};
 // Versorgung einer Stadt mit den Waren, die sie braucht (0 bis 1)
 const supply=t=>sum(T[t][4].map(g=>Math.min(1,S.stock[t][g]/(baseT(t,g)*.5))))/T[t][4].length;

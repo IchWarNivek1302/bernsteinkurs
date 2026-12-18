@@ -149,3 +149,9 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 @media (max-width:520px){#speed{flex:1;min-width:0}#speed [data-s]:not(#sp0){display:none}#slide{display:flex;flex:1}}
 
 b.up{color:#2f8a4b}b.down{color:#b92f1d}
+
+/* Warenkorb im Markt */
+.cart{position:sticky;bottom:0;background:var(--bg);border-top:3px solid #f0b429;margin:8px -4px 0;padding:8px 4px;box-shadow:0 -6px 14px #0002}
+.cartl{max-height:30vh;overflow:auto}.crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}.crow button{min-height:36px;min-width:40px;padding:2px 8px}
+.ctot{display:flex;gap:6px;align-items:center;margin-top:6px}.ctot span{flex:1;font-size:14px}
+em.pb,em.ps{font-style:normal;font-weight:700;font-size:13px;margin-left:4px;border-radius:5px;padding:0 4px;background:#2f8a4b;color:#fff}em.ps{background:#b92f1d}

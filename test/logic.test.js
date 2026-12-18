@@ -68,6 +68,10 @@ fresh();S.gold=1e6;assert(checkRank()&&S.rank>=1);ok("Aufstieg zum "+RANKS[S.ran
 fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");
  assert(umbau(s,0)&&s.k===0,"zurück zur Schnigge");s.hold[0]=s.cap;assert(!umbau(s,6),"Ladung muss passen");assert(!KINDS.some((_,k)=>!BASE.includes(k)&&!Object.values(UMBAU).some(o=>o.some(x=>x[0]===k))),"jeder Sondertyp entsteht durch Umbau")}
 ok("Umbau: Grundtypen werden zu Sonderschiffen, mit Vor- und Nachteil");
+fresh();{const s=S.ships[0],t=s.at,g=T[t][3][0];S.gold=1e5;const q1=quote(s,g,12),g0=S.gold;trade(s,g,12);assert(g0-S.gold===q1[1],"Vorab-Preis im Korb stimmt");
+ const q2=quote(s,g,-12),g1=S.gold;trade(s,g,-12);assert(S.gold-g1===q2[1],"Verkaufspreis im Korb stimmt");
+ const h=T[t][4][0],p0=sellP(t,h);S.ev.push({t,g:h,k:.05,end:S.t+30});S.stock[t][h]=0;const p1=sellP(t,h);S.ev.pop();assert(wanted(t,h)===false&&p1>p0,"gesuchte Ware bringt mehr")}
+ok("Warenkorb rechnet richtig, gesuchte Ware bringt 15 % mehr");
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}
 T.forEach((_,t)=>G.forEach((_,g)=>assert(Number.isFinite(S.stock[t][g])&&S.stock[t][g]>=0)));assert(S.pop.every(n=>n>=1500&&n<=25000));assert(Number.isFinite(worth()));
