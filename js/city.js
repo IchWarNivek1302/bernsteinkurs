@@ -39,7 +39,7 @@ function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(c
  const put=(i,j,o)=>{if(!g[i]||!g[i][j])return false;const c=g[i][j];if(c.o||c.k==="wasser")return false;c.o=o;o.i=i;o.j=j;P.objs.push(o);return true};
  const big=(i,j,o)=>{for(const[x,y]of[[0,0],[1,0],[0,1],[1,1]])if(!g[i+x]?.[j+y]||g[i+x][j+y].o||g[i+x][j+y].k==="wasser")return false;for(const[x,y]of[[0,0],[1,0],[0,1],[1,1]])g[i+x][j+y].o=o;o.i=i+1;o.j=j+1;o.big=1;P.objs.push(o);return true};
  // Platz: Rathaus und Kirche dahinter, Markt und Brunnen auf dem Platz
- big(mi-1,mj-3,{img:"geb/rathaus",go:"rathaus",name:"Rathaus",pin:1});big(mi+1,mj-3,{img:"geb/kirche",go:"rathaus",name:"Kirche",pin:1});
+ big(mi-1,mj-3,{img:"geb/rathaus",go:"rathaus",name:"Rathaus",pin:1});{const k={img:"geb/kirche",go:"rathaus",name:"Kirche",pin:1};big(mi+2,mj-3,k)||big(mi+1,mj-3,k)}
  big(mi+1,mj+1,{img:"geb/markt",go:"markt",name:"Markt",pin:1,flat:1});put(mi-1,mj+1,{img:"geb/brunnen",found:0,flat:1});
  put(mi-1,mj-1,{img:"gasse/st_fisch",go:"markt",name:"Markt",deco:1});put(mi+2,mj-1,{img:"gasse/st_gemuese",go:"markt",name:"Markt",deco:1});put(mi-1,mj+2,{img:"gasse/st_tuch",go:"markt",name:"Markt",deco:1});
  // Freie Bauflächen an Straßen, nach Abstand zur Mitte
@@ -84,8 +84,8 @@ const pin=(x,y,txt,cls="")=>{const w=txt.length*7.4+18,m=`<g class="pin ${cls}" 
 const hitBox=(go,label,x,y,w,h,inner,extra="")=>`<g class="hit" data-go="${go}" ${extra} role="button" tabindex="0" aria-label="${label}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
 const person=(x,y,c,cls="",who,flip)=>{who??=PEOPLE[[...String(c)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PEOPLE.length];return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
 // Ein Bild mit Fußpunkt unten Mitte; im Winter Schneebild oder weiße Schicht
-function spr(p,x,y,w,o={}){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&(W3.has(p)?"w/"+p:WINTER[p]);const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn?"schnee/"+p.replace("/","_"):p;const h=w*1.7;
- const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${o.flip?` transform="scale(-1 1) translate(${-2*x} 0)"`:""}/>`;
+function spr(p,x,y,w,o={}){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&(W3.has(p)?"w/"+p:WINTER[p]);const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn&&/^bau\//.test(p)?"schnee/"+p.replace("/","_"):p;const h=w*1.7,frost=sn&&!own&&!win&&!/^bau\//.test(p);
+ const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${frost?` class="frost"`:""}${o.flip?` transform="scale(-1 1) translate(${-2*x} 0)"`:""}/>`;
  return p.startsWith("baum/")?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
@@ -104,7 +104,9 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  s+=`<path d="${dk}" fill="url(#pk)"/><path d="${dp}" fill="url(#pp)"/>`;
  // Dinge sammeln: [Tiefe, svg]
  const L=[];const add=(i,j,svg,dz=0)=>L.push([i+j+dz+i*.001,svg]);
- for(const[i,j,img]of P.out)add(i,j,spr(img,X(i,j),Y(i,j)+TH/2,TW*(img.startsWith("bau/")?.95:1.02)));
+ // Wehrtürme sind breiter als ein Feld: direkt daneben (Umland, einfache Häuser) nichts hinstellen
+ const TPOS=[[P.a-1,P.mj-3],[P.b+1,P.mj-3],[P.mi+3,P.a-1],[P.a-1,P.Q-2],[P.b+1,P.Q-2]].slice(0,Math.max(S.tow[t].lv,S.tow[t].b?S.tow[t].lv+1:0)),nearT=(i,j)=>TPOS.some(([a,b])=>Math.abs(a-i)<=1&&Math.abs(b-j)<=1&&!(a===i&&b===j));
+ for(const[i,j,img]of P.out)if(!nearT(i,j))add(i,j,spr(img,X(i,j),Y(i,j)+TH/2,TW*(img.startsWith("bau/")?.95:1.02)));
  const lotsOk=!!S.kon[t];
  for(const o of P.objs){const x=X(o.i,o.j),y=Y(o.i,o.j)+TH/2,w=(o.big?TW*1.9:TW*(o.w||1.02))*(o.deco?.62:1);
   if(o.found!=null&&!has(t,o.found)){if((S.fwork[t]||[]).some(f=>f.i===o.found))add(o.i,o.j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.1,FOUND[o.found][0]+" im Bau","site"));continue}
@@ -114,6 +116,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
    if(l.end){const k=clamp((S.t-(l.b??S.t-1))/Math.max(1,l.end-(l.b??l.end-1)),0,1);add(o.i,o.j,hitBox("lot","Baustelle",x-TW/2,y-TW*1.2,TW,TW*1.2,spr("bau/bau"+(1+Math.min(2,Math.floor(k*3))),x,y,TW)+person(x-20,y-10,"#6b3a7a","work")+pin(x,y-TW*1.35,`Fertig am ${l.end+1}. Tag`,"site"),`data-lot="${o.lot}"`));continue}
    const img=l.w==="h"?["haus/kate","haus/haus_fach","haus/patrizier"][l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";
    add(o.i,o.j,hitBox(l.w==="b"?"kontor":"stadt",whatName(l.w,l.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,spr(img,x,y,TW)+ownFlag(x+TW*.18,y-TW*1.05))+pin(x,y-TW*1.4,whatName(l.w,l.i),"own"));continue}
+  if(!o.go&&!o.big&&nearT(o.i,o.j))continue;
   let img=o.img;if(o.kontor&&S.kon[t])img="geb/kontor_gold";
   const art=spr(img,x,y,w,{flip:o.house&&r()<.4});
   if(!o.go){add(o.i,o.j,art);continue}
@@ -144,7 +147,8 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
  const pav=[],kai=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=g[i]?.[j];if(!c||c.o)continue;if(c.k==="pflaster")pav.push([i,j]);else if(c.k==="kai")kai.push([i,j])}
- for(let k=0;k<Math.min(24,pav.length/3);k++){const[i,j]=pk(pav),x=X(i,j),y=Y(i,j)+TH*.2,dir=r()<.5?1:-1,ax=r()<.5,dx=dir*(ax?TW:-TW),dy=dir*TH,f=pk(WALKERS),d=dx>0?(dy>0?0:2):(dy>0?1:3);
+ const paved=(i,j)=>{const c=g[i]?.[j];return c&&!c.o&&c.k==="pflaster"},ways=[];for(const[i,j]of pav)for(const dir of[1,-1])for(const ax of[1,0]){const di=ax?dir:0,dj=ax?0:dir;if(paved(i+di,j+dj)&&paved(i+2*di,j+2*dj))ways.push([i,j,dir,ax])}
+ for(let k=0;k<Math.min(24,ways.length/3);k++){const[i,j,dir,ax]=pk(ways),x=X(i,j),y=Y(i,j)+TH*.2,dx=dir*(ax?TW:-TW),dy=dir*TH,f=pk(WALKERS),d=dx>0?(dy>0?0:2):(dy>0?1:3);
   const lf=LAUF.has(f),T0=r()*.9,steps=q=>[0,1,2,3].map(s=>im(`lauf/${f}_${q}_${s}`,x,y,30,58,` class="lf" style="animation-delay:-${((4-s)*.225+T0).toFixed(3)}s"`)).join(""),one=q=>lf?steps(q):`<g class="walk" style="animation-delay:-${(r()*.4).toFixed(2)}s">${im(`gehen/${f}_${q}`,x,y,30,56)}</g>`;
   add(i,j,`<g class="istroll" style="--d:${lf?6+r()*4:14+r()*20}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${one(d)}</g><g class="bw">${one(3-d)}</g></g>`,.3)}
  // Leute bei der Arbeit: am Markt und am Kai, dazu Tiere

@@ -246,3 +246,5 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 /* Laufbilder: 4 Schritte reihum */
 #tsv .lf{opacity:0;animation:lf .9s step-end infinite}@keyframes lf{0%{opacity:1}25%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#tsv .lf{animation:none}#tsv .lf:first-child{opacity:1}}
+/* Winter ohne eigenes Winterbild: Sommerbild, leicht kühl */
+#tsv .frost{filter:saturate(.7) brightness(1.06) hue-rotate(-8deg)}
