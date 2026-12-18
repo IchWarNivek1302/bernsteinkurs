@@ -3,8 +3,15 @@
 // Bilder: Ordner mit Namen, siehe img/
 const PIC={"karte/orte":"dorf hafen mauerstadt grossstadt flussstadt schneestadt heimat nest","karte/schiffe":"schnigge kogge holk kraweel karacke ewer kaperjolle orlog windlaeufer kriegsholk pirat",
  "karte/meer":"fass kiste truhe pelz bernstein eisberg1 eisberg2 eisberg3 schollen","schiffe/deck":"deck4 deck6 deck8 deck12 deck16 deck20 deck24 deck30 w0 w1 w2 w3 w4 w5 w6 w7","karte/boden":"see wiese","schiffe/seite":"schnigge kogge holk kraweel karacke ewer kaperjolle hulk orlog windlaeufer kriegsholk pirat meister",
- "schiffe/kampf":"k0 k1 k2 k3 pirat kriegsholk sinkt feuer spritzer explosion kugel kette brandtopf"};
-const VERSION="bk-15",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+ "schiffe/kampf":"k0 k1 k2 k3 pirat kriegsholk sinkt feuer spritzer explosion kugel kette brandtopf",
+ "stadt/bau":"bau1 bau2 bau3 baum bauplatz faesser gras gras_r kai kai_r karren mauer mauer_ecke pflaster pflaster_r tanne turm_holz turm_stein wasser wasser_r",
+ "stadt/gasse":"anker bank banner brennholz bretter heuwagen laterne netze poller ruderboot saecke st_fisch st_gemuese st_tuch ziegel ziehbrunnen",
+ "stadt/geb":"bad brunnen kirche kontor kontor_gold kran lager leuchtturm markt pfand rathaus schenke schule tor werft zunft",
+ "stadt/haus":"brauerei haus_back haus_blau haus_creme haus_fach haus_ocker haus_rot kate muehle patrizier raeucherei saege schmiede weberei werkstatt ziegelei",
+ "stadt/land":"birken bruecke_holz bruecke_stein fels gemuese hanf hof holz kuehe obst schafe steg teich wegweiser wein weizen",
+ "stadt/werk":"bernstein boettcher gerber gold hering imker kaese kuerschner lehm met metzger mine pech salz schneider seiler",
+ "stadt/winter":"w_gras w_gras_r w_haus_back w_haus_blau w_haus_creme w_haus_fach w_haus_ocker w_haus_rot w_kate w_kirche w_kontor w_patrizier w_pflaster w_pflaster_r w_rathaus w_schenke w_tanne w_wasser w_wasser_r"};
+const VERSION="bk-16",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","logic","state","icons","art","mapview","texts","controls","city","panels","battle","main"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

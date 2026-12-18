@@ -203,3 +203,8 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 .srow span{aspect-ratio:1;border-radius:50%;border:2px dashed #f4ead2;background:#3b2a1ecc;display:grid;place-items:center;color:#f4ead2;font-weight:700;font-size:12px;overflow:hidden}
 .srow span.full{border:2px solid #f0b429;background:#2a1b12}.srow img{width:100%;height:100%;object-fit:contain}.srow.bot img{transform:rotate(180deg)}
 .deck2 .sl,.deck2 .sr{position:absolute;left:0;font-size:11px;opacity:.75}.deck2 .sl{top:-24px}.deck2 .sr{bottom:-26px}
+/* Iso-Stadt */
+#tsv image{pointer-events:none}#tsv .snow{filter:saturate(.55) brightness(1.18)}#tsv .fall{filter:hue-rotate(-28deg) saturate(.85)}
+#tsv .istroll{animation:istroll var(--d) linear infinite alternate}@keyframes istroll{to{transform:translate(var(--dx),var(--dy))}}
+#tsv .glow{filter:drop-shadow(0 0 calc(var(--g)*14px) #ffd65a)}
+@media (prefers-reduced-motion:reduce){#tsv .istroll{animation:none}}
