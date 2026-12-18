@@ -125,6 +125,9 @@ function undoTrade(x,g,m,money){const t=x.at;if(!(t>=0)||banned(t))return false;
 // Gewinn je Schiff: Einnahmen minus Einkauf, je Monat (30 Tage); pm = [Monat, dieser, letzter]
 function flow(x,v){const m=Math.floor(S.t/30);if(!x.pm||x.pm[0]!==m)x.pm=[m,0,x.pm&&x.pm[0]===m-1?x.pm[1]:0];x.pm[1]+=v}
 const shipPL=x=>{const m=Math.floor(S.t/30);return!x.pm?[0,0]:x.pm[0]===m?[x.pm[1],x.pm[2]]:x.pm[0]===m-1?[0,x.pm[1]]:[0,0]};
+// Vorschau: was n Stück kosten oder bringen. Jedes Stück verschiebt den Preis, weil sich das Lager der Stadt ändert.
+function tradeQuote(t,g,n,x){const s0=S.stock[t][g];let k=0,tot=0;try{if(n>0){const room=x.conv?sum(x.conv.map(space)):space(x);while(k<n&&k<room&&S.stock[t][g]>=1&&tot+buyP(t,g)<=S.gold){tot+=Math.round(buyP(t,g)*capDeal(x));S.stock[t][g]--;k++}}
+ else while(k<-n&&k<x.hold[g]){tot+=Math.round(sellP(t,g)*(2-capDeal(x)));S.stock[t][g]++;k++}}finally{S.stock[t][g]=s0}return[k,tot]}
 function trade(x,g,n,ok=()=>true){const t=x.at;if(!(t>=0)||!S.stock[t]||banned(t))return[0,0];let k=0,tot=0;
  if(n>0)while(k<n&&space(x)>0&&S.stock[t][g]>=1&&S.gold>=buyP(t,g)&&ok(buyP(t,g))){const p=Math.round(buyP(t,g)*capDeal(x));S.gold-=p;x.paid[g]+=p;S.stock[t][g]--;x.hold[g]++;k++;tot+=p;if(!x.kon)flow(x,-p)}
  else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=Math.round(sellP(t,g)*(2-capDeal(x))),c=x.paid[g]/x.hold[g];if(S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}S.gold+=p;S.turn+=p;if(!x.kon)flow(x,p);x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c}
