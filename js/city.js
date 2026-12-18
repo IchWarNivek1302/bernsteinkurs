@@ -176,9 +176,9 @@ function cityKey(t){return[t,month(),S.wide[t]||0,plots(t),JSON.stringify(S.lots
 function cityRefresh(force){if(cityOn<0)return;const k=cityKey(cityOn);if(!force&&k===citySig)return;citySig=k;tsv.innerHTML=cityScene(cityOn);
  const no=buildRight(cityOn,"h");$("tinfo").textContent=no||`Du hast Baurecht · ${usedPlots(cityOn)} von ${plots(cityOn)} Bauplätzen belegt`}
 // In der Stadt läuft die Zeit langsam weiter (0,1×), außer man hat selbst ein anderes Tempo gewählt
-function enterTown(t){const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&!war&&!enc.length&&speed!==.1&&speed<=1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
+function enterTown(t){const fresh=cityOn!==t;if(fresh)sfx("gull",.5);if(fresh&&speed>.1)setSpeed(.1);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
  put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh)CV.z=1;camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+2)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+2)-vbH()*.45;camClamp()}dirty=true;draw()}
-function leaveTown(){if(speed===.1)setSpeed(1);CSHIP={};cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
+function leaveTown(){CSHIP={};cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;camClamp()}}
 function cityAct(el){const go=el.dataset.go,t=cityOn;

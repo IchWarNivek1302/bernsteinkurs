@@ -2,7 +2,7 @@
 /* Befehle */
 const setSpeed=v=>{speed=v;if(v)last=v;draw()};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
-function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);break}}speed=0;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
+function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
 const arrived=s=>{save();capToast(s,"arrive",.35);if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
 $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addEventListener("pointerdown",()=>down=true);for(const x of["pointerup","pointercancel"])addEventListener(x,()=>setTimeout(()=>down=false));
 $("tempo").oninput=e=>setSpeed(+e.target.value);
@@ -83,12 +83,12 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="new"){$("dlg").showModal();return}
  save();draw(true)};
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
-$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();if(cityOn>=0)leaveTown();fresh();cur=0;tab="markt";speed=0;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))};
+$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();if(cityOn>=0)leaveTown();fresh();cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))};
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;
 const foeOf=e=>e.p||e.n||e.r;
-function showEnc(){speed=0;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S.pir.includes(e.p):e.n?S.nests.includes(e.n):S.riv.includes(e.r));while(enc.length&&!ok(enc[0]))enc.shift();if(!enc.length){encNow=null;$("enc").open&&$("enc").close();return}
+function showEnc(){speed=.1;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S.pir.includes(e.p):e.n?S.nests.includes(e.n):S.riv.includes(e.r));while(enc.length&&!ok(enc[0]))enc.shift();if(!enc.length){encNow=null;$("enc").open&&$("enc").close();return}
  if(encNow!==enc[0]&&enc[0].p)sfx("horn");const e=encNow=enc[0],{s}=e,x=foeOf(e),a=fleetStr(s),b=e.r?rstr(e.r):pstr(x),fl=flock(s).length;cur=S.ships.indexOf(s);centre(pos(s));
  const shine=x.q>30?" Das Schiff glänzt verdächtig: eine seltene Prise!":"";
  const head=e.p?`<h2>${e.mine?"Eingeholt!":"Piraten!"}</h2><p style="margin-top:6px">${e.mine?`Die ${s.name} hat ${x.name}${x.n>1?` (${x.n} Schiffe)`:""} eingeholt.`:`${x.name}${x.n>1?` mit ${x.n} Schiffen`:""} hält mit gehisster Flagge auf die ${s.name} zu.`}${shine}</p>`
@@ -109,7 +109,7 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
 let t0=0,painted=0,lastRank=-1;
 function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;if(cityOn>=0)cityStep(dt);
  if(speed&&!enc.length&&!war){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
-  if(w.length){speed=0;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
+  if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  cityStep(dt);if(cityOn>=0&&now-painted>300){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}

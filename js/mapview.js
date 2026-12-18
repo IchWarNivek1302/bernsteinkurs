@@ -4,7 +4,8 @@ const wide=()=>V.w>=800,pad=()=>sheet?(wide()?[398,0]:[0,$("sheet").offsetHeight
 const clampAxis=(v,vis,world)=>vis>=world?(world-vis)/2:Math.min(world-vis,Math.max(0,v));
 const limit=()=>{const[a,b]=pad();V.z=Math.min(2,Math.max(V.w/W,V.h/H*.68,V.z));V.x=clampAxis(V.x,(V.w-a)/V.z,W);V.y=clampAxis(V.y,(V.h-b)/V.z,H);dirty=true};
 const zoom=(k,x=V.w/2,y=V.h/2)=>{const a=V.x+x/V.z,b=V.y+y/V.z;V.z=Math.min(2,Math.max(V.w/W,V.h/H*.68,V.z*k));V.x=a-x/V.z;V.y=b-y/V.z;limit()};
-const pos=s=>moving(s)?along(wayOf(s),s.dist):{x:here(s)[0],y:here(s)[1],ang:0};
+// Liegt ein Schiff still, zeigt es weiter in seine letzte Fahrtrichtung
+const pos=s=>{if(moving(s)){const p=along(wayOf(s),s.dist);s.ang=p.ang;return p}return{x:here(s)[0],y:here(s)[1],ang:s.at>=0?0:s.ang||0}};
 const spots=()=>{const n={};return S.ships.map(s=>{const p={...pos(s)};if(s.at>=0){const k=n[s.at]=(n[s.at]||0)+1;p.x+=(k-1)%3*34*(p.x>W/2?-1:1);p.y+=((k-1)/3|0)*26}return p})};
 const centre=p=>{const[a,b]=pad();V.x=p.x-(V.w-a)/V.z/2;V.y=p.y-(V.h-b)/V.z/2;limit()};
 const near=p=>{const[a,b]=pad(),x=(p.x-V.x)*V.z,y=(p.y-V.y)*V.z;if(x<60||y<130||x>V.w-a-60||y>V.h-b-(sheet?45:130))centre(p)};

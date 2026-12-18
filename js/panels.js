@@ -224,7 +224,7 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  $("day").textContent=`${date(S.t)}, Jahr ${Math.floor((S.t+60)/360)+1} · ${SEASON[season()]}`;$("gold").textContent=f(S.gold)+" Taler";$("rank").textContent=RANKS[S.rank][0];
  $("arrow").setAttribute("transform",`rotate(${S.wind*57.3})`);$("wind").setAttribute("aria-label","Wind weht nach "+["Ost","Südost","Süd","Südwest","West","Nordwest","Nord","Nordost"][((Math.round(S.wind/.7854)%8)+8)%8]);
  const m=S.log[0];if(m&&shown!==m[0]+m[1]){shown=m[0]+m[1];if(BIG.test(m[1]))toast(m[1])}
- for(const b of $("speed").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.s===speed);if(document.activeElement!==$("tempo")){$("tempo").value=speed||last}$("tempov").textContent=(speed?speed+"×":"Pause");if(tipT>=0)tip(tipT);
+ for(const b of $("speed").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.s===speed);if(document.activeElement!==$("tempo")){$("tempo").value=speed||last}$("tempov").textContent=(speed?String(speed).replace(".",",")+"×":"Pause");if(tipT>=0)tip(tipT);
  if(mark&&s.route)mark=null;pv=mark?plan(s,{p:mark}):sheet&&mode==="town"&&view>=0&&view!==s.at&&!s.route&&!deal(view)?plan(s,{t:view}):null;
  $("sheet").classList.toggle("off",!sheet);if(cityOn>=0)cityRefresh();$("dock").style.visibility=sheet&&!wide()?"hidden":"";
  if(!force&&(down||/SELECT|INPUT/.test(document.activeElement?.tagName)))return;
