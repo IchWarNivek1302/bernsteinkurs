@@ -136,7 +136,7 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 #tsv .swing{animation:swing 3s ease-in-out infinite;transform-box:fill-box;transform-origin:top}@keyframes swing{50%{transform:translateY(14px)}}
 #tsv .work{animation:work .7s ease-in-out infinite alternate}@keyframes work{to{transform:translateY(-3px)}}
 #tsv .bob{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(2px) rotate(1deg)}}
-#tsv .gull{animation:gull var(--d) linear infinite}@keyframes gull{0%{transform:translate(-200px,20px);opacity:0}10%,90%{opacity:1}100%{transform:translate(500px,-60px);opacity:0}}#tsv .bob{animation:bob 3s ease-in-out infinite alternate}@keyframes bob{to{transform:translate(14px,3px)}}
+#tsv .gull{animation:gull var(--d) linear infinite}@keyframes gull{0%{transform:translate(-200px,20px);opacity:0}10%,90%{opacity:1}100%{transform:translate(500px,-60px);opacity:0}}#tsv .swim{animation:swim 6s ease-in-out infinite alternate}@keyframes swim{to{transform:translate(14px,3px)}}
 #tsv .beam{animation:beam 2s ease-in-out infinite}#tsv .drop{animation:drop 1.4s ease-in infinite}#tsv .cry{animation:cry 1.6s ease-in-out infinite}
 #me .body{transform-origin:0 0}#me.go .body{animation:step .32s ease-in-out infinite alternate}@keyframes step{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
 .lot{border:2px solid #f0b429;border-radius:12px;padding:10px;margin:6px 0 10px;background:light-dark(#fff8e6,#2a3a2a)}
@@ -207,7 +207,7 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 #tsv image{pointer-events:none}#tsv .snow{filter:saturate(.55) brightness(1.18)}#tsv .fall{filter:hue-rotate(-28deg) saturate(.85)}
 #tsv .istroll{animation:istroll calc(var(--d)*2) linear infinite}@keyframes istroll{50%{transform:translate(var(--dx),var(--dy))}}#tsv .istroll .fw,#tsv .istroll .bw{animation:fwk calc(var(--d)*2) step-end infinite}#tsv .istroll .bw{animation-name:bwk}@keyframes fwk{0%{opacity:1}50%{opacity:0}}@keyframes bwk{0%{opacity:0}50%{opacity:1}}
 #tsv .glow{filter:drop-shadow(0 0 calc(var(--g)*14px) #ffd65a)}
-@media (prefers-reduced-motion:reduce){#tsv .istroll,#tsv .gull,#tsv .bob,#tsv .istroll .fw{animation:none}#tsv .istroll .bw{display:none}}
+@media (prefers-reduced-motion:reduce){#tsv .istroll,#tsv .gull,#tsv .bob,#tsv .swim,#tsv .walk,#tsv .sway,#tsv .idle,#tsv .flap,#tsv .istroll .fw{animation:none}#tsv .istroll .bw{display:none}}
 /* Übersichtskarte */
 #minibox{position:absolute;left:8px;top:64px;width:150px;z-index:4;padding-right:30px}@media(min-width:800px){#minibox{width:200px}}.intown #minibox{top:auto;bottom:86px}
 #mini{display:block;width:100%;height:auto;aspect-ratio:128/151;border:2px solid #10272d;border-radius:8px;box-shadow:0 2px 8px #0006;cursor:pointer;touch-action:none;background:#10272d}
@@ -229,3 +229,13 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 .spark{margin-left:auto;flex:none}table.gew{width:100%;border-collapse:collapse}table.gew td,table.gew th{padding:4px;border-bottom:1px solid #8883;text-align:right}table.gew td:first-child,table.gew th:first-child{text-align:left}table.gew small{display:block;opacity:.7}table.gew .neg{color:#c0392b}table.gew .pos{color:#2e8b57}
 .mh .spark{width:46px!important;height:16px!important;max-width:46px;display:block}
 .cap-say{display:flex;gap:8px;align-items:center}.cap-say img{width:44px;height:44px;object-fit:contain;flex:none}
+/* Kleine Bewegungen in der Stadt: Schritte, Bäume im Wind, Tiere, Flügelschlag */
+#tsv .walk{animation:walk .42s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes walk{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(-2.5px) rotate(2.5deg)}}
+#tsv .sway{animation:sway 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes sway{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
+#tsv .idle{animation:idle 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes idle{from{transform:scaleY(1)}to{transform:scaleY(.97) rotate(.6deg)}}
+#tsv .flap .f1{animation:f1 .5s steps(1) infinite}#tsv .flap .f2{animation:f2 .5s steps(1) infinite}@keyframes f1{0%{opacity:1}50%{opacity:0}}@keyframes f2{0%{opacity:0}50%{opacity:1}}
+.fl2{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}.fl2 .line{grid-template-columns:34px minmax(0,1fr);gap:5px;font-size:13px}.fl2 .line svg,.fl2 .line img{width:34px}.fl2 .line small{font-size:11px}
+#fleet.two{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;overflow-x:auto}#fleet.two button{min-height:36px;padding-top:2px;padding-bottom:2px}#fleet.two [data-fl]{grid-row:span 2}
+#tsv .pin{opacity:0;transition:opacity .15s}#tsv .pin.show{opacity:1}
+#tsv .hit.hov:not([data-go=info]) image{filter:drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 9px #f0b429cc) brightness(1.08)}
+#mzoom #wmap{width:26px;height:26px;min-width:0;min-height:26px;padding:0;display:grid;place-items:center;background:var(--hud);border-radius:6px}#mzoom #wmap svg{width:18px;height:18px}

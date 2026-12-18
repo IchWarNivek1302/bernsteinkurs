@@ -18,10 +18,10 @@ function tiles(z){if(z<.9)return;const x0=Math.max(0,Math.floor(V.x/KTW)),x1=Mat
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=ktile(x,y);if(i.complete&&i.naturalWidth)cx.drawImage(i,x*KTW,y*KTW-480,i.naturalWidth/2,i.naturalHeight/2)}}
 // Übersichtskarte oben links: zeigt den Ausschnitt, Tippen springt dorthin
 const mcv=$("mini"),mcx=mcv.getContext("2d"),MH=W*151/128,MZ=[1,1.6,2.5,4,6];
-let mz=0,mhit=[];try{const o=JSON.parse(localStorage.getItem("kz-mini")||"{}");mz=o.z|0;if(o.w)$("minibox").style.width=o.w+"px"}catch{}
+let mz=0,mhit=[],mcen=null,mdrag=null;try{const o=JSON.parse(localStorage.getItem("kz-mini")||"{}");mz=o.z|0;if(o.w)$("minibox").style.width=o.w+"px"}catch{}
 const miniSave=()=>{try{localStorage.setItem("kz-mini",JSON.stringify({z:mz,w:$("minibox").offsetWidth}))}catch{}};
 // sichtbarer Ausschnitt der Übersicht in Weltkoordinaten (y ab -480)
-function mview(){const z=MZ[mz],w=W/z,h=MH/z,[a,b]=pad(),s=ship(),c=cityOn>=0?pos(s):{x:V.x+(V.w-a)/V.z/2,y:V.y+(V.h-b)/V.z/2};
+function mview(){const z=MZ[mz],w=W/z,h=MH/z,[a,b]=pad(),s=ship(),c=mcen&&mz?mcen:cityOn>=0?pos(s):{x:V.x+(V.w-a)/V.z/2,y:V.y+(V.h-b)/V.z/2};
  return{x:clamp(c.x-w/2,0,W-w),y:clamp(c.y-h/2,-480,MH-480-h),w,h}}
 function mini(){if(!TERR.naturalWidth)return;const d=Math.min(2,devicePixelRatio||1),bw=mcv.clientWidth,bh=mcv.clientHeight;if(!bw)return;
  if(mcv.width!==Math.round(bw*d)){mcv.width=Math.round(bw*d);mcv.height=Math.round(bh*d)}
@@ -37,13 +37,15 @@ const mnear=(X,Y,f)=>mhit.filter(f).sort((a,b)=>Math.hypot(a.x-X,a.y-Y)-Math.hyp
 // Rechtsklick oder lange drücken: gewähltes Schiff fährt hin (Zeitraffer)
 function mgo(e){const o=mworld(e),h=mnear(o.X,o.Y,h=>h.t!=null);if(h)return sailTo({t:h.t},true);const p=[o.x,o.y],c=isFree(p)?p:xy(nearFree(p));if(Math.hypot(c[0]-o.x,c[1]-o.y)>70)return toast("Dort ist Land. Wähle eine Stadt oder das Meer.");sailTo({p:c},true)}
 let mhold=null;
-mcv.onpointerdown=e=>{if(e.button)return;const ev={clientX:e.clientX,clientY:e.clientY};mhold=setTimeout(()=>{mhold=0;try{navigator.vibrate?.(25)}catch{}mgo(ev)},HOLD)};
-mcv.onpointerleave=mcv.onpointercancel=()=>{clearTimeout(mhold);mhold=null};
-mcv.onpointerup=e=>{if(e.button)return;if(mhold===0){mhold=null;return}clearTimeout(mhold);mhold=null;const o=mworld(e),h=mnear(o.X,o.Y,h=>h.s!=null);
+mcv.onpointerdown=e=>{if(e.button)return;mcv.setPointerCapture(e.pointerId);const m=mview();mdrag={x:e.clientX,y:e.clientY,c:{x:m.x+m.w/2,y:m.y+m.h/2},moved:0};const ev={clientX:e.clientX,clientY:e.clientY};mhold=setTimeout(()=>{mhold=0;try{navigator.vibrate?.(25)}catch{}mgo(ev)},HOLD)};
+mcv.onpointermove=e=>{if(!mdrag||!mz)return;const dx=e.clientX-mdrag.x,dy=e.clientY-mdrag.y;mdrag.moved=Math.max(mdrag.moved,Math.hypot(dx,dy));if(mdrag.moved<6)return;clearTimeout(mhold);mhold=null;const k=mcv.getBoundingClientRect().width/mview().w;mcen={x:mdrag.c.x-dx/k,y:mdrag.c.y-dy/k};const m=mview();mcen={x:m.x+m.w/2,y:m.y+m.h/2};mini()};
+mcv.onpointercancel=()=>{clearTimeout(mhold);mhold=null;mdrag=null};
+mcv.addEventListener("wheel",e=>{e.preventDefault();mz=clamp(mz+(e.deltaY<0?1:-1),0,MZ.length-1);if(!mz)mcen=null;miniSave();mini()},{passive:false});
+mcv.onpointerup=e=>{if(e.button)return;const dr=mdrag;mdrag=null;if(dr&&dr.moved>=6&&mz)return;if(mhold===0){mhold=null;return}clearTimeout(mhold);mhold=null;const o=mworld(e),h=mnear(o.X,o.Y,h=>h.s!=null);
  if(h){cur=h.s;toast(`${S.ships[cur].name} gewählt. Rechtsklick oder lange drücken auf die Übersicht schickt sie hin.`);draw(true);dirty=true;return}
- if(cityOn<0){centre({x:o.x,y:o.y});dirty=true}};
+ if(cityOn<0){mcen=null;centre({x:o.x,y:o.y});dirty=true}};
 mcv.oncontextmenu=e=>{e.preventDefault();clearTimeout(mhold);mhold=null;mgo(e)};
-$("mzi").onclick=()=>{mz=Math.min(MZ.length-1,mz+1);miniSave();dirty=true;mini()};$("mzo").onclick=()=>{mz=Math.max(0,mz-1);miniSave();dirty=true;mini()};
+$("mzi").onclick=()=>{mz=Math.min(MZ.length-1,mz+1);miniSave();dirty=true;mini()};$("mzo").onclick=()=>{mz=Math.max(0,mz-1);if(!mz)mcen=null;miniSave();dirty=true;mini()};
 // Größe am Griff ziehen
 $("mgrip").onpointerdown=e=>{e.preventDefault();const g=$("mgrip"),bx=$("minibox"),x0=e.clientX,w0=bx.offsetWidth;g.setPointerCapture(e.pointerId);
  g.onpointermove=ev=>{bx.style.width=clamp(w0+ev.clientX-x0,110,Math.min(innerWidth*.7,520))+"px";mini()};g.onpointerup=()=>{g.onpointermove=null;miniSave();mini()}};
@@ -83,7 +85,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   if(g>=50&&!still){const t=now/400+p.x;cx.fillStyle="#fff6c8";for(let m=0;m<3;m++){const q=t+m*2.1;cx.globalAlpha=.5+.5*Math.sin(q*1.7);cx.fillRect(p.x+Math.cos(q)*rr*.7-1.5,p.y-14*k+Math.sin(q*1.3)*rr*.5-1.5,3,3)}cx.globalAlpha=1}};
  // Verband: kleine Zahl über dem Führungsschiff
  const badge=(p,n,k)=>{if(n<2)return;const x=p.x+14*k,y=p.y-44*k;cx.fillStyle="#10272d";cx.strokeStyle="#f0b429";cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x-6,y-6,12,12,3);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.font='700 9px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText(n,x,y+.5);cx.textBaseline="alphabetic"};
- const boat=(o,p,k,i,img,mine)=>{cx.save();cx.translate(p.x,p.y);cx.scale(Math.cos(p.ang)<-.01?-k:k,k);cx.rotate(bob(i)*.05);if(!img||!picDraw(cx,"karte/schiffe/"+img,0,10,52))stamp(o,0,0);else if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-2,-41);cx.lineTo(10,-38);cx.lineTo(-2,-35);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
+ const boat=(o,p,k,i,img,mine)=>{cx.save();cx.translate(p.x,p.y+bob(i*1.7)*1.2);cx.scale(Math.cos(p.ang)<-.01?-k:k,k);cx.rotate(bob(i)*.05);if(!img||!picDraw(cx,"karte/schiffe/"+img,0,10,52))stamp(o,0,0);else if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-2,-41);cx.lineTo(10,-38);cx.lineTo(-2,-35);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
  const jolly=S.ships.filter(v=>v.jolly&&!v.lead);
  S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)){aura(v,p,.55);boat(foe,p,.8,i,MAPSHIP[v.k??1]);badge(p,1+(v.esc?.length||0),.8);
   // Unter schwarzer Flagge: Stärke der Händler in der Nähe als Bomben

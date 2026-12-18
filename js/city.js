@@ -83,7 +83,8 @@ const hitBox=(go,label,x,y,w,h,inner,extra="")=>`<g class="hit" data-go="${go}" 
 const person=(x,y,c,cls="",who,flip)=>{who??=PEOPLE[[...String(c)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PEOPLE.length];return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
 // Ein Bild mit Fußpunkt unten Mitte; im Winter Schneebild oder weiße Schicht
 function spr(p,x,y,w,o={}){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&(W3.has(p)?"w/"+p:WINTER[p]);const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn?"schnee/"+p.replace("/","_"):p;const h=w*1.7;
- return`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${o.flip?` transform="scale(-1 1) translate(${-2*x} 0)"`:""}/>`}
+ const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${o.flip?` transform="scale(-1 1) translate(${-2*x} 0)"`:""}/>`;
+ return p.startsWith("baum/")?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
 function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
@@ -138,18 +139,19 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
   const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="img/karte/schiffe/${v.jolly?"pirat":MAPSHIP[v.k]}.webp" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/></g></g>`;
   add(i,j,own?hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}"`)+pin(x,y-w*1.15,v.name+" "+gd,"own"):art)});
  // Leute laufen hin und her, mit Bild je Richtung (0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben)
+ const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
  const pav=[],kai=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=g[i]?.[j];if(!c||c.o)continue;if(c.k==="pflaster")pav.push([i,j]);else if(c.k==="kai")kai.push([i,j])}
  for(let k=0;k<Math.min(24,pav.length/3);k++){const[i,j]=pk(pav),x=X(i,j),y=Y(i,j)+TH*.2,dir=r()<.5?1:-1,ax=r()<.5,dx=dir*(ax?TW:-TW),dy=dir*TH,f=pk(WALKERS),d=dx>0?(dy>0?0:2):(dy>0?1:3);
-  add(i,j,`<g class="istroll" style="--d:${14+r()*20}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${im(`gehen/${f}_${d}`,x,y,30,56)}</g><g class="bw">${im(`gehen/${f}_${3-d}`,x,y,30,56)}</g></g>`,.3)}
+  add(i,j,`<g class="istroll" style="--d:${14+r()*20}s;--dx:${dx}px;--dy:${dy}px"><g class="fw"><g class="walk" style="animation-delay:-${(r()*.4).toFixed(2)}s">${im(`gehen/${f}_${d}`,x,y,30,56)}</g></g><g class="bw"><g class="walk" style="animation-delay:-${(r()*.4).toFixed(2)}s">${im(`gehen/${f}_${3-d}`,x,y,30,56)}</g></g></g>`,.3)}
  // Leute bei der Arbeit: am Markt und am Kai, dazu Tiere
- for(let k=0;k<Math.min(8,pav.length/6);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,im("arbeit/"+pk(["stand","prediger","laute","handschlag","besen","reifen","trinker","wache","bank","waesche"]),x,y,40,62),.25)}
- for(let k=0;k<Math.min(9,kai.length/2);k++){const[i,j]=pk(kai),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,im(pk(["hafen/kapitaen","hafen/steuermann","hafen/schiffsjunge","hafen/koch","hafen/seebaer","hafen/schreiber","hafen/traeger","hafen/fischfrau","hafen/winker","hafen/hafenmeister","hafen/truhe","arbeit/fass","arbeit/kiste","arbeit/netz","arbeit/seil","arbeit/fisch","arbeit/karre"]),x,y,40,62),.25)}
- for(let k=0;k<Math.min(6,pav.length/8);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*40,y=Y(i,j)+TH*.35;add(i,j,im(pk(["tiere/hund","tiere/hund_sitz","tiere/katze","tiere/katze_sitz","tiere/huhn","tiere/hahn","voegel/taube","voegel/taube_pick"]),x,y,22,22),.2)}
- for(const[i,j,img]of P.out)if(/schafe|kuehe|hof|weizen|gemuese/.test(img)&&r()<.6){const x=X(i,j)+(r()-.5)*TW*.8,y=Y(i,j)+TH*(.7+r()*.3);add(i,j+.6,im(pk(img.includes("schafe")?["tiere/schaf","tiere/schaf_grast"]:img.includes("kuehe")?["tiere/kuh","tiere/kuh_grast"]:["tiere/pferd","tiere/schwein","tiere/ziege","tiere/huhn","tiere/esel","tiere/pferdewagen","tiere/hund"]),x,y,30,30),.6)}
+ for(let k=0;k<Math.min(8,pav.length/6);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im("arbeit/"+pk(["stand","prediger","laute","handschlag","besen","reifen","trinker","wache","bank","waesche"]),x,y,40,62)),.25)}
+ for(let k=0;k<Math.min(9,kai.length/2);k++){const[i,j]=pk(kai),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im(pk(["hafen/kapitaen","hafen/steuermann","hafen/schiffsjunge","hafen/koch","hafen/seebaer","hafen/schreiber","hafen/traeger","hafen/fischfrau","hafen/winker","hafen/hafenmeister","hafen/truhe","arbeit/fass","arbeit/kiste","arbeit/netz","arbeit/seil","arbeit/fisch","arbeit/karre"]),x,y,40,62)),.25)}
+ for(let k=0;k<Math.min(6,pav.length/8);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*40,y=Y(i,j)+TH*.35;add(i,j,idle(im(pk(["tiere/hund","tiere/hund_sitz","tiere/katze","tiere/katze_sitz","tiere/huhn","tiere/hahn","voegel/taube","voegel/taube_pick"]),x,y,22,22)),.2)}
+ for(const[i,j,img]of P.out)if(/schafe|kuehe|hof|weizen|gemuese/.test(img)&&r()<.6){const x=X(i,j)+(r()-.5)*TW*.8,y=Y(i,j)+TH*(.7+r()*.3);add(i,j+.6,idle(im(pk(img.includes("schafe")?["tiere/schaf","tiere/schaf_grast"]:img.includes("kuehe")?["tiere/kuh","tiere/kuh_grast"]:["tiere/pferd","tiere/schwein","tiere/ziege","tiere/huhn","tiere/esel","tiere/pferdewagen","tiere/hund"]),x,y,30,30)),.6)}
  // Möwen ziehen übers Wasser, Schwäne und Enten schwimmen, Möwen sitzen am Kai
- for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60,f=Math.floor(r()*4)+1;L.push([999,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s">${im("voegel/m"+f,x,y,34,26)}</g>`])}
- for(let k=0;k<3;k++){const x=r()*P.W,y=Y(0,P.WT)+TH*(2+r()*3);L.push([998,`<g class="bob">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
+ for(let k=0;k<5;k++){const x=r()*P.W,y=Y(0,P.WT)+r()*220-60;L.push([999,`<g class="gull" style="--d:${10+r()*8}s;animation-delay:${-r()*10}s"><g class="flap" style="animation-delay:-${r().toFixed(2)}s"><g class="f1">${im("voegel/m1",x,y,34,26)}</g><g class="f2">${im("voegel/m3",x,y,34,26)}</g></g></g>`])}
+ for(let k=0;k<3;k++){const x=r()*P.W,y=Y(0,P.WT)+TH*(2+r()*3);L.push([998,`<g class="swim">${im(r()<.5?"voegel/schwan":"voegel/ente",x,y,r()<.5?30:22,26)}</g>`])}
  for(let k=0;k<Math.min(3,kai.length/4);k++){const[i,j]=pk(kai);add(i,j,im(r()<.5?"voegel/pfahl":"voegel/moewe",X(i,j)+20,Y(i,j)+TH*.5,22,26),.4)}
  L.sort((p,q)=>p[0]-q[0]);s+=L.map(x=>x[1]).join("");
  if(banned(t))s+=`<rect x="-2000" y="-2000" width="${P.W+4000}" height="${P.H+4000}" fill="#3a0a0a55"/>`+pin(P.W/2,TOP,"Du bist hier geächtet!","site");
@@ -178,13 +180,24 @@ function cityAct(el){const go=el.dataset.go,t=cityOn;
  if(go==="stadt")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
 const cityTap=el=>cityAct(el);
 function cityZoom(k,cx,cy){const b=tsv.getBoundingClientRect(),px=cx-b.left,py=cy-b.top,ax=CV.x+px/(CV.base*CV.z),ay=CV.y+py/(CV.base*CV.z);CV.z=clamp(CV.z*k,.4,2.4);CV.x=ax-px/(CV.base*CV.z);CV.y=ay-py/(CV.base*CV.z);CV.drag=performance.now();camClamp()}
+// Treffer nur auf sichtbaren Pixeln: Bilder haben durchsichtige Ränder, die sonst Nachbarn verdecken
+const ALPHA=new Map;
+function alphaAt(img,cx,cy){const r=img.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return 0;const src=img.getAttribute("href");let c=ALPHA.get(src);
+ if(!c){const im=new Image();im.src=src;if(!im.complete||!im.naturalWidth){ALPHA.set(src,null);im.onload=()=>ALPHA.delete(src);return 255}try{const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);c={x,w:cv.width,h:cv.height};ALPHA.set(src,c)}catch{return 255}}
+ const s=Math.min(r.width/c.w,r.height/c.h),ox=r.left+(r.width-c.w*s)/2,oy=r.bottom-c.h*s,px=(cx-ox)/s,py=(cy-oy)/s;if(px<0||py<0||px>=c.w||py>=c.h)return 0;return c.x.getImageData(px|0,py|0,1,1).data[3]}
+function pickHit(cx,cy){const seen=new Set,list=[];for(const e of document.elementsFromPoint(cx,cy)){const h=e.closest?.("#tsv [data-go]");if(h&&!seen.has(h)){seen.add(h);list.push(h)}}
+ for(const h of list){const im=h.querySelectorAll("image");if(!im.length||[...im].some(i=>alphaAt(i,cx,cy)>60))return h}return null}
+// Namen nur beim Drüberfahren, Gebäude mit Fenster leuchten
+let hovEl=null;
+function hover(cx,cy){const h=cx==null?null:pickHit(cx,cy);if(h===hovEl&&h?.isConnected)return;hovEl?.classList.remove("hov");tsv.querySelectorAll(".pin.show").forEach(p=>p.classList.remove("show"));hovEl=h;tsv.style.cursor=h&&h.dataset.go!=="info"?"pointer":"";if(!h)return;h.classList.add("hov");
+ const b=h.getBoundingClientRect();let best=null,bd=1e9;for(const p of tsv.querySelectorAll(".pin")){const q=p.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;if(x<b.left||x>b.right||y<b.top-60||y>b.top+b.height*.6)continue;const d=Math.abs(x-(b.left+b.width/2))+Math.abs(y-b.top);if(d<bd){bd=d;best=p}}best?.classList.add("show")}
 {const pts=new Map;let moved=0;
  tsv.addEventListener("pointerdown",e=>{tsv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size===1?0:99});
- tsv.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY],k=CV.base*CV.z;
+ tsv.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mouse")hover(e.clientX,e.clientY);return}const n=[e.clientX,e.clientY],k=CV.base*CV.z;
   if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();camClamp()}}
   else{const m=[...pts].find(p=>p[0]!==e.pointerId)[1];cityZoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)});
- tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest?.("[data-go]");if(hit)return cityTap(hit);if(sheet)shut()});
- tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
+ tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(sheet)shut()});
+ tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));tsv.addEventListener("pointerleave",()=>hover());
  tsv.addEventListener("wheel",e=>{e.preventDefault();cityZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
  tsv.addEventListener("keydown",e=>{const el=e.target.closest?.("[data-go]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();cityTap(el)}})}
 $("tleave").onclick=leaveTown;
