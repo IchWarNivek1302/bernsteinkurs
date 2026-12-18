@@ -11,7 +11,7 @@ function sailTo(d,fast){const s=ship();if(d.t>=0&&d.t===s.at){open(d.t,"markt");
  order(s,d);mark=null;learned();toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?10:1)}
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
-const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}.`;
+const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}${r.esc?.length?`, mit ${r.esc.length} Begleitschiff${r.esc.length>1?"en":""}`:""}.`;
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
 const press=(x,y)=>{const d0=dotAt(x,y),t=d0>=0?d0:townAt(x,y);if(t>=0)return sailTo({t},true);const p=seaAt(x,y);p?sailTo({p},true):toast("Dort ist Land. Wähle eine Stadt oder das Meer.")};
@@ -27,7 +27,7 @@ cv.onpointerup=e=>{drop();if(!pts.delete(e.pointerId)||moved>9)return;const X=e.
  const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(ph&&ph[2]>=0){cur=ph[2];open(-1);return}
  const t=townAt(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
  if(i>=0){cur=i;open(-1);return}
- const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){toast(`${pi.name}: ${pi.guns} Kanonen, ${pi.crew} Mann, Zustand ${Math.round(pi.hp??70)} %${pi.mend?", läuft zum Ausbessern ins Versteck":""}. Kopfgeld ${f(pi.bounty)} Taler. Kreise: Wer wen sieht.`);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
+ const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){toast(`${pi.name}${pi.n>1?` (Verband aus ${pi.n} Schiffen)`:""}: ${pi.guns} Kanonen, ${pi.crew} Mann, Zustand ${Math.round(pi.hp??70)} %${pi.mend?", läuft zum Ausbessern ins Versteck":""}. Kopfgeld ${f(pi.bounty)} Taler. Kreise: Wer wen sieht.`);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
  const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){toast(rivInfo(rv));return}
  const d0=dotAt(X,Y);if(d0>=0){sailTo({t:d0});return}
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}

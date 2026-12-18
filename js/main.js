@@ -87,7 +87,7 @@ const foeOf=e=>e.p||e.n||e.r;
 function showEnc(){speed=0;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S.pir.includes(e.p):e.n?S.nests.includes(e.n):S.riv.includes(e.r));while(enc.length&&!ok(enc[0]))enc.shift();if(!enc.length){encNow=null;$("enc").open&&$("enc").close();return}
  const e=encNow=enc[0],{s}=e,x=foeOf(e),a=fleetStr(s),b=e.r?rstr(e.r):pstr(x),fl=flock(s).length;cur=S.ships.indexOf(s);centre(pos(s));
  const shine=x.q>30?" Das Schiff glänzt verdächtig: eine seltene Prise!":"";
- const head=e.p?`<h2>Piraten!</h2><p style="margin-top:6px">${x.name} hält mit gehisster Flagge auf die ${s.name} zu.${shine}</p>`
+ const head=e.p?`<h2>Piraten!</h2><p style="margin-top:6px">${x.name}${x.n>1?` mit ${x.n} Schiffen`:""} hält mit gehisster Flagge auf die ${s.name} zu.${shine}</p>`
   :e.n?`<h2>Das Versteck</h2><p style="margin-top:6px">Vor der ${s.name} liegt ${x.name}: Schanzen, Geschütze und eine Menge Gesindel. Dort lagert Beute.</p>`
   :`<h2>Prise in Sicht</h2><p style="margin-top:6px">Unter schwarzer Flagge kommt die ${s.name} an ein Handelsschiff von ${S.houses[x.house||0].n} heran: ${label(x)}.${shine}</p>`;
  $("enc").innerHTML=head+`${dangerLine(a,b)}<div class="vs"><div>${shipPic(s.k,grade(s),s.jolly)}<small>${s.name}${fl?` + ${fl} im Geleit`:""}</small><b>${Math.round(a)}</b><small>${armList(s)}, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div>${e.n?"":shipPic(x.k??1,100+plus(x),!!e.p)}<small>${e.n?"Versteck":e.r?"Händler":x.name}</small><b>${Math.round(b)}</b><small>${e.n?"befestigt":label(x)}, ${x.crew||"viele"} Mann</small></div></div>

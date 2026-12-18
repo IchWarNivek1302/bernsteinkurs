@@ -8,7 +8,8 @@ function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,si
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
 function startBattle(kind,s,foe){speed=0;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null;
- if(kind==="pirat"||kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:kind==="handel"})];
+ if(kind==="pirat"){const n=foe.n||1,part=(a,i)=>a.map(c=>Math.floor(c/n)+(i<c%n?1:0));them=Array.from({length:n},(_,i)=>{const u=Object.assign(unitOf(foe,1),{x:1150+i*70,y:540+(i%2?-1:1)*i*110,a:Math.PI,pir:true});if(i){u.ref={k:foe.k,arms:part(foe.arms,i),crew:Math.round(foe.crew/n),hp:foe.hp};u.name=foe.name+" ("+(i+1)+")";u.k=foe.k??1}u.arms=WPN.map((_,j)=>part(foe.arms,i)[j]||0);u.crew=Math.max(4,Math.round(foe.crew/n));return u})}
+ if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i)=>Object.assign(unitOf({...e,name:"Begleitschiff"},1),{x:1080,y:400+i*280,a:Math.PI}))];
  if(kind==="nest"){land=160;const parts=[NOARMS(),NOARMS(),NOARMS()];foe.arms.forEach((c,i)=>{for(let k=0;k<c;k++)parts[k%3][i]++});them=parts.map((a,i)=>battery(500+i*330,150,a,"Schanze"));if(foe.crew>30)them.push(Object.assign(unitOf({k:6,arms:kit(foe.crew*.4,6),crew:Math.round(foe.crew*.5),q:0},1),{x:1100,y:420,a:Math.PI,name:"Wachschiff"}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};them.push(Object.assign(unitOf(guard(t),1),{x:1150,y:480,a:Math.PI}))}
  war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land),balls:[],fx:[],t:0,land,msg:"",keys:{},auto:false,over:null};
@@ -83,7 +84,7 @@ function wsize(){const b=wcv.getBoundingClientRect(),d=Math.min(2,devicePixelRat
 addEventListener("resize",()=>war&&wsize());
 // Gemalte Schiffe (Schiffe 3): Bug zeigt je Bild etwas anders nach unten, BOW gleicht das aus
 const BOW={k0:1.0,k1:1.75,k2:2.35,k3:2.55,pirat:1.7,kriegsholk:2.0};
-const warImg=u=>u.side===1&&u.ref&&S.pir.includes(u.ref)?"pirat":u.side===1&&war.kind==="stadt"?"kriegsholk":"k"+(u.len<40?0:u.len<52?1:u.len<66?2:3);
+const warImg=u=>u.pir?"pirat":u.side===1&&war.kind==="stadt"?"kriegsholk":"k"+(u.len<40?0:u.len<52?1:u.len<66?2:3);
 function topShip(u){const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;c.save();c.translate(u.x,u.y);
   if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);picDraw(c,"schiffe/kampf/sinkt",0,0,u.len*2.6,.5,.5);c.restore();return}
   if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
@@ -94,7 +95,7 @@ function topShip(u){const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;
  if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
  const shabby=u.glow<0,hullC=shabby?"#6f675c":"#8a5230";c.fillStyle=hullC;c.beginPath();c.moveTo(L,0);c.quadraticCurveTo(L*.4,-Wd*1.15,-L*.8,-Wd);c.lineTo(-L,-Wd*.6);c.lineTo(-L,Wd*.6);c.lineTo(-L*.8,Wd);c.quadraticCurveTo(L*.4,Wd*1.15,L,0);c.fill();c.shadowBlur=0;
  c.fillStyle=shabby?"#9a9183":"#c08a55";c.beginPath();c.ellipse(-L*.05,0,L*.75,Wd*.65,0,0,7);c.fill();
- const sailC=u.side===1&&u.ref&&S.pir.includes(u.ref)?"#26262a":shabby?"#cfc6b4":"#f4efe2",bend=Math.cos(S.wind-u.a)*.5;
+ const sailC=u.pir?"#26262a":shabby?"#cfc6b4":"#f4efe2",bend=Math.cos(S.wind-u.a)*.5;
  for(const mx of L>24?[L*.35,-L*.25]:[L*.1]){c.fillStyle=sailC;c.beginPath();c.moveTo(mx,-Wd*1.7);c.quadraticCurveTo(mx+6+bend*8,0,mx,Wd*1.7);c.lineTo(mx-3,Wd*1.7);c.quadraticCurveTo(mx+3+bend*8,0,mx-3,-Wd*1.7);c.fill();c.fillStyle=u.col||"#888";c.fillRect(mx-2,-Wd*.4,3,Wd*.8)}
  if(shabby){c.strokeStyle="#4a443c";c.lineWidth=1.5;c.beginPath();c.moveTo(-L*.5,-Wd*.3);c.lineTo(-L*.2,Wd*.2);c.moveTo(L*.1,-Wd*.5);c.lineTo(L*.3,-Wd*.1);c.stroke()}
  c.fillStyle=u.side?"#d8382a":"#f0b429";c.fillRect(-L-6,-3,7,6);c.restore()}
