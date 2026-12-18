@@ -18,7 +18,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Wellenkämme wölben sich in Windrichtung und laufen mit dem Wind
  const c=Math.cos(S.wind),q=Math.sin(S.wind),lay=[[],[],[]];waves.forEach(([x,y],i)=>{if(!on(x,y))return;const u=still?.5:(now/3600+i*.381)%1,k=(u-.5)*64;lay[Math.min(2,Math.sin(u*Math.PI)*3|0)].push([x+c*k,y+q*k])});
  lay.forEach((l,i)=>{cx.beginPath();for(const[x,y]of l)for(const[b,h]of[[0,13],[-10,8]]){const X=x+c*b,Y=y+q*b;cx.moveTo(X+q*h-c*5,Y-c*h-q*5);cx.quadraticCurveTo(X+c*8,Y+q*8,X-q*h-c*5,Y+c*h-q*5)}cx.strokeStyle=["#a8dfdc30","#a8dfdc70","#c3ece9b0"][i];cx.lineWidth=2.4;cx.stroke()});
- cx.lineWidth=13;cx.strokeStyle="#f3dc94";cx.stroke(L);cx.fillStyle="#d9b34c";cx.fill(L);cx.save();cx.clip(L);hills.forEach(([x,y,k],i)=>{cx.fillStyle=i%2?"#b9a445":"#a9a043";cx.beginPath();cx.ellipse(x,y,k,k*.5,0,0,7);cx.fill()});cx.restore();
+ cx.lineWidth=13;cx.strokeStyle="#f3dc94";cx.stroke(L);cx.fillStyle="#d9b34c";cx.fill(L,"evenodd");cx.save();cx.clip(L,"evenodd");hills.forEach(([x,y,k],i)=>{cx.fillStyle=i%2?"#b9a445":"#a9a043";cx.beginPath();cx.ellipse(x,y,k,k*.5,0,0,7);cx.fill()});cx.restore();
  const st=s.route?s.route.stops:sheet&&tab===1&&draft[s.id];
  if(st)st.forEach((a,i)=>{const b=st[(i+1)%st.length];if(a.t!==b.t)line(way(a.t,b.t),0,"#f0b429")});
  if(moving(s))line(wayOf(s),s.dist,pv?"#ffffff77":"#fff");if(pv)line(pv,0,"#ffe08a");
@@ -58,7 +58,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Ortsschilder in fester Größe, Überlappungen fallen weg
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";const used=[],sel=sheet?view:-1;
  const order=T.map((_,i)=>i).sort((a,b)=>(b===sel)-(a===sel)||(b===s.at)-(a===s.at)||(b===s.to)-(a===s.to));
- for(const i of order){const[n0,x,y]=T[i],cnt=S.ships.filter(v=>v.at===i).length,n=(i===HOME?"🏠 ":"")+n0+(cnt?"  ⚓"+cnt:""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+4;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);
+ for(const i of order){const[n0,x,y]=T[i],cnt=S.ships.filter(v=>v.at===i).length,n=(i===HOME?"🏠 ":"")+n0+(ICY.includes(i)?" ❄":"")+(cnt?"  ⚓"+cnt:""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+4;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);
   const own=S.ships.some(v=>v.at===i)||S.jobs.some(j=>dest(j)===i);cx.fillStyle=i===sel?"#b92f1d":own?"#f0b429":"#fff";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle=i===sel?"#fff":"#10272d";cx.fillText(n,a+w/2,b+10)}
  const bs=Math.min(1,.62+V.z*.4);
  T.forEach(([,x,y],i)=>{const u=urgent(i);if(!u)return;const a=(x-V.x)*V.z,b=(y-72-V.y)*V.z-18*bs;if(a<-20||a>V.w+20||b<-20||b>V.h+20)return;const c=u.d>0?"#b92f1d":"#1d6b74";cx.save();cx.translate(a,b);cx.scale(bs,bs);

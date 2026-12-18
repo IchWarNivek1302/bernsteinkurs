@@ -30,11 +30,11 @@ ok("freies Segeln, Umkehren und Anhalten");
 
 fresh();s=S.ships[0];const ko=S.kon[HOME];S.gold=3000;trade(ko,3,20);assert.equal(ko.hold[3],20);
 assert.equal(shift(s,ko,3,-8),8);assert.equal(s.hold[3],8);assert.equal(shift(s,ko,3,8),8);assert.equal(ko.hold[3],20);
-S.gold=50000;assert(buildBiz(HOME,6));assert(!ko.biz[6],"Betrieb erst nach der Bauzeit");S.t+=20;tick();assert(ko.biz[6]===1,"Weberei fertig gebaut");ko.hold[8]=100;const tuch=ko.hold[6];for(let i=0;i<10;i++)work(ko);assert(ko.hold[6]>tuch&&ko.hold[8]<100,"Tuchweberei verarbeitet Wolle");
-assert(!buildBiz(HOME,0),"Getreide wächst nicht in Salzhorn");
-ok("Kontor, Umladen und Betriebe:",Math.round(ko.hold[6]-tuch),"Tuch in 10 Tagen");
+S.gold=50000;assert(buildBiz(HOME,23));assert(!ko.biz[23],"Betrieb erst nach der Bauzeit");S.t+=20;tick();assert(ko.biz[23]===1,"Heringspackerei fertig gebaut");ko.hold[2]=100;ko.hold[3]=100;const tuch=ko.hold[23];for(let i=0;i<10;i++)work(ko);assert(ko.hold[23]>tuch&&ko.hold[2]<100,"Heringspackerei verarbeitet Fisch und Salz");
+assert(!buildBiz(HOME,0),"Getreide wächst nicht in Beckelü");
+ok("Kontor, Umladen und Betriebe:",Math.round(ko.hold[23]-tuch),"Salzhering in 10 Tagen");
 
-fresh();s=S.ships[0];S.gold=1500;startRoute(s,[{t:10,load:[6],mode:"sell"},{t:22,load:[7],mode:"sell"}]);for(let i=0;i<400;i++)advance(.25);assert(s.route.earn>0);
+fresh();s=S.ships[0];S.gold=1500;startRoute(s,[{t:10,load:[3],mode:"sell"},{t:14,load:[12],mode:"sell"}]);for(let i=0;i<400;i++)advance(.25);assert(s.route.earn>0);
 ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen");
 
 fresh();s=S.ships[0];const p=spawnPirate();s.arms=[0,0,12,0,0,0,0,0];s.guns=12;s.crew=60;let w=0;for(let i=0;i<50;i++){const a=strength(s),b=pstr(p);w+=winChance(a,b)}assert(w/50>.8);
@@ -55,7 +55,7 @@ const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=
 ok("Aufträge: persönlich abholen, in der Zielstadt abliefern");
 fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,0,0,0,0];sh.guns=2;sh.crew=14;const pp=spawnPirate();assert(pp&&S.pir.length===1);const nn=S.nests[0];
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.5&&pstr(pp)<=top*2.2,"Piraten sind ähnlich stark wie du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
-S.rank=MAYOR;S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);
+S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
 fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;for(let i=0;i<10;i++)if(upgradeShip(s,0,0)?.ok)ok2++;assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
@@ -79,11 +79,16 @@ ok("Pfandhaus: Kredite vergeben, pfänden, gezielt leihen");
 {fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;const c=fixCost(s);assert(repair(s,25)&&s.hp===65&&S.gold>100000-c,"Teilweise ausbessern");S.gold=1;assert(!repair(s),"ohne Geld kein Ausbessern");
 S.gold=100000;S.ban[t]=S.t+50;assert(banned(t)&&bribe(t)&&!banned(t),"Im Badehaus Ächtung wegschmieren");const r0=S.rep[t];assert(rumor(t)&&S.rep[t]>r0,"Gerüchte bringen Ansehen")}
 ok("Ausbessern in Teilen, Badehaus");
+{fresh();const t=HOME,s=S.ships[0];S.gold=1e6;assert(!runFor(t),"ohne Verdienste keine Wahl");S.merit[t]=200;S.rep[t]=80;S.jobsDone[t]=3;S.rank=3;assert(runFor(t)&&S.vote[t],"Kandidatur");
+ assert(buyVotes(t)!==false||!S.vote[t]);if(S.vote[t]){S.t=S.vote[t].end+.1;let won=false;for(let i=0;i<1;i++){elections()}won=mayor(t);assert(won||!S.vote[t],"Wahl wird ausgezählt")}
+ S.mayor=[t];const g0=S.gold;const r=skim(t);assert(r==="caught"?!mayor(t):S.gold>g0,"Stadtkasse");
+ const h0=S.stock[t][1];buyShip(t,0);assert(S.stock[t][1]<h0,"Schiffbau verbraucht Holz");const k=S.kon[t];delete S.kon[t];assert(!arm(s,1,1),"Waffen nur mit Kontor");S.kon[t]=k}
+ok("Bürgermeister: Verdienste, Wahl, Stimmenkauf, Stadtkasse; Bauen braucht Ware");
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}
 T.forEach((_,t)=>G.forEach((_,g)=>assert(Number.isFinite(S.stock[t][g])&&S.stock[t][g]>=0)));assert(S.pop.every(n=>n>=1500&&n<=25000));assert(Number.isFinite(worth()));
 const ps=T.map((_,t)=>price(t,0));
-fresh();S.rank=3;S.gold=20000;{const s=S.ships[0];s.jolly=true;s.arms=[0,2,0,0,0,0,0,0];s.guns=2;startRoute(s,[{t:10,load:[6],mode:"sell"},{t:22,load:[7],mode:"sell"}])}
+fresh();S.rank=3;S.gold=20000;{const s=S.ships[0];s.jolly=true;s.arms=[0,2,0,0,0,0,0,0];s.guns=2;startRoute(s,[{t:10,load:[3],mode:"sell"},{t:14,load:[12],mode:"sell"}])}
 let seenP=0;for(let i=0;i<6000;i++){const out=advance(.25);seenP=Math.max(seenP,S.pir.length);for(const e of out){if(e.p&&S.pir.includes(e.p))fight(e.s,e.p);if(e.n&&S.nests.includes(e.n))raid(e.s,e.n);if(e.r)board(e.s,e.r)}}
 assert(Number.isFinite(worth())&&S.ships.length>=1&&S.pir.length<=4);assert(S.tow.some(w=>w.lv>0),"Städte bauen im Spätspiel Türme");ok("1000 Tage Welt laufen stabil, Getreide kostet "+Math.round(Math.min(...ps))+" bis "+Math.round(Math.max(...ps))+" Taler, "+seenP+" Piraten gleichzeitig, "+S.tow.filter(w=>w.lv).length+" Städte mit Türmen");
 

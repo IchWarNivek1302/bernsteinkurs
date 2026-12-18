@@ -173,3 +173,19 @@ input.num{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;
 @keyframes kR{from{width:0}to{width:40px;margin-left:-30px}}
 @keyframes kJ{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.kaper *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* Markt in zwei Spalten, Sofortkauf mit Rückgabe */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.mc{background:#fff8;border:1px solid #0001;border-radius:8px;padding:5px 6px;min-width:0}
+.mc.want{border-color:#e0a21c;background:#fff4d6}
+.mh{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}.mh b{overflow:hidden;text-overflow:ellipsis}
+.mh .ic{width:20px;height:20px;flex:none}.mc>small{display:block;opacity:.75;font-size:12px;margin:1px 0 4px}
+.mc i{color:#1d7a3a;font-style:normal;font-weight:700}
+.mb{display:flex;align-items:center;gap:3px}.mb>button{flex:1;min-width:0;min-height:36px;padding:0 4px}
+.mb .mini{flex:none;width:26px;min-height:26px;padding:0;border-radius:50%;font-weight:700}
+.bord{flex:none;min-width:34px;text-align:center;line-height:1.05}.bord small{display:block;font-size:10px;opacity:.7}
+.sess{margin-top:8px;font-size:13px;opacity:.85}
+.icy{background:#e4f1f7;border-radius:8px;padding:6px 8px;margin:4px 0;color:#1d4b63}
+@media (max-width:330px){.mgrid{grid-template-columns:1fr}}
+.debtfree{font-family:inherit;font-size:24px;font-weight:800;text-align:center;color:#1d7a3a;margin:2px 0 6px;letter-spacing:.5px}
+ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;opacity:.75}ul.need li.ok{opacity:1;color:#1d7a3a;font-weight:700}
+.mleg{margin:4px 0 0;font-size:12px}

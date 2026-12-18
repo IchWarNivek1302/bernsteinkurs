@@ -65,7 +65,7 @@ Der Spieler hat zugestimmt: Mit der neuen Welt gibt es immer einen neuen Spielst
 
 Geplant sind drei Schritte, jeder einzeln veröffentlicht.
 
-### Schritt 1: Karte, Städte, Waren, Markt, Regeln
+### Schritt 1: Karte, Städte, Waren, Markt, Regeln (ERLEDIGT, siehe CLAUDE.md)
 **Karte**
 - Größer: etwa von Schottland und London bis Nowgorod und vom Rhein bis Oulu. W und H dürfen wachsen, dann die festen Zahlen in `art.js` und `mapview.js` mit anpassen.
 - Befahrbare Flüsse:

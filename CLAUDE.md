@@ -1,6 +1,6 @@
 # Bernsteinkurs
 
-Endloses Handelsspiel im Browser: Segelschiffe, 23 Häfen, 20 Waren, Kontore, Betriebe, Piraten, Aufträge, Ränge. Zuerst für Handys gebaut.
+Endloses Handelsspiel im Browser: Segelschiffe, 24 Häfen an Nord- und Ostsee mit Flüssen, 30 Waren mit Warenketten, Kontore, Betriebe, Piraten, Aufträge, Ränge. Zuerst für Handys gebaut.
 Eigenständiges Spiel: Name, Welt, Grafik und Texte sind selbst gemacht. Nichts aus anderen Spielen übernehmen.
 
 Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, nächste Schritte).
@@ -22,7 +22,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 
 | Datei | Inhalt |
 |---|---|
-| `js/world.js` | Welt ohne DOM: Waren `G`, Städte `T` (mit Einwohnern), Küsten `SHAPES` (Ostsee nach echten Küstenlinien, vereinfacht, Engen wie der Sund freigeschnitten; Kartenwechsel für alte Stände in `newMap()`), Wasserraster, Wegsuche `find`, `way`, `along` |
+| `js/world.js` | Welt ohne DOM: Waren `G`, Städte `T` (mit Einwohnern), Küsten `SHAPES` (Ostsee nach echten Küstenlinien, vereinfacht, Engen wie der Sund freigeschnitten; Flüsse als freigeschnittene Kanäle, Seen als eigene Ringe `LAKES`, eisige Städte `ICY`), Wasserraster, Wegsuche `find`, `way`, `along` |
 | `js/logic.js` | Regeln ohne DOM: Schiffstypen `KINDS`, Ränge `RANKS`, Preise, Handel `trade`/`shift`, Kontore und Betriebe `work`, Aufträge, Piraten `fight`, Jahreszeiten, `tick`, `advance` |
 | `js/state.js` | Zustand der Oberfläche, `save()` |
 | `js/icons.js`, `js/art.js` | Warensymbole, gezeichnete Figuren |
@@ -36,10 +36,10 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 
 ## Regeln im Code
 - `world.js` und `logic.js` bleiben frei von DOM-Zugriffen, sonst läuft der Test nicht mehr.
-- Spielstand ist `S` (Version `v:3`), gespeichert in localStorage unter `bernsteinkurs`. Alte Stände müssen weiter laden: neue Felder in `upgrade()` in `logic.js` mit Vorgabewert ergänzen (v1 und v2 werden dort umgewandelt).
+- Spielstand ist `S` (Version `v:3`, Welt `world:2`), gespeichert in localStorage unter `bernsteinkurs`. Stände einer anderen Welt starten in `main.js` neu (mit Hinweis). Neue Felder in `defaults()` mit Vorgabewert ergänzen.
 - Waren und Städte werden über ihren Index gespeichert. Neue nur hinten anhängen, nie umsortieren. Neue Ware: auch in `ICON` eintragen. Neuere Stände brauchen dann passende Längen in `hold`, `paid`, `stock`, `known`.
 - Ein Schiff ist im Hafen (`at >= 0`), vor Anker (`anchor`) oder unterwegs (`moving(s)`). `s.w` ist ein freier Weg, ohne `w` gilt der feste Weg `from` nach `to`.
-- Gehandelt wird nur mit Schiffen, die in der Stadt liegen (`trade` prüft `x.at`), oder mit dem Kontor `S.kon[t]`. Im Markt bestimmt `deal(t)` den Partner neu bei jedem Zeichnen. Der Markt sammelt erst im Warenkorb (`cart`, `cartAdd`, `cartDo` in `panels.js`), Preise vorab mit `quote()`.
+- Gehandelt wird nur mit Schiffen, die in der Stadt liegen (`trade` prüft `x.at`), oder mit dem Kontor `S.kon[t]`. Im Markt bestimmt `deal(t)` den Partner neu bei jedem Zeichnen. Der Markt handelt sofort (`mTrade`), solange der Partner im Hafen liegt, gibt `mUndo` zum selben Preis zurück (`undoTrade` in `logic.js`, Sitzung `sess` in `panels.js`).
 - Kontor und Schiff haben beide `hold`, `paid`, `at`; `space(x)` gilt für beide.
 - Nach Änderungen am Zustand `save(); draw(true)` aufrufen. Nur die Karte neu zeichnen: `dirty = true`.
 - Oberfläche auf Deutsch, Bedienflächen mindestens 36 px hoch, bei 360 px Breite prüfen.
@@ -50,6 +50,9 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Pfandhaus: eigene Kredite nur über `borrow`, leere Kasse macht keine Schulden (`S.unpaid`). Kredite an Bürger `lend`, Fälligkeit `loansDue()` in `tick()`, `seize`/`defer`. Kosten nach Angestellten: `staff()`, `konStaff`, `WORKER`.
 - Kapern: `rivalWon` legt die Prise (`prize`) als Geleitschiff mit der Ladung des Händlers an. Volle Ladung macht langsamer (`loadF` in `eff` und im Gefecht), Händler werfen per Zufall Ladung ab (`jettison`, wird Treibgut). Gefahr vor dem Kampf in Bomben: `bombs(a,b)` (0,5 bis 5), Anzeige `dangerLine`.
 - Händler: `board(s,r,take)` entert (Schiff + Beute, etwas schwerer) oder versenkt (nur Beute). Badehaus `bathTab`: `bribe` hebt Ächtung auf, `rumor` bringt Ansehen. Ausbessern in Teilen `repair(s,pts)`, schwer beschädigt geht ab und zu eine Waffe verloren (`loseArm` in `hurt`).
+- Warenketten: Zutaten in `NEED`; Städte stellen Verarbeitetes nur gut her, wenn Zutaten da sind (`inputs` in `natural`). Schiffbau und Waffen verbrauchen Ware vor Ort (`useUp`, `shipMat`), Waffen nur mit Kontor.
+- Eisige Anreise: `ICY`, Zonen `ICEZ` (halbe Fahrt, etwa 5 % Schaden), Preise `ICYBUY`/`ICYSELL`. Normale Abnutzung 0,05 % am Tag auf See.
+- Bürgermeister: nicht über den Rang, sondern `S.merit[t]`, `S.jobsDone[t]`, Wahl `runFor`/`elections`, Stimmenkauf `buyVotes`, Stadtkasse `skim`; Ämter in `S.mayor`.
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten.
 
 ## Stellschrauben

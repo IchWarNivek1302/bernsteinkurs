@@ -32,8 +32,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.pt!=null){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q)q=+d.q;
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
- if(d.g!=null)cartAdd(t,+d.g,d.d*q);
- if(d.co!=null){if(cartDo(t,d.co==="all"?null:+d.co))sfx("coin")}if(d.cx!=null){const x=deal(t);if(x&&x.m!=="x"){const it=cartOf(t,x);if(d.cx==="all")for(const k in it)delete it[k];else delete it[d.cx]}}
+ if(d.run!=null){if(runFor(+d.run))sfx("coin")}if(d.buyv!=null){const r=buyVotes(+d.buyv);if(r==="caught")sfx("boom");else if(r)sfx("coin")}if(d.skim!=null){const r=skim(+d.skim);if(r==="caught")sfx("boom");else if(r)sfx("coin")}
+ if(d.g!=null){if(mTrade(t,+d.g,d.d*q))sfx("coin")}if(d.ug!=null){if(mUndo(t,+d.ug,q))sfx("coin")}
  if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")shift(x.x,x.k,+d.sh,d.d*q)}
  if(d.act==="kontor"&&buildKontor(t))sfx("up");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null)(+d.d>0?buildBiz:sellBiz)(t,+d.bz);
@@ -100,7 +100,8 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||1}catch{}
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
- try{if(o?.v===3){S=o;upgrade(o)}else if(o?.v===1||o?.v===2)upgrade(o);else fresh()}catch(err){console.error(err);fresh()}
+ let reset=false;try{if(o?.v===3&&o.world===2){S=o;upgrade(o)}else{reset=!!o;fresh()}}catch(err){console.error(err);fresh()}
+ if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
  let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadt antippen zum Handeln, doppelt tippen betritt die Stadt, lange drücken zum Hinsegeln");requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
