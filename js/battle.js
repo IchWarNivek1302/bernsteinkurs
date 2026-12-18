@@ -11,9 +11,15 @@ function startBattle(kind,s,foe){speed=0;const W=S.wind,us=[s,...flock(s)].map((
  if(kind==="pirat"||kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:kind==="handel"})];
  if(kind==="nest"){land=160;const parts=[NOARMS(),NOARMS(),NOARMS()];foe.arms.forEach((c,i)=>{for(let k=0;k<c;k++)parts[k%3][i]++});them=parts.map((a,i)=>battery(500+i*330,150,a,"Schanze"));if(foe.crew>30)them.push(Object.assign(unitOf({k:6,arms:kit(foe.crew*.4,6),crew:Math.round(foe.crew*.5),q:0},1),{x:1100,y:420,a:Math.PI,name:"Wachschiff"}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};them.push(Object.assign(unitOf(guard(t),1),{x:1150,y:480,a:Math.PI}))}
- war={kind,s,foe,units:[...us,...them],balls:[],fx:[],t:0,land,msg:"",keys:{},auto:false,over:null};
+ war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:"",keys:{},auto:false,over:null};
  $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":`Gefecht gegen ${foe.name}`;
  wsize();warT0=performance.now();requestAnimationFrame(wframe)}
+// Kleine Inseln: Deckung vor Kugeln, Hindernis zum Umfahren. Auflaufen bremst und kostet Rumpf.
+function isles(land,units){const L=[],n=1+Math.floor(R()*3),top=(land||0)+170;for(let k=0;k<200&&L.length<n;k++){const r=38+R()*48,x=430+R()*(AW-860),y=top+R()*(AH-top-150);
+  if(L.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+r+170)||units.some(u=>Math.hypot(u.x-x,u.y-y)<r+150))continue;
+  const sh=Array.from({length:12},()=>.82+R()*.3),tr=Array.from({length:Math.floor(r/30)},()=>[R()*6.283,R()*.5,pick(["kiefer","birke","fichte","eiche","busch"])]);L.push({x,y,r,sh,tr,rock:R()<.4})}return L}
+const isleR=(o,a)=>{const k=(a/6.283*12%12+12)%12,i=Math.floor(k),f=k-i;return o.r*(o.sh[i]*(1-f)+o.sh[(i+1)%12]*f)};
+const inIsle=(x,y,pad=0)=>war.isles.find(o=>Math.hypot(x-o.x,y-o.y)<isleR(o,Math.atan2(y-o.y,x-o.x))+pad);
 const me=()=>war.units.find(u=>u.me);
 const alive=u=>!u.dead&&!u.gone;
 // Windfaktor: Rückenwind 1, Gegenwind 0,35
@@ -21,6 +27,7 @@ const wf=a=>.35+.65*(1+Math.cos(a-S.wind))/2;
 function steerAI(u,dt){const foes=war.units.filter(o=>o.side!==u.side&&alive(o));if(!foes.length)return;const t=foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
  const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x),best=Math.max(...u.arms.map((n,i)=>n?WPN[i][3]:0),60);let want;
  if(u.flee||u.hp<22&&!u.me)want=to+Math.PI;else if(d>best*.85)want=to;else{const l=to+Math.PI/2,r=to-Math.PI/2;want=Math.abs(ang(l-u.a))<Math.abs(ang(r-u.a))?l:r;if(d<best*.4)want+=(want===l?.5:-.5)}
+ for(const o of war.isles){const dx=o.x-u.x,dy=o.y-u.y,d2=Math.hypot(dx,dy),side=ang(Math.atan2(dy,dx)-u.a);if(d2<o.r+u.len+110&&Math.abs(side)<1.3)want=u.a-(side>0?1:-1)*1.1}
  const m=120;if(u.x<m||u.x>AW-m||u.y<(war.land||0)+m||u.y>AH-m)if(!u.flee)want=Math.atan2(AH/2-u.y,AW/2-u.x);
  u.steer=clamp(ang(want-u.a)*2,-1,1);u.sail=1;
  for(const sd of[0,1]){const dir=u.a+(sd?Math.PI/2:-Math.PI/2);if(Math.abs(ang(to-dir))<.38)fire(u,sd,d)}}
@@ -45,9 +52,10 @@ function wstep(dt){war.t+=dt;const m=me();
   const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*(.35+.65*u.hp/100)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
   u.a+=u.steer*u.turn*dt*(.35+.65*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
+  for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me)war.msg="Aufgelaufen! Der Rumpf ächzt."}u.v*=.3}}
   if(u.x<-60||u.x>AW+60||u.y<-60||u.y>AH+60){u.gone=true;u.fled=true;war.msg=`${u.name} ist entkommen.`}
   if(u.hp<40&&R()<dt*3)war.fx.push({x:u.x-Math.cos(u.a)*u.len*.3,y:u.y-Math.sin(u.a)*u.len*.3,t:0,k:"smoke"})}
- for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1)war.fx.push({x:b.x,y:b.y,t:0,k:"splash"})}
+ for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(inIsle(b.x,b.y)){b.life=-1;war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});continue}for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1)war.fx.push({x:b.x,y:b.y,t:0,k:"splash"})}
  war.balls=war.balls.filter(b=>b.life>0);war.fx=war.fx.filter(f=>(f.t+=dt)<(f.k==="smoke"?2.4:f.k==="fire"?.8:.7));
  // Ende des Gefechts
  const foes=war.units.filter(u=>u.side===1),left=foes.filter(alive);
@@ -88,6 +96,10 @@ function topShip(u){const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;
 function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=me()||war.units[0],z=WV.z,cxp=clamp(m.x,WV.w/2/z,AW-WV.w/2/z),cyp=clamp(m.y,WV.h/2/z,AH-WV.h/2/z);
  c.setTransform(1,0,0,1,0,0);c.fillStyle="#13606d";c.fillRect(0,0,wcv.width,wcv.height);c.setTransform(r*z,0,0,r*z,(WV.w/2-cxp*z)*r,(WV.h/2-cyp*z)*r);
  c.fillStyle=picOk("karte/boden/see")?(wpat.see||=c.createPattern(pic("karte/boden/see"),"repeat")):"#1a7280";c.fillRect(0,0,AW,AH);c.strokeStyle="#ffffff22";c.lineWidth=4;c.strokeRect(0,0,AW,AH);
+ for(const o of war.isles){const path=g=>{c.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.283,r=isleR(o,a)+g;c[i?"lineTo":"moveTo"](o.x+Math.cos(a)*r,o.y+Math.sin(a)*r)}c.closePath()};
+  path(26);c.fillStyle="#7fd3d044";c.fill();path(9);c.fillStyle="#e8d39a";c.fill();path(0);c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#6f9a45";c.fill();
+  if(o.rock){c.fillStyle="#8a8a80";c.beginPath();c.ellipse(o.x-o.r*.35,o.y+o.r*.2,o.r*.28,o.r*.18,0,0,7);c.fill()}
+  for(const[a,f,t]of o.tr)picDraw(c,"stadt/baum/"+t,o.x+Math.cos(a)*o.r*f,o.y+Math.sin(a)*o.r*f+16,44)}
  // Wellen laufen mit dem Wind
  const wx=Math.cos(S.wind),wy=Math.sin(S.wind),k=(now/40)%80;c.strokeStyle="#a8dfdc55";c.lineWidth=2;c.beginPath();for(let x=0;x<AW;x+=80)for(let y=0;y<AH;y+=70){const X=x+wx*k+(y%140?40:0),Y=y+wy*k;c.moveTo(X-wy*8,Y+wx*8);c.quadraticCurveTo(X+wx*6,Y+wy*6,X+wy*8,Y-wx*8)}c.stroke();
  if(war.land){c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#d9b34c";c.beginPath();c.moveTo(0,0);c.lineTo(AW,0);c.lineTo(AW,war.land-20);for(let x=AW;x>=0;x-=80)c.lineTo(x,war.land-10+Math.sin(x*.03)*14);c.closePath();c.fill();c.strokeStyle="#f3dc94";c.lineWidth=10;c.stroke();
