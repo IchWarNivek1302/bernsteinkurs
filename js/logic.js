@@ -551,7 +551,7 @@ function tick(){const day=Math.floor(S.t);finishWork();elections();elderDay();S.
  S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
- for(const s of[...S.ships])if(moving(s)&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){learn(s,1,d*.0025);learn(s,0,d*.0015);const end=move(s,d),got=salvage(s);if(!end)continue;if(s.at<0){if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
+ for(const s of[...S.ships])if(moving(s)&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){learn(s,1,d*.0025);learn(s,0,d*.0015);const end=move(s,d),got=salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
   see(s.at);for(const j of[...S.jobs])if((j.type==="brief"||j.type==="gast")&&j.ship===s.id&&j.to===s.at)done(j);
   if(s.route&&s.route.stops[s.route.i].t===s.at)doStop(s);else if(s.route)depart(s,s.route.stops[s.route.i].t);else{say(`Die ${s.name} ist in ${T[s.at][0]} angekommen.`);out.push({s})}}
  // Geleitzug: Folgeschiffe übernehmen Lage und Kurs des Führungsschiffs
@@ -565,4 +565,16 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const n of S.nests)for(const s of S.ships){if(s.at>=0||s.lead)continue;const q=here(s),l=Math.hypot(q[0]-n.x,q[1]-n.y);
   if(!n.found&&l<170){n.found=true;say(`Die ${s.name} hat ein Piratenversteck entdeckt: ${n.name}! Schick ein starkes Schiff hin, um es auszuheben.`)}
   if(n.found&&l<70&&!moving(s)&&!s.route&&n.cool<=S.t){n.cool=S.t+3;out.push({s,n})}}
+ chaseStep(out);
  if(Math.floor(S.t)>day)tick();return out}
+// Verfolgen: das Schiff segelt einem Piraten oder Händler hinterher, bis es ihn stellt oder nach 10 Tagen aufgibt
+const CHASEDAYS=10;
+const chaseFoe=c=>c.k==="p"?S.pir.find(x=>x.id===c.id):S.riv[c.ri];
+function chase(s,k,o){s.route=null;s.chase={k,id:o.id,ri:k==="r"?S.riv.indexOf(o):-1,until:S.t+CHASEDAYS,at:null};chaseAim(s,o)}
+function chaseAim(s,o){const q=o.x!=null&&o.at==null?[o.x,o.y]:here(o);s.chase.at=q;order(s,{p:q})}
+function chaseStep(out){for(const s of S.ships){const c=s.chase;if(!c)continue;const o=chaseFoe(c);
+  if(!o||(c.k==="r"&&o.at>=0)){s.chase=null;say(`Die ${s.name} hat ihr Ziel verloren und bricht die Verfolgung ab.`);continue}
+  if(S.t>c.until){s.chase=null;halt(s);say(`Die ${s.name} gibt die Jagd nach ${CHASEDAYS} Tagen auf.`);out.push({s,gaveUp:1});continue}
+  const q=here(s),p=c.k==="p"?[o.x,o.y]:here(o),d=Math.hypot(q[0]-p[0],q[1]-p[1]);
+  if(d<34){s.chase=null;halt(s);if(c.k==="p"){o.cool=S.t+3;out.push({s,p:o,mine:1})}else{o.cool=S.t+2;out.push({s,r:o,mine:1})}continue}
+  if(!c.at||Math.hypot(c.at[0]-p[0],c.at[1]-p[1])>18||!moving(s))chaseAim(s,o)}}
