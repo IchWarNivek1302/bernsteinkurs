@@ -20,7 +20,7 @@ const WINTER={"haus/haus_fach":"winter2/creme","haus/haus_back":"winter2/schmal"
 // Bäume nach Jahreszeit, Leute aus Bildern
 const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel","weide","fichte","kirsche"],ctree=r=>"baum/"+TREES[Math.floor(r()*TREES.length)];
 // Figuren mit echten Laufbildern (4 Schritte je Richtung in img/stadt/lauf)
-const LAUF=new Set(["haendler","marktfrau","traeger","matrose","wache","magd","moench","junge"]);
+const LAUF=new Set(["haendler","marktfrau","traeger","matrose","wache","magd","moench","junge","dame","bauer","zimmermann","fischer"]);
 const WALKERS=["haendler","marktfrau","traeger","matrose","wache","magd","moench","junge","dame","bauer","zimmermann","fischer"];
 const PEOPLE=["haendler","marktfrau","fischer","traeger","matrose","junge","gaensemagd","moench","ratsherr","wache","bauer","magd","schmied","zimmermann","dame","bettler"];
 
