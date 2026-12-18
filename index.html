@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Bernsteinkurs</title>
-<meta name="claude:search" content="Ein endloses Handelsspiel für Handy und Computer: Man segelt auf einer bildschirmfüllenden Seekarte frei durch eine erfundene Inselwelt mit 23 Hafenstädten, handelt 16 Waren, sammelt Treibgut, kauft weitere Schiffe und legt automatische Handelsrouten an. Wellen zeigen die Windrichtung, Symbole zeigen Mangel und Überschuss. Wirtschaftssimulation, Handelssimulation, Hanse, Mittelalter.">
+<meta name="claude:search" content="Ein endloses Handelsspiel für Handy und Computer: Man segelt frei durch eine erfundene Inselwelt mit 23 Hafenstädten, handelt 20 Waren, gründet Kontore und Betriebe, erfüllt Aufträge der Stadträte, kämpft gegen Piraten und steigt vom Hausierer zum Bundesvogt auf. Jahreszeiten, Winter-Eis, Stürme und automatische Handelsrouten. Wirtschaftssimulation, Handelssimulation, Hanse, Mittelalter.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head><body>
 
-<canvas id="cv" role="img" aria-label="Seekarte mit Inseln und 23 Hafenstädten. Ziele lassen sich auch im Markt in einer Liste wählen."></canvas>
-<div id="hud"><h1>Bernsteinkurs</h1><div id="purse"><b id="gold"></b><small id="day"></small></div>
+<canvas id="cv" role="img" aria-label="Seekarte mit Inseln, 23 Hafenstädten, Piraten und Stürmen. Ziele lassen sich auch im Markt in einer Liste wählen."></canvas>
+<div id="hud"><h1>Bernsteinkurs</h1><button id="purse" title="Kontorbuch öffnen (B)"><b id="gold"></b><small id="day"></small><small id="rank"></small></button>
 <div id="wind" role="img" aria-label="Wind"><svg width="28" height="28" viewBox="-15 -15 30 30" aria-hidden="true"><g id="arrow"><path d="M-11 0H8M2-6 9 0 2 6" stroke="#f0b429" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
 <div id="speed" role="group" aria-label="Spieltempo"><button id="sp0" data-s="0" aria-label="Pause"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 1h3.500v12H2zM8.500 1H12v12H8.500z" fill="currentColor"/></svg></button><button id="sp1" data-s="1">1×</button><button id="sp4" data-s="4">4×</button><button id="sp15" data-s="15">15×</button></div></div>
 <div id="zoom"><button id="zi" aria-label="Näher heran">+</button><button id="zo" aria-label="Weiter weg">−</button></div>
@@ -17,8 +17,10 @@
 <div id="tip" hidden></div>
 
 <div id="sheet" class="off"><div id="grip"><div id="ttl"></div><button id="close" aria-label="Schließen">×</button></div>
-<div id="tabs" role="group" aria-label="Bereich"><button id="t0" data-tab="0">Markt</button><button id="t1" data-tab="1">Route</button><button id="t2" data-tab="2">Werft</button><button id="t3" data-tab="3">Berichte</button></div><div id="body"></div></div>
+<div id="tabs" role="group" aria-label="Bereich"></div><div id="body"></div></div>
 <dialog id="dlg"><h2>Neu anfangen?</h2><p style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht.</p><div class="row"><button class="go" id="yes">Neues Spiel</button><button id="no">Abbrechen</button></div></dialog>
+<dialog id="enc" aria-label="Piraten"></dialog>
+<script src="js/world.js"></script>
 <script src="js/logic.js"></script>
 <script src="js/state.js"></script>
 <script src="js/icons.js"></script>

@@ -1,6 +1,10 @@
 # Bernsteinkurs
 
-Endloses Handelsspiel im Browser, zuerst für Handys gebaut. Eigene Welt mit 23 Häfen und 16 Waren.
+Endloses Handelsspiel im Browser, zuerst für Handys gebaut. Eigene Welt mit 23 Häfen und 20 Waren.
+
+Vom Hausierer zum Bundesvogt: Handle zwischen den Häfen, eröffne Kontore, baue Betriebe, stelle einen Verwalter ein,
+erfülle Aufträge der Stadträte, rüste Schiffe mit Kanonen und Mannschaft aus und stell dich den Piraten.
+Jahreszeiten verändern Ernte und Bedarf, im Winter treibt im Norden Eis, Stürme ziehen über die See.
 
 ## Auf GitHub bringen
 1. Auf github.com ein neues, leeres Repository `bernsteinkurs` anlegen (ohne README).
@@ -25,7 +29,9 @@ Mit kostenlosem GitHub-Konto braucht Pages ein öffentliches Repository.
 Es wird nur Node gebraucht, keine Pakete.
 
 ## Bedienung
-- Stadt antippen: Handel oder Stadtinfo
+- Stadt antippen: Markt, Kontor, Werft und Rathaus
+- Geldanzeige oben links (Taste B): Kontorbuch mit Rang, Besitz, Aufträgen und Chronik
 - Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick)
 - Meer antippen: Punkt markieren, Doppeltippen: zoomen
 - Tasten 1, 2, 3 für das Tempo, F12 für 15×, Leertaste für Pause, Esc schließt
+- Gehandelt wird nur mit Schiffen, die im Hafen liegen, oder mit dem eigenen Kontor
