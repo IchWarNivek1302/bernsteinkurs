@@ -27,9 +27,9 @@ const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walros
 // Rang: Titel, nötiges Vermögen, nötiges Ansehen in der Heimatstadt
 const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80]];
 const SEASON=["Frühling","Sommer","Herbst","Winter"],FARM=[0,8,9,13,16,21];
-const HOME=10,GUN=250,GUNROOM=4,HIRE=15,WAGE=.8,KONTOR=3000,STOREUP=1500,MAXBIZ=8;
+const HOME=10,GUN=250,GUNROOM=4,HIRE=15,WAGE=.4,KONTOR=3000,STOREUP=1500,MAXBIZ=8;
 // Angestellte an Land: Lagerknechte im Kontor, Arbeiter in den Betrieben, ein Verwalter. Jeder kostet WORKER am Tag.
-const WORKER=2.5,BIZSTAFF=6,BIZWAGE=BIZSTAFF*WORKER;
+const WORKER=1.5,BIZSTAFF=6,BIZWAGE=BIZSTAFF*WORKER;
 // Betriebe: Zutaten je hergestelltem Stück
 const NEED={4:[[0,.5],[9,.1]],5:[[20,.8],[1,.3]],6:[[8,.8]],10:[[22,.6],[1,.1]],11:[[18,.3],[3,.1]],12:[[21,.8],[3,.1]],15:[[5,.5],[1,.3]],17:[[1,.6]],23:[[2,.7],[3,.3]],24:[[16,.8]],25:[[6,.5],[16,.2]],26:[[14,.6],[6,.3]],27:[[1,.5],[5,.1]],28:[[7,.4],[5,.1]],29:[[9,.6]]};
 const bizOut=g=>Math.round(1100/G[g][1])/10,bizCost=g=>Math.round((900+G[g][1]*35)/100)*100,canBiz=(t,g)=>T[t][3].includes(g)&&g!==19;
@@ -453,7 +453,7 @@ const urgent=t=>{for(const e of S.ev){if(e.t!==t)continue;const x=S.stock[t][e.g
 const stir=()=>{for(let i=0;i<60&&S.ev.length<5;i++)event();for(let i=0;i<30&&S.loot.filter(l=>!l.rich).length<4;i++)drift()};
 
 /* Spielstand */
-function fresh(){S={v:3,world:2,t:0,gold:2000,debt:0,nid:1,rank:0,turn:0,fights:0,wins:0,bounty:0,ships:[],ev:[],stock:[],known:[],loot:[],storms:[],pir:[],nests:[],jokers:0,ban:T.map(()=>0),yard:T.map(()=>[]),tow:T.map(()=>({lv:0,b:0,bl:0})),wide:T.map(()=>0),fest:T.map(()=>0),kon:T.map(()=>null),homes:T.map(()=>[0,0,0]),found:T.map(()=>[]),offers:[],jobs:[],hist:[],
+function fresh(){S={v:3,world:2,t:0,gold:50000,debt:0,nid:1,rank:0,turn:0,fights:0,wins:0,bounty:0,ships:[],ev:[],stock:[],known:[],loot:[],storms:[],pir:[],nests:[],jokers:0,ban:T.map(()=>0),yard:T.map(()=>[]),tow:T.map(()=>({lv:0,b:0,bl:0})),wide:T.map(()=>0),fest:T.map(()=>0),kon:T.map(()=>null),homes:T.map(()=>[0,0,0]),found:T.map(()=>[]),offers:[],jobs:[],hist:[],
  pop:T.map(t=>t[5]),rep:T.map((_,i)=>i===HOME?20:3),sail:T.map(t=>Math.round(6+t[5]/500)),wind:R()*6.28,log:[],houses:HOUSES.map(n=>({n,w:Math.round(3000+R()*9000)})),
  riv:[0,4,9,13,16,20,7,18].map(a=>({at:a,from:a,to:a,dist:0,n:0,g:0,spd:.9}))};
  S.stock=T.map((_,t)=>G.map((_,g)=>natural(t,g)*(.85+R()*.3)));stir();T.forEach((_,t)=>{see(t);if(R()<.5)S.offers.push(newOffer(t))});
@@ -481,7 +481,7 @@ const CSK=["Weitsicht","Seemannschaft","Kampf","Handel","Piraterie"],CSKT=["Sieh
 const CTR=[["Ruhig","keine Eigenart"],["Glückspilz","sieht Treibgut weiter, findet mehr"],["Gierig","will doppelte Heuer"],["Säufer","halbe Heuer, segelt etwas langsamer"],["Gelehrig","lernt doppelt so schnell"],["Wagemutig","kämpft besser, flieht schlechter"]];
 const CVN=["Hinrik","Tideke","Gerd","Wolter","Marten","Claus","Hanneke","Gesche","Alheyd","Telse","Jasper","Bertolt","Ludeke","Mette","Wobbeke","Arnd","Sievert","Reimar","Okke","Femke","Brun","Ilsabe"],CNN=["Brede","Holm","Swarte","Ketel","Vosswinkel","Grote","Lütke","Rodenberg","Steen","Wittkop","Hasse","Mölner","Krummdiek","Saltzhusen","Ankerholt","Flintwater","Rauhbart","Dreyer"];
 const shipOfId=id=>id==null?undefined:S.ships.find(v=>v.id===+id),PIRSEE=95,capOf=s=>S.caps?.find(c=>c.ship===s.id&&!c.train),stars=(c,i)=>Math.max(1,Math.min(5,Math.floor(c.sk[i]))),sk=(s,i)=>{const c=capOf(s);return c?stars(c,i):1};
-const capAge=c=>Math.floor(c.age+(S.t-c.t0)/360),capWage=c=>Math.round((2+sum(CSK.map((_,i)=>stars(c,i)))*1.2)*(c.tr===2?2:c.tr===3?.5:1)),capFee=c=>capWage(c)*20;
+const capAge=c=>Math.floor(c.age+(S.t-c.t0)/360),capWage=c=>Math.max(1,Math.round((1+sum(CSK.map((_,i)=>stars(c,i)))*.6)*(c.tr===2?2:c.tr===3?.5:1))),capFee=c=>capWage(c)*20;
 const seeR=s=>PIRSEE*(1.5+(sk(s,0)-1)*.375),capF=s=>(1+.03*(sk(s,1)-1))*(capOf(s)?.tr===3?.95:1),capFight=s=>(1+.07*(sk(s,2)-1))*(capOf(s)?.tr===5?1.08:1),capDeal=x=>x.kon?1:1-.012*(sk(x,3)-1);
 const lootSee=s=>(28+(sk(s,0)-1)*11)*(capOf(s)?.tr===1?1.25:1),lootSeen=l=>S.ships.some(s=>{const q=here(s);return Math.hypot(q[0]-l.x,q[1]-l.y)<lootSee(s)});
 function newCap(t,pir){const r=()=>1+R()**3.2*4.9,age=22+Math.floor(R()*34),old=(age-22)/34,sk=CSK.map(()=>Math.min(5.4,r()+old*R()*1.4));sk[0]=Math.min(5.2,1+R()**5*4.6+old*R()*.6);
@@ -519,7 +519,7 @@ function tick(){const day=Math.floor(S.t);finishWork();elections();elderDay();S.
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();
  // Kosten
- const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/60)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:SALARY*S.mayor.length+(S.elder?.me?ELDERPAY:0),caps:sum(S.caps.map(c=>c.train?0:capWage(c))),interest:S.debt*.0012};
+ const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/120)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:SALARY*S.mayor.length+(S.elder?.me?ELDERPAY:0),caps:sum(S.caps.map(c=>c.train?0:capWage(c))),interest:S.debt*.0012};
  for(const k in L)L[k]=Math.round(L[k]);S.led=L;for(const k of["crew","hulls","kon","homes","caps"])L[k]=Math.round(L[k]*dif("kost"));S.cost=L.crew+L.hulls+L.kon+L.homes+L.caps;S.gold+=L.rent+L.pay-S.cost;
  if(S.debt){S.debt=Math.round(S.debt*1.0012)}
  // Keine Schulden von selbst: Reicht das Geld nicht, bleiben Löhne aus. Matrosen laufen davon, das Ansehen leidet.

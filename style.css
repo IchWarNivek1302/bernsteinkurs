@@ -248,3 +248,5 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 @media (prefers-reduced-motion:reduce){#tsv .lf{animation:none}#tsv .lf:first-child{opacity:1}}
 /* Winter ohne eigenes Winterbild: Sommerbild, leicht kühl */
 #tsv .frost{filter:saturate(.7) brightness(1.06) hue-rotate(-8deg)}
+/* Markt: unter dem üblichen Preis deutlich grün */
+.mc.cheap{border-color:#2f8a4b;background:light-dark(#e6f5e9,#1d3a26)}.mc.cheap2{border:2px solid #1f7a3a;background:light-dark(#c9ecd2,#1f4a2c)}.tag.ok{background:#2f8a4b;color:#fff}
