@@ -11,6 +11,14 @@ function sailTo(d,fast){const s=ship();if(d.t>=0&&d.t===s.at){open(d.t,"markt");
  order(s,d);mark=null;learned();sfx("sail",.6);toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?10:1)}
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
+// Kleines Fenster für fremde Schiffe: wer, wie stark, wie viel Ladung (nicht welche)
+function foeBox(X,Y,o,pir){const s=ship(),a=fleetStr(s),b=pir?pstr(o):rstr(o),n=pir?o.n||1:1+(o.esc?.length||0),cap=pir?0:KINDS[o.k??1][1],ld=pir?null:o.n||0;
+ const fill=ld==null?"":ld<=0?"leer":ld<cap*.3?"wenig":ld<cap*.7?"halb voll":"voll beladen";
+ put($("foe"),`<button class="x" aria-label="Schließen" data-foex>×</button><h4>${pir?"☠ "+o.name:"Kapitän "+rivName(o)}</h4><small>${pir?"Pirat":`${S.houses[o.house]?.n||"Handelshaus"}`}</small>
+ <dl><dt>Schiff</dt><dd>${KINDS[o.k??1][0]}${n>1?`, Verband aus ${n} Schiffen`:""}</dd>${pir?`<dt>Zustand</dt><dd>${Math.round(o.hp??70)} %${o.mend?", läuft zum Ausbessern":""}</dd><dt>Kopfgeld</dt><dd>${f(o.bounty)} Taler</dd>`:`<dt>Ladung</dt><dd>${fill}${ld>0?` (etwa ${Math.round(ld/10)*10||ld} Fass)`:""}</dd>${o.to>=0&&T[o.to]?`<dt>Ziel</dt><dd>${T[o.to][0]}</dd>`:""}`}</dl>
+ ${dangerLine(a,b)}<small>Verglichen mit der ${s.name}${flock(s).length?" und ihrem Geleit":""}.</small>`);
+ const el=$("foe"),W=innerWidth,H=innerHeight,r=cv.getBoundingClientRect();el.hidden=false;el.style.left=Math.min(W-260,Math.max(8,r.left+X+16))+"px";el.style.top=Math.min(H-el.offsetHeight-8,Math.max(60,r.top+Y-40))+"px";clearTimeout(foeBox.t);foeBox.t=setTimeout(()=>el.hidden=true,9000)}
+$("foe").addEventListener("click",e=>{if(e.target.closest("[data-foex]"))$("foe").hidden=true});
 const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}${r.esc?.length?`, mit ${r.esc.length} Begleitschiff${r.esc.length>1?"en":""}`:""}.`;
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
@@ -23,12 +31,12 @@ cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mou
  else{tip(-1);const m=[...pts].find(p=>p[0]!==e.pointerId)[1];zoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)};
 cv.onpointerleave=()=>{if(mouse)tip(-1)};cv.onpointercancel=e=>{drop();pts.delete(e.pointerId)};
 cv.oncontextmenu=e=>{e.preventDefault();if(mouse)press(e.offsetX,e.offsetY)};
-cv.onpointerup=e=>{drop();if(!pts.delete(e.pointerId)||moved>9)return;const X=e.offsetX,Y=e.offsetY,[x,y]=world(X,Y),now=performance.now(),dbl=now-lastTap[0]<320&&Math.hypot(X-lastTap[1],Y-lastTap[2])<40;lastTap=[dbl?0:now,X,Y];
+cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||moved>9)return;const X=e.offsetX,Y=e.offsetY,[x,y]=world(X,Y),now=performance.now(),dbl=now-lastTap[0]<320&&Math.hypot(X-lastTap[1],Y-lastTap[2])<40;lastTap=[dbl?0:now,X,Y];
  const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(ph&&ph[2]>=0){cur=ph[2];open(-1);return}
  const t=townAt(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
  if(i>=0){cur=i;open(-1);return}
- const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){toast(`${pi.name}${pi.n>1?` (Verband aus ${pi.n} Schiffen)`:""}: ${pi.guns} Kanonen, ${pi.crew} Mann, Zustand ${Math.round(pi.hp??70)} %${pi.mend?", läuft zum Ausbessern ins Versteck":""}. Kopfgeld ${f(pi.bounty)} Taler. Kreise: Wer wen sieht.`);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
- const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){toast(rivInfo(rv));return}
+ const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){foeBox(X,Y,pi,true);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
+ const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){foeBox(X,Y,rv,false);return}
  const d0=dotAt(X,Y);if(d0>=0){sailTo({t:d0});return}
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}

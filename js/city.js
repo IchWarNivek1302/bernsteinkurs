@@ -137,7 +137,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,Math.floor((P.b-P.a)/2)+1);
  fleet.forEach(([v,own],k)=>{const i=P.a+k*2+(P.yard===P.a-1?2:0),j=P.WT,x=X(i,j),y=Y(i,j)+TH*.7,gd=grade(v),w=TW*(.95+KINDS[v.k][1]/700);
   const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="img/karte/schiffe/${v.jolly?"pirat":MAPSHIP[v.k]}.webp" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/></g></g>`;
-  add(i,j,own?hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}"`)+pin(x,y-w*1.15,v.name+" "+gd,"own"):art)});
+  const cs=CSHIP[v.id];add(i,j,own?`<g class="cship" data-cs="${v.id}" style="transform:translate(${cs?.dx||0}px,${cs?.dy||0}px)">`+hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}" data-fx="${x}" data-fy="${y}"`)+pin(x,y-w*1.15,v.name+" "+gd,"own")+`</g>`:art)});
  // Leute laufen hin und her, mit Bild je Richtung (0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben)
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
@@ -159,7 +159,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
 const ownFlag=(x,y)=>`<path d="M${x} ${y}v-30" stroke="#3b2418" stroke-width="3"/><path d="M${x} ${y-30}h22l-6 7 6 7h-22z" fill="#f0b429"/>`;
 
 /* Bedienung: Kamera ziehen und zoomen, Gebäude antippen */
-let cityOn=-1,citySig="",buildAt=-1;
+let cityOn=-1,citySig="",buildAt=-1,CSHIP={};
 const CV={x:0,y:0,z:1,w:1,h:1,base:1,keys:{},drag:0};
 const tsv=$("tsv");
 const vbW=()=>CV.w/(CV.base*CV.z),vbH=()=>CV.h/(CV.base*CV.z);
@@ -170,7 +170,7 @@ function cityRefresh(force){if(cityOn<0)return;const k=cityKey(cityOn);if(!force
  const no=buildRight(cityOn,"h");$("tinfo").textContent=no||`Du hast Baurecht · ${usedPlots(cityOn)} von ${plots(cityOn)} Bauplätzen belegt`}
 function enterTown(t){const fresh=cityOn!==t;if(fresh)sfx("gull",.5);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
  put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh)CV.z=1;camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+2)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+2)-vbH()*.45;camClamp()}dirty=true;draw()}
-function leaveTown(){cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
+function leaveTown(){CSHIP={};cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;camClamp()}}
 function cityAct(el){const go=el.dataset.go,t=cityOn;
@@ -197,7 +197,11 @@ function hover(cx,cy){const h=cx==null?null:pickHit(cx,cy);if(h===hovEl&&h?.isCo
   if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();camClamp()}}
   else{const m=[...pts].find(p=>p[0]!==e.pointerId)[1];cityZoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)});
  tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(sheet)shut()});
- tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));tsv.addEventListener("pointerleave",()=>hover());
+ tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
+ // Rechtsklick ins Hafenwasser: das gewählte Schiff verholt sich dorthin (nur fürs Auge)
+ tsv.addEventListener("contextmenu",e=>{e.preventDefault();const P=cityPlan(cityOn),b=tsv.getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,a=(ax-P.n*TW/2)/(TW/2),c=(ay-TOP)/(TH/2),j=(c-a)/2;
+  const s=ship(),g=s.at===cityOn?tsv.querySelector(`[data-cs="${s.id}"]`):null;if(!g)return toast("Wähle unten ein Schiff, das hier im Hafen liegt.");if(j<P.WT+.3)return toast("Das Schiff bleibt im Wasser. Klick rechts aufs Hafenbecken.");
+  const h=g.querySelector("[data-fx]"),dx=ax-+h.dataset.fx,dy=ay-+h.dataset.fy;CSHIP[s.id]={dx,dy};g.style.transition="transform 3.5s ease-in-out";g.style.transform=`translate(${dx}px,${dy}px)`;sfx("sail",.5)});tsv.addEventListener("pointerleave",()=>hover());
  tsv.addEventListener("wheel",e=>{e.preventDefault();cityZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
  tsv.addEventListener("keydown",e=>{const el=e.target.closest?.("[data-go]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();cityTap(el)}})}
 $("tleave").onclick=leaveTown;

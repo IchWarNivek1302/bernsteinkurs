@@ -35,16 +35,23 @@ function mini(){if(!TERR.naturalWidth)return;const d=Math.min(2,devicePixelRatio
 const mworld=e=>{const b=mcv.getBoundingClientRect(),m=mview(),k=b.width/m.w;return{X:e.clientX-b.left,Y:e.clientY-b.top,x:m.x+(e.clientX-b.left)/k,y:m.y+(e.clientY-b.top)/k}};
 const mnear=(X,Y,f)=>mhit.filter(f).sort((a,b)=>Math.hypot(a.x-X,a.y-Y)-Math.hypot(b.x-X,b.y-Y)).find(h=>Math.hypot(h.x-X,h.y-Y)<12);
 // Rechtsklick oder lange drücken: gewähltes Schiff fährt hin (Zeitraffer)
-function mgo(e){const o=mworld(e),h=mnear(o.X,o.Y,h=>h.t!=null);if(h)return sailTo({t:h.t},true);const p=[o.x,o.y],c=isFree(p)?p:xy(nearFree(p));if(Math.hypot(c[0]-o.x,c[1]-o.y)>70)return toast("Dort ist Land. Wähle eine Stadt oder das Meer.");sailTo({p:c},true)}
+// Hinsegeln über die Übersicht; ist der Klick nicht eindeutig, zoomt sie dort hinein
+function mzoomAt(o,why){if(mz>=MZ.length-1)return false;mz++;mcen={x:o.x,y:o.y};miniSave();mini();toast(why+" Die Übersicht zoomt hinein, tippe noch einmal.");return true}
+function mgo(e,fast){const o=mworld(e),near=mhit.filter(h=>h.t!=null&&Math.hypot(h.x-o.X,h.y-o.Y)<14);
+ if(near.length>1&&mzoomAt(o,"Da liegen mehrere Städte dicht beieinander."))return;
+ const h=near.sort((a,b)=>Math.hypot(a.x-o.X,a.y-o.Y)-Math.hypot(b.x-o.X,b.y-o.Y))[0];if(h)return sailTo({t:h.t},fast);
+ const p=[o.x,o.y],c=isFree(p)?p:xy(nearFree(p)),d=Math.hypot(c[0]-o.x,c[1]-o.y);if(d>70){if(!mzoomAt(o,"Dort ist Land."))toast("Dort ist Land. Wähle eine Stadt oder das Meer.");return}
+ if(d>25&&mz<2&&mzoomAt(o,"Nicht ganz klar, wohin."))return;sailTo({p:c},fast)}
 let mhold=null;
-mcv.onpointerdown=e=>{if(e.button)return;mcv.setPointerCapture(e.pointerId);const m=mview();mdrag={x:e.clientX,y:e.clientY,c:{x:m.x+m.w/2,y:m.y+m.h/2},moved:0};const ev={clientX:e.clientX,clientY:e.clientY};mhold=setTimeout(()=>{mhold=0;try{navigator.vibrate?.(25)}catch{}mgo(ev)},HOLD)};
+mcv.onpointerdown=e=>{if(e.button===2)return;if(e.button===1)e.preventDefault();mcv.setPointerCapture(e.pointerId);const m=mview();mdrag={x:e.clientX,y:e.clientY,c:{x:m.x+m.w/2,y:m.y+m.h/2},moved:0,mid:e.button===1};if(e.button)return;const ev={clientX:e.clientX,clientY:e.clientY};mhold=setTimeout(()=>{mhold=0;try{navigator.vibrate?.(25)}catch{}mgo(ev,true)},HOLD)};
 mcv.onpointermove=e=>{if(!mdrag||!mz)return;const dx=e.clientX-mdrag.x,dy=e.clientY-mdrag.y;mdrag.moved=Math.max(mdrag.moved,Math.hypot(dx,dy));if(mdrag.moved<6)return;clearTimeout(mhold);mhold=null;const k=mcv.getBoundingClientRect().width/mview().w;mcen={x:mdrag.c.x-dx/k,y:mdrag.c.y-dy/k};const m=mview();mcen={x:m.x+m.w/2,y:m.y+m.h/2};mini()};
 mcv.onpointercancel=()=>{clearTimeout(mhold);mhold=null;mdrag=null};
 mcv.addEventListener("wheel",e=>{e.preventDefault();mz=clamp(mz+(e.deltaY<0?1:-1),0,MZ.length-1);if(!mz)mcen=null;miniSave();mini()},{passive:false});
-mcv.onpointerup=e=>{if(e.button)return;const dr=mdrag;mdrag=null;if(dr&&dr.moved>=6&&mz)return;if(mhold===0){mhold=null;return}clearTimeout(mhold);mhold=null;const o=mworld(e),h=mnear(o.X,o.Y,h=>h.s!=null);
- if(h){cur=h.s;toast(`${S.ships[cur].name} gewählt. Rechtsklick oder lange drücken auf die Übersicht schickt sie hin.`);draw(true);dirty=true;return}
- if(cityOn<0){mcen=null;centre({x:o.x,y:o.y});dirty=true}};
-mcv.oncontextmenu=e=>{e.preventDefault();clearTimeout(mhold);mhold=null;mgo(e)};
+mcv.onpointerup=e=>{const dr=mdrag;mdrag=null;if(e.button)return;if(dr&&dr.moved>=6&&mz)return;if(mhold===0){mhold=null;return}clearTimeout(mhold);mhold=null;const o=mworld(e),h=mnear(o.X,o.Y,h=>h.s!=null);
+ if(h){cur=h.s;toast(`${S.ships[cur].name} gewählt. Klick auf die Übersicht schickt sie hin, Rechtsklick im Zeitraffer.`);draw(true);dirty=true;return}
+ mgo(e,false)};
+mcv.onauxclick=e=>{if(e.button===1)e.preventDefault()};
+mcv.oncontextmenu=e=>{e.preventDefault();clearTimeout(mhold);mhold=null;mgo(e,true)};
 $("mzi").onclick=()=>{mz=Math.min(MZ.length-1,mz+1);miniSave();dirty=true;mini()};$("mzo").onclick=()=>{mz=Math.max(0,mz-1);if(!mz)mcen=null;miniSave();dirty=true;mini()};
 // Größe am Griff ziehen
 $("mgrip").onpointerdown=e=>{e.preventDefault();const g=$("mgrip"),bx=$("minibox"),x0=e.clientX,w0=bx.offsetWidth;g.setPointerCapture(e.pointerId);
@@ -96,6 +103,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Suchgebiet: "+p.name,h.x,h.y);cx.fillText("Suchgebiet: "+p.name,h.x,h.y)});
  S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.9,i+30,"pirat");badge(p,p.n||1,.9)});
  // Sichtweiten nach dem Antippen eines Piraten: rot seine, blau die deiner Schiffe
+ // Eigene Sicht immer leicht sichtbar: blau für Schiffe, gold für Treibgut (wächst mit der Weitsicht des Kapitäns)
+ for(const v of S.ships){if(v.at>=0||(v.lead!=null&&S.ships.some(o=>o.id===v.lead)))continue;const q=here(v);if(!on(q[0],q[1]))continue;cx.setLineDash([6/V.z,8/V.z]);cx.lineWidth=1.5/V.z;
+  cx.strokeStyle="#7fb8ff66";cx.beginPath();cx.arc(q[0],q[1],seeR(v),0,7);cx.stroke();cx.strokeStyle="#f0b42999";cx.fillStyle="#f0b42910";cx.beginPath();cx.arc(q[0],q[1],lootSee(v),0,7);cx.fill();cx.stroke();cx.setLineDash([])}
  if(seeShow&&seeShow.until>now){const p=S.pir.find(q=>q.id===seeShow.id),ring=(x,y,r,c,t)=>{cx.fillStyle=c+"18";cx.strokeStyle=c;cx.lineWidth=2.5/V.z;cx.setLineDash([8/V.z,6/V.z]);cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.setLineDash([]);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#10272d";cx.lineWidth=3.5/V.z;cx.strokeText(t,x,y-r-6/V.z);cx.fillText(t,x,y-r-6/V.z)};
   if(p){ring(p.x,p.y,PIRSEE,"#d8382a","Sicht von "+p.name);for(const v of S.ships){if(v.at>=0||v.lead)continue;const q=here(v);if(Math.hypot(q[0]-p.x,q[1]-p.y)<1200)ring(q[0],q[1],seeR(v),"#2a62c9",`Sicht der ${v.name} (${sk(v,0)}★)`)}}}else seeShow=null;
  const bubbles=t=>{const st=S.stock[t],need=T[t][4].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]<.16).sort((a,b)=>a[1]-b[1]).map(x=>[x[0],1]),cheap=T[t][3].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]>2.1).sort((a,b)=>b[1]-a[1]).map(x=>[x[0],-1]);const u=urgent(t);if(u&&!need.concat(cheap).some(x=>x[0]===u.g))(u.d>0?need:cheap).unshift([u.g,u.d]);return[...need.slice(0,2),...cheap.slice(0,2),...need.slice(2),...cheap.slice(2)].slice(0,4)};
