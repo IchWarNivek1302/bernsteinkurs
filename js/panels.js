@@ -216,7 +216,7 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  $("sheet").classList.toggle("off",!sheet);if(cityOn>=0)cityRefresh();$("dock").style.visibility=sheet&&!wide()?"hidden":"";
  if(!force&&(down||/SELECT|INPUT/.test(document.activeElement?.tagName)))return;
  if(sess.x&&sess.x.at!==sess.t)sess={t:-1,id:null,x:null,rows:{}};put($("fleet"),`<button data-fl title="Alle Schiffe">☰<span>Flotte<small>${S.ships.length} Schiff${S.ships.length>1?"e":""}</small></span></button>`+S.ships.map((v,i)=>`<button data-f="${i}" ${pr(i,cur)}>${shipPic(v.k,grade(v),v.jolly)}<span>${v.name}<small>${v.route?"Route: ":""}${status(v)}</small></span></button>`).join(""));put($("acts"),acts(s));
- if(!sheet)return;if(!TABS[mode].some(x=>x[0]===tab))tab=TABS[mode][0][0];
- $("tabs").hidden=mode==="town"&&cityOn===view;put($("tabs"),TABS[mode].map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}>${n}</button>`).join(""));
+ if(!sheet)return;if(!TABS[mode].some(x=>x[0]===tab)||mode==="town"&&cityOn!==view)tab=TABS[mode][0][0];
+ $("tabs").hidden=mode==="town";put($("tabs"),TABS[mode].map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}>${n}</button>`).join(""));
  put($("ttl"),mode==="town"?`<h2>${crest(view)}${T[view][0]}</h2><small>${f(S.pop[view])} Einwohner · Ansehen: ${repWord(S.rep[view])}${S.kon[view]?" · Kontor":""}</small>`:mode==="ship"?`<h2>${s.name}</h2><small>${kindOf(s)}, ${status(s)}</small>`:`<h2>Kontorbuch</h2><small>${RANKS[S.rank][0]} aus ${T[HOME][0]}</small>`);
  put($("body"),mode==="town"?{markt:market,kontor:kontorTab,werft:yardTab,schenke:tavTab,rathaus:hallTab,stadt:townTab,pfand:pawnTab,bad:bathTab}[tab](view):mode==="ship"?{ladung:shipTab,route:routeTab}[tab](s):{lage,besitz,auftraege:jobsTab,chronik:news}[tab]())}

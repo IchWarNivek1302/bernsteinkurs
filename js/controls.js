@@ -1,7 +1,7 @@
 // Tippen, lange drücken, Ziehen, Zoomen
 /* Steuerung auf der Karte */
 const HOLD=480;let hold=null,moved=0,lastTap=[0,0,0],mouse=false;const pts=new Map;
-const open=(v,t)=>{mark=null;const was=sheet;sheet=true;tip(-1);
+const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du bist in ${T[v][0]}. Tippe auf das Gebäude, das du brauchst.`);return}mark=null;const was=sheet;sheet=true;tip(-1);
  if(v>=0){mode="town";view=v;tab=t||"markt"}else{mode="ship";view=-1;tab=t||"ladung"}
  draw(true);if(!was||v>=0)$("body").scrollTop=0;if(v>=0)near({x:T[v][1],y:T[v][2]-20});else limit()};
 const book=t=>{mode="book";view=-1;tab=t||"lage";mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};

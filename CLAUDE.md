@@ -33,7 +33,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/texts.js` | Textbausteine, Meldungen, Ton `sfx`, Infokarte für die Maus |
 | `js/controls.js` | Tippen, lange drücken, Ziehen, Zoomen |
 | `js/city.js` | Stadt in Iso-Ansicht (Rauten 2:1, SVG mit Bildern aus `img/stadt/`): fester Plan je Stadt `cityPlan(t)` (Raster `g`, Dinge `objs`, Bauplätze `lots`, Wasser ab Zeile `WT`, Kai `Q`), Zeichnung `cityScene(t)` (Boden zuerst, Dinge nach i+j sortiert, Winterbilder sonst Klasse `snow`), Kamera `CV`, `enterTown`/`leaveTown`; Wappen `crest(t)`. Keine eigene Figur mehr, Leute laufen nur als Deko (`stadt/gehen/<figur>_<richtung>`, Richtung 0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben), dazu Arbeit, Hafenleute, Tiere, Vögel; Winterbilder aus `stadt/w/` (`W3`), sonst `WINTER`, sonst Schnee-Ersatz |
-| `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus mit Wahl; in der begehbaren Stadt ohne Reiter, Gebäude öffnen die Bereiche), Schiff (Ladung, Route), Kontorbuch, `draw()` |
+| `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus mit Wahl; keine Reiter: draußen nur der Markt, alles andere nur über das Gebäude in der begehbaren Stadt; `open(t,tab)` mit anderem Reiter betritt sonst die Stadt), Schiff (Ladung, Route), Kontorbuch, `draw()` |
 | `js/battle.js` | Seegefecht zum selbst Steuern `startBattle(kind,s,foe)`, Ergebnis über dieselben Regeln wie der Schnellkampf (`pirateWon`, `nestWon`, `townWon`, `rivalWon` …) |
 | `js/main.js` | Klicks, Tastatur, Begegnungen (Piraten, Verstecke, Händler unter schwarzer Flagge), Spielschleife, Start |
 
