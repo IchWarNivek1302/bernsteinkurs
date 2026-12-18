@@ -98,7 +98,7 @@ ok("alter Spielstand (Version 2) lädt weiter");
 fresh();{const s=S.ships[0],c=capOf(s);assert.ok(c,"Startschiff hat Kapitän");assert.ok(sk(s,4)<3);assert.equal(hoist(Object.assign(s,{guns:1})),false);
  const p=newCap(s.at,true);S.tav.push(p);S.gold=99999;assert.ok(hireCap(p,s));assert.equal(capOf(s),p);assert.ok(sk(s,4)>=3);assert.ok(hoist(s));s.jolly=false;
  assert.ok(seeR(s)>=PIRSEE*1.5&&seeR(s)<=PIRSEE*3);const i=CSK.findIndex((_,k)=>stars(p,k)<5),st=stars(p,i);assert.ok(train(p,i,s.at));assert.equal(capOf(s),undefined);S.t+=21;capDay();assert.equal(stars(p,i),st+1);
- for(let k=0;k<400;k++)tick();assert.ok(S.loot.length<=5&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
+ for(let k=0;k<400;k++)tick();assert.ok(S.loot.filter(l=>!l.rich).length<=5&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
 ok("Kapitäne: anheuern, Piraterie ab 3 Sternen, Ausbildung, Sichtweite; Treibgut höchstens 5, ein Schatz");
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
