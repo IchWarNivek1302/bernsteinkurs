@@ -8,7 +8,7 @@ const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";mark=null;sheet=
 const shut=()=>{sheet=false;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
 function sailTo(d,fast){const s=ship();s.chase=null;if(d.t>=0&&d.t===s.at){open(d.t,"markt");return}let off="";if(s.route){s.oldRoute=s.route;s.route=null;off=" Die Route wartet, bis du sie wieder aufnimmst."}
- order(s,d);mark=null;learned();sfx("sail",.6);toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?10:1)}
+ order(s,d);mark=null;learned();sfx("sail",.6);toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?5:1)}
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
 // Kleines Fenster für fremde Schiffe: wer, wie stark, wie viel Ladung (nicht welche)
