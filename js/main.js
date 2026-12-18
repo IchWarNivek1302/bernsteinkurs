@@ -123,4 +123,7 @@ const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Als App installierbar: Offline-Speicher anmelden
-if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+// Neue Version: sobald der neue Service Worker übernimmt, einmal neu laden (Spielstand ist gespeichert)
+if("serviceWorker"in navigator&&location.protocol!=="file:"){const had=!!navigator.serviceWorker.controller;let re=false;
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||re)return;re=true;try{save()}catch{}location.reload()});
+ addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>setInterval(()=>r.update().catch(()=>{}),600000)).catch(()=>{}))}
