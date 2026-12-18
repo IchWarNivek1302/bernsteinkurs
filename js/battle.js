@@ -73,7 +73,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   // Fliehende Händler werfen ab und zu Ladung ab, um schneller zu werden
   if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2])*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
   // Tempo: Wind, Segel, Schäden und Mannschaft
-  const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*(.15+.85*u.hp/100)*(u.hp<35?.6:1)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
+  const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*hpF(u.hp)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
   u.a+=u.steer*u.turn*(u.side===0?1.5:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
   for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
