@@ -25,7 +25,9 @@ const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walros
 // Rang: Titel, nötiges Vermögen, nötiges Ansehen in der Heimatstadt
 const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Bürgermeister",400000,65],["Bundesvogt",800000,80]];
 const SEASON=["Frühling","Sommer","Herbst","Winter"],FARM=[0,8,9,13,16];
-const HOME=10,GUN=250,GUNROOM=4,HIRE=15,WAGE=1,KONTOR=3000,STOREUP=1500,BIZWAGE=30,MAXBIZ=8;
+const HOME=10,GUN=250,GUNROOM=4,HIRE=15,WAGE=.8,KONTOR=3000,STOREUP=1500,MAXBIZ=8;
+// Angestellte an Land: Lagerknechte im Kontor, Arbeiter in den Betrieben, ein Verwalter. Jeder kostet WORKER am Tag.
+const WORKER=2.5,BIZSTAFF=6,BIZWAGE=BIZSTAFF*WORKER;
 // Betriebe: Zutaten je hergestelltem Stück
 const NEED={4:[[0,.5]],6:[[8,.8]],10:[[1,.15]],11:[[3,.1]],12:[[3,.1]],15:[[5,.5],[1,.3]],17:[[1,.6]],18:[[3,.15]]};
 const bizOut=g=>Math.round(1100/G[g][1])/10,bizCost=g=>Math.round((900+G[g][1]*35)/100)*100,canBiz=(t,g)=>T[t][3].includes(g)&&g!==19;
@@ -145,7 +147,8 @@ function buildKontor(t){if(S.kon[t]||kontors().length>=maxKontor()||S.gold<KONTO
 function storeUp(t){const k=S.kon[t];if(!k||k.cap>=1300||S.gold<STOREUP)return false;S.gold-=STOREUP;k.cap+=200;return true}
 function buildBiz(t,g,lot=freeLot(t)){const k=S.kon[t],c=bizCost(g);if(!k||!canBiz(t,g)||sum(k.biz)+sites(t).filter(x=>x.w==="b").length>=MAXBIZ||buildRight(t,"b")||!lotOk(t,lot)||S.gold<c+matCost(t,"b",g))return false;return startWork(t,"b",g,lot,c)}
 function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;k.biz[g]--;dropLot(t,"b",g);S.gold+=Math.round(bizCost(g)*.5);return true}
-const kontorCost=k=>4+k.cap/100*2+sum(k.biz)*BIZWAGE+(k.mgr.some(m=>m[0])?8:0);
+const konStaff=k=>2+Math.round((k.cap-300)/200)+sum(k.biz)*BIZSTAFF+(k.mgr.some(m=>m[0])?2:0),kontorCost=k=>konStaff(k)*WORKER;
+const staff=()=>sum(S.ships.map(s=>s.crew))+sum(kontors().map(konStaff));
 // Tagesarbeit eines Kontors: Betriebe herstellen, Verwalter handelt
 function work(k){const t=k.at;
  k.biz.forEach((n,g)=>{if(!n)return;const full=n*bizOut(g)*(FARM.includes(g)?prodS(g):1),need=NEED[g]||[];
@@ -268,6 +271,19 @@ function deliver(j,x){if(j.type!=="lief"||x.at!==dest(j)||x.hold[j.g]<j.n)return
 function done(j){S.jobs=S.jobs.filter(x=>x!==j);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");S.gold+=j.pay;S.turn+=j.pay;fame(j.t,6);if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
 function donate(t,x){if(S.gold<x)return false;S.gold-=x;fame(t,x/150);say(`${T[t][0]} dankt für deine Spende von ${x} Taler.`);return true}
 const loanMax=()=>Math.max(0,Math.round((1500+S.rank*4000+Math.max(0,worth())*.25)/100)*100-S.debt);
+// Pfandhaus: Bürger leihen sich Geld bei dir. Zahlen sie nicht, pfändest du ihr Pfand.
+const BORROW=["Schuster Hinrik","Witwe Gesa","Fischer Ole","Böttcher Jasper","Krämerin Telse","Schmied Albrecht","Bäcker Wilm","Seiler Marten","Färber Detlev","Gerberin Elsbe","Zimmermann Tönnies","Brauer Hartwig"];
+const RISKW=[[.05,"grundsolide"],[.12,"zuverlässig"],[.25,"wackelig"],[.4,"windig"]];
+function newPawn(t){const[risk,word]=pick(RISKW),amount=Math.round((300+R()*(700+S.rank*1400))/50)*50,days=pick([30,60,90]),rate=.03+risk*.6+days/2000,g=pick([...T[t][3],...T[t][4]]),n=Math.max(1,Math.round(amount*(1.15-risk*.8)/G[g][1]));
+ return{id:S.nid++,name:pick(BORROW),amount,days,back:Math.round(amount*(1+rate)/10)*10,risk,word,g,n}}
+function pawnOffers(t){const p=S.pawn[t];if(!p||p.day<=S.t-30)S.pawn[t]={day:Math.floor(S.t),o:Array.from({length:3},()=>newPawn(t))};return S.pawn[t].o}
+function lend(t,id){const a=pawnOffers(t),o=a.find(x=>x.id===id);if(!o||!present(t)||S.gold<o.amount)return false;S.gold-=o.amount;a.splice(a.indexOf(o),1);S.loans.push({...o,t,due:Math.floor(S.t)+o.days,late:false});say(`${o.name} in ${T[t][0]} leiht sich ${o.amount} Taler und gibt ${o.n} ${G[o.g][0]} als Pfand.`);return true}
+function loansDue(){for(const l of[...S.loans]){if(l.late||l.due>S.t)continue;if(R()>l.risk){S.gold+=l.back;S.loans.splice(S.loans.indexOf(l),1);say(`${l.name} aus ${T[l.t][0]} zahlt pünktlich zurück: ${l.back} Taler.`)}else{l.late=true;say(`${l.name} aus ${T[l.t][0]} kann nicht zahlen! Im Pfandhaus kannst du das Pfand holen oder stunden.`)}}}
+// Pfänden: Ware ins Kontor oder aufs Schiff im Hafen, sonst verkauft der Pfandmeister sie für dich
+function seize(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late||!present(l.t))return null;let n=l.n;const to=[S.kon[l.t],...S.ships.filter(s=>s.at===l.t)].filter(Boolean);
+ for(const x of to){const m=Math.min(n,space(x));x.hold[l.g]+=m;n-=m}let r=`Du pfändest ${l.n-n} ${G[l.g][0]} von ${l.name}.`;if(n>0){const v=Math.round(n*price(l.t,l.g)*.7);S.gold+=v;r+=` Den Rest verkauft der Pfandmeister für ${v} Taler.`}
+ S.loans.splice(S.loans.indexOf(l),1);fame(l.t,-1);say(r);return r}
+function defer(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late)return false;l.late=false;l.due=Math.floor(S.t)+30;l.back=Math.round(l.back*1.1/10)*10;l.risk=Math.min(.8,l.risk+.1);fame(l.t,1);say(`Du stundest ${l.name} die Schuld um 30 Tage, gegen ${Math.round(l.back/11)} Taler Aufschlag.`);return true}
 function borrow(x){x=Math.min(x,loanMax());if(x<=0)return false;S.debt+=x;S.gold+=x;return true}
 function repay(x){x=Math.min(x,S.debt,S.gold);if(x<=0)return false;S.debt-=x;S.gold-=x;if(S.debt<1)S.debt=0;return true}
 
@@ -367,7 +383,7 @@ function upgrade(o){S=o;const pad=a=>{while(a.length<NG)a.push(0);return a};
   for(const r of S.riv)r.spd??=.9;while(S.riv.length<8)S.riv.push({at:7,from:7,to:7,dist:0,n:0,g:0,spd:.9});T.forEach((_,t)=>see(t));checkRank();say("Neue Zeiten: Kontore, Betriebe, Piraten und Aufträge sind da.")}
  defaults()}
 // Fehlende Felder ergänzen, für neue und alte Spielstände
-function defaults(){S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);S.loot??=[];S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
+function defaults(){S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);S.loot??=[];S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
 
 /* Zeit */
 function rival(r){const a=r.at;if(r.n)S.stock[a][r.g]+=r.n;let best=0,to=(a+1)%T.length;r.n=0;
@@ -376,13 +392,15 @@ function rival(r){const a=r.at;if(r.n)S.stock[a][r.g]+=r.n;let best=0,to=(a+1)%T
 function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe(a.x,a.y);s.dist+=SPEED*eff(s)*windF(a.ang)*iceF(a.y)*(st?.55:1)*d;
  if(s.hp!=null){s.hp=Math.max(st?8:1,s.hp-(st?1.4:.07)*d)}
  if(s.dist<w.len)return false;if(s.to>=0)s.at=s.from=s.to;else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
-function tick(){const day=Math.floor(S.t);finishWork();S.loot=S.loot.filter(l=>l.end>S.t);if(R()<.12&&S.loot.length<5)drift();S.wind+=(R()-.5)*.6;S.ev=S.ev.filter(e=>e.end>S.t);
+function tick(){const day=Math.floor(S.t);finishWork();loansDue();S.loot=S.loot.filter(l=>l.end>S.t);if(R()<.12&&S.loot.length<5)drift();S.wind+=(R()-.5)*.6;S.ev=S.ev.filter(e=>e.end>S.t);
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();
  // Kosten
- const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/40)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:S.rank>=MAYOR?SALARY:0,interest:S.debt*.0012};
+ const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/60)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:S.rank>=MAYOR?SALARY:0,interest:S.debt*.0012};
  for(const k in L)L[k]=Math.round(L[k]);S.led=L;S.cost=L.crew+L.hulls+L.kon+L.homes;S.gold+=L.rent+L.pay-S.cost;
  if(S.debt){S.debt=Math.round(S.debt*1.0012)}
- if(S.gold<0){S.debt+=-S.gold;S.gold=0;fame(HOME,-1);say("Die Kasse ist leer: Der Geldverleiher hat deine Rechnungen bezahlt. Das kostet Zinsen.")}
+ // Keine Schulden von selbst: Reicht das Geld nicht, bleiben Löhne aus. Matrosen laufen davon, das Ansehen leidet.
+ if(S.gold<0){S.gold=0;S.unpaid=(S.unpaid||0)+1;fame(HOME,-1);let gone=0;for(const s of S.ships)if(s.crew>0&&R()<.5){s.crew--;gone++}
+  if(S.unpaid===1||S.unpaid%5===0)say(`Die Kasse ist leer, die Löhne bleiben aus!${gone?` ${gone} Matrosen laufen davon.`:""} Leih dir Geld im Pfandhaus oder verkaufe etwas.`)}else S.unpaid=0
  // Städte
  T.forEach((_,t)=>{G.forEach((_,g)=>{const s=S.stock[t][g];S.stock[t][g]=Math.max(0,s+(natural(t,g)-s)*.08+(R()-.5)*.02*baseT(t,g))});
   const k=S.kon[t];S.pop[t]=clamp(S.pop[t]*(1+.0015*Math.max(has(t,3)?-.08:-1,supply(t)-.55)+(k?sum(k.biz)*.00008:0)+sum(S.homes[t])*.00006+(has(t,0)?.0004:0)),1500,25000);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4));fame(t,S.rep[t]>10?-.02:0)});

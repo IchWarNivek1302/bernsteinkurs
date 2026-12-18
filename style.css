@@ -155,3 +155,5 @@ b.up{color:#2f8a4b}b.down{color:#b92f1d}
 .cartl{max-height:30vh;overflow:auto}.crow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line)}.crow button{min-height:36px;min-width:40px;padding:2px 8px}
 .ctot{display:flex;gap:6px;align-items:center;margin-top:6px}.ctot span{flex:1;font-size:14px}
 em.pb,em.ps{font-style:normal;font-weight:700;font-size:13px;margin-left:4px;border-radius:5px;padding:0 4px;background:#2f8a4b;color:#fff}em.ps{background:#b92f1d}
+
+input.num{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}

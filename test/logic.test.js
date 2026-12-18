@@ -72,6 +72,10 @@ fresh();{const s=S.ships[0],t=s.at,g=T[t][3][0];S.gold=1e5;const q1=quote(s,g,12
  const q2=quote(s,g,-12),g1=S.gold;trade(s,g,-12);assert(S.gold-g1===q2[1],"Verkaufspreis im Korb stimmt");
  const h=T[t][4][0],p0=sellP(t,h);S.ev.push({t,g:h,k:.05,end:S.t+30});S.stock[t][h]=0;const p1=sellP(t,h);S.ev.pop();assert(wanted(t,h)===false&&p1>p0,"gesuchte Ware bringt mehr")}
 ok("Warenkorb rechnet richtig, gesuchte Ware bringt 15 % mehr");
+fresh();{const t=S.ships[0].at;S.gold=1e5;const o=pawnOffers(t)[0];assert(lend(t,o.id)&&S.loans.length===1);const l=S.loans[0];l.risk=1;S.t=l.due;loansDue();assert(l.late,"Schuldner zahlt nicht");
+ const h=S.kon[t].hold[l.g];assert(seize(l.id)&&S.kon[t].hold[l.g]>h&&!S.loans.length,"Pfand landet im Kontor");
+ S.gold=0;S.debt=0;tick();assert(S.debt===0&&S.unpaid>0,"leere Kasse macht keine Schulden von selbst");assert(borrow(700)&&S.debt===700,"Kredit gezielt aufnehmen")}
+ok("Pfandhaus: Kredite vergeben, pfänden, gezielt leihen");
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}
 T.forEach((_,t)=>G.forEach((_,g)=>assert(Number.isFinite(S.stock[t][g])&&S.stock[t][g]>=0)));assert(S.pop.every(n=>n>=1500&&n<=25000));assert(Number.isFinite(worth()));

@@ -18,16 +18,20 @@ function cityPlan(t){if(CP.has(t))return CP.get(t);const r=seeded(t*977+31),W=Ma
  put(C,rh+3,1,"kontor");put(C,rh-2,1,"schenke");put(C,rh+side*(7+Math.floor(r()*4)),1,"bad");put(C,rh-side*(6+Math.floor(r()*5)),1,"lager");
  T[t][3].forEach(g=>put(C,Math.floor(r()*n),1,"w"+g));put(A,Math.floor(n*(.2+r()*.6)),1,"schule");
  const free=(row,name)=>row.map((v,i)=>v||alley(i)?null:{row:name,i}).filter(Boolean).sort((a,b)=>Math.abs(a.i-mid)-Math.abs(b.i-mid));
- const lots=[...free(B,"B"),...free(C,"C"),...free(A,"A")].slice(0,30);
+ const all=[...free(B,"B"),...free(C,"C"),...free(A,"A")],lots=all.slice(0,30),ph=all.slice(30).sort((a,b)=>"CBA".indexOf(a.row)-"CBA".indexOf(b.row))[0]||all.pop();
+ if(ph){({A,B,C})[ph.row][ph.i]="pfand";if(lots.includes(ph))lots.splice(lots.indexOf(ph),1)}
  const p={W,n,X,alley,rows:{A,B,C},lots,mid,yard:r()<.5?"l":"r",seed:t*577+13};CP.set(t,p);return p}
 const rowBase={A:282,B:472,C:662},rowStreet={A:0,B:1,C:2};
 
 /* Zeichenbausteine, alles in Weltkoordinaten der Stadt */
 const snowy=()=>season()===3;
-function bld(x,b,w,h,o={}){const wall=o.wall||"#f4ead2",roof=o.roof||"#b5482f",rh=o.rh??Math.min(70,h*.55+w*.12),r=o.r||Math.random;let s=`<rect x="${x}" y="${b-h}" width="${w}" height="${h}" fill="${wall}"/><rect x="${x+w*.62}" y="${b-h}" width="${w*.38}" height="${h}" fill="#00000012"/>`;
+// Leichtes 3D von schräg oben: Vorderwand, Seitenwand nach hinten rechts, Dachflächen und Schatten am Boden
+const DX=.22,DY=.16;
+function bld(x,b,w,h,o={}){const wall=o.wall||"#f4ead2",roof=o.roof||"#b5482f",rh=o.rh??Math.min(70,h*.55+w*.12),r=o.r||Math.random,dx=clamp(w*DX,12,26),dy=dx*DY/DX;
+ let s=`<path d="M${x+w} ${b}l${dx*2.2} ${-dy*.6}l${-dx*.2} ${-dy*1.6}l${-dx*2} 0z" fill="#0000001f"/><path d="M${x+w} ${b}l${dx} ${-dy}V${b-h-dy}l${-dx} ${dy}z" fill="${wall}"/><path d="M${x+w} ${b}l${dx} ${-dy}V${b-h-dy}l${-dx} ${dy}z" fill="#00000033"/><rect x="${x}" y="${b-h}" width="${w}" height="${h}" fill="${wall}"/>`;
  if(o.timber){s+=`<path d="M${x} ${b-h*.5}H${x+w}M${x+w*.33} ${b-h}V${b}M${x+w*.66} ${b-h}V${b}M${x} ${b-h}L${x+w*.33} ${b-h*.5}M${x+w} ${b-h}L${x+w*.66} ${b-h*.5}" stroke="#5c3b22" stroke-width="4" fill="none"/>`}
- if(o.gable){const st=Math.min(16,h*.12),k=5;for(let i=0;i<k;i++){const ix=w*i/(2*k);s+=`<rect x="${x+ix}" y="${b-h-st*(i+1)}" width="${w-2*ix}" height="${st+1}" fill="${wall}"/>`}if(snowy())s+=`<path d="M${x} ${b-h}h${w}" stroke="#fff" stroke-width="4"/>`}
- else{s+=`<path d="M${x-8} ${b-h}L${x+w/2} ${b-h-rh}L${x+w+8} ${b-h}Z" fill="${roof}"/><path d="M${x+w/2} ${b-h-rh}L${x+w+8} ${b-h}H${x+w*.5}Z" fill="#00000018"/>`;if(snowy())s+=`<path d="M${x-8} ${b-h}L${x+w/2} ${b-h-rh}L${x+w+8} ${b-h}" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round"/>`}
+ if(o.gable){const st=Math.min(16,h*.12),k=5;s+=`<path d="M${x+w/2} ${b-h-st*k}l${dx} ${-dy}L${x+w+dx} ${b-h-dy}L${x+w} ${b-h}z" fill="${roof}"/><path d="M${x+w/2} ${b-h-st*k}l${dx} ${-dy}L${x+w+dx} ${b-h-dy}L${x+w} ${b-h}z" fill="#00000026"/>`;for(let i=0;i<k;i++){const ix=w*i/(2*k);s+=`<rect x="${x+ix}" y="${b-h-st*(i+1)}" width="${w-2*ix}" height="${st+1}" fill="${wall}"/>`}if(snowy())s+=`<path d="M${x} ${b-h}h${w}" stroke="#fff" stroke-width="4"/>`}
+ else{s+=`<path d="M${x+w/2} ${b-h-rh}l${dx} ${-dy}L${x+w+8+dx} ${b-h-dy}L${x+w+8} ${b-h}Z" fill="${roof}"/><path d="M${x+w/2} ${b-h-rh}l${dx} ${-dy}L${x+w+8+dx} ${b-h-dy}L${x+w+8} ${b-h}Z" fill="#0000002e"/><path d="M${x-8} ${b-h}L${x+w/2} ${b-h-rh}L${x+w+8} ${b-h}Z" fill="${roof}"/><path d="M${x-8} ${b-h}L${x+w/2} ${b-h-rh}" stroke="#ffffff40" stroke-width="3"/>`;if(snowy())s+=`<path d="M${x-8} ${b-h}L${x+w/2} ${b-h-rh}L${x+w+8} ${b-h}" stroke="#fff" stroke-width="6" fill="none" stroke-linejoin="round"/>`}
  if(o.chim){const cx=x+w*.72;s+=`<rect x="${cx}" y="${b-h-rh*.75}" width="10" height="${rh*.5}" fill="#6b4a33"/>`;if(o.smoke)s+=`<circle class="smoke" cx="${cx+5}" cy="${b-h-rh*.75-6}" r="7" fill="#e6e6e6"/><circle class="smoke s2" cx="${cx+5}" cy="${b-h-rh*.75-6}" r="7" fill="#e6e6e6"/>`}
  const rows=Math.max(1,Math.floor((h-36)/30)),cols=Math.max(1,Math.floor((w-10)/30));
  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const wx=x+(w-cols*30)/2+i*30+8,wy=b-h+12+j*30;if(j===rows-1&&Math.abs(wx+7-(x+w/2))<16&&h<90)continue;s+=`<rect x="${wx}" y="${wy}" width="14" height="17" rx="2" fill="${r()<.22?"#ffe08a":"#3e5563"}"/><path d="M${wx} ${wy+8.5}h14M${wx+7} ${wy}v17" stroke="${wall}" stroke-width="2"/>`}
@@ -121,6 +125,7 @@ function cityScene(t){pinLayer="";const P=cityPlan(t),{W,X}=P,r=seeded(P.seed),s
    if(k==="bad"){s+=hitBox("info","Badehaus",x,b-140,CELL-10,140,x+50,st,bld(x+4,b,CELL-18,76,{wall:"#c9d6d2",roof:"#5d6b78",r:R2})+`<circle class="smoke" cx="${x+40}" cy="${b-120}" r="10" fill="#fff"/><circle class="smoke s2" cx="${x+60}" cy="${b-120}" r="10" fill="#fff"/>`,`data-say="Im Badehaus erzählt man sich: ${gossip(t).replace(/"/g,"")}"`)+pin(x+50,b-160,"Badehaus");continue}
    if(k==="zunft"){s+=hitBox("info","Zunfthaus",x,b-200,CELL-10,200,x+50,st,bld(x+4,b,CELL-18,130,{wall:"#e0894f",timber:true,gable:true,r:R2}),`data-say="Im Zunfthaus beraten die Meister von ${T[t][0]}. Wer hier baut, lässt die Zünfte gut verdienen."`)+pin(x+50,b-215,"Zunfthaus");continue}
    if(k==="lager"){s+=hitBox("info","Lagerhaus",x,b-220,CELL-10,220,x+50,st,bld(x+10,b,CELL-30,118,{wall:"#a8703d",roof:"#5c3b22",r:R2})+`<path d="M${x+50} ${b-118}v-14h30" stroke="#3b2418" stroke-width="4" fill="none"/>`,`data-say="Im Lagerhaus der Stadt liegen ${T[t][3].map(g=>G[g][0]).join(", ")}."`)+pin(x+50,b-190,"Lagerhaus");continue}
+   if(k==="pfand"){s+=hitBox("pfand","Pfandhaus",x,b-190,CELL-10,190,x+50,st,bld(x+4,b,CELL-18,120,{wall:"#5d6b78",roof:"#2a3a44",gable:true,r:R2})+`<path d="M${x+CELL-14} ${b-96}h18" stroke="#3b2418" stroke-width="3"/>${[0,1,2].map(i=>`<circle cx="${x+CELL-2+(i-1)*9}" cy="${b-80+(i===1?-8:0)}" r="6" fill="#f0b429" stroke="#8a5a1d"/>`).join("")}`)+pin(x+50,b-205,S.debt?"Pfandhaus":"Pfandhaus · schuldenfrei");continue}
    if(k==="schule"){s+=hitBox("info","Lateinschule",x,b-170,CELL-10,170,x+50,st,bld(x+4,b,CELL-18,100,{wall:"#f4ead2",roof:"#5d6b78",r:R2}),`data-say="In der Lateinschule lernen die Kinder der Kaufleute Rechnen und Schreiben."`)+pin(x+50,b-185,"Schule");continue}
    if(k&&k[0]==="w"){const g=+k.slice(1);s+=hitBox("info",bizName(g),x,b-160,CELL-10,160,x+50,st,shop(g,x,b,CELL-10,R2,false),`data-say="${bizName(g)} der Stadt: ${G[g][0]} gibt es hier auf dem Markt günstig."`)+pin(x+50,b-170,bizName(g));continue}
    const j=lotAt[row+i];
@@ -167,7 +172,7 @@ function cityAct(el){const go=el.dataset.go,t=cityOn;
  if(go==="lot"){buildAt=+el.dataset.lot;open(t,"stadt");return}
  if(go==="ship"){const v=byId(el.dataset.id);if(v){cur=S.ships.indexOf(v);part="s"+v.id}open(t,"werft");return}
  if(go==="stadt")buildAt=-1;open(t,go)}
-function cityTap(el,now){if(now)return cityAct(el);walkTo(+el.dataset.x,+el.dataset.r,()=>cityAct(el))}
+function cityTap(el){walkTo(+el.dataset.x,+el.dataset.r,null);cityAct(el)}
 function cityZoom(k,cx,cy){const b=tsv.getBoundingClientRect(),px=cx-b.left,py=cy-b.top,ax=CV.x+px/(CV.base*CV.z),ay=CV.y+py/(CV.base*CV.z);CV.z=clamp(CV.z*k,.45,2.2);CV.x=ax-px/(CV.base*CV.z);CV.y=ay-py/(CV.base*CV.z);CV.drag=performance.now();CV.follow=false;camClamp()}
 {const pts=new Map;let moved=0;
  tsv.addEventListener("pointerdown",e=>{tsv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size===1?0:99});
@@ -180,7 +185,7 @@ function cityZoom(k,cx,cy){const b=tsv.getBoundingClientRect(),px=cx-b.left,py=c
  tsv.addEventListener("wheel",e=>{e.preventDefault();cityZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
  tsv.addEventListener("keydown",e=>{const el=e.target.closest?.("[data-go]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();cityTap(el)}})}
 // Nächstes Gebäude an der eigenen Straße betreten (Taste E)
-function cityEnter(){const m=CV.me;let best=null,bd=90;for(const el of tsv.querySelectorAll("[data-go]")){if(+el.dataset.r!==m.s)continue;const d=Math.abs(+el.dataset.x-m.x);if(d<bd){bd=d;best=el}}if(best)cityTap(best,true);else toast("Hier ist keine Tür. Geh näher an ein Gebäude.")}
+function cityEnter(){const m=CV.me;let best=null,bd=90;for(const el of tsv.querySelectorAll("[data-go]")){if(+el.dataset.r!==m.s)continue;const d=Math.abs(+el.dataset.x-m.x);if(d<bd){bd=d;best=el}}if(best)cityTap(best);else toast("Hier ist keine Tür. Geh näher an ein Gebäude.")}
 function cityStreet(dir){const m=CV.me,s=clamp(m.s+dir,0,2);if(s!==m.s)walkTo(m.x,s,null)}
 $("tleave").onclick=leaveTown;
 $("tgo").onclick=e=>{const b=e.target.closest("[data-to]");if(!b)return;if(b.dataset.to==="bau"){buildAt=-1;open(cityOn,"stadt");return}const el=tsv.querySelector(`[data-go="${b.dataset.to}"]`);if(el)cityTap(el)};

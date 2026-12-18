@@ -40,6 +40,12 @@ Mit kostenlosem GitHub-Konto braucht Pages ein öffentliches Repository.
 
 Es wird nur Node gebraucht, keine Pakete.
 
+## Pfandhaus und Kosten
+- Schulden nimmst du nur gezielt im Pfandhaus auf. Ist die Kasse leer, bleiben die Löhne aus und Matrosen laufen davon.
+- Im Pfandhaus vergibst du auch Kredite an Bürger. Zahlt einer nicht, pfändest du seine Ware oder stundest die Schuld.
+- Laufende Kosten richten sich nach deinen Angestellten: Mannschaft, Lagerknechte, Arbeiter in den Betrieben.
+- Neues Spiel: Geldanzeige oben links antippen, Reiter „Chronik“, ganz unten „Neues Spiel“.
+
 ## Als App installieren
 Auf Android in Chrome die Spielseite öffnen, dann im Menü (drei Punkte) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen. Das Spiel startet dann ohne Browserleiste und läuft auch ohne Netz. Auf dem iPhone in Safari: Teilen, „Zum Home-Bildschirm“.
 
