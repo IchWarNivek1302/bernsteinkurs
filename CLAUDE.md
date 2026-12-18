@@ -12,7 +12,8 @@ Eigenständiges Spiel: Name, Welt, Grafik und Texte sind selbst gemacht. Nichts 
 - Neue Funktionen in einem eigenen Branch bauen, vor jedem Commit `npm test` ausführen
 - Push auf `main` testet und veröffentlicht über `.github/workflows/pages.yml` auf GitHub Pages
 - Pfade immer relativ halten (`js/...`, nicht `/js/...`), die Seite liegt in einem Unterordner
-- Neue Dateien für das Spiel auch im Kopierschritt des Workflows eintragen
+- Neue Dateien für das Spiel auch im Kopierschritt des Workflows und in der Liste `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen
+- Installierbar als App: `manifest.webmanifest`, Symbole in `icons/`, Offline-Speicher `sw.js` (erst Netz, dann Speicher)
 
 ## Aufbau
 Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.html` ist wichtig.

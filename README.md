@@ -40,12 +40,15 @@ Mit kostenlosem GitHub-Konto braucht Pages ein öffentliches Repository.
 
 Es wird nur Node gebraucht, keine Pakete.
 
+## Als App installieren
+Auf Android in Chrome die Spielseite öffnen, dann im Menü (drei Punkte) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen. Das Spiel startet dann ohne Browserleiste und läuft auch ohne Netz. Auf dem iPhone in Safari: Teilen, „Zum Home-Bildschirm“.
+
 ## Bedienung
-- Stadt antippen: die Stadt öffnet sich. Gebäude oder Bauplatz antippen, ziehen zum Umschauen, Rad oder zwei Finger zum Zoomen
+- Stadt antippen: Handelsfenster. Doppelt tippen oder Rechtsklick: die Stadt öffnet sich. Gebäude oder Bauplatz antippen, ziehen zum Umschauen, Rad oder zwei Finger zum Zoomen
 - In der Stadt am PC: A/D oder Pfeile laufen, W/S wechseln die Straße, E betritt das nächste Gebäude, Esc verlässt die Stadt
 - Seegefecht: ⟲ ⟳ halten zum Steuern, Feuer links oder rechts (Tasten A/D, Q/E, F entern, W/S Segel)
 - Geldanzeige oben links (Taste B): Kontorbuch mit Rang, Besitz, Aufträgen und Chronik
-- Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick)
+- Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick aufs Meer)
 - Meer antippen: Punkt markieren, Doppeltippen: zoomen
-- Tasten 1, 2, 3 für das Tempo, F12 für 15×, Leertaste für Pause, Esc schließt
+- Tasten 1, 2, 3, 4 für das Tempo (1×, 5×, 10×, 20×), F12 für 20×, Leertaste für Pause, Esc schließt
 - Gehandelt wird nur mit Schiffen, die im Hafen liegen, oder mit dem eigenen Kontor

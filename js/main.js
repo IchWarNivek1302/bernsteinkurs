@@ -3,12 +3,13 @@
 const setSpeed=v=>{speed=v;if(v)last=v;draw()};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
 function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);break}}speed=0;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
-const arrived=s=>{save();sfx("bell");if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0){enterTown(s.at);open(s.at,"markt")}else{shut();near(pos(s))}};
+const arrived=s=>{save();sfx("bell");if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
 $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addEventListener("pointerdown",()=>down=true);for(const x of["pointerup","pointercancel"])addEventListener(x,()=>setTimeout(()=>down=false));
+$("tempo").oninput=e=>setSpeed(+e.target.value);
 $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dataset.s)};
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
-const keys={Digit1:1,Digit2:4,Digit3:15};
-addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===15?1:15);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
+const keys={Digit1:1,Digit2:5,Digit3:10,Digit4:20};
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===20?1:20);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
@@ -16,10 +17,10 @@ $("close").onclick=shut;
  const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition=$("sheet").style.transform="";if(d>70)shut()};g.onpointerup=end;g.onpointercancel=end}
 $("fleet").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
- if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;enterTown(s.at);return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
+ if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s)){halt(s);save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];
- if(el.id==="tg")target=v;if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
+ if(el.id==="tg")target=v;if(el.id==="deftempo"){last=v;try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}}
  if(k&&d.mp!=null)k.mgr[d.mp][1]=Math.max(0,v||0);if(k&&d.mn!=null)k.mgr[d.mn][2]=Math.max(0,v||0);
@@ -94,8 +95,12 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  cityStep(dt);if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
+try{last=+localStorage.getItem("bk-tempo")||1}catch{}
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
  try{if(o?.v===3){S=o;upgrade(o)}else if(o?.v===1||o?.v===2)upgrade(o);else fresh()}catch(err){console.error(err);fresh()}
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
- let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadt antippen zum Handeln, lange drücken zum Hinsegeln");requestAnimationFrame(frame)};
+ let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadt antippen zum Handeln, doppelt tippen oder Rechtsklick betritt die Stadt, lange drücken zum Hinsegeln");requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
+
+// Als App installierbar: Offline-Speicher anmelden
+if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

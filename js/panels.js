@@ -138,6 +138,7 @@ function jobsTab(){return S.jobs.length?S.jobs.map(j=>{const p=j.type==="jagd"&&
 const news=()=>`<ul>${S.log.map(([d,x])=>`<li><small>${date(d)}</small>${x}</li>`).join("")}</ul>
  <h3>Kurzanleitung</h3><ul class="help"><li>Kaufe billig, wo eine Ware hergestellt wird, und verkaufe, wo sie gebraucht wird. Rote Ziel-Preise im Markt lohnen sich.</li><li>Stadt antippen öffnet Markt, Kontor, Werft und Rathaus. Lange drücken (Maus: Rechtsklick) schickt das gewählte Schiff hin.</li><li>Handeln geht nur mit Schiffen, die im Hafen liegen, oder mit deinem Kontor.</li><li>Kontore lagern Waren, Betriebe stellen her, Routen fahren von allein.</li><li>Ansehen in ${T[HOME][0]} und Vermögen bringen dich im Rang nach oben. Höhere Ränge erlauben mehr Schiffe, Kontore und größere Schiffstypen.</li><li>Piraten lauern auf See. Kanonen und Mannschaft machen stark, schnelle Schiffe entkommen leichter.</li><li>Im Winter treibt im Norden Eis, im Herbst ist Erntezeit.</li></ul>
  <h3>Spielstände</h3><p>Sichere vor einem Wagnis und lade, wenn es schiefgeht.</p>${[1,2,3].map(i=>{const m=slotInfo(i);return`<div class="biz"><div><b>Platz ${i}</b><small>${m||"leer"}</small></div><button data-sv="${i}">Sichern</button><button data-ld="${i}" ${m?"":"disabled"}>Laden</button></div>`}).join("")}
+ <h3>Einstellungen</h3><label class="ph" for="deftempo">Standard-Tempo nach Pause und Ablegen</label><input id="deftempo" type="range" min="1" max="20" step="1" value="${last}" style="width:100%"><small>Jetzt: ${last}×. Am Handy stellst du das Tempo oben mit dem Schieber ein, am PC mit den Tasten 1 bis 4.</small>
  <div class="row"><button data-act="snd">Ton ${muted()?"einschalten":"ausschalten"}</button><button data-act="new">Neues Spiel</button></div>`;
 
 const put=(el,h)=>{if(el._h===h)return;const a=document.activeElement,id=el.contains(a)&&a.id,x=el.scrollLeft;el.innerHTML=el._h=h;el.scrollLeft=x;if(id)$(id)?.focus({preventScroll:true})};
@@ -150,7 +151,7 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  $("day").textContent=`${date(S.t)}, Jahr ${Math.floor((S.t+60)/360)+1} · ${SEASON[season()]}`;$("gold").textContent=f(S.gold)+" Taler";$("rank").textContent=RANKS[S.rank][0];
  $("arrow").setAttribute("transform",`rotate(${S.wind*57.3})`);$("wind").setAttribute("aria-label","Wind weht nach "+["Ost","Südost","Süd","Südwest","West","Nordwest","Nord","Nordost"][((Math.round(S.wind/.7854)%8)+8)%8]);
  const m=S.log[0];if(m&&shown!==m[0]+m[1]){shown=m[0]+m[1];toast(m[1])}
- for(const b of $("speed").children)b.setAttribute("aria-pressed",+b.dataset.s===speed);if(tipT>=0)tip(tipT);
+ for(const b of $("speed").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.s===speed);if(document.activeElement!==$("tempo")){$("tempo").value=speed||last}$("tempov").textContent=(speed?speed+"×":"Pause");if(tipT>=0)tip(tipT);
  if(mark&&s.route)mark=null;pv=mark?plan(s,{p:mark}):sheet&&mode==="town"&&view>=0&&view!==s.at&&!s.route&&!deal(view)?plan(s,{t:view}):null;
  $("sheet").classList.toggle("off",!sheet);if(cityOn>=0)cityRefresh();$("dock").style.visibility=sheet&&!wide()?"hidden":"";
  if(!force&&(down||/SELECT|INPUT/.test(document.activeElement?.tagName)))return;
