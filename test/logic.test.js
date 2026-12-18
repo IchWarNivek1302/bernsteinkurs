@@ -21,7 +21,7 @@ const before=JSON.stringify([S.gold,s.hold,S.stock[town]]);
 for(let g=0;g<NG;g++){trade(s,g,10);trade(s,g,-10)}
 assert.equal(JSON.stringify([S.gold,s.hold,S.stock[town]]),before,"Handel auf See darf nichts verändern");
 s.hold[2]=5;const k=S.kon[town];assert.equal(shift(s,k,2,5),0,"Umladen ins Kontor nur im selben Hafen");
-assert(!repair(s)&&!hire(s,3)&&!arm(s,1),"Werft und Schenke nur im Hafen");
+assert(!repair(s)&&!hire(s,3)&&!arm(s,1,1),"Werft und Schenke nur im Hafen");
 ok("unterwegs ist kein Handel mit der Stadt möglich");
 
 fresh();s=S.ships[0];
@@ -37,16 +37,37 @@ ok("Kontor, Umladen und Betriebe:",Math.round(ko.hold[6]-tuch),"Tuch in 10 Tagen
 fresh();s=S.ships[0];S.gold=1500;startRoute(s,[{t:10,load:[6],mode:"sell"},{t:22,load:[7],mode:"sell"}]);for(let i=0;i<400;i++)advance(.25);assert(s.route.earn>0);
 ok("Handelsroute bringt Gewinn: "+Math.round(s.route.earn)+" Taler in 100 Tagen");
 
-fresh();s=S.ships[0];const p=spawnPirate();s.guns=12;s.crew=60;let w=0;for(let i=0;i<50;i++){const a=strength(s),b=pstr(p);w+=winChance(a,b)}assert(w/50>.8);
+fresh();s=S.ships[0];const p=spawnPirate();s.arms=[0,0,12,0,0,0,0,0];s.guns=12;s.crew=60;let w=0;for(let i=0;i<50;i++){const a=strength(s),b=pstr(p);w+=winChance(a,b)}assert(w/50>.8);
 S.pir=[p];const r=fight(s,p);assert(typeof r==="string");
 fresh();s=S.ships[0];const q=spawnPirate();s.hold[2]=30;yieldTo(s,q);assert.equal(s.hold[2],15);
 ok("Piraten: Kampf und Plünderung");
 
+fresh();S.gold=1e5;const t0=HOME,g1=S.gold;assert(buildHouse(t0,0));assert(!buildHouse(t0,2),"Giebelhaus erst ab Rang Kaufmann");S.gold=1e5;tick();assert(S.led.rent>0,"Miete fließt");
+for(let i=0;i<20;i++)buildHouse(t0,0);assert(usedPlots(t0)<=plots(t0),"Bauplätze sind begrenzt");
+S.rank=2;assert(found(t0,2)&&!found(t0,2),"Stiftung nur einmal");const[x0,y0]=[T[t0][1],T[t0][2]];assert(safe(x0+50,y0));
+ok("Wohnhäuser bringen "+S.led.rent+" Taler Miete am Tag, Leuchtturm schützt");
+fresh();{const o={id:999,type:"lief",t:0,to:5,g:13,n:10,pay:800,rep:0,due:S.t+50,end:S.t+20};S.offers.push(o);assert(typeof accept(o)==="string","Annehmen nur vor Ort");
+const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=10;assert(!deliver(S.jobs[0],s),"Abliefern nur in der Zielstadt");s.at=5;const g2=S.gold;assert(deliver(S.jobs[0],s)&&S.gold===g2+800)}
+ok("Aufträge: persönlich abholen, in der Zielstadt abliefern");
+fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,0,0,0,0];sh.guns=2;sh.crew=14;const pp=spawnPirate();assert(pp&&S.pir.length===1);const nn=S.nests[0];
+const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.7&&pstr(pp)<=top*1.4,"Piraten sind ähnlich stark wie du");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
+S.rank=MAYOR;S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);
+ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
+fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;for(let i=0;i<10;i++)if(upgradeShip(s,0,0)?.ok)ok2++;assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
+ const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
+{fresh();const s=S.ships[0];S.gold=1e5;assert.equal(arm(s,5,7),0,"Donnerbüchse passt nicht auf eine Schnigge");assert.equal(arm(s,5,2),1,"eine Bombarde füllt beide Plätze");const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
+ok("Veredelung, Schiffsbonus, Waffenplätze");
+fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2;townWon(s,3);assert(banned(3)&&S.rep[3]===0);const h=JSON.stringify(s.hold);trade(s,2,-5);trade(s,2,5);assert.equal(JSON.stringify(s.hold),h,"Geächtet: kein Handel")}
+{fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);assert(S.ships.length===before+1&&S.ships[1].anchor,"gekapertes Schiff ankert")}
+ok("Stadtüberfall mit Ächtung, Kapern von Handelsschiffen");
 fresh();S.gold=1e6;assert(checkRank()&&S.rank>=1);ok("Aufstieg zum "+RANKS[S.rank][0]);
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}
 T.forEach((_,t)=>G.forEach((_,g)=>assert(Number.isFinite(S.stock[t][g])&&S.stock[t][g]>=0)));assert(S.pop.every(n=>n>=1500&&n<=25000));assert(Number.isFinite(worth()));
-const ps=T.map((_,t)=>price(t,0));ok("1000 Tage Welt laufen stabil, Getreide kostet "+Math.round(Math.min(...ps))+" bis "+Math.round(Math.max(...ps))+" Taler, "+S.pir.length+" Piraten");
+const ps=T.map((_,t)=>price(t,0));
+fresh();S.rank=3;S.gold=20000;{const s=S.ships[0];s.jolly=true;s.arms=[0,2,0,0,0,0,0,0];s.guns=2;startRoute(s,[{t:10,load:[6],mode:"sell"},{t:22,load:[7],mode:"sell"}])}
+let seenP=0;for(let i=0;i<6000;i++){const out=advance(.25);seenP=Math.max(seenP,S.pir.length);for(const e of out){if(e.p&&S.pir.includes(e.p))fight(e.s,e.p);if(e.n&&S.nests.includes(e.n))raid(e.s,e.n);if(e.r)board(e.s,e.r)}}
+assert(Number.isFinite(worth())&&S.ships.length>=1&&S.pir.length<=4);assert(S.tow.some(w=>w.lv>0),"Städte bauen im Spätspiel Türme");ok("1000 Tage Welt laufen stabil, Getreide kostet "+Math.round(Math.min(...ps))+" bis "+Math.round(Math.max(...ps))+" Taler, "+seenP+" Piraten gleichzeitig, "+S.tow.filter(w=>w.lv).length+" Städte mit Türmen");
 
 const old={v:2,loot:[],t:50,gold:900,nid:3,ships:[{id:1,name:"Möwe",k:0,cap:40,spd:1.15,val:540,hold:Array(16).fill(1),paid:Array(16).fill(10),at:3,from:3,to:3,dist:0,route:{stops:[{t:3,g:2},{t:5,g:-1}],i:0,earn:0,since:0}}],ev:[],stock:T.map(()=>Array(16).fill(50)),wind:1,log:[],known:[],riv:[{at:0,from:0,to:0,dist:0,n:0,g:0,spd:.9}]};
 upgrade(JSON.parse(JSON.stringify(old)));assert.equal(S.v,3);assert.equal(S.ships[0].hold.length,NG);assert.equal(S.stock[0].length,NG);assert.deepEqual(S.ships[0].route.stops[0].load,[2]);for(let i=0;i<40;i++)advance(.25);

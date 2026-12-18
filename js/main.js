@@ -2,13 +2,13 @@
 /* Befehle */
 const setSpeed=v=>{speed=v;if(v)last=v;draw()};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
-function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p);if(e.length){enc.push(...e);break}}speed=0;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
-const arrived=s=>{save();sfx("bell");if(s.at>=0)open(s.at);else{shut();near(pos(s))}};
+function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);break}}speed=0;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
+const arrived=s=>{save();sfx("bell");if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
 $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addEventListener("pointerdown",()=>down=true);for(const x of["pointerup","pointercancel"])addEventListener(x,()=>setTimeout(()=>down=false));
 $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dataset.s)};
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
 const keys={Digit1:1,Digit2:4,Digit3:15};
-addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="Escape"){mark=null;shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===15?1:15);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="Escape"){mark=null;shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===15?1:15);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
@@ -16,10 +16,10 @@ $("close").onclick=shut;
  const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition=$("sheet").style.transform="";if(d>70)shut()};g.onpointerup=end;g.onpointercancel=end}
 $("fleet").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
- if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at)}if(a==="jump"&&moving(s))return jump(s);
+ if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s)){halt(s);save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];
- if(el.id==="tg")target=v;
+ if(el.id==="tg")target=v;if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}}
  if(k&&d.mp!=null)k.mgr[d.mp][1]=Math.max(0,v||0);if(k&&d.mn!=null)k.mgr[d.mn][2]=Math.max(0,v||0);
@@ -36,7 +36,18 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="kontor"&&buildKontor(t))sfx("up");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null)(+d.d>0?buildBiz:sellBiz)(t,+d.bz);
  const own=byId(d.rp??d.cr??d.gn??d.sl);
- if(d.rp&&own)repair(own);if(d.cr&&own)hire(own,+d.n);if(d.gn&&own)arm(own,+d.n);if(d.sl&&own){sellShip(own);cur=0}
+ if(d.rp&&own)repair(own);if(d.cr&&own)hire(own,+d.n);if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
+ if(d.of){const n=buyOffer(t,+d.of);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("up")}}
+ if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("up");
+ if(d.tw&&buildTower(t))sfx("up");if(d.wd&&widen(t))sfx("up");if(d.fs&&feast(t))sfx("up");
+ if(d.rk!=null)fit.r=+d.rk;
+ if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"up":"boom")}}
+ if(d.jn){const L=byId(d.jn);if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x)x.lead=null}
+ if(d.jl){const x=byId(d.jl);if(x){hoist(x);toast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
+ if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}toast(assaultTown(x,t));sfx("boom")}}
+ if(d.sv)toast(saveSlot(+d.sv)?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.");
+ if(d.ld&&loadSlot(+d.ld)){toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
+ if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=p?.found?p:p?.hint;if(h){shut();centre({x:h.x,y:h.y});return}}
  if(d.k){const n=buyShip(t,+d.k);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("up")}}
  if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
  if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl),x=d.src==="k"?S.kon[t]:byId(d.src);if(j&&x&&deliver(j,x))sfx("up")}
@@ -49,26 +60,37 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="snd"){try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}sfx("coin")}
  if(d.act==="new"){$("dlg").showModal();return}
  save();draw(true)};
+$("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
+const goSpot=g=>{const go=g.dataset.go;tab=go==="bau"?"stadt":go;draw(true);$("body").scrollTop=0;if(go==="bau")$("body").querySelector("#bau")?.scrollIntoView({block:"start"})};
+$("body").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.stopPropagation();goSpot(g)}},true);
+$("body").addEventListener("keydown",e=>{const g=e.target.closest?.("[data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();goSpot(g)}});
 $("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();fresh();cur=0;tab="markt";speed=0;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))};
 
-/* Piraten: Spieler entscheidet für Schiffe ohne Route */
+/* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;
-function showEnc(){speed=0;draw(true);while(enc.length&&!(S.ships.includes(enc[0].s)&&S.pir.includes(enc[0].p)))enc.shift();if(!enc.length){encNow=null;$("enc").open&&$("enc").close();return}
- const{s,p}=encNow=enc[0],a=strength(s),b=pstr(p);cur=S.ships.indexOf(s);centre(pos(s));
- $("enc").innerHTML=`<h2>Piraten!</h2><p style="margin-top:6px">${p.name} hält mit gehisster Flagge auf die ${s.name} zu.</p><div class="vs"><div><small>${s.name}</small><b>${Math.round(a)}</b><small>${s.guns} Kanonen, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div><small>${p.name}</small><b>${b}</b><small>${p.guns} Kanonen, ${p.crew} Mann</small></div></div>
- <p>Siegchance etwa ${Math.round(winChance(a,b)*100)} %, Fluchtchance etwa ${Math.round(fleeChance(s)*100)} %. ${load(s)?"Gibst du auf, nehmen sie die Hälfte der Ladung.":"Gibst du auf, verlangen sie Lösegeld."}</p>
- <div class="row"><button class="go" data-en="fight">Kämpfen</button><button data-en="flee">Fliehen</button><button data-en="yield">Aufgeben</button></div>`;
- if(!$("enc").open)$("enc").showModal();$("enc").querySelector("button").focus()}
+const foeOf=e=>e.p||e.n||e.r;
+function showEnc(){speed=0;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S.pir.includes(e.p):e.n?S.nests.includes(e.n):S.riv.includes(e.r));while(enc.length&&!ok(enc[0]))enc.shift();if(!enc.length){encNow=null;$("enc").open&&$("enc").close();return}
+ const e=encNow=enc[0],{s}=e,x=foeOf(e),a=fleetStr(s),b=e.r?rstr(e.r):pstr(x),fl=flock(s).length;cur=S.ships.indexOf(s);centre(pos(s));
+ const shine=x.q>30?" Das Schiff glänzt verdächtig: eine seltene Prise!":"";
+ const head=e.p?`<h2>Piraten!</h2><p style="margin-top:6px">${x.name} hält mit gehisster Flagge auf die ${s.name} zu.${shine}</p>`
+  :e.n?`<h2>Das Versteck</h2><p style="margin-top:6px">Vor der ${s.name} liegt ${x.name}: Schanzen, Geschütze und eine Menge Gesindel. Dort lagert Beute.</p>`
+  :`<h2>Prise in Sicht</h2><p style="margin-top:6px">Unter schwarzer Flagge kommt die ${s.name} an ein Handelsschiff von ${S.houses[x.house||0].n} heran: ${label(x)}.${shine}</p>`;
+ $("enc").innerHTML=head+`<div class="vs"><div><small>${s.name}${fl?` + ${fl} im Geleit`:""}</small><b>${Math.round(a)}</b><small>${armList(s)}, ${s.crew} Mann, Zustand ${Math.round(s.hp)} %</small></div><div><small>${e.n?"Versteck":e.r?"Händler":x.name}</small><b>${Math.round(b)}</b><small>${e.n?"befestigt":label(x)}, ${x.crew||"viele"} Mann</small></div></div>
+ <p>Selbst gesteuert entscheidet dein Geschick. Im schnellen Kampf liegt die Siegchance bei etwa ${Math.round(winChance(a,b)*100)} %.${e.p?` Fluchtchance etwa ${Math.round(fleeChance(s)*100)} %. ${load(s)?"Gibst du auf, nehmen sie die Hälfte der Ladung.":"Gibst du auf, verlangen sie Lösegeld."}`:""}</p>
+ <div class="row"><button class="go" data-en="steer" ${s.guns?"":"disabled"}>Selbst steuern</button><button data-en="auto">${e.r?"Entern":e.n?"Stürmen":"Kämpfen"}</button>${e.p?`<button data-en="flee">Fliehen</button><button data-en="yield">Aufgeben</button>`:`<button data-en="leave">${e.n?"Abziehen":"Vorbeiziehen"}</button>`}</div>`;
+ if(!$("enc").open)$("enc").showModal();$("enc").querySelector("button:not([disabled])").focus()}
 $("enc").addEventListener("cancel",e=>e.preventDefault());
-$("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return;const{s,p}=encNow,k=b.dataset.en;
+$("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return;const x=encNow,{s}=x,k=b.dataset.en;
  if(k==="ok"){enc.shift();encNow=null;$("enc").close();if(enc.length)return showEnc();save();draw(true);if(S.ships.includes(s)&&!moving(s)&&s.at<0)near(pos(s));return}
- if(k==="fight")sfx("boom");const r=k==="fight"?fight(s,p):k==="flee"?flee(s,p):yieldTo(s,p);
- $("enc").innerHTML=`<h2>${/Sieg|entkommt/.test(r)?"Glück gehabt":"Bitter"}</h2><p style="margin-top:8px">${r}</p><div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
+ if(k==="steer"){enc.shift();encNow=null;$("enc").close();return startBattle(x.p?"pirat":x.n?"nest":"handel",s,foeOf(x))}
+ if(k==="leave"){foeOf(x).cool=S.t+3;enc.shift();encNow=null;$("enc").close();if(enc.length)showEnc();else draw(true);return}
+ if(k!=="yield")sfx("boom");const r=x.p?(k==="auto"?fight(s,x.p):k==="flee"?flee(s,x.p):yieldTo(s,x.p)):x.n?raid(s,x.n):board(s,x.r);
+ $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|gekapert|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2><p style="margin-top:8px">${r}</p><div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
 
 let t0=0,painted=0,lastRank=-1;
 function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;
- if(speed&&!enc.length){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
-  if(w.length){speed=0;mark=null;const e=w.filter(o=>o.p);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
+ if(speed&&!enc.length&&!war){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
+  if(w.length){speed=0;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
  if(V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}

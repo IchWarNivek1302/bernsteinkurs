@@ -26,20 +26,37 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  for(const l of S.loot)if(on(l.x,l.y)){stamp(crate,l.x,l.y+bob(l.x)*2,1);}
  for(const[y,o,x,k,t]of scen)if(on(x,y))stamp(o,x,y,t>=0?.62+Math.min(.5,S.pop[t]/16000):k);
  for(const k of kontors()){const[,x,y]=T[k.at];if(on(x,y))stamp(pennant,x+30,y-34,1)}
+ // Türme der Städte: ein Strich je Stufe, eingerüstet wenn im Bau
+ S.tow?.forEach((w,i)=>{if(!w.lv&&!w.b)return;const[,x,y]=T[i];if(!on(x,y))return;const h=12+w.lv*7,tx=x-34,ty=y-20;cx.fillStyle=w.lv?"#7d7466":"#b9ad97";cx.fillRect(tx-5,ty-h,10,h);cx.fillStyle="#5b3a2a";cx.beginPath();cx.moveTo(tx-7,ty-h);cx.lineTo(tx,ty-h-9);cx.lineTo(tx+7,ty-h);cx.fill();
+  if(w.b){cx.strokeStyle="#8a6a3a";cx.lineWidth=1.5;cx.strokeRect(tx-8,ty-h-2,16,h+2)}for(let k=0;k<w.lv;k++){cx.fillStyle="#f0b429";cx.fillRect(tx-2,ty-h+4+k*6,4,3)}});
+ // Piratenverstecke: gefundene als Totenkopfhütte, gesuchte als Suchgebiet
+ const nhunt=new Set(S.jobs.filter(j=>j.type==="nest").map(j=>j.nid));
+ S.nests?.forEach(n=>{if(!n.found&&nhunt.has(n.id)&&n.hint){const h=n.hint;cx.fillStyle="#d8382a14";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([4/V.z,6/V.z]);cx.beginPath();cx.arc(h.x,h.y,230,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
+   cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Versteck: "+n.name,h.x,h.y);cx.fillText("Versteck: "+n.name,h.x,h.y)}
+  if(!n.found||!on(n.x,n.y))return;cx.save();cx.translate(n.x,n.y);cx.fillStyle="#3b2b20";cx.beginPath();cx.moveTo(-16,4);cx.lineTo(-16,-10);cx.lineTo(0,-22);cx.lineTo(16,-10);cx.lineTo(16,4);cx.fill();
+   cx.fillStyle="#e9e3d3";cx.beginPath();cx.arc(0,-8,6,0,7);cx.fill();cx.fillStyle="#111";cx.fillRect(-3,-10,2,2);cx.fillRect(1,-10,2,2);cx.strokeStyle="#111";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(26,4);cx.lineTo(26,-30);cx.stroke();cx.fillStyle="#111";cx.fillRect(26,-30,14,9);
+   cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3;cx.strokeText(n.name,0,22);cx.fillText(n.name,0,22);cx.restore()});
  // Stürme
  for(const o of S.storms)if(on(o.x,o.y)){const r=o.r,a=still?0:now/900;cx.fillStyle="#1d2f3a44";cx.beginPath();cx.arc(o.x,o.y,r,0,7);cx.fill();cx.strokeStyle="#e6f2f499";cx.lineWidth=3;for(let i=0;i<3;i++){cx.beginPath();cx.arc(o.x,o.y,r*(.35+i*.22),a+i*2,a+i*2+2.2);cx.stroke()}}
+ // Güte: über 100 goldener Schein, unter 100 trüber Schatten
+ const aura=(v,p,k)=>{const g=plus(v);if(Math.abs(g)<8)return;const a=Math.min(1,Math.abs(g)/100),rr=(34+26*a)*k,gr=cx.createRadialGradient(p.x,p.y-14*k,4,p.x,p.y-14*k,rr);
+  gr.addColorStop(0,g>0?`rgba(255,214,90,${.25+.5*a})`:`rgba(60,45,30,${.2+.35*a})`);gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(p.x,p.y-14*k,rr,0,7);cx.fill();
+  if(g>=50&&!still){const t=now/400+p.x;cx.fillStyle="#fff6c8";for(let m=0;m<3;m++){const q=t+m*2.1;cx.globalAlpha=.5+.5*Math.sin(q*1.7);cx.fillRect(p.x+Math.cos(q)*rr*.7-1.5,p.y-14*k+Math.sin(q*1.3)*rr*.5-1.5,3,3)}cx.globalAlpha=1}};
  const boat=(o,p,k,i)=>{cx.save();cx.translate(p.x,p.y);cx.scale(Math.cos(p.ang)<-.01?-k:k,k);cx.rotate(bob(i)*.05);stamp(o,0,0);cx.restore()};
- S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y))boat(foe,p,.55,i)}});
+ S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)){aura(v,p,.55);boat(foe,p,.55,i)}}});
  const hunt=new Set(S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid));
- S.pir.forEach((p,i)=>{if(!on(p.x,p.y))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.82,i+30)});
- const P=spots();S.ships.forEach((v,i)=>{if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9)});
+ // Gejagte Piraten: Suchgebiet aus den letzten Hinweisen
+ S.pir.forEach(p=>{if(!hunt.has(p.id)||!p.hint)return;const h=p.hint;cx.fillStyle="#d8382a1c";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([10/V.z,7/V.z]);cx.beginPath();cx.arc(h.x,h.y,190,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
+  cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Suchgebiet: "+p.name,h.x,h.y);cx.fillText("Suchgebiet: "+p.name,h.x,h.y)});
+ S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.82,i+30)});
+ const P=spots();S.ships.forEach((v,i)=>{if(v.lead&&v.at<0){P[i].x-=26;P[i].y+=16}aura(v,P[i],BS[v.k]);if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9)});
  cx.setTransform(r,0,0,r,0,0);
  if(mark){const x=(mark[0]-V.x)*V.z,y=(mark[1]-V.y)*V.z;cx.strokeStyle="#ffe08a";cx.lineWidth=3;cx.beginPath();cx.arc(x,y,11,0,7);cx.moveTo(x-4,y-4);cx.lineTo(x+4,y+4);cx.moveTo(x+4,y-4);cx.lineTo(x-4,y+4);cx.stroke()}
  // Ortsschilder in fester Größe, Überlappungen fallen weg
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";const used=[],sel=sheet?view:-1;
  const order=T.map((_,i)=>i).sort((a,b)=>(b===sel)-(a===sel)||(b===s.at)-(a===s.at)||(b===s.to)-(a===s.to));
  for(const i of order){const[n,x,y]=T[i],w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+4;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);
-  const own=S.ships.some(v=>v.at===i)||S.jobs.some(j=>j.type==="lief"&&j.t===i||j.to===i);cx.fillStyle=i===sel?"#b92f1d":own?"#f0b429":"#fff";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle=i===sel?"#fff":"#10272d";cx.fillText(n,a+w/2,b+10)}
+  const own=S.ships.some(v=>v.at===i)||S.jobs.some(j=>dest(j)===i);cx.fillStyle=i===sel?"#b92f1d":own?"#f0b429":"#fff";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle=i===sel?"#fff":"#10272d";cx.fillText(n,a+w/2,b+10)}
  const bs=Math.min(1,.62+V.z*.4);
  T.forEach(([,x,y],i)=>{const u=urgent(i);if(!u)return;const a=(x-V.x)*V.z,b=(y-72-V.y)*V.z-18*bs;if(a<-20||a>V.w+20||b<-20||b>V.h+20)return;const c=u.d>0?"#b92f1d":"#1d6b74";cx.save();cx.translate(a,b);cx.scale(bs,bs);
   cx.fillStyle=c;cx.beginPath();cx.moveTo(-7,14);cx.lineTo(0,25);cx.lineTo(7,14);cx.fill();cx.beginPath();cx.arc(0,0,18,0,7);cx.fill();cx.fillStyle="#fff";cx.beginPath();cx.arc(0,0,15,0,7);cx.fill();stamp(gIcon[u.g],-11,-11,.92);

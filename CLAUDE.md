@@ -26,8 +26,10 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/mapview.js` | Kamera `V`, `paint()` zeichnet die Canvas-Karte |
 | `js/texts.js` | Textbausteine, Meldungen, Ton `sfx`, Infokarte für die Maus |
 | `js/controls.js` | Tippen, lange drücken, Ziehen, Zoomen |
-| `js/panels.js` | Blatt: Stadt (Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch, `draw()` |
-| `js/main.js` | Klicks, Tastatur, Piratendialog, Spielschleife, Start |
+| `js/city.js` | `cityView(t)`: Stadtansicht als SVG, je Stadt anders, Gebäude mit `data-go` führen zu den Reitern; Wappen `crest(t)` |
+| `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch, `draw()` |
+| `js/battle.js` | Seegefecht zum selbst Steuern `startBattle(kind,s,foe)`, Ergebnis über dieselben Regeln wie der Schnellkampf (`pirateWon`, `nestWon`, `townWon`, `rivalWon` …) |
+| `js/main.js` | Klicks, Tastatur, Begegnungen (Piraten, Verstecke, Händler unter schwarzer Flagge), Spielschleife, Start |
 
 ## Regeln im Code
 - `world.js` und `logic.js` bleiben frei von DOM-Zugriffen, sonst läuft der Test nicht mehr.
@@ -38,12 +40,16 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Kontor und Schiff haben beide `hold`, `paid`, `at`; `space(x)` gilt für beide.
 - Nach Änderungen am Zustand `save(); draw(true)` aufrufen. Nur die Karte neu zeichnen: `dirty = true`.
 - Oberfläche auf Deutsch, Bedienflächen mindestens 36 px hoch, bei 360 px Breite prüfen.
+- Schiffstypen `KINDS` und Waffen `WPN` nur hinten anhängen; `s.arms` hat eine Zahl je Waffe, `defaults()` füllt fehlende auf.
+- Güte: `grade(s)=100+plus(s)`, Werftbonus `q`/`tr`, Veredelungen `s.up`. `refit(s)` nach Änderungen aufrufen.
+- Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten.
 
 ## Stellschrauben
 - Tempo: `SPEED`, Wind: `windF` (derzeit 45 % Einfluss), Tageslänge: 1,5 Sekunden bei 1× in `frame()`
 - Preise: `price()`, Marktgröße `baseT()` (Einwohner), Erholung der Lager: Faktor `.08` in `tick()`, Ereignisse: `R()<.24` in `tick()`
-- Jahreszeiten: `prodS`, `demS`, Eis `iceF`; Piraten: Anzahl in `tick()`, Stärke `spawnPirate`, Kampf `winChance`
+- Jahreszeiten: `prodS`, `demS`, Eis `iceF`; Piraten: Anzahl und Pause in `tick()` (`S.calm`), Stärke `spawnPirate` (am besten Schiff gemessen), Kampf `winChance`
+- Seegefecht: Windfaktor `wf`, Zoom in `wsize`, Waffenwerte `WPN`; Türme `TOWER`, Bauzeit `TOWERDAYS`; Meisterwerk `REFIT`, `RISK`
 - Betriebe: `bizOut`, `bizCost`, Zutaten `NEED`; Ränge: `RANKS`, Grenzen `maxShips`, `maxKontor`
 
 ## Ideen
-Geleitzüge, Kapitäne mit Erfahrung, Belagerungen, Bauaufträge für Stadtmauern, eigene Wohnhäuser.
+Kapitäne mit Erfahrung, Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse mit den Familien.

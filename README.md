@@ -6,6 +6,17 @@ Vom Hausierer zum Bundesvogt: Handle zwischen den Häfen, eröffne Kontore, baue
 erfülle Aufträge der Stadträte, rüste Schiffe mit Kanonen und Mannschaft aus und stell dich den Piraten.
 Jahreszeiten verändern Ernte und Bedarf, im Winter treibt im Norden Eis, Stürme ziehen über die See.
 
+Neu in Version 2:
+- Jede Stadt hat eine eigene, begehbare Ansicht: Rathaus, Markt, Kontor, Schenke, Werft, Wohnhäuser, Türme. Antippen führt hinein.
+- Wohnhäuser bringen Miete, Mannschaft kostet Heuer. Wer genug Ansehen hat, wird Bürgermeister und baut seine Stadt aus: Türme, neue Bauplätze, Feste.
+- Aufträge holst du persönlich im Rathaus ab, auch Lieferungen in andere Städte, Kopfgelder auf Piraten mit Hinweisen und Angriffe auf Piratenverstecke.
+- Piraten kommen erst später, sind etwa so stark wie du, plündern auch andere Händler und sind nur aus der Nähe zu sehen.
+- Seegefecht zum selbst Steuern: Wind, Breitseiten links und rechts, Entern. Schaden macht langsamer.
+- 11 Schiffstypen vom Lastkahn bis zum Kriegsholk, 8 Waffen mit eigener Reichweite, Schaden, Nachladezeit, Gewicht und 1 bis 3 Plätzen.
+- Güte jedes Schiffs von 50 bis 200: je besser, desto mehr glänzt es. Seltene Prachtschiffe lassen sich kapern.
+- Meisterwerk der Werft: Rezepte aus Waren, sechs Wagnisstufen. Misslingt es, sinkt die Güte, ein Meisterbrief aus schweren Aufträgen schützt davor.
+- Geleitzüge, Piratenflagge, Überfälle auf Städte, drei Speicherplätze.
+
 ## Auf GitHub bringen
 1. Auf github.com ein neues, leeres Repository `bernsteinkurs` anlegen (ohne README).
 2. Im Projektordner ausführen, DEIN-NAME ersetzen:
@@ -29,7 +40,8 @@ Mit kostenlosem GitHub-Konto braucht Pages ein öffentliches Repository.
 Es wird nur Node gebraucht, keine Pakete.
 
 ## Bedienung
-- Stadt antippen: Markt, Kontor, Werft und Rathaus
+- Stadt antippen: Stadtansicht, darin Gebäude antippen (Markt, Kontor, Werft, Rathaus)
+- Seegefecht: ⟲ ⟳ halten zum Steuern, Feuer links oder rechts (Tasten A/D, Q/E, F entern, W/S Segel)
 - Geldanzeige oben links (Taste B): Kontorbuch mit Rang, Besitz, Aufträgen und Chronik
 - Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick)
 - Meer antippen: Punkt markieren, Doppeltippen: zoomen
