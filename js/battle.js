@@ -61,7 +61,7 @@ function meleeStep(dt){const g=war.melee;if(!g)return;const{m,o}=g;m.v=o.v=0;con
  if(war.t<g.end)return;war.melee=null;boardDone(o,m)}
 function boardDone(o,m){m.bcool=war.t+4;const a=melee(m),b=melee(o);
  // Wer angreift, hat den Schwung: bei Gleichstand gewinnt der Angreifer
- if(a>=b){o.gone=true;o.taken=true;const loss=Math.min(m.crew-1,Math.ceil(b*.5*m.crew/a));m.crew-=loss;m.knives=Math.min(m.knives||0,m.crew);war.msg=`Geentert! ${o.name} ist deine Prise. ${loss} deiner Leute sind gefallen.`}
+ if(a>=b){o.gone=true;o.taken=true;const loss=Math.min(m.crew-1,Math.ceil(b*.35*m.crew/a));m.crew-=loss;m.knives=Math.min(m.knives||0,m.crew);war.msg=`Geentert! ${o.name} ist deine Prise. ${loss} deiner Leute sind gefallen.`}
  else{const loss=Math.ceil(a*.5*o.crew/b);o.crew=Math.max(1,o.crew-loss);m.crew=Math.max(1,Math.ceil(m.crew*.45));m.knives=Math.min(m.knives||0,m.crew);m.v=-20;war.msg=`Entern gescheitert: ${o.name} hat zu viele Leute (${Math.round(b)} gegen ${Math.round(a)}). Deine Leute ziehen sich zurück.`}}
 
 function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){f.x+=Math.cos(S.wind)*6*dt;f.y+=Math.sin(S.wind)*6*dt}

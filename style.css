@@ -256,3 +256,4 @@ img.mini{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-alig
 #fleet button{position:relative}
 .yswitch{display:flex;align-items:center;gap:8px;margin:6px 0 10px;background:var(--pane);border-radius:10px;padding:4px}.yswitch span{flex:1;text-align:center}.yswitch small{display:block}.yswitch button{min-width:44px}
 .wsc{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin:5px 0 3px;font-size:12px}.wsc>span:first-child,.wsc>span:nth-child(3n+1){opacity:.8}.wbar{height:7px;border-radius:4px;background:light-dark(#0001,#fff2);overflow:hidden}.wbar i{display:block;height:100%;background:#2f8a4b;border-radius:4px}.wbar.heavy i{background:#b8452f}.wsc b{font-size:12px;text-align:right;min-width:52px}
+button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;color:#fff;margin:0}button.danger:disabled{opacity:.45}

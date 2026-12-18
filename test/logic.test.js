@@ -96,12 +96,15 @@ const old={v:2,loot:[],t:50,gold:900,nid:3,ships:[{id:1,name:"Möwe",k:0,cap:40,
 upgrade(JSON.parse(JSON.stringify(old)));assert.equal(S.v,3);assert.equal(S.ships[0].hold.length,NG);assert.equal(S.stock[0].length,NG);assert.deepEqual(S.ships[0].route.stops[0].load,[2]);for(let i=0;i<40;i++)advance(.25);
 ok("alter Spielstand (Version 2) lädt weiter");
 fresh();{const s=S.ships[0],c=capOf(s);assert.ok(c,"Startschiff hat Kapitän");assert.ok(sk(s,4)<3);assert.equal(hoist(Object.assign(s,{guns:1})),false);
- const p=newCap(s.at,true);S.tav.push(p);S.gold=99999;assert.ok(hireCap(p,s));assert.equal(capOf(s),p);assert.ok(sk(s,4)>=3);assert.ok(hoist(s));s.jolly=false;
+ const p=newCap(s.at,true);S.tav.push(p);S.gold=99999;assert.ok(hireCap(p,s));assert.equal(capOf(s),p);assert.ok(sk(s,4)>=3);assert(/Hafen/.test(hoistWhy(s)),"im Hafen keine Piratenflagge");{const at0=s.at;S.pir=[];S.riv.forEach(r=>r.at=0);s.at=-1;s.w=null;for(const i of free.keys()){if(!free[i])continue;s.anchor=xy(i);if(!seenBy(s))break}assert.ok(hoist(s));assert(s.jollyEnd>S.t);S.t=s.jollyEnd;jollyDay();assert(!s.jolly&&hoistWhy(s),"nach einer Woche Ruhe");s.at=at0;s.anchor=null;s.jollyCool=0}s.jolly=false;
  assert.ok(seeR(s)>=PIRSEE*1.5&&seeR(s)<=PIRSEE*3);const i=CSK.findIndex((_,k)=>stars(p,k)<5),st=stars(p,i);assert.ok(train(p,i,s.at));assert.equal(capOf(s),undefined);S.t+=21;capDay();assert.equal(stars(p,i),st+1);
  for(let k=0;k<400;k++)tick();assert.ok(S.loot.filter(l=>!l.rich).length<=5&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
 ok("Kapitäne: anheuern, Piraterie ab 3 Sternen, Ausbildung, Sichtweite; Treibgut höchstens 5, ein Schatz");
 fresh();{const s=S.ships[0],t=s.at;S.gold=1e5;S.kon[t]=newKontor(t);S.kon[t].hold[5]=50;S.kon[t].hold[1]=50;const g0=S.gold;assert(forge(t,1,2),"Schmiede nimmt Auftrag");assert(S.kon[t].hold[5]===38&&S.gold<g0,"Eisen aus dem Kontor");
  S.t=S.kon[t].forge.end;tick();assert.equal(konArms(S.kon[t],1),2);const g1=S.gold;assert.equal(arm(s,1,1),1);assert(S.gold===g1&&konArms(S.kon[t],1)===1,"Waffe aus dem Kontor kostet nichts mehr")}
 ok("Waffenschmiede liefert ins Kontor");
+fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;rivalWon(s,r,false);assert.equal(S.suits.length,1,"Hafenwache sieht das Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
+ rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
+ok("Kaperei vor Zeugen bringt Klagen");
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));

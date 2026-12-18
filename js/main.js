@@ -48,6 +48,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.rk!=null)fit.r=+d.rk;
  if(d.ys){const ds=docked(t);if(ds.length){const i=ds.indexOf(ship()),n=ds[((i<0?0:i)+ +d.ys+ds.length)%ds.length];cur=S.ships.indexOf(n);part="s"+n.id}}
  if(d.fn)forgeN=+d.fn;if(d.fg!=null){if(forge(t,+d.fg,forgeN)){sfx("build");toast(S.log[0][1])}else toast(forgeWhy(t,+d.fg,forgeN)||"Das geht gerade nicht.")}
+ if(d.sp){if(paySuit(+d.sp))sfx("coin");else toast("Dafür fehlt das Geld.")}if(d.sb){const r=bribeJudge(+d.sb);if(r==="ok"){sfx("coin");toast("Der Richter zwinkert. Die Klage ist vom Tisch.")}else if(r==="bad"){sfx("boom",.5);toast("Der Richter ist empört! Die Strafe steigt.")}}
  if(d.rent!=null&&S.homes[t]){S.rentLv[t]=+d.rent;toast(`Miete in ${T[t][0]}: ${RENT[+d.rent][0]}.`)}
  if(d.lend){if(lend(t,+d.lend))sfx("coin")}if(d.sz){const r=seize(+d.sz);if(r){toast(r);sfx("coin")}}if(d.dfr)defer(+d.dfr);
  if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k)){sfx("build");toast(S.log[0][1])}}
@@ -67,7 +68,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="schenke"){open(+d.to,"schenke");return}
  if(d.act==="resume"&&s.oldRoute){s.route=s.oldRoute;delete s.oldRoute;const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});toast(`Die ${s.name} fährt wieder ihre Route.`);save();shut();if(!speed)setSpeed(last);return}
  if(d.act==="forget")delete s.oldRoute;
- if(d.jl){const x=byId(d.jl);if(x){if(!hoist(x)&&!x.jolly){toast("Dafür braucht es Waffen und einen Kapitän mit mindestens 3 Sternen Piraterie.")}elsetoast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
+ if(d.jl){const x=byId(d.jl);if(x){const why=hoistWhy(x);if(!hoist(x)){toast(why||"Das geht gerade nicht.")}else toast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
  if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}toast(assaultTown(x,t));sfx("boom")}}
  if(d.sv)toast(saveSlot(+d.sv)?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.");
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
