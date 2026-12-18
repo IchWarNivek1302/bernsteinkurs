@@ -419,8 +419,9 @@ function startRoute(s,stops){s.lead=null;s.route={stops:stops.map(x=>({t:x.t,loa
 function salvage(s){const[x,y]=here(s),i=S.loot.findIndex(l=>Math.hypot(l.x-x,l.y-y)<42);if(i<0)return false;const l=S.loot[i],n=Math.min(l.n,space(s));if(n<=0){if(l.full!==s.id){l.full=s.id;say(`Die ${s.name} findet Treibgut, hat aber keinen Platz im Laderaum.`)}return false}s.hold[l.g]+=n;l.n-=n;if(!l.n)S.loot.splice(i,1);say(l.n?`Treibgut! Die ${s.name} birgt nur ${n} von ${n+l.n} ${G[l.g][0]}: der Laderaum ist voll, ${l.n} treiben weiter.`:`Treibgut geborgen! Die ${s.name} hat jetzt ${n} ${G[l.g][0]} mehr im Laderaum.`);return true}
 function drift(rich){if(rich&&S.nests.length&&(R()<.5||!BERGS.length)){for(let k=0;k<60;k++){const n=pick(S.nests),a=R()*6.283,d=80+R()*150,x=n.x+Math.cos(a)*d,y=n.y+Math.sin(a)*d;if(!isFree([x,y])||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);S.loot.push({x,y,g,n:Math.max(1,Math.round((1500+R()*2500)/G[g][1])),end:S.t+60,rich:true});return}return}
  if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);S.loot.push({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),end:S.t+60,rich:true});return}return}
- // Offene See: selten und klein
- for(let k=0;k<50;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(openSea[i]&&free[i]&&PORT.every(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)>130)){const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));S.loot.push({x,y,g,n:Math.max(2,Math.round((200+R()*500)/G[g][1])),end:S.t+40});return}}}
+ // Versteckt in Küstennähe, zwischen Inseln und Schären, selten, aber wertvoll
+ const land=i=>{const x=i%NX,y=i/NX|0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const j=(y+dy)*NX+x+dx;if(j>=0&&j<free.length&&!free[j])return true}return false};
+ for(let k=0;k<200;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(free[i]&&!openSea[i]&&land(i)&&PORT.every(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)>160)&&!S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<200)){const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));S.loot.push({x,y,g,n:Math.max(2,Math.round((900+R()*2200)/G[g][1])),end:S.t+90});return}}}
 function storm(){const i=Math.floor(R()*free.length);if(!openSea[i])return;const[x,y]=xy(i);S.storms.push({x,y,r:110+R()*90,end:S.t+4+R()*6});say("Ein Sturm zieht über die See. Schiffe darin werden langsam und nehmen Schaden.")}
 function event(){const t=Math.floor(R()*T.length);if(S.ev.some(e=>e.t===t))return;const r=R();
  if(r<.08&&!has(t,4)){[1,10].forEach(g=>{S.ev.push({t,g,k:.05,end:S.t+30});S.stock[t][g]=Math.min(S.stock[t][g],baseT(t,g)*.1)});S.pop[t]*=.97;return say(`Feuer in ${T[t][0]}! Für den Wiederaufbau fehlen Holz und Ziegel.`)}
@@ -455,27 +456,27 @@ function defaults(){newMap();S.caps??=[];S.tav??=[];if(!S.capInit){S.capInit=1;f
 
 /* Kapitäne: fünf Werte mit 1 bis 5 Sternen. Ohne Kapitän führt der Maat, dann gilt überall 1 Stern.
    Sie warten in den Schenken (höchstens zwei je Stadt) und ziehen weiter, Piraten sind selten (höchstens zwei). */
-const CSK=["Ausguck","Seemannschaft","Kampf","Handel","Piraterie"],CSKT=["Sieht Piraten und Treibgut früher","Schneller, weniger Sturmschaden","Stärker im Gefecht, flieht leichter","Bessere Preise im Markt","Ab 3 Sternen: Piratenflagge und Überfälle"];
+const CSK=["Weitsicht","Seemannschaft","Kampf","Handel","Piraterie"],CSKT=["Sieht Piraten und Treibgut früher, sehr selten gut","Schneller, weniger Sturmschaden","Stärker im Gefecht, flieht leichter","Bessere Preise im Markt","Ab 3 Sternen: Piratenflagge und Überfälle"];
 const CTR=[["Ruhig","keine Eigenart"],["Glückspilz","sieht Treibgut weiter, findet mehr"],["Gierig","will doppelte Heuer"],["Säufer","halbe Heuer, segelt etwas langsamer"],["Gelehrig","lernt doppelt so schnell"],["Wagemutig","kämpft besser, flieht schlechter"]];
 const CVN=["Hinrik","Tideke","Gerd","Wolter","Marten","Claus","Hanneke","Gesche","Alheyd","Telse","Jasper","Bertolt","Ludeke","Mette","Wobbeke","Arnd","Sievert","Reimar","Okke","Femke","Brun","Ilsabe"],CNN=["Brede","Holm","Swarte","Ketel","Vosswinkel","Grote","Lütke","Rodenberg","Steen","Wittkop","Hasse","Mölner","Krummdiek","Saltzhusen","Ankerholt","Flintwater","Rauhbart","Dreyer"];
 const shipOfId=id=>id==null?undefined:S.ships.find(v=>v.id===+id),PIRSEE=95,capOf=s=>S.caps?.find(c=>c.ship===s.id&&!c.train),stars=(c,i)=>Math.max(1,Math.min(5,Math.floor(c.sk[i]))),sk=(s,i)=>{const c=capOf(s);return c?stars(c,i):1};
 const capAge=c=>Math.floor(c.age+(S.t-c.t0)/360),capWage=c=>Math.round((2+sum(CSK.map((_,i)=>stars(c,i)))*1.2)*(c.tr===2?2:c.tr===3?.5:1)),capFee=c=>capWage(c)*20;
 const seeR=s=>PIRSEE*(1.5+(sk(s,0)-1)*.375),capF=s=>(1+.03*(sk(s,1)-1))*(capOf(s)?.tr===3?.95:1),capFight=s=>(1+.07*(sk(s,2)-1))*(capOf(s)?.tr===5?1.08:1),capDeal=x=>x.kon?1:1-.012*(sk(x,3)-1);
-const lootSeen=l=>S.ships.some(s=>{const q=here(s);return Math.hypot(q[0]-l.x,q[1]-l.y)<seeR(s)*(capOf(s)?.tr===1?1.3:1)*1.1});
-function newCap(t,pir){const r=()=>1+R()**2.3*4.9,age=22+Math.floor(R()*34),old=(age-22)/34,sk=CSK.map(()=>Math.min(5.4,r()+old*R()*1.4));
+const lootSee=s=>(18+(sk(s,0)-1)*5)*(capOf(s)?.tr===1?1.25:1),lootSeen=l=>S.ships.some(s=>{const q=here(s);return Math.hypot(q[0]-l.x,q[1]-l.y)<lootSee(s)});
+function newCap(t,pir){const r=()=>1+R()**3.2*4.9,age=22+Math.floor(R()*34),old=(age-22)/34,sk=CSK.map(()=>Math.min(5.4,r()+old*R()*1.4));sk[0]=Math.min(5.2,1+R()**5*4.6+old*R()*.6);
  sk[4]=pir?3+R()*2.2:R()<.08?2+R()*.9:1+R()*.9;if(pir)sk[2]=Math.min(5.4,sk[2]+1);
  return{id:S.nid++,name:pick(CVN)+" "+pick(CNN),age,t0:S.t,sk,tr:R()<.4?0:1+Math.floor(R()*5),ship:null,t,until:S.t+(pir?14:12+R()*14),pir:!!pir}}
-function learn(s,i,x){const c=capOf(s);if(!c)return;const was=stars(c,i);c.sk[i]=Math.min(5.5,c.sk[i]+x*(c.tr===4?2:1)*(capAge(c)>50?.5:1));if(stars(c,i)>was)say(`Kapitän ${c.name} wird besser: ${CSK[i]} jetzt ${stars(c,i)} Sterne.`)}
+function learn(s,i,x){const c=capOf(s);if(!c)return;const was=stars(c,i);c.sk[i]=Math.min(5.5,c.sk[i]+x*(i?1:.3)*(c.tr===4?2:1)*(capAge(c)>50?.5:1));if(stars(c,i)>was)say(`Kapitän ${c.name} wird besser: ${CSK[i]} jetzt ${stars(c,i)} Sterne.`)}
 function taverns(){S.tav=S.tav.filter(c=>{if(c.until>S.t)return true;if(c.pir||R()<.5){c.t=(c.t+1+Math.floor(R()*(T.length-1)))%T.length;c.until=S.t+14;return true}return false});
- if(R()<.4){const t=Math.floor(R()*T.length);if(S.tav.filter(c=>c.t===t&&!c.pir).length<2)S.tav.push(newCap(t))}
- if(S.tav.filter(c=>c.pir).length<2&&R()<.012)S.tav.push(newCap(Math.floor(R()*T.length),true))}
+ if(R()<.07&&S.tav.filter(c=>!c.pir).length<8){const t=Math.floor(R()*T.length);if(!S.tav.some(c=>c.t===t&&!c.pir))S.tav.push(newCap(t))}
+ if(S.tav.filter(c=>c.pir).length<1&&R()<.005)S.tav.push(newCap(Math.floor(R()*T.length),true))}
 const capHere=t=>S.caps.filter(c=>c.ship==null&&c.t===t&&!c.train);
 // Anheuern: mit Schiff an Bord, sonst wartet er im Hafen
 function hireCap(c,s){if(!S.tav.includes(c)||S.gold<capFee(c))return false;S.gold-=capFee(c);S.tav=S.tav.filter(x=>x!==c);delete c.until;S.caps.push(c);if(s&&s.at===c.t)seatCap(c,s);say(`Kapitän ${c.name} ist angeheuert.`);return true}
 function seatCap(c,s){if(c.train||s.at<0)return false;const o=shipOfId(c.ship);if(o?o.at!==s.at:c.t!==s.at)return false;const old=capOf(s);if(old===c)return true;if(old){old.ship=null;old.t=s.at}c.ship=s.id;return true}
 function landCap(c){const s=shipOfId(c.ship);if(!s||s.at<0)return false;c.ship=null;c.t=s.at;return true}
 const fireCap=c=>{landCap(c);S.caps=S.caps.filter(x=>x!==c)};
-const trainCost=(c,i)=>Math.round(900*stars(c,i)**2);
+const trainCost=(c,i)=>Math.round(900*stars(c,i)**2*(i?1:2.5));
 function train(c,i,t){if(stars(c,i)>=5||c.train||S.gold<trainCost(c,i))return false;const s=shipOfId(c.ship);if(s?s.at!==t:c.t!==t)return false;S.gold-=trainCost(c,i);if(s){c.ship=null;c.t=t}c.train={i,end:S.t+20};return true}
 function capDay(){for(const c of[...S.caps]){if(c.train&&c.train.end<=S.t){const i=c.train.i;c.sk[i]=Math.floor(c.sk[i])+1.05;delete c.train;say(`Kapitän ${c.name} ist aus der Lehre zurück in ${T[c.t][0]}: ${CSK[i]} jetzt ${stars(c,i)} Sterne.`)}
   if(Math.floor(S.t)%30===0){const a=capAge(c);if(a>55&&R()<.15){const i=Math.floor(R()*5);c.sk[i]=Math.max(1,c.sk[i]-.3)}if(a>=68&&R()<.15){say(`Kapitän ${c.name} geht mit ${a} Jahren an Land und setzt sich zur Ruhe.`);fireCap(c)}}}}
@@ -489,7 +490,7 @@ function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe
  // Eisberg gestreift: kostet Rumpf
  if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
  if(s.dist<w.len)return false;if(s.to>=0)s.at=s.from=s.to;else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
-function tick(){const day=Math.floor(S.t);finishWork();elections();loansDue();S.loot=S.loot.filter(l=>l.end>S.t);taverns();capDay();if(S.loot.length<5&&R()<.06)drift();if(S.loot.length<5&&!S.loot.some(l=>l.rich)&&R()<.012)drift(true);S.wind+=(R()-.5)*.25;
+function tick(){const day=Math.floor(S.t);finishWork();elections();loansDue();S.loot=S.loot.filter(l=>l.end>S.t);taverns();capDay();if(S.loot.length<5&&R()<.025)drift();if(S.loot.length<5&&!S.loot.some(l=>l.rich)&&R()<.012)drift(true);S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Tuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();

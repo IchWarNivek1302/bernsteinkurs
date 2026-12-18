@@ -8,13 +8,13 @@ const book=t=>{mode="book";view=-1;tab=t||"lage";mark=null;sheet=true;tip(-1);dr
 const shut=()=>{sheet=false;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
 function sailTo(d,fast){const s=ship();if(d.t>=0&&d.t===s.at){open(d.t,"markt");return}let off="";if(s.route){s.oldRoute=s.route;s.route=null;off=" Die Route wartet, bis du sie wieder aufnimmst."}
- order(s,d);mark=null;learned();toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();if(fast)setSpeed(10);else if(!speed)setSpeed(last)}
+ order(s,d);mark=null;learned();toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?10:1)}
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
 const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}.`;
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
-const press=(x,y)=>{const d0=dotAt(x,y),t=d0>=0?d0:townAt(x,y);if(t>=0)return sailTo({t},true);const p=seaAt(x,y);p?sailTo({p}):toast("Dort ist Land. Wähle eine Stadt oder das Meer.")};
+const press=(x,y)=>{const d0=dotAt(x,y),t=d0>=0?d0:townAt(x,y);if(t>=0)return sailTo({t},true);const p=seaAt(x,y);p?sailTo({p},true):toast("Dort ist Land. Wähle eine Stadt oder das Meer.")};
 const drop=()=>{if(hold){clearTimeout(hold.id);hold=null;dirty=true}};
 cv.onpointerdown=e=>{mouse=e.pointerType==="mouse";if(e.button)return;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;else{drop();moved=99}pts.set(e.pointerId,[e.offsetX,e.offsetY]);
  if(pts.size===1){const x=e.offsetX,y=e.offsetY;hold={x,y,t:performance.now(),id:setTimeout(()=>{hold=null;moved=99;try{navigator.vibrate?.(25)}catch{}press(x,y)},HOLD)}}};
@@ -33,7 +33,7 @@ cv.onpointerup=e=>{drop();if(!pts.delete(e.pointerId)||moved>9)return;const X=e.
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
  if(sheet){shut();return}
- mark=ship().route?null:seaAt(X,Y);draw(true)};
+ const sp=seaAt(X,Y);if(sp&&moving(ship()))return sailTo({p:sp});mark=ship().route?null:sp;draw(true)};
 cv.addEventListener("wheel",e=>{e.preventDefault();tip(-1);zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);
 let placed=false;
