@@ -10,11 +10,23 @@ const centre=p=>{const[a,b]=pad();V.x=p.x-(V.w-a)/V.z/2;V.y=p.y-(V.h-b)/V.z/2;li
 const near=p=>{const[a,b]=pad(),x=(p.x-V.x)*V.z,y=(p.y-V.y)*V.z;if(x<60||y<130||x>V.w-a-60||y>V.h-b-(sheet?45:130))centre(p)};
 function line(w,d,col){const a=along(w,d);cx.beginPath();cx.moveTo(a.x,a.y);for(let i=a.i;i<w.p.length;i++)cx.lineTo(...w.p[i]);cx.strokeStyle=col;cx.lineWidth=2.6/V.z;cx.setLineDash([1,8/V.z]);cx.lineCap="round";cx.stroke();cx.setLineDash([])}
 // Gemalte Landschaft (img/map.webp, aus Höhendaten vorberechnet): deckt x 0..W und y -480..H+480
-const TERR=new Image();TERR.onload=()=>dirty=true;TERR.src="img/map.webp";
+const TERR=new Image();TERR.onload=()=>{dirty=true;mini()};TERR.src="img/map.webp";
+// Scharfe Kacheln (img/karte/k/X_Y.webp, je 256 Weltpixel, 2 px je Weltpixel), geladen erst wenn sichtbar und nah genug
+const KT=new Map,KTW=256,KNX=10,KNY=12;
+const ktile=(x,y)=>{const k=x+"_"+y;let i=KT.get(k);if(!i){i=new Image();i.onload=()=>dirty=true;i.src=`img/karte/k/${k}.webp`;KT.set(k,i)}return i};
+function tiles(z){if(z<.9)return;const x0=Math.max(0,Math.floor(V.x/KTW)),x1=Math.min(KNX-1,Math.floor((V.x+V.w/V.z)/KTW)),y0=Math.max(0,Math.floor((V.y+480)/KTW)),y1=Math.min(KNY-1,Math.floor((V.y+V.h/V.z+480)/KTW));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=ktile(x,y);if(i.complete&&i.naturalWidth)cx.drawImage(i,x*KTW,y*KTW-480,i.naturalWidth/2,i.naturalHeight/2)}}
+// Übersichtskarte oben links: zeigt den Ausschnitt, Tippen springt dorthin
+const mcv=$("mini"),mcx=mcv.getContext("2d");
+function mini(){if(!TERR.naturalWidth)return;const w=mcv.width,h=mcv.height,k=w/W;mcx.drawImage(TERR,0,0,w,h);mcx.strokeStyle="#f0b429";mcx.lineWidth=2;
+ const[a,b]=pad();mcx.strokeRect(V.x*k,(V.y+480)*k,(V.w-a)/V.z*k,(V.h-b)/V.z*k);mcx.fillStyle="#2a62c9";for(const s of S.ships){const p=pos(s);mcx.fillRect(p.x*k-1.5,(p.y+480)*k-1.5,3,3)}
+ mcv.classList.toggle("on",V.z>Math.max(V.w/W,V.h/H*.68)*1.5&&!document.body.classList.contains("intown"))}
+mcv.onclick=e=>{const b=mcv.getBoundingClientRect(),k=b.width/W;centre({x:(e.clientX-b.left)/k,y:(e.clientY-b.top)/k-480});dirty=true};
 function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V.y-40,E=V.y+V.h/V.z+120,on=(x,y)=>x>A&&x<B&&y>D&&y<E,s=ship(),still=calm.matches;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle="#1d3a5e";cx.fillRect(0,0,cv.width,cv.height);
  cx.setTransform(z,0,0,z,-V.x*z,-V.y*z);cx.lineJoin="round";cx.lineCap="round";
  if(TERR.complete&&TERR.naturalWidth)cx.drawImage(TERR,0,-480,W,H+960);else{cx.fillStyle="#7d8f55";cx.fill(L,"evenodd")}
+ tiles(z);
  // Winter: Packeis im Norden bremst die Schiffe
  if(iceOn()){const g=cx.createLinearGradient(0,ICE_Y-140,0,ICE_Y);g.addColorStop(0,month()===11?"#e8f6f855":"#eef9fbb0");g.addColorStop(1,"#eef9fb00");cx.fillStyle=g;cx.fillRect(-1400,-1400,4900,ICE_Y+1400)}
  // Wellenkämme wölben sich in Windrichtung und laufen mit dem Wind
@@ -57,7 +69,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.82,i+30,"pirat")});
  const bubbles=t=>{const st=S.stock[t],need=T[t][4].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]<.16).sort((a,b)=>a[1]-b[1]).map(x=>[x[0],1]),cheap=T[t][3].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]>2.1).sort((a,b)=>b[1]-a[1]).map(x=>[x[0],-1]);const u=urgent(t);if(u&&!need.concat(cheap).some(x=>x[0]===u.g))(u.d>0?need:cheap).unshift([u.g,u.d]);return[...need.slice(0,2),...cheap.slice(0,2),...need.slice(2),...cheap.slice(2)].slice(0,4)};
  const P=spots();S.ships.forEach((v,i)=>{if(v.at>=0)return;if(v.lead&&v.at<0){P[i].x-=26;P[i].y+=16}aura(v,P[i],BS[v.k]);if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9,v.jolly?"pirat":MAPSHIP[v.k],true)});
- cx.setTransform(r,0,0,r,0,0);
+ mini();cx.setTransform(r,0,0,r,0,0);
  if(mark){const x=(mark[0]-V.x)*V.z,y=(mark[1]-V.y)*V.z;cx.strokeStyle="#ffe08a";cx.lineWidth=3;cx.beginPath();cx.arc(x,y,11,0,7);cx.moveTo(x-4,y-4);cx.lineTo(x+4,y+4);cx.moveTo(x+4,y-4);cx.lineTo(x-4,y+4);cx.stroke()}
  // Ortsschilder in fester Größe, Überlappungen fallen weg
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";const used=[],sel=sheet?view:-1;

@@ -208,3 +208,6 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 #tsv .istroll{animation:istroll var(--d) linear infinite alternate}@keyframes istroll{to{transform:translate(var(--dx),var(--dy))}}
 #tsv .glow{filter:drop-shadow(0 0 calc(var(--g)*14px) #ffd65a)}
 @media (prefers-reduced-motion:reduce){#tsv .istroll{animation:none}}
+/* Übersichtskarte */
+#mini{position:absolute;left:8px;top:64px;width:110px;height:auto;aspect-ratio:128/151;border:2px solid #10272d;border-radius:8px;box-shadow:0 2px 8px #0006;display:none;cursor:pointer;z-index:2}
+#mini.on{display:block}@media(min-width:800px){#mini{width:140px}}
