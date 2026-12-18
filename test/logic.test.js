@@ -57,7 +57,7 @@ fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
 S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
-fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;for(let i=0;i<10;i++)if(upgradeShip(s,0,0)?.ok)ok2++;assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
+fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
 {fresh();const s=S.ships[0];S.gold=1e5;assert.equal(slotMax(s),4,"Schnigge hat 4 Plätze");assert.equal(arm(s,6,1),4,"jede Waffe braucht genau 1 Platz");arm(s,-4,1);assert(arm(s,5,7)<=2,"Donnerbüchse frisst Laderaum");arm(s,-5,7);s.up={...(s.up||{}),arm:10};assert.equal(slotMax(s),6,"Geschützdeck gibt 2 Plätze je Stufe");s.up.arm=0;arm(s,1,2);const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
 ok("Veredelung, Schiffsbonus, Waffenplätze");
@@ -65,8 +65,8 @@ fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2
 {fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);const p=S.ships[1];assert(S.ships.length===before+1&&p.lead===s.id&&p.hold[7]>0,"gekapertes Schiff fährt mit seiner Ladung im Geleit");p.hold[7]=0;const e0=eff(p);p.hold[0]=room(p);assert(eff(p)<e0,"volle Ladung macht langsamer")}
 ok("Stadtüberfall mit Ächtung, Kapern von Handelsschiffen");
 fresh();S.gold=1e6;assert(checkRank()&&S.rank>=1);ok("Aufstieg zum "+RANKS[S.rank][0]);
-fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");
- assert(umbau(s,0)&&s.k===0,"zurück zur Schnigge");s.hold[0]=s.cap;assert(!umbau(s,6),"Ladung muss passen");assert(!KINDS.some((_,k)=>!BASE.includes(k)&&!Object.values(UMBAU).some(o=>o.some(x=>x[0]===k))),"jeder Sondertyp entsteht durch Umbau")}
+fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.work&&(S.t=s.work.end,yardWork(),1)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");
+ assert(umbau(s,0)&&(S.t=s.work.end,yardWork(),1)&&s.k===0,"zurück zur Schnigge");s.hold[0]=s.cap;assert(!umbau(s,6),"Ladung muss passen");assert(!KINDS.some((_,k)=>!BASE.includes(k)&&!Object.values(UMBAU).some(o=>o.some(x=>x[0]===k))),"jeder Sondertyp entsteht durch Umbau")}
 ok("Umbau: Grundtypen werden zu Sonderschiffen, mit Vor- und Nachteil");
 fresh();{const s=S.ships[0],t=s.at,g=T[t][3][0];S.gold=1e5;const q1=quote(s,g,12),g0=S.gold;trade(s,g,12);assert(g0-S.gold===q1[1],"Vorab-Preis im Korb stimmt");
  const q2=quote(s,g,-12),g1=S.gold;trade(s,g,-12);assert(S.gold-g1===q2[1],"Verkaufspreis im Korb stimmt");
@@ -82,7 +82,7 @@ ok("Ausbessern in Teilen, Badehaus");
 {fresh();const t=HOME,s=S.ships[0];S.gold=1e6;assert(!runFor(t),"ohne Verdienste keine Wahl");S.merit[t]=200;S.rep[t]=80;S.jobsDone[t]=3;S.rank=3;assert(runFor(t)&&S.vote[t],"Kandidatur");
  assert(buyVotes(t)!==false||!S.vote[t]);if(S.vote[t]){S.t=S.vote[t].end+.1;let won=false;for(let i=0;i<1;i++){elections()}won=mayor(t);assert(won||!S.vote[t],"Wahl wird ausgezählt")}
  S.mayor=[t];const g0=S.gold;const r=skim(t);assert(r==="caught"?!mayor(t):S.gold>g0,"Stadtkasse");
- const h0=S.stock[t][1];buyShip(t,0);assert(S.stock[t][1]<h0,"Schiffbau verbraucht Holz");const k=S.kon[t];delete S.kon[t];assert(!arm(s,1,1),"Waffen nur mit Kontor");S.kon[t]=k}
+ const h0=S.stock[t][1],n0=S.ships.length;const nb=buyShip(t,0);assert(S.stock[t][1]<h0,"Schiffbau verbraucht Holz");assert(S.ships.length===n0&&S.orders.length===1,"neues Schiff braucht Bauzeit");S.t=S.orders[0].end;yardWork();assert(S.ships.includes(nb)&&nb.at===t,"Stapellauf");const k=S.kon[t];delete S.kon[t];assert(!arm(s,1,1),"Waffen nur mit Kontor");S.kon[t]=k}
 ok("Bürgermeister: Verdienste, Wahl, Stimmenkauf, Stadtkasse; Bauen braucht Ware");
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}

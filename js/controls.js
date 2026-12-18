@@ -7,7 +7,7 @@ const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du b
 const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
 const shut=()=>{sheet=false;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
-function sailTo(d,fast){const s=ship();s.chase=null;if(d.t>=0&&d.t===s.at){open(d.t,"markt");return}let off="";if(s.route){s.oldRoute=s.route;s.route=null;off=" Die Route wartet, bis du sie wieder aufnimmst."}
+function sailTo(d,fast){const s=ship();if(s.work&&!(d.t>=0&&d.t===s.at)){toast(`Die ${s.name} liegt in der Werft (${workName(s)}) bis zum ${dstr(s.work.end)}.`);return}s.chase=null;if(d.t>=0&&d.t===s.at){open(d.t,"markt");return}let off="";if(s.route){s.oldRoute=s.route;s.route=null;off=" Die Route wartet, bis du sie wieder aufnimmst."}
  order(s,d);mark=null;learned();sfx("sail",.6);toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?5:1)}
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
@@ -20,7 +20,7 @@ function foeBox(X,Y,o,pir){const s=ship(),a=fleetStr(s),b=pir?pstr(o):rstr(o),n=
  const el=$("foe"),W=innerWidth,H=innerHeight,r=cv.getBoundingClientRect();el.hidden=false;el.style.left=Math.min(W-260,Math.max(8,r.left+X+16))+"px";el.style.top=Math.min(H-el.offsetHeight-8,Math.max(60,r.top+Y-40))+"px";clearTimeout(foeBox.t);foeBox.t=setTimeout(()=>el.hidden=true,9000)}
 $("foe").addEventListener("click",e=>{if(e.target.closest("[data-foex]"))$("foe").hidden=true;const c=e.target.closest("[data-chase]");if(!c)return;
  const[k,v]=c.dataset.chase.split(":"),o=k==="p"?S.pir.find(x=>x.id===+v):S.riv[+v],s=ship();if(!o||s.at>=0&&false)return;
- chase(s,k,o);sfx("horn",.5);$("foe").hidden=true;toast(`Die ${s.name} nimmt die Verfolgung auf. Nach ${CHASEDAYS} Tagen gibt sie auf.`);if(!speed)setSpeed(1);save();draw(true)});
+ if(s.work){toast(`Die ${s.name} liegt in der Werft.`);return}chase(s,k,o);sfx("horn",.5);$("foe").hidden=true;toast(`Die ${s.name} nimmt die Verfolgung auf. Nach ${CHASEDAYS} Tagen gibt sie auf.`);if(!speed)setSpeed(1);save();draw(true)});
 const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}${r.esc?.length?`, mit ${r.esc.length} Begleitschiff${r.esc.length>1?"en":""}`:""}.`;
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};

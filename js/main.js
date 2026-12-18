@@ -42,15 +42,15 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.bz!=null)(+d.d>0?buildBiz:sellBiz)(t,+d.bz);
  const own=byId(d.rp??d.cr??d.gn??d.sl);
  if(d.rp&&own&&!repair(own,+(d.pt||100)))toast("Dafür fehlt das Geld.");if(d.bribe!=null&&!bribe(+d.bribe))toast("Das reicht nicht für die Ratsherren.");if(d.rumor!=null&&!rumor(+d.rumor))toast("Dafür fehlt das Geld.");if(d.cr&&own)hire(own,+d.n);if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
- if(d.of){const n=buyOffer(t,+d.of);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("ach")}}
+ if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}}
  if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("ach");
  if(d.tw&&buildTower(t))sfx("build");if(d.wd&&widen(t))sfx("ach");if(d.fs&&feast(t))sfx("ach");
  if(d.rk!=null)fit.r=+d.rk;
  if(d.lend){if(lend(t,+d.lend))sfx("coin")}if(d.sz){const r=seize(+d.sz);if(r){toast(r);sfx("coin")}}if(d.dfr)defer(+d.dfr);
- if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k))sfx("ach")}
+ if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k)){sfx("build");toast(S.log[0][1])}}
  if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined,ok=w==="h"?buildHouse(t,+i,L??freeLot(t)):w==="b"?buildBiz(t,+i,L??freeLot(t)):found(t,+i,L);
   if(ok){sfx("build");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
- if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"ach":"boom")}}
+ if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx("build")}}
  if(d.jn){const L=byId(d.jn);if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x)x.lead=null}
  if(d.dr!=null){if(drink(t,+d.dr)){sfx("coin");toast(["Prost! Das Bier ist kühl.","Der Wein ist gut. Man grüßt dich freundlich.","Die ganze Schenke jubelt dir zu!"][+d.dr])}}
  if(d.tip!=null){const r=buyTip(t,+d.tip);if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true}
@@ -69,7 +69,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.sv)toast(saveSlot(+d.sv)?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.");
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=p?.found?p:p?.hint;if(h){shut();centre({x:h.x,y:h.y});return}}
- if(d.k){const n=buyShip(t,+d.k);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("ach")}}
+ if(d.k){const n=buyShip(t,+d.k);if(n){sfx("build");toast(S.log[0][1])}}
  if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
  if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl),x=d.src==="k"?S.kon[t]:byId(d.src);if(j&&x&&deliver(j,x))sfx("ach")}
  if(d.dn)donate(t,+d.dn);if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0&&borrow(v))sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;repay(v)}
