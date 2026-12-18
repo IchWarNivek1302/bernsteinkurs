@@ -5,7 +5,9 @@ const NG=G.length;
 const KINDS=[["Schnigge",40,1.15,900,"#b92f1d",5,14,2,0,.8,"Kleiner, flinker Händler"],["Kogge",90,1,2600,"#1d6b74",10,26,4,0,1,"Solides Arbeitspferd für Handel und Wehr"],["Holk",170,.85,6500,"#6b3a7a",16,40,8,2,1.1,"Großer Frachter mit Platz für Geschütze"],["Kraweel",260,1.05,14000,"#2d6a3a",22,60,12,4,1.2,"Groß und trotzdem schnell"],["Karacke",380,.8,26000,"#8a6a1d",30,80,16,5,1.5,"Schwimmende Festung mit riesigem Laderaum"],
  ["Ewer",60,.9,1400,"#7a7f3a",4,10,1,0,.7,"Billiger Lastkahn, fast nur für den Handel"],["Kaperjolle",30,1.3,3200,"#30343a",12,30,6,1,1,"Schnelles Kampfschiff, kaum Laderaum"],["Hulk",320,.7,9000,"#8b5a2b",14,30,2,2,.8,"Riesiger, träger Frachter, fast wehrlos"],["Orlogkogge",70,1,9000,"#3b4f8a",25,60,10,3,1.5,"Kriegsschiff, ideal als Geleitschutz"],["Windläufer",140,1.25,16000,"#2a8a8a",18,40,6,4,1,"Schnell und geräumig, für eilige Fracht"],["Kriegsholk",120,.85,20000,"#5a1d1d",40,100,18,5,1.9,"Das stärkste Kriegsschiff der See"]];
 // Bonus eines Schiffs: +0 bis +100 auf Laderaum, Rumpf oder Tempo. Je höher, desto seltener.
-const TRAIT={cap:"Laderaum",hull:"Rumpf",spd:"Tempo"};
+const TRAIT={cap:"Laderaum",hull:"Rumpf",spd:"Tempo",arm:"Waffenplätze"};
+// Waffenplätze: Grundzahl des Schiffstyps plus Geschützdeck aus dem Meisterwerk
+const slotMax=(s,k=s.k)=>KINDS[k][7]+Math.floor(Math.max(0,s.up?.arm||0)/10);
 const rollQ=()=>R()<.35?0:Math.max(1,Math.round(100*R()**4.5)),rollTr=()=>pick(["cap","hull","spd"]);
 const shipPrice=(k,q=0)=>Math.round(KINDS[k][3]*(1+q/100*.8)/50)*50;
 // Gesamtbonus eines Merkmals: Bonus ab Werft plus Veredelungen, höchstens +100
@@ -116,13 +118,11 @@ function checkRank(){const w=worth();let up=false;while(nextRank()&&w>=nextRank(
 function joinConv(s,L){if(s===L||s.at<0||L.at!==s.at||L.lead||flock(s).length)return false;s.lead=L.id;s.route=null;return true}
 /* Meisterwerk der Werft: Veredelung mit Waren, je mehr Wagnis, desto mehr Gewinn und Gefahr */
 // Rezept: Name, Merkmal, Waren [[Ware, Menge]], Lohn des Meisters, Beschreibung
-const REFIT=[["Bienenwachs-Segel","spd",[[16,15],[9,6]],300,"Hanfleinen, mit Wachs getränkt: fängt jeden Hauch."],["Pech-Kalfaterung","hull",[[17,15],[1,10]],300,"Fugen mit heißem Pech verschlossen."],["Eisenkiel","hull",[[5,12],[15,4]],500,"Ein Kiel mit Eisenbeschlag, kaum zu brechen."],["Zwischendeck","cap",[[1,25],[15,5]],400,"Ein zweites Deck schafft Platz für Fracht."],
- ["Bernsteinlack","spd",[[7,6],[13,4]],900,"Uraltes Rezept: Segel und Rumpf glänzen wie Honig."],["Lederbespannte Pinne","spd",[[11,10],[5,4]],250,"Das Ruder liegt weich in der Hand und reagiert sofort."],["Doppelte Beplankung","hull",[[1,40],[17,10]],450,"Eine zweite Haut aus Eichenplanken."],["Salzgehärtete Taue","spd",[[16,20],[3,10]],250,"Taue, in Salzlake gegerbt, reißen nicht und dehnen sich nicht."],
- ["Feinleinen-Segel","spd",[[6,12],[16,8]],500,"Dicht gewebtes Tuch, das keinen Wind durchlässt."],["Fassstauung","cap",[[1,20],[5,6]],300,"Maßgefertigte Fässer und Gestelle nutzen jeden Winkel."],["Ziegelballast","hull",[[10,40],[17,5]],200,"Sauber verlegter Ballast: Das Schiff liegt ruhig wie ein Fels."],["Pelzgefütterter Laderaum","cap",[[14,6],[11,8]],600,"Trocken und warm: Es passt mehr hinein, ohne dass etwas verdirbt."],
- ["Gewürzfirnis","hull",[[19,5],[13,5],[9,6]],1200,"Ein Firnis nach fernem Rezept. Kein Wurm, keine Fäulnis, kein Riss."]];
+const REFIT=[["Wachssegel","spd",[[16,15],[9,6]],300,"Hanfleinen, mit Wachs getränkt: fängt jeden Hauch."],["Doppelrumpf","hull",[[1,40],[17,10]],450,"Eine zweite Haut aus Eichenplanken, mit Pech gedichtet."],
+ ["Zwischendeck","cap",[[1,25],[15,5]],400,"Ein zweites Deck schafft Platz für Fracht."],["Geschützdeck","arm",[[1,30],[5,10]],600,"Verstärkte Planken und Pforten: je 10 Punkte ein Waffenplatz mehr."]];
 // Wagnis: Name, Erfolgschance, Gewinn an Güte, Verlust bei Fehlschlag
-const RISK=[["Behutsam",.9,2,0],["Vorsichtig",.75,4,1],["Wagemutig",.45,10,3],["Kühn",.25,18,6],["Tollkühn",.1,30,10],["Wahnsinnig",.04,50,15]];
-const refitGain=(r,i)=>i===4||i===12?Math.round(r[2]*1.5):r[2];
+const RISK=[["Sacht",.9,2,0],["Sicher",.75,4,1],["Mutig",.45,10,3],["Kühn",.25,18,6],["Toll",.1,30,10],["Irre",.04,50,15]];
+const refitGain=r=>r[2];
 function stuff(s,need){const k=S.kon[s.at];return need.every(([g,n])=>s.hold[g]+(k?k.hold[g]:0)>=n)}
 function useStuff(s,need){const k=S.kon[s.at];for(const[g,n]of need){let m=n;const take=x=>{const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}};take(s);if(m&&k)take(k)}}
 // Meisterbrief: Joker für schwere Aufträge, schützt bei einem Fehlschlag vor dem Güteverlust
@@ -144,7 +144,7 @@ const UMBAU={0:[[1,"Größer: mehr Laderaum und Waffenplätze, etwas langsamer"]
  5:[[0,"Zurück zur Schnigge"]],6:[[0,"Zurück zur Schnigge"]],7:[[2,"Zurück zum Holk"]],8:[[1,"Zurück zur Kogge"]],9:[[3,"Zurück zum Kraweel"]],10:[[2,"Zurück zum Holk"]]};
 const umbauCost=(s,k)=>Math.round((Math.max(0,shipPrice(k,s.q)-shipPrice(s.k,s.q))+KINDS[k][3]*.15)/50)*50;
 function umbauWhy(s,k){const K=KINDS[k];if(s.at<0)return"Nur im Hafen.";if(s.route)return"Erst die Route beenden.";if(S.rank<K[8])return`Erst ab Rang ${RANKS[K[8]][0]}.`;
- if(slotsUsed(s)>K[7])return`Erst Waffen abbauen: nur ${K[7]} Waffenplätze.`;const cap=Math.round(K[1]*(1+bonus({...s,k},"cap")/100));if(load(s)>cap-armRoom(s))return"Erst Ladung löschen, sie passt nicht in den neuen Laderaum.";
+ if(slotsUsed(s)>slotMax(s,k))return`Erst Waffen abbauen: nur ${slotMax(s,k)} Waffenplätze.`;const cap=Math.round(K[1]*(1+bonus({...s,k},"cap")/100));if(load(s)>cap-armRoom(s))return"Erst Ladung löschen, sie passt nicht in den neuen Laderaum.";
  if(S.gold<umbauCost(s,k))return"Zu wenig Geld.";return""}
 function umbau(s,k){if(!(UMBAU[s.k]||[]).some(o=>o[0]===k)||umbauWhy(s,k))return false;const old=KINDS[s.k][0];S.gold-=umbauCost(s,k);s.k=k;refit(s);s.val=Math.round(shipPrice(k,s.q)*.6);s.crew=Math.min(s.crew,KINDS[k][6]);s.hp=100;
  say(`Die Werft hat die ${s.name} umgebaut: aus der ${old} wurde eine ${KINDS[k][0]}.`);return true}
@@ -157,7 +157,7 @@ const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1),fixCost=s=>Math.ce
 function repair(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;S.gold-=Math.ceil(p*per);s.hp=Math.min(100,s.hp+p);return true}
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/HIRE)):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){S.gold-=m*HIRE;S.sail[s.at]-=m}else S.sail[s.at]-=m;return m}
 // Waffen gibt es nur, wo du ein Kontor hast
-function arm(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w];let m=0;if(n>0)while(m<n&&slotsUsed(s)+W[7]<=KINDS[s.k][7]&&S.gold>=W[1]&&space(s)>=W[2]){s.arms[w]++;s.guns++;S.gold-=W[1];useUp(s.at,[[5,2+W[2]],[1,1]]);m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;S.gold+=Math.round(W[1]*.6);m++}return m}
+function arm(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w];let m=0;if(n>0)while(m<n&&slotsUsed(s)+W[7]<=slotMax(s)&&S.gold>=W[1]&&space(s)>=W[2]){s.arms[w]++;s.guns++;S.gold-=W[1];useUp(s.at,[[5,2+W[2]],[1,1]]);m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;S.gold+=Math.round(W[1]*.6);m++}return m}
 
 /* Kontore und Betriebe */
 const newKontor=t=>({at:t,kon:1,cap:300,hold:G.map(()=>0),paid:G.map(()=>0),biz:G.map(()=>0),mgr:G.map(()=>[0,0,0]),idle:-1});

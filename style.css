@@ -192,3 +192,8 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 #wmap{display:flex;align-items:center;justify-content:center;min-width:44px;padding:0 8px;color:#fff}
 #purse b{font-size:21px;color:#ffd75e;letter-spacing:.3px}#purse b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#e0a21c 60%,#9a6a0c);vertical-align:-1px}
 @media (max-width:420px){#purse b{font-size:18px}}
+.chips.risk{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}.chips.risk button{flex:auto}
+.shipstat{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;text-align:center}.shipstat span{background:var(--pane);border-radius:8px;padding:3px}.shipstat b{display:block;font-size:17px}.shipstat small{font-size:11px}
+.deck{display:grid;grid-template-columns:repeat(var(--c),1fr);grid-auto-flow:row dense;gap:4px;padding:14px 26px 14px 14px;margin:6px 0;background:#8a5a33;border:3px solid #5c3b22;border-radius:12px 60px 60px 12px/12px 50% 50% 12px;background-image:repeating-linear-gradient(0deg,#0000 0 9px,#0002 9px 10px)}
+.slot{min-height:30px;display:grid;place-items:center;border:2px dashed #f4ead2aa;border-radius:6px;color:#f4ead2;font-weight:700;font-size:13px}.slot.full{border:2px solid #2a1b12;background:#3b2a1e;color:#f0b429}
+.wpn .delta{color:var(--ink);font-size:12px}.delta i{color:light-dark(#1d7a3a,#7fe09a);font-style:normal;font-weight:700}.delta em{color:light-dark(#b92f1d,#ff9a8a);font-style:normal;font-weight:700}
