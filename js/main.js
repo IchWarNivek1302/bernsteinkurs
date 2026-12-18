@@ -108,7 +108,7 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;if(cityOn>=0)city
   if(w.length){speed=0;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
- cityStep(dt);if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}
+ cityStep(dt);if(cityOn>=0&&now-painted>300){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||1}catch{}
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}

@@ -17,11 +17,36 @@ const ktile=(x,y)=>{const k=x+"_"+y;let i=KT.get(k);if(!i){i=new Image();i.onloa
 function tiles(z){if(z<.9)return;const x0=Math.max(0,Math.floor(V.x/KTW)),x1=Math.min(KNX-1,Math.floor((V.x+V.w/V.z)/KTW)),y0=Math.max(0,Math.floor((V.y+480)/KTW)),y1=Math.min(KNY-1,Math.floor((V.y+V.h/V.z+480)/KTW));
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=ktile(x,y);if(i.complete&&i.naturalWidth)cx.drawImage(i,x*KTW,y*KTW-480,i.naturalWidth/2,i.naturalHeight/2)}}
 // Übersichtskarte oben links: zeigt den Ausschnitt, Tippen springt dorthin
-const mcv=$("mini"),mcx=mcv.getContext("2d");
-function mini(){if(!TERR.naturalWidth)return;const w=mcv.width,h=mcv.height,k=w/W;mcx.drawImage(TERR,0,0,w,h);mcx.strokeStyle="#f0b429";mcx.lineWidth=2;
- const[a,b]=pad();mcx.strokeRect(V.x*k,(V.y+480)*k,(V.w-a)/V.z*k,(V.h-b)/V.z*k);mcx.fillStyle="#2a62c9";for(const s of S.ships){const p=pos(s);mcx.fillRect(p.x*k-1.5,(p.y+480)*k-1.5,3,3)}
- mcv.classList.toggle("on",V.z>Math.max(V.w/W,V.h/H*.68)*1.5&&!document.body.classList.contains("intown"))}
-mcv.onclick=e=>{const b=mcv.getBoundingClientRect(),k=b.width/W;centre({x:(e.clientX-b.left)/k,y:(e.clientY-b.top)/k-480});dirty=true};
+const mcv=$("mini"),mcx=mcv.getContext("2d"),MH=W*151/128,MZ=[1,1.6,2.5,4,6];
+let mz=0,mhit=[];try{const o=JSON.parse(localStorage.getItem("kz-mini")||"{}");mz=o.z|0;if(o.w)$("minibox").style.width=o.w+"px"}catch{}
+const miniSave=()=>{try{localStorage.setItem("kz-mini",JSON.stringify({z:mz,w:$("minibox").offsetWidth}))}catch{}};
+// sichtbarer Ausschnitt der Übersicht in Weltkoordinaten (y ab -480)
+function mview(){const z=MZ[mz],w=W/z,h=MH/z,[a,b]=pad(),s=ship(),c=cityOn>=0?pos(s):{x:V.x+(V.w-a)/V.z/2,y:V.y+(V.h-b)/V.z/2};
+ return{x:clamp(c.x-w/2,0,W-w),y:clamp(c.y-h/2,-480,MH-480-h),w,h}}
+function mini(){if(!TERR.naturalWidth)return;const d=Math.min(2,devicePixelRatio||1),bw=mcv.clientWidth,bh=mcv.clientHeight;if(!bw)return;
+ if(mcv.width!==Math.round(bw*d)){mcv.width=Math.round(bw*d);mcv.height=Math.round(bh*d)}
+ const w=mcv.width,h=mcv.height,m=mview(),k=w/m.w,q=TERR.naturalWidth/W,P=(x,y)=>[(x-m.x)*k,(y-m.y)*k];
+ mcx.drawImage(TERR,m.x*q,(m.y+480)*q,m.w*q,m.h*q,0,0,w,h);mhit=[];
+ if(cityOn<0){const[a,b]=pad(),[x,y]=P(V.x,V.y);mcx.strokeStyle="#f0b429";mcx.lineWidth=2*d;mcx.strokeRect(x,y,(V.w-a)/V.z*k,(V.h-b)/V.z*k)}
+ const r=d*Math.min(4,1.6+mz*.6);
+ T.forEach((t,i)=>{const[x,y]=P(t[1],t[2]);if(x<-5||y<-5||x>w+5||y>h+5)return;mcx.beginPath();mcx.arc(x,y,r,0,7);mcx.fillStyle=S.kon[i]?"#f0b429":"#c0392b";mcx.fill();mcx.lineWidth=d;mcx.strokeStyle="#fff";mcx.stroke();mhit.push({x:x/d,y:y/d,t:i})});
+ for(const p of S.pir)if(sighted(p)){const[x,y]=P(p.x,p.y);mcx.fillStyle="#111";mcx.fillRect(x-r,y-r,2*r,2*r)}
+ S.ships.forEach((s,i)=>{if(s.lead!=null&&S.ships.some(v=>v.id===s.lead))return;const p=pos(s),[x,y]=P(p.x,p.y);mcx.beginPath();mcx.arc(x,y,r*1.3,0,7);mcx.fillStyle="#2a62c9";mcx.fill();mcx.lineWidth=(i===cur?2.5:1)*d;mcx.strokeStyle=i===cur?"#fff":"#10272d";mcx.stroke();mhit.push({x:x/d,y:y/d,s:i})})}
+const mworld=e=>{const b=mcv.getBoundingClientRect(),m=mview(),k=b.width/m.w;return{X:e.clientX-b.left,Y:e.clientY-b.top,x:m.x+(e.clientX-b.left)/k,y:m.y+(e.clientY-b.top)/k}};
+const mnear=(X,Y,f)=>mhit.filter(f).sort((a,b)=>Math.hypot(a.x-X,a.y-Y)-Math.hypot(b.x-X,b.y-Y)).find(h=>Math.hypot(h.x-X,h.y-Y)<12);
+// Rechtsklick oder lange drücken: gewähltes Schiff fährt hin (Zeitraffer)
+function mgo(e){const o=mworld(e),h=mnear(o.X,o.Y,h=>h.t!=null);if(h)return sailTo({t:h.t},true);const p=[o.x,o.y],c=isFree(p)?p:xy(nearFree(p));if(Math.hypot(c[0]-o.x,c[1]-o.y)>70)return toast("Dort ist Land. Wähle eine Stadt oder das Meer.");sailTo({p:c},true)}
+let mhold=null;
+mcv.onpointerdown=e=>{if(e.button)return;const ev={clientX:e.clientX,clientY:e.clientY};mhold=setTimeout(()=>{mhold=0;try{navigator.vibrate?.(25)}catch{}mgo(ev)},HOLD)};
+mcv.onpointerleave=mcv.onpointercancel=()=>{clearTimeout(mhold);mhold=null};
+mcv.onpointerup=e=>{if(e.button)return;if(mhold===0){mhold=null;return}clearTimeout(mhold);mhold=null;const o=mworld(e),h=mnear(o.X,o.Y,h=>h.s!=null);
+ if(h){cur=h.s;toast(`${S.ships[cur].name} gewählt. Rechtsklick oder lange drücken auf die Übersicht schickt sie hin.`);draw(true);dirty=true;return}
+ if(cityOn<0){centre({x:o.x,y:o.y});dirty=true}};
+mcv.oncontextmenu=e=>{e.preventDefault();clearTimeout(mhold);mhold=null;mgo(e)};
+$("mzi").onclick=()=>{mz=Math.min(MZ.length-1,mz+1);miniSave();dirty=true;mini()};$("mzo").onclick=()=>{mz=Math.max(0,mz-1);miniSave();dirty=true;mini()};
+// Größe am Griff ziehen
+$("mgrip").onpointerdown=e=>{e.preventDefault();const g=$("mgrip"),bx=$("minibox"),x0=e.clientX,w0=bx.offsetWidth;g.setPointerCapture(e.pointerId);
+ g.onpointermove=ev=>{bx.style.width=clamp(w0+ev.clientX-x0,110,Math.min(innerWidth*.7,520))+"px";mini()};g.onpointerup=()=>{g.onpointermove=null;miniSave();mini()}};
 let portHits=[],seeShow=null;
 function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V.y-40,E=V.y+V.h/V.z+120,on=(x,y)=>x>A&&x<B&&y>D&&y<E,s=ship(),still=calm.matches;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle="#1d3a5e";cx.fillRect(0,0,cv.width,cv.height);
