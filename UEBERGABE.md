@@ -1,6 +1,6 @@
 # Übergabe: Kenilzia
 
-Stand: 18.12.2026 (zweite Sitzung), A, B, C und D veröffentlicht. Für eine neue KI-Sitzung: erst diese Datei lesen, dann `CLAUDE.md` (Regeln im Code) und `README.md` (Spielerklärung).
+Stand: 18.12.2026 (vierte Sitzung), alles veröffentlicht. Für eine neue KI-Sitzung: erst diese Datei lesen, dann `CLAUDE.md` (Regeln im Code) und `README.md` (Spielerklärung).
 
 ## Worum es geht
 - Endloses Handelsspiel im Browser auf Deutsch, zuerst für Handys gebaut, auch als App installierbar.
@@ -13,8 +13,8 @@ Stand: 18.12.2026 (zweite Sitzung), A, B, C und D veröffentlicht. Für eine neu
 - Spiel: https://ichwarnivek1302.github.io/bernsteinkurs/
 - Push auf `main` führt `npm test` aus und veröffentlicht über `.github/workflows/pages.yml`. Deploy prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
 - In einem eigenen Branch bauen, vor jedem Commit `npm test`, dann Fast-Forward nach `main` und pushen.
-- Neue Spieldateien in den Kopierschritt im Workflow und in `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen (derzeit `bk-12`).
-- **Wenig testen**, das kostet sonst zu viel: `npm test` (21 Tests) und höchstens ein kurzer Playwright-Screenshot. Lokal: `python3 -m http.server 8765` im Projektordner.
+- Neue Spieldateien in den Kopierschritt im Workflow und in `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen (derzeit `bk-67`).
+- **Wenig testen**, das kostet sonst zu viel: `npm test` (24 Tests) und höchstens ein kurzer Playwright-Screenshot. Lokal: `python3 -m http.server 8765` im Projektordner.
 
 ## Wünsche zur Zusammenarbeit
 - Antworten auf Deutsch, locker und kurz.
@@ -61,6 +61,24 @@ Python mit shapely, numpy, scipy, Pillow.
 - **Piraten:** schwächer, langsamer als du, nie ganz heil, bessern im Versteck aus, Abstand zu Häfen, greifen nur bei wertvoller Fracht und selten an, sehen dich erst aus der Nähe.
 - **Kapitäne:** Schenke als eigener Bereich, fünf Werte mit Sternen, Lernen, Lehre, Alter, Heuer; Piraterie ab 3 Sternen. Sichtkreise nach Antippen eines Piraten.
 - **Karte bedienen:** kleinere Schiffe und Ortsbilder, keine Türme auf der Karte, Händler antippbar, Schiffe im Hafen neben der Stadt, neue Klicks, Kurs jederzeit ändern (Route wartet), Ladung als Tabelle, Treibgut nur in Sichtweite und höchstens 5.
+
+## Was in der vierten Sitzung fertig wurde
+- **Datum und Meldungen:** Datum als TT.MM.JJJJ ab 1400 (`dstr`), Fenster bei fertigen Dingen (`finMsg`, `<dialog id="fin">`).
+- **Werft dauert:** Neubau, Umbau und Meisterwerk brauchen Tage (`newDays`, `umbauDays`, `refitDays`, `S.orders`, `s.work`, `yardWork`). Schiffe in Arbeit fahren und handeln nicht. Werft zeigt nur das gewählte Schiff mit ◀ ▶.
+- **Miete:** fünf Stufen `RENT` (sehr niedrig bis sehr hoch), wirken auf Belegung und Ansehen (`rentMood`).
+- **Waffen:** begrenzter Vorrat je Stadt (`S.wst`, wöchentlich nachgefüllt), Werte als Balken, Gründe, warum etwas nicht passt (`armWhy`). Reichweiten größer. **Waffenschmiede** in der Stadt (Gebäude, Reiter `schmiede`): schmiedet aus eigenen oder gekauften Rohstoffen (Kauf dort 25 % teurer) ins Kontor.
+- **Entern:** Rammen startet Entern, Mannschaft und Messer (`KNIFE`) zählen, Angreifer gewinnt bei Gleichstand, Verluste auf beiden Seiten, Geschrei und Rauch im Gefecht. Entern = Schiff und Ladung gehören dir, Versenken = nur Ladung. Schaden sichtbar (Rauch, Schlagseite, langsamer nach `HPC`).
+- **Zustand und Mannschaft:** unter 15 % oder zu wenig Leute kein Auslaufen (`stuck`), zu wenig Leute auf See → nächster Hafen. Unter 5 % Warnung, ab 1 % sinkt das Schiff, Ladung treibt.
+- **Ausbessern** braucht Holz und Eisen (`repMat`), billiger in der Heimat (×0,6) und mit Kontor (×0,75), fremd ×1,2.
+- **Konvoi:** auch auf See bilden (Knopf beim Draufsteuern), handelt im Markt als gemeinsames Lager.
+- **Piraterie:** schwarze Flagge nur mit Kapitän, nur ungesehen (`SEEN`), höchstens 7 Tage, dann 3 Tage Pause. Zeugen → **Klage** im nächsten Hafen (Strafe plus Schaden). Bezahlen oder Richter **schmieren** (nur vor Ort mit Kapitän, guter Händler = billiger, höchstens doppelte Beute), sonst Ächtung 120 Tage.
+- **Leuchtturm** schützt nicht mehr vor echten Angriffen, halbiert nur zufällige Begegnungen.
+- **Kontor:** Lager ausbauen (`STOREMAX`), Kosten nur nach Angestellten (Träger, Verwalter), Verwalter-Modus „Halten“ (kaufen bis Max, verkaufen ab Min).
+- **Markt:** drei Spalten, Mengenleiste bleibt oben, Preis wird mit der Menge schlechter (`tradeQuote`), teuer und günstig als kleine Pfeile (rot hoch, grün runter, zwei Spitzen = sehr), Kurve entfernt.
+- **Kapitäne** sichtbarer: Gesicht in Flottenleiste und Schiffsblatt, Übersicht im Kontorbuch, Rückkehr nach der Lehre.
+
+## Nächstes großes Vorhaben: Karrieremodus
+Geplant ist ein Karrieremodus mit geführten Lernmissionen („Nächste Mission →“) und danach fortgeschrittenen Missionen. Der Entwurf kommt von einer anderen KI, der Auftrag dafür steht in `werkzeug/karriere-prompt.md`. Danach umsetzen (Missionen als Daten in `logic.js`, Prüfung im `tick`, Anzeige als Karte im Blatt).
 
 ## Was als Nächstes kommt
 - Noch fehlende Bilder: G1–G8 im Sommer, T1 Möwen, M2–M8 (Laufrichtungen, Porträts für Kapitäne), T2 Tiere.
