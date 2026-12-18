@@ -55,10 +55,19 @@ Python mit shapely, numpy, scipy, Pillow.
 - **B Regeln:** Eisberge `BERGS` in den Eisgebieten sperren Zellen, Streifen kostet Rumpf, dort kostbares Treibgut (2000–5000 Taler). Offene See: selten und klein. Waffen je 1 Platz, Plätze 4 bis 30 je Typ, Geschützdeck +2 je Stufe, Deck von oben im Werft-Bereich.
 - **D Iso-Stadt:** neu in `city.js`, als SVG mit Bildern statt Canvas (Antippen, Tastatur und Vorlesen gehen so weiter wie vorher). Eigene Figur entfernt, Pfeiltasten schieben die Ansicht.
 
+## Was in der dritten Sitzung fertig wurde
+- **Karte scharf:** Kacheln `img/karte/k/` (`werkzeug/kartenkacheln.py`), Übersichtskarte oben links beim Ranzoomen.
+- **Stadt:** Boden am Stück (Muster), Umland bis zum Rand, Mauer nur bei reichen Städten oder als Stiftung, Nordschnee, Türme in 5 Stufen. Neue Bilder aus Runde 2 (`werkzeug/ausschneiden2.py`): Leute, Bäume je Jahreszeit, Türme, Mauerteile, Winterhäuser, Bodentexturen. Prompts in `werkzeug/bild-prompts.md`.
+- **Piraten:** schwächer, langsamer als du, nie ganz heil, bessern im Versteck aus, Abstand zu Häfen, greifen nur bei wertvoller Fracht und selten an, sehen dich erst aus der Nähe.
+- **Kapitäne:** Schenke als eigener Bereich, fünf Werte mit Sternen, Lernen, Lehre, Alter, Heuer; Piraterie ab 3 Sternen. Sichtkreise nach Antippen eines Piraten.
+- **Karte bedienen:** kleinere Schiffe und Ortsbilder, keine Türme auf der Karte, Händler antippbar, Schiffe im Hafen neben der Stadt, neue Klicks, Kurs jederzeit ändern (Route wartet), Ladung als Tabelle, Treibgut nur in Sichtweite und höchstens 5.
+
 ## Was als Nächstes kommt
+- Noch fehlende Bilder: G1–G8 im Sommer, T1 Möwen, M2–M8 (Laufrichtungen, Porträts für Kapitäne), T2 Tiere.
+- Porträts M7/M8 an den Kapitänskarten zeigen, sobald sie da sind.
 - **E. Umbenannt in „Kenilzia“** (Titel, Kopfzeile, Manifest, README, CLAUDE.md). Repo, Adresse und Speicherschlüssel `bernsteinkurs` bleiben, damit Spielstände und Links gelten. Repo umbenennen geht später in den GitHub-Einstellungen; GitHub leitet alte Links dann weiter, die Pages-Adresse ändert sich aber.
 - Feinschliff Iso-Stadt: Bodenrauten zeigen noch leichte Fugen am Kai, Gebäude dürfen größer/kleiner je Art, mehr Deko aus Bild 6 (Laternen, Banner, Bänke) an den Gassen.
 - Schiffe 1 hat noch ungenutzte Bilder (Kogge gold, Stadtwache, beschädigter Holk) und Karte 2 (Burg, Kloster, Ruine …), Karte 4 (Riff, Strudel, Nebel, Boje, Flaschenpost): für Ereignisse und Orte auf der Karte.
 
 ## Ideen für später
-Kapitäne mit Erfahrung, Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse, Städte ergänzen, Landwege.
+Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse, Städte ergänzen, Landwege.

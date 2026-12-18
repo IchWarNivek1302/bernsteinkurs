@@ -211,3 +211,11 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 /* Übersichtskarte */
 #mini{position:absolute;left:8px;top:64px;width:110px;height:auto;aspect-ratio:128/151;border:2px solid #10272d;border-radius:8px;box-shadow:0 2px 8px #0006;display:none;cursor:pointer;z-index:2}
 #mini.on{display:block}@media(min-width:800px){#mini{width:140px}}
+/* Kapitäne */
+.cap{background:light-dark(#10272d0d,#ffffff10);border-radius:10px;padding:10px 12px;margin:8px 0}.cap>b{font-size:1.05em}.cap small{display:block;opacity:.8}
+.cap .sk{display:grid;grid-template-columns:auto auto;gap:2px 14px;margin:6px 0;justify-content:start}.cap .row{margin:6px 0 0}
+.stars{color:#f0b429;letter-spacing:1px;white-space:nowrap}.stars i{font-style:normal;color:light-dark(#10272d30,#ffffff30)}
+/* Ladung als Tabelle */
+table.cg{width:100%;border-collapse:collapse;font-size:.92em;margin:4px 0 10px}table.cg th{text-align:left;font-weight:600;opacity:.75;padding:3px 4px}
+table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}table.cg td:first-child{white-space:normal}table.cg td.up{color:light-dark(#1f7a33,#7fd88f)}
+#tabs button{padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}

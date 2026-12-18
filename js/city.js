@@ -44,7 +44,7 @@ function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(c
  const dist=([i,j])=>Math.hypot(i-mi-.5,j-mj-.5)+r()*.8;cells.sort((x,y)=>dist(x)-dist(y));
  const take=f=>{const k=cells.findIndex(f||(()=>true));if(k<0)return null;return cells.splice(k,1)[0]};
  const putAt=(c,o)=>c&&put(c[0],c[1],o);
- putAt(take(),{img:"geb/kontor",go:"kontor",name:"Kontorhaus",pin:1,kontor:1});putAt(take(),{img:"geb/schenke",go:"stadt",name:"Schenke",pin:1});
+ putAt(take(),{img:"geb/kontor",go:"kontor",name:"Kontorhaus",pin:1,kontor:1});putAt(take(),{img:"geb/schenke",go:"schenke",name:"Schenke · Kapitäne",pin:1});
  putAt(take(([i,j])=>j<mj),{img:"geb/bad",go:"bad",name:"Badehaus",pin:1,bath:1});putAt(take(),{img:"geb/pfand",go:"pfand",name:"Pfandhaus",pin:1,pawn:1});
  putAt(take(),{img:"geb/zunft",go:"info",name:"Zunfthaus",say:`Im Zunfthaus beraten die Meister von ${T[t][0]}. Wer hier baut, lässt die Zünfte gut verdienen.`});
  putAt(take(([i,j])=>j<mj-1),{img:"geb/schule",go:"info",name:"Schule",say:"In der Lateinschule lernen die Kinder der Kaufleute Rechnen und Schreiben."});
@@ -164,7 +164,7 @@ function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0
 function cityAct(el){const go=el.dataset.go,t=cityOn;
  if(go==="info"){toast(el.dataset.say);return}
  if(go==="lot"){buildAt=+el.dataset.lot;open(t,"stadt");return}
- if(go==="ship"){const v=byId(el.dataset.id);if(v){cur=S.ships.indexOf(v);part="s"+v.id}open(t,"werft");return}
+ if(go==="ship"){const v=byId(el.dataset.id);if(v){cur=S.ships.indexOf(v);part="s"+v.id}open(-1,"ladung");return}
  if(go==="stadt")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
 const cityTap=el=>cityAct(el);
 function cityZoom(k,cx,cy){const b=tsv.getBoundingClientRect(),px=cx-b.left,py=cy-b.top,ax=CV.x+px/(CV.base*CV.z),ay=CV.y+py/(CV.base*CV.z);CV.z=clamp(CV.z*k,.4,2.4);CV.x=ax-px/(CV.base*CV.z);CV.y=ay-py/(CV.base*CV.z);CV.drag=performance.now();camClamp()}

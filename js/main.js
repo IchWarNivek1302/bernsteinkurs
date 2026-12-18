@@ -23,7 +23,7 @@ $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=
  if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s)){halt(s);save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(el.id==="loanamt")return;
- if(el.id==="tg")target=v;if(el.id==="deftempo"){last=v;try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
+ if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="deftempo"){last=v;try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}}
  if(k&&d.mp!=null)k.mgr[d.mp][1]=Math.max(0,v||0);if(k&&d.mn!=null)k.mgr[d.mn][2]=Math.max(0,v||0);
@@ -52,7 +52,16 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
   if(ok){sfx("up");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
  if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"up":"boom")}}
  if(d.jn){const L=byId(d.jn);if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x)x.lead=null}
- if(d.jl){const x=byId(d.jl);if(x){hoist(x);toast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
+ if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ship().at===t?ship():docked(t).find(x=>!x.lead);if(c&&hireCap(c,v)){sfx("coin");toast(`${c.name} ist angeheuert${capOf(v||{})===c?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`)}}
+ if(d.cs){const[a,b]=d.cs.split(":"),c=S.caps.find(x=>x.id===+a),v=byId(b);if(c&&v&&seatCap(c,v))toast(`${c.name} führt jetzt die ${v.name}.`)}
+ if(d.cl){const c=S.caps.find(x=>x.id===+d.cl);if(c&&landCap(c))toast(`${c.name} wartet jetzt in ${T[c.t][0]}.`)}
+ if(d.cf){const c=S.caps.find(x=>x.id===+d.cf);if(c){fireCap(c);toast(`${c.name} ist entlassen.`)}}
+ if(d.tr){const[a,i]=d.tr.split(":"),c=S.caps.find(x=>x.id===+a);if(c&&train(c,+i,t)){sfx("coin");toast(`${c.name} geht 20 Tage in die Lehre.`)}}
+ if(d.act==="sailsel")return sailTo({t:sailPick});
+ if(d.act==="schenke"){open(+d.to,"schenke");return}
+ if(d.act==="resume"&&s.oldRoute){s.route=s.oldRoute;delete s.oldRoute;const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});toast(`Die ${s.name} fährt wieder ihre Route.`);save();shut();if(!speed)setSpeed(last);return}
+ if(d.act==="forget")delete s.oldRoute;
+ if(d.jl){const x=byId(d.jl);if(x){if(!hoist(x)&&!x.jolly){toast("Dafür braucht es Waffen und einen Kapitän mit mindestens 3 Sternen Piraterie.")}elsetoast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
  if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}toast(assaultTown(x,t));sfx("boom")}}
  if(d.sv)toast(saveSlot(+d.sv)?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.");
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
@@ -64,7 +73,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(ship().at)}
  if(d.ko!=null&&+d.ko>=0)return open(+d.ko,d.tab||"kontor");
  if(D){if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);if(d.act==="add")D.push({t:T.findIndex((_,i)=>!D.some(x=>x.t===i)),load:[],mode:"sell"})}
- if(d.act==="end"){s.route=null;say(`Die ${s.name} hat ihre Route beendet.`)}
+ if(d.act==="end"){s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`)}
  if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
  if(d.act==="snd"){try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}sfx("coin")}
  if(d.act==="new"){$("dlg").showModal();return}
@@ -106,7 +115,7 @@ const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch
  let reset=false;try{if(o?.v===3&&o.world===2){S=o;upgrade(o)}else{reset=!!o;fresh()}}catch(err){console.error(err);fresh()}
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
- let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadt antippen zum Handeln, doppelt tippen betritt die Stadt, lange drücken zum Hinsegeln");requestAnimationFrame(frame)};
+ let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadtbild antippen betritt die Stadt. Roten Punkt antippen segelt hin, lange drücken oder Rechtsklick segelt im Zeitraffer.");requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Als App installierbar: Offline-Speicher anmelden

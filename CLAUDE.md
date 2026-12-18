@@ -56,6 +56,9 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Warenketten: Zutaten in `NEED`; Städte stellen Verarbeitetes nur gut her, wenn Zutaten da sind (`inputs` in `natural`). Schiffbau und Waffen verbrauchen Ware vor Ort (`useUp`, `shipMat`), Waffen nur mit Kontor.
 - Eisige Anreise: `ICY`, Zonen `ICEZ` (halbe Fahrt, etwa 5 % Schaden), Preise `ICYBUY`/`ICYSELL`. Eisberge `BERGS` (fester Samen, sperren Zellen in `free`, Streifen kostet Rumpf in `move`), kostbares Treibgut `drift(true)` mit `rich` (Waren `ICELOOT`). Offene See `openSea` (5×5 frei) für Treibgut, Stürme, Wellen. Normale Abnutzung 0,05 % am Tag auf See.
 - Bürgermeister: nicht über den Rang, sondern `S.merit[t]`, `S.jobsDone[t]`, Wahl `runFor`/`elections`, Stimmenkauf `buyVotes`, Stadtkasse `skim`; Ämter in `S.mayor`.
+- Kapitäne: `S.caps` (angeheuert, `ship` = Schiffs-id oder null mit Wartehafen `t`), `S.tav` (in Schenken, höchstens 2 je Stadt, Piraten `pir` höchstens 2, ziehen nach `until` weiter). Fünf Werte `CSK` als Kommazahl `sk[i]`, Sterne `stars(c,i)`, am Schiff `sk(s,i)` (ohne Kapitän 1). Wirkung: Sicht `seeR` (Piraten sehen `PIRSEE`), Tempo `capF`, Kampf `capFight`, Preise `capDeal` in `trade`, Piratenflagge und Überfall ab 3 Sternen Piraterie. Lernen `learn`, Lehre `train` (20 Tage), Alter und Ruhestand `capDay`, Heuer `capWage` in den Tageskosten.
+- Treibgut: höchstens 5, davon höchstens 1 Schatz (`rich`, nur bei Eisbergen oder Piratenverstecken). Sichtbar nur in Sichtweite eigener Schiffe (`lootSeen`).
+- Karte: Stadtbild antippen = Stadt betreten, roten Punkt antippen = hinsegeln, lange drücken oder Rechtsklick = im Zeitraffer. `sailTo` bricht Routen ab und merkt sie in `s.oldRoute`. Schiffe im Hafen stehen neben dem Punkt (`portHits`), ab sechs nur die Zahl.
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten.
 
 ## Stellschrauben

@@ -22,6 +22,7 @@ function mini(){if(!TERR.naturalWidth)return;const w=mcv.width,h=mcv.height,k=w/
  const[a,b]=pad();mcx.strokeRect(V.x*k,(V.y+480)*k,(V.w-a)/V.z*k,(V.h-b)/V.z*k);mcx.fillStyle="#2a62c9";for(const s of S.ships){const p=pos(s);mcx.fillRect(p.x*k-1.5,(p.y+480)*k-1.5,3,3)}
  mcv.classList.toggle("on",V.z>Math.max(V.w/W,V.h/H*.68)*1.5&&!document.body.classList.contains("intown"))}
 mcv.onclick=e=>{const b=mcv.getBoundingClientRect(),k=b.width/W;centre({x:(e.clientX-b.left)/k,y:(e.clientY-b.top)/k-480});dirty=true};
+let portHits=[],seeShow=null;
 function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V.y-40,E=V.y+V.h/V.z+120,on=(x,y)=>x>A&&x<B&&y>D&&y<E,s=ship(),still=calm.matches;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle="#1d3a5e";cx.fillRect(0,0,cv.width,cv.height);
  cx.setTransform(z,0,0,z,-V.x*z,-V.y*z);cx.lineJoin="round";cx.lineCap="round";
@@ -36,14 +37,11 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  if(st)st.forEach((a,i)=>{const b=st[(i+1)%st.length];if(a.t!==b.t)line(way(a.t,b.t),0,"#f0b429")});
  if(moving(s))line(wayOf(s),s.dist,pv?"#ffffff77":"#fff");if(pv)line(pv,0,"#ffe08a");
  const bob=i=>still?0:Math.sin(now/600+i*2);
- for(const l of S.loot)if(on(l.x,l.y)){if(!picDraw(cx,"karte/meer/"+lootImg(l),l.x,l.y+10+bob(l.x)*2,l.rich?46:38))stamp(crate,l.x,l.y+bob(l.x)*2,1)}
+ for(const l of S.loot)if(on(l.x,l.y)&&lootSeen(l)){if(!picDraw(cx,"karte/meer/"+lootImg(l),l.x,l.y+10+bob(l.x)*2,l.rich?46:38))stamp(crate,l.x,l.y+bob(l.x)*2,1)}
  // Eisberge treiben auf der Stelle
  for(const[x,y,k,big]of BERGS)if(on(x,y)){const b=bob(x)*2;if(!picDraw(cx,"karte/meer/"+(k<3?"eisberg"+(k+1):"schollen"),x+b,y+(big?22:14)+b,big?66:40)){cx.fillStyle="#eef8fb";cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
  // Orte als Bild unter dem Stadtpunkt
- if(V.z>.32)T.forEach(([,x,y],i)=>{if(on(x,y))picDraw(cx,"karte/orte/"+townImg(i),x,y+16,i===HOME||T[i][5]>=6000?92:78)});
- // Türme der Städte: ein Strich je Stufe, eingerüstet wenn im Bau
- S.tow?.forEach((w,i)=>{if(!w.lv&&!w.b)return;const[,x,y]=T[i];if(!on(x,y))return;const h=12+w.lv*7,tx=x-34,ty=y-20;cx.fillStyle=w.lv?"#7d7466":"#b9ad97";cx.fillRect(tx-5,ty-h,10,h);cx.fillStyle="#5b3a2a";cx.beginPath();cx.moveTo(tx-7,ty-h);cx.lineTo(tx,ty-h-9);cx.lineTo(tx+7,ty-h);cx.fill();
-  if(w.b){cx.strokeStyle="#8a6a3a";cx.lineWidth=1.5;cx.strokeRect(tx-8,ty-h-2,16,h+2)}for(let k=0;k<w.lv;k++){cx.fillStyle="#f0b429";cx.fillRect(tx-2,ty-h+4+k*6,4,3)}});
+ if(V.z>.32)T.forEach(([,x,y],i)=>{if(on(x,y))picDraw(cx,"karte/orte/"+townImg(i),x,y+12,i===HOME||T[i][5]>=6000?56:46)});
  // Piratenverstecke: gefundene als Totenkopfhütte, gesuchte als Suchgebiet
  const nhunt=new Set(S.jobs.filter(j=>j.type==="nest").map(j=>j.nid));
  S.nests?.forEach(n=>{if(!n.found&&nhunt.has(n.id)&&n.hint){const h=n.hint;cx.fillStyle="#d8382a14";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([4/V.z,6/V.z]);cx.beginPath();cx.arc(h.x,h.y,230,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
@@ -57,16 +55,19 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const aura=(v,p,k)=>{const g=plus(v);if(Math.abs(g)<8)return;const a=Math.min(1,Math.abs(g)/100),rr=(34+26*a)*k,gr=cx.createRadialGradient(p.x,p.y-14*k,4,p.x,p.y-14*k,rr);
   gr.addColorStop(0,g>0?`rgba(255,214,90,${.25+.5*a})`:`rgba(60,45,30,${.2+.35*a})`);gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(p.x,p.y-14*k,rr,0,7);cx.fill();
   if(g>=50&&!still){const t=now/400+p.x;cx.fillStyle="#fff6c8";for(let m=0;m<3;m++){const q=t+m*2.1;cx.globalAlpha=.5+.5*Math.sin(q*1.7);cx.fillRect(p.x+Math.cos(q)*rr*.7-1.5,p.y-14*k+Math.sin(q*1.3)*rr*.5-1.5,3,3)}cx.globalAlpha=1}};
- const boat=(o,p,k,i,img,mine)=>{cx.save();cx.translate(p.x,p.y);cx.scale(Math.cos(p.ang)<-.01?-k:k,k);cx.rotate(bob(i)*.05);if(!img||!picDraw(cx,"karte/schiffe/"+img,0,16,96))stamp(o,0,0);else if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=2;cx.beginPath();cx.moveTo(-4,-78);cx.lineTo(18,-72);cx.lineTo(-4,-66);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
+ const boat=(o,p,k,i,img,mine)=>{cx.save();cx.translate(p.x,p.y);cx.scale(Math.cos(p.ang)<-.01?-k:k,k);cx.rotate(bob(i)*.05);if(!img||!picDraw(cx,"karte/schiffe/"+img,0,10,52))stamp(o,0,0);else if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-2,-41);cx.lineTo(10,-38);cx.lineTo(-2,-35);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
  const jolly=S.ships.filter(v=>v.jolly&&!v.lead);
- S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)){aura(v,p,.55);boat(foe,p,.55,i,MAPSHIP[v.k??1]);
+ S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)){aura(v,p,.55);boat(foe,p,.8,i,MAPSHIP[v.k??1]);
   // Unter schwarzer Flagge: Stärke der Händler in der Nähe als Bomben
   const j=jolly.find(o=>{const q=pos(o);return Math.hypot(q.x-p.x,q.y-p.y)<320});if(j){const n=bombs(fleetStr(j),rstr(v));cx.font=`${13/V.z}px system-ui,sans-serif`;cx.textAlign="center";cx.fillText("💣".repeat(Math.floor(n))+(n%1?"½":""),p.x,p.y-48)}}}});
  const hunt=new Set(S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid));
  // Gejagte Piraten: Suchgebiet aus den letzten Hinweisen
  S.pir.forEach(p=>{if(!hunt.has(p.id)||!p.hint)return;const h=p.hint;cx.fillStyle="#d8382a1c";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([10/V.z,7/V.z]);cx.beginPath();cx.arc(h.x,h.y,190,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
   cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Suchgebiet: "+p.name,h.x,h.y);cx.fillText("Suchgebiet: "+p.name,h.x,h.y)});
- S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.82,i+30,"pirat")});
+ S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.9,i+30,"pirat")});
+ // Sichtweiten nach dem Antippen eines Piraten: rot seine, blau die deiner Schiffe
+ if(seeShow&&seeShow.until>now){const p=S.pir.find(q=>q.id===seeShow.id),ring=(x,y,r,c,t)=>{cx.fillStyle=c+"18";cx.strokeStyle=c;cx.lineWidth=2.5/V.z;cx.setLineDash([8/V.z,6/V.z]);cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.setLineDash([]);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#10272d";cx.lineWidth=3.5/V.z;cx.strokeText(t,x,y-r-6/V.z);cx.fillText(t,x,y-r-6/V.z)};
+  if(p){ring(p.x,p.y,PIRSEE,"#d8382a","Sicht von "+p.name);for(const v of S.ships){if(v.at>=0||v.lead)continue;const q=here(v);if(Math.hypot(q[0]-p.x,q[1]-p.y)<1200)ring(q[0],q[1],seeR(v),"#2a62c9",`Sicht der ${v.name} (${sk(v,0)}★)`)}}}else seeShow=null;
  const bubbles=t=>{const st=S.stock[t],need=T[t][4].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]<.16).sort((a,b)=>a[1]-b[1]).map(x=>[x[0],1]),cheap=T[t][3].map(g=>[g,st[g]/baseT(t,g)]).filter(x=>x[1]>2.1).sort((a,b)=>b[1]-a[1]).map(x=>[x[0],-1]);const u=urgent(t);if(u&&!need.concat(cheap).some(x=>x[0]===u.g))(u.d>0?need:cheap).unshift([u.g,u.d]);return[...need.slice(0,2),...cheap.slice(0,2),...need.slice(2),...cheap.slice(2)].slice(0,4)};
  const P=spots();S.ships.forEach((v,i)=>{if(v.at>=0)return;if(v.lead&&v.at<0){P[i].x-=26;P[i].y+=16}aura(v,P[i],BS[v.k]);if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9,v.jolly?"pirat":MAPSHIP[v.k],true)});
  mini();cx.setTransform(r,0,0,r,0,0);
@@ -75,7 +76,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";const used=[],sel=sheet?view:-1;
  const order=T.map((_,i)=>i).sort((a,b)=>(b===sel)-(a===sel)||(b===s.at)-(a===s.at)||(b===s.to)-(a===s.to));
  // Städte als Punkte: rot fremd, blau Heimat, rot mit blauem Kern Kontor, goldener Ring Bürgermeister; daneben Schiffe im Hafen
- const dots=[];T.forEach(([,x,y],i)=>{const a=(x-V.x)*V.z,b=(y-V.y)*V.z;if(!(a<-40||a>V.w+40||b<-40||b>V.h+40))dots.push([i,a,b])});
+ portHits=[];const dots=[];T.forEach(([,x,y],i)=>{const a=(x-V.x)*V.z,b=(y-V.y)*V.z;if(!(a<-40||a>V.w+40||b<-40||b>V.h+40))dots.push([i,a,b])});
  // Blasen: rot mit Pfeil hoch = gebraucht, grün mit Pfeil runter = billig, höchstens vier
  if(V.z>.4)for(const[i,a,b]of dots){const L=bubbles(i);if(!L.length)continue;const bs=Math.min(1,.55+V.z*.35),wd=30*bs,x0=a-(L.length*wd)/2+wd/2;
   L.forEach(([g,d],k)=>{const c=d>0?"#b92f1d":"#2f8a3c",bx=x0+k*wd,by=b-24*bs-14;cx.save();cx.translate(bx,by);cx.scale(bs,bs);cx.fillStyle=c;cx.beginPath();cx.arc(0,0,14,0,7);cx.fill();cx.beginPath();cx.moveTo(-5,11);cx.lineTo(0,19);cx.lineTo(5,11);cx.fill();
@@ -85,7 +86,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   cx.fillStyle=i===HOME?"#2a62c9":"#c0392b";cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.arc(a,b,7.5,0,7);cx.fill();cx.stroke();
   if(S.kon[i]&&i!==HOME){cx.fillStyle="#2a62c9";cx.beginPath();cx.arc(a,b,3.6,0,7);cx.fill()}
   if(i===sel){cx.strokeStyle="#ffe08a";cx.lineWidth=2.5;cx.beginPath();cx.arc(a,b,15,0,7);cx.stroke()}
-  const n=S.ships.filter(v=>v.at===i).length;if(n){const bx=a+11,by=b-3;cx.fillStyle="#10272d";cx.beginPath();cx.roundRect(bx,by-9,34,18,9);cx.fill();stamp(boats[0],bx+10,by+5,.17);cx.fillStyle="#fff";cx.font='700 12px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(n,bx+26,by+1)}}
+  // Deine Schiffe im Hafen neben dem Punkt, ab sechs nur die Zahl
+  const hb=S.ships.filter(v=>v.at===i),n=hb.length;if(n&&n<6)hb.forEach((v,k)=>{const bx=a+21+k*21,by=b-4,j=S.ships.indexOf(v);cx.fillStyle="#10272dd0";cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();if(j===cur){cx.strokeStyle="#f0b429";cx.lineWidth=2.5;cx.stroke()}if(!picDraw(cx,"karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k]),bx,by+7,19))stamp(boats[0],bx-6,by-6,.17);portHits.push([bx,by,j])});
+  else if(n){const bx=a+11,by=b-3;cx.fillStyle="#10272d";cx.beginPath();cx.roundRect(bx,by-9,34,18,9);cx.fill();stamp(boats[0],bx+10,by+5,.17);cx.fillStyle="#fff";cx.font='700 12px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(n,bx+26,by+1);portHits.push([bx+17,by,S.ships.indexOf(hb.find(v=>S.ships.indexOf(v)===cur)||hb[0]),i])}}
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";
  for(const i of order){const[n0,x,y]=T[i],n=(i===HOME?"🏠 ":"")+n0+(ICY.includes(i)?" ❄":""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+11;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);
   cx.fillStyle=i===sel?"#b92f1dee":"#10272dcc";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle="#fff";cx.fillText(n,a+w/2,b+10)}
