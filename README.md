@@ -1,6 +1,6 @@
 # Bernsteinkurs
 
-Endloses Handelsspiel im Browser, zuerst für Handys gebaut. Eigene Welt mit 23 Häfen und 20 Waren.
+Endloses Handelsspiel im Browser, zuerst für Handys gebaut. Eine Ostsee mit verdrehten Städtenamen (Holmstock, Hagenkopp, Beckelü …), 23 Häfen und 20 Waren.
 
 Vom Hausierer zum Bundesvogt: Handle zwischen den Häfen, eröffne Kontore, baue Betriebe, stelle einen Verwalter ein,
 erfülle Aufträge der Stadträte, rüste Schiffe mit Kanonen und Mannschaft aus und stell dich den Piraten.

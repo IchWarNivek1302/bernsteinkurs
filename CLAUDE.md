@@ -20,7 +20,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 
 | Datei | Inhalt |
 |---|---|
-| `js/world.js` | Welt ohne DOM: Waren `G`, Städte `T` (mit Einwohnern), Küsten `SHAPES`, Wasserraster, Wegsuche `find`, `way`, `along` |
+| `js/world.js` | Welt ohne DOM: Waren `G`, Städte `T` (mit Einwohnern), Küsten `SHAPES` (Ostsee nach echten Küstenlinien, vereinfacht, Engen wie der Sund freigeschnitten; Kartenwechsel für alte Stände in `newMap()`), Wasserraster, Wegsuche `find`, `way`, `along` |
 | `js/logic.js` | Regeln ohne DOM: Schiffstypen `KINDS`, Ränge `RANKS`, Preise, Handel `trade`/`shift`, Kontore und Betriebe `work`, Aufträge, Piraten `fight`, Jahreszeiten, `tick`, `advance` |
 | `js/state.js` | Zustand der Oberfläche, `save()` |
 | `js/icons.js`, `js/art.js` | Warensymbole, gezeichnete Figuren |
