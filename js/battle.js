@@ -61,7 +61,7 @@ function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
  if(kind==="nest")r=res==="won"||take?nestWon(s,foe):res==="lost"?nestLost(s,foe):(foe.cool=S.t+3,`Die ${s.name} zieht sich vor ${foe.name} zurück.`);
  if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(s,foe):res==="lost"?townLost(s,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
  if(kind==="handel")r=res==="won"||take?rivalWon(s,foe,take):rivalLost(s,foe);
- if(r)say(r);save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/kapert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p><div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;$("warok").focus()}
+ if(r)say(r);save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p><div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;$("warok").focus()}
 function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(true);dirty=true}
 
 /* Zeichnen */

@@ -1,6 +1,6 @@
 // Inhalte des aufklappbaren Blatts: Stadt (Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch
 /* Blatt */
-const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["rathaus","Rathaus"],["pfand","Pfand"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["lage","Lage"],["besitz","Flotte"],["auftraege","Aufträge"],["chronik","Chronik"]]};
+const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["rathaus","Rathaus"],["pfand","Pfand"],["bad","Bad"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["lage","Lage"],["besitz","Flotte"],["auftraege","Aufträge"],["chronik","Chronik"]]};
 let mgrOpen=false;
 const status=s=>s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
 const avg=(x,g)=>x.hold[g]?x.paid[g]/x.hold[g]:0;
@@ -71,7 +71,7 @@ const armList=s=>WPN.map((w,i)=>s.arms[i]?`${s.arms[i]}× ${w[0]}`:"").filter(Bo
 function yardTab(t){const ds=docked(t),r=S.rank;
  return`${ds.length?`<p class="ph">In der Schenke warten ${Math.floor(S.sail[t])} Seeleute auf Heuer (${HIRE} Taler Handgeld).</p>`:"<p>Ausbessern, Mannschaft, Waffen und Meisterwerke gibt es für Schiffe, die hier im Hafen liegen.</p>"}
  ${ds.map(s=>{const K=KINDS[s.k],c=fixCost(s),sl=slotsUsed(s);return`<div class="card"><div class="ct">${shipPic(s.k,grade(s),s.jolly)}<div><b>${s.name}</b> ${gradeTag(grade(s))}<small>${K[0]}: ${K[10]}. Laderaum ${room(s)} von ${s.cap}</small></div></div>
- <div class="kv"><span>Zustand ${Math.round(s.hp)} %</span>${bar(s.hp,100,s.hp<40?"bad":"")}<button data-rp="${s.id}" ${c&&S.gold>=c?"":"disabled"}>${c?"Ausbessern: "+f(c):"Heil"}</button></div>
+ <div class="kv"><span>Zustand ${Math.round(s.hp)} %</span>${bar(s.hp,100,s.hp<40?"bad":"")}${c?"":"<button disabled>Heil</button>"}</div>${c?`<div class="row">${s.hp<75?`<button data-rp="${s.id}" data-pt="25" ${S.gold>=fixPer(s)?"":"disabled"}>+25 %: ${f(Math.ceil(Math.min(25,100-s.hp)*fixPer(s)))}</button>`:""}<button data-rp="${s.id}" data-pt="100" ${S.gold>=fixPer(s)?"":"disabled"}>${S.gold>=c?"Ganz: "+f(c):"So weit das Geld reicht"}</button></div>`:""}
  <div class="kv"><span>Mannschaft ${s.crew}<small>nötig ${K[5]}, Platz für ${K[6]}</small></span><button data-cr="${s.id}" data-n="-1" aria-label="Einen Seemann entlassen" ${s.crew?"":"disabled"}>−</button><button data-cr="${s.id}" data-n="1" aria-label="Einen Seemann anheuern" ${s.crew<K[6]&&S.sail[t]>=1&&S.gold>=HIRE?"":"disabled"}>+1</button><button data-cr="${s.id}" data-n="99" ${s.crew<K[6]&&S.sail[t]>=1&&S.gold>=HIRE?"":"disabled"}>Voll</button></div>
  <details ${openD.has("w"+s.id)?"open":""} data-dt="w${s.id}"><summary>Waffen: ${sl} von ${K[7]} Plätzen · Kampfkraft ${Math.round(strength(s))}</summary>
  ${WPN.map((w,i)=>`<div class="wpn"><div><b>${w[0]}: ${s.arms[i]}</b><small>${w[9]} Reichweite ${w[3]}, Schaden ${w[4]}, Nachladen ${w[5]} s, ${w[7]} ${w[7]>1?"Plätze":"Platz"}, ${w[2]} Laderaum${w[8]?", "+FXT[w[8]]:""}</small></div><button data-gn="${s.id}" data-w="${i}" data-n="-1" aria-label="${w[0]} verkaufen" ${s.arms[i]?"":"disabled"}>−</button><button data-gn="${s.id}" data-w="${i}" data-n="1" aria-label="${w[0]} kaufen" ${sl+w[7]<=K[7]&&S.gold>=w[1]&&space(s)>=w[2]?"":"disabled"}>+ ${f(w[1])}</button></div>`).join("")}</details>
@@ -106,6 +106,12 @@ function hallTab(t){const kn=S.known[t],offers=S.offers.filter(o=>o.t===t),jobs=
  <h3>Spenden</h3><p>Für Kirche, Armenhaus und Stadtmauer. Hebt dein Ansehen.</p><div class="row">${[100,500,2000].map(x=>`<button data-dn="${x}" ${S.gold<x?"disabled":""}>${f(x)} Taler</button>`).join("")}</div>
  <p class="ph">Kredite gibt es im Pfandhaus der Stadt.</p><button class="wide" data-ko="${t}" data-tab="pfand">Zum Pfandhaus</button>`}
 // Pfandhaus: eigene Schulden, Kredite an Bürger, Pfänden
+// Badehaus: Klatsch, Bestechung, Gerüchte
+function bathTab(t){const here=atTown(t),b=banned(t),c=b?bribeCost(t):rumorCost(t);
+ return`<div class="card"><h3>Badehaus von ${T[t][0]}</h3><p class="ph">Im Dampf werden mehr Geschäfte gemacht als im Rathaus. Ein Ratsherr im Zuber ist für ein paar Taler sehr vergesslich.</p>
+ ${b?`<p><b>Du bist hier geächtet</b>, noch ${Math.ceil(S.ban[t]-S.t)} Tage. Niemand handelt mit dir.</p><div class="row"><button class="go" data-bribe="${t}" ${here&&S.gold>=c?"":"disabled"}>Ratsherren schmieren: ${f(c)} Taler</button></div>`
+ :`<p>Ansehen hier: ${repWord(S.rep[t])}. Ein paar gute Geschichten über dich, an den richtigen Ohren, helfen.</p><div class="row"><button class="go" data-rumor="${t}" ${here&&S.gold>=c?"":"disabled"}>Gerüchte streuen: ${f(c)} Taler</button></div>`}
+ ${here?"":`<p class="ph">Dafür musst du mit einem Schiff oder Kontor hier sein.</p>`}</div>`}
 function pawnTab(t){const o=present(t)?pawnOffers(t):[],mine=S.loans.filter(l=>l.t===t),else_=S.loans.filter(l=>l.t!==t),lent=sum(S.loans.map(l=>l.amount));
  const row=l=>`<div class="biz"><div><b>${l.name}${l.late?' <span class="tag" style="background:#b92f1d;color:#fff">zahlt nicht</span>':""}</b><small>${f(l.amount)} geliehen, ${f(l.back)} zurück am ${l.due+1}. Tag · Pfand: ${l.n} ${G[l.g][0]} · ${l.word}${l.t!==t?" · in "+T[l.t][0]:""}</small></div>${l.late&&l.t===t?`<button data-dfr="${l.id}">Stunden</button><button class="go" data-sz="${l.id}" ${present(t)?"":"disabled"}>Pfänden</button>`:"<span></span><span></span>"}</div>`;
  return`<div class="card"><h3 style="margin-top:0">${S.debt?`Deine Schulden: ${f(S.debt)} Taler`:"Gottlob schuldenfrei!"}</h3><p>${S.debt?`Zins 0,12 % am Tag. `:"Du schuldest niemandem einen Taler. "}Du kannst noch ${f(loanMax())} Taler leihen.</p>
@@ -196,4 +202,4 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  if(!sheet)return;if(!TABS[mode].some(x=>x[0]===tab))tab=TABS[mode][0][0];
  put($("tabs"),TABS[mode].map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}>${n}</button>`).join(""));
  put($("ttl"),mode==="town"?`<h2>${crest(view)}${T[view][0]}</h2><small>${f(S.pop[view])} Einwohner · Ansehen: ${repWord(S.rep[view])}${S.kon[view]?" · Kontor":""}</small>`:mode==="ship"?`<h2>${s.name}</h2><small>${kindOf(s)}, ${status(s)}</small>`:`<h2>Kontorbuch</h2><small>${RANKS[S.rank][0]} aus ${T[HOME][0]}</small>`);
- put($("body"),mode==="town"?{markt:market,kontor:kontorTab,werft:yardTab,rathaus:hallTab,stadt:townTab,pfand:pawnTab}[tab](view):mode==="ship"?{ladung:shipTab,route:routeTab}[tab](s):{lage,besitz,auftraege:jobsTab,chronik:news}[tab]())}
+ put($("body"),mode==="town"?{markt:market,kontor:kontorTab,werft:yardTab,rathaus:hallTab,stadt:townTab,pfand:pawnTab,bad:bathTab}[tab](view):mode==="ship"?{ladung:shipTab,route:routeTab}[tab](s):{lage,besitz,auftraege:jobsTab,chronik:news}[tab]())}

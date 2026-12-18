@@ -140,8 +140,9 @@ function stockYard(t){const big=S.pop[t]>=4500,ks=BASE.filter(k=>big||KINDS[k][3
 function buyOffer(t,id){const o=(S.yard[t]||[]).find(x=>x.id===id);if(!o)return null;const n=buyShip(t,o.k,o.q,o.tr);if(n)S.yard[t]=S.yard[t].filter(x=>x!==o);return n}
 function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k],c=shipPrice(k,q);if(S.gold<c||S.ships.length>=maxShips()||S.rank<K[8])return null;S.gold-=c;const n=newShip(k,t,q,tr);S.ships.push(n);say(`Die ${n.name} läuft in ${T[t][0]} vom Stapel.`);return n}
 function sellShip(s){if(S.ships.length<2||s.at<0||load(s)||s.route)return false;S.gold+=Math.round(s.val*(.4+.6*s.hp/100))+Math.round(armVal(s)*.6);S.ships.splice(S.ships.indexOf(s),1);S.jobs=S.jobs.filter(j=>j.ship!==s.id);say(`Die ${s.name} ist verkauft.`);return true}
-const fixCost=s=>Math.ceil((100-s.hp)*KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1));
-function repair(s){const c=fixCost(s);if(s.at<0||!c||S.gold<c)return false;S.gold-=c;s.hp=100;return true}
+const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1),fixCost=s=>Math.ceil((100-s.hp)*fixPer(s));
+// Ausbessern ganz oder in Teilen, höchstens so weit das Geld reicht
+function repair(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;S.gold-=Math.ceil(p*per);s.hp=Math.min(100,s.hp+p);return true}
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/HIRE)):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){S.gold-=m*HIRE;S.sail[s.at]-=m}else S.sail[s.at]-=m;return m}
 function arm(s,n,w=1){if(s.at<0)return 0;const W=WPN[w];let m=0;if(n>0)while(m<n&&slotsUsed(s)+W[7]<=KINDS[s.k][7]&&S.gold>=W[1]&&space(s)>=W[2]){s.arms[w]++;s.guns++;S.gold-=W[1];m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;S.gold+=Math.round(W[1]*.6);m++}return m}
 
@@ -235,17 +236,25 @@ const freshRival=r=>{const a=Math.floor(R()*T.length);Object.assign(r,{at:a,from
 const rstr=r=>armPow(r)+r.crew;
 // Händler werfen manchmal Ladung über Bord, um schneller zu sein: sie treibt als Treibgut
 function jettison(r,x,y){if(!(r.n>1))return 0;const m=Math.ceil(r.n/2);r.n-=m;S.loot.push({x:x+(R()-.5)*60,y:y+(R()-.5)*60,g:r.g,n:m,end:S.t+20});return m}
-function rivalWon(s,r,take){let p=null;if(take)p=prize(s,r);const g=r.g,into=p||s,n=Math.min(r.n||0,space(into));if(n>0)into.hold[g]+=n;let extra=0;for(let i=0;i<3;i++){const h=Math.floor(R()*NG),m=Math.min(space(into),Math.round(60/G[h][1]*(1+R()*3)));if(m>0){into.hold[h]+=m;extra+=m}}
+function rivalWon(s,r,take){let p=null;if(take)p=prize(s,r);if(!take)r.n=Math.floor((r.n||0)*.6);const g=r.g,into=p||s,n=Math.min(r.n||0,space(into));if(n>0)into.hold[g]+=n;let extra=0;for(let i=0;i<(take?3:1);i++){const h=Math.floor(R()*NG),m=Math.min(space(into),Math.round(60/G[h][1]*(1+R()*3)));if(m>0){into.hold[h]+=m;extra+=m}}
  const h=S.houses[r.house||0];h.w=Math.round(h.w*.96);const t=nearest(here(s));fame(t,-6);T.forEach((_,i)=>fame(i,-1));if(S.rep[t]<5)S.ban[t]=Math.max(S.ban[t],S.t+60);S.raids=(S.raids||0)+1;
- if(p)freshRival(r);else{r.n=0;r.cool=S.t+4}
- const x=`Die ${s.name} kapert ein Schiff von ${h.n}: ${n+extra} Fässer Beute${p?`. Das Schiff selbst gehört jetzt dir: die ${p.name} (${label(p)}) segelt mit der Ladung im Geleit der ${s.name}`:take?". Für ein weiteres Schiff fehlt dir der Rang, du nimmst nur die Ladung":""}. In ${T[t][0]} spricht man von Piraterei.`;say(x);return x}
+ if(p||!take)freshRival(r);else{r.n=0;r.cool=S.t+4}
+ const x=!take?`Die ${s.name} versenkt ein Schiff von ${h.n}. Aus den Trümmern fischt ihr ${n+extra} Fässer. In ${T[t][0]} spricht man von Piraterei.`
+  :p?`Die ${s.name} entert ein Schiff von ${h.n}. Es gehört jetzt dir: die ${p.name} (${label(p)}), schwer beschädigt (Zustand ${p.hp} %), mit ${n+extra} Fässern Ladung im Geleit der ${s.name}. In ${T[t][0]} spricht man von Piraterei.`
+  :`Die ${s.name} entert ein Schiff von ${h.n} und räumt ${n+extra} Fässer aus. Für ein weiteres Schiff fehlt dir der Rang, ihr lasst es treiben. In ${T[t][0]} spricht man von Piraterei.`;say(x);return x}
 function rivalLost(s,r){r.cool=S.t+4;fame(nearest(here(s)),-3);const x=`Die Händler wehren sich, die ${s.name} dreht beschädigt ab.`;say(x);return x}
-function board(s,r){const a=fleetStr(s),b=rstr(r),win=R()<winChance(a,b);const q=here(s),j=R()<.35?jettison(r,q[0],q[1]):0;if(j)say(`Die Händler werfen ${j} ${G[r.g][0]} über Bord, um schneller zu sein.`);if(win){hurt(s,a,b,2,12,.08);return rivalWon(s,r,R()<.5)}hurt(s,a,b,12,20,.2);for(const m of members(s))m.hp=Math.max(1,m.hp);return rivalLost(s,r)}
+function board(s,r,take=R()<.5){const a=fleetStr(s)*(take?.85:1),b=rstr(r),win=R()<winChance(a,b);const q=here(s),j=R()<.35?jettison(r,q[0],q[1]):0;if(j)say(`Die Händler werfen ${j} ${G[r.g][0]} über Bord, um schneller zu sein.`);if(win){hurt(s,a,b,2,12,.08);return rivalWon(s,r,take)}hurt(s,a,b,12,20,.2);for(const m of members(s))m.hp=Math.max(1,m.hp);return rivalLost(s,r)}
 
 /* Selbst Pirat spielen: eine Stadt überfallen. Hohe Beute, aber Ächtung. */
 const guard=t=>({name:"Stadtwache von "+T[t][0],arms:kit(14+S.pop[t]/700+S.t/60,12),crew:Math.round(14+S.pop[t]/450),k:8});
 const defense=t=>towerStr(t)+pstr(guard(t));
 const banned=t=>(S.ban?.[t]||0)>S.t;
+// Badehaus: Ratsherren schmieren hebt die Ächtung auf, Gerüchte streuen bringt Ansehen
+const atTown=t=>S.ships.some(s=>s.at===t)||!!S.kon[t];
+const bribeCost=t=>banned(t)?Math.round(((S.ban[t]-S.t)*S.pop[t]/80+500)/100)*100:0;
+function bribe(t){const c=bribeCost(t);if(!c||!atTown(t)||S.gold<c)return false;S.gold-=c;S.ban[t]=S.t;S.rep[t]=Math.max(S.rep[t],5);say(`Ein paar Beutel Taler im Badehaus von ${T[t][0]}: Die Ratsherren haben plötzlich alles vergessen.`);return true}
+const rumorCost=t=>Math.round((200+S.pop[t]/20)*(1+S.rep[t]/25)/50)*50;
+function rumor(t){const c=rumorCost(t);if(banned(t)||!atTown(t)||S.gold<c)return false;S.gold-=c;fame(t,3+Math.round(R()*3));return true}
 function townWon(s,t){const ms=members(s);let n=0;for(const m of ms){m.hp=Math.max(5,m.hp);const goods=G.map((_,g)=>g).sort((a,b)=>G[b][1]-G[a][1]);for(const g of goods){const k=Math.min(Math.floor(S.stock[t][g]*.6),space(m));if(k>0){m.hold[g]+=k;S.stock[t][g]-=k;n+=k}}}
  const gold=Math.round(Math.min(12000,S.pop[t]*.6)*(.6+R()*.4));S.gold+=gold;S.rep[t]=0;T.forEach((_,i)=>fame(i,-8));S.ban[t]=S.t+180;S.pop[t]*=.95;S.raids=(S.raids||0)+1;
  const r=`Die ${s.name} plündert ${T[t][0]}: ${f0(gold)} Taler und ${n} Fässer Waren. Die Stadt ächtet dich für ein halbes Jahr, überall spricht man schlecht über dich.`;say(r);return r}
@@ -326,7 +335,9 @@ function lose(s){if(!S.ships.includes(s))return;S.ships.splice(S.ships.indexOf(s
  if(!S.ships.length){const n=newShip(0,HOME);S.ships.push(n);fame(HOME,-8);say(`Der Rat von ${T[HOME][0]} leiht dir die ${n.name}, damit dein Handel weitergeht.`)}}
 // Ausgang eines Kampfes. Die Teile won/lost nutzt auch das selbst gesteuerte Seegefecht.
 const members=s=>[s,...flock(s)];
-const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round(m.hp-(base+spread*R()*b/(a+b))/tough(m));m.crew=Math.max(0,m.crew-Math.ceil(m.crew*crew*R()))}};
+const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round(m.hp-(base+spread*R()*b/(a+b))/tough(m));m.crew=Math.max(0,m.crew-Math.ceil(m.crew*crew*R()));loseArm(m)}};
+// Schwer beschädigt geht ab und zu eine Waffe verloren
+function loseArm(m){if(!(m.guns>0)||m.hp>=35||R()>(35-m.hp)/70)return;const i=pick(m.arms.map((n,i)=>n>0?i:-1).filter(i=>i>=0));m.arms[i]--;m.guns=sum(m.arms);say(`Auf der ${m.name} geht eine ${WPN[i][0]} über Bord.`)}
 function pirateWon(s,p,take){if(take)prize(s,p);for(const m of members(s))m.hp=Math.max(5,m.hp);S.gold+=p.bounty;S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(space(s),Math.round(80/G[g][1]*(1+R()*2))));if(n>0)s.hold[g]+=n;
  const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! Die ${s.name} versenkt ${p.name}. Kopfgeld ${f0(p.bounty)} Taler${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.`;say(r);return r}
 function pirateLost(s,p){let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
