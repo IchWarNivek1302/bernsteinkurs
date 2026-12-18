@@ -18,3 +18,15 @@ const rogue=sprite(hull("#2b2b2e","#111114","#d8382a")+`<circle cx="0" cy="-38" 
 const pennant=sprite(`<path d="M0 0V-34" stroke="#3b2418" stroke-width="3"/><path d="M1-34H24L18-27L24-20H1Z" fill="#f0b429" stroke="#8a5a1d" stroke-width="1.500"/>`,-3,-36,30,38);
 const crate=sprite(`<path d="M-20 8Q0 15 20 8" stroke="#bfe6e2" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(-9)"><path d="M-13-13H13V9H-13Z" fill="#a8703d"/><path d="M0-13H13V9H0Z" fill="#8a5a33"/><path d="M-13-13H13V9H-13ZM-13-6H13M-13 2H13" fill="none" stroke="#5f3a1d" stroke-width="2"/></g><path d="M4-13V-28" stroke="#5f3a1d" stroke-width="2"/><path d="M4-28L17-24L4-19Z" fill="#f0b429"/>`,-24,-32,48,48);
 const gIcon=ICON.map(x=>sprite(x,0,0,24,24));
+// Bilder aus img/ (freigestellte Sprites). pic lädt einmal, picDraw zeichnet mit Anker (Standard: unten Mitte).
+const PICS={};
+const pic=p=>PICS[p]||(PICS[p]=Object.assign(new Image(),{onload:()=>dirty=true,src:`img/${p}.webp`}));
+const picOk=p=>{const i=pic(p);return i.complete&&i.naturalWidth>0};
+function picDraw(c,p,x,y,w,ax=.5,ay=1){const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
+// Schiffsbilder je Typ (Reihenfolge wie KINDS)
+const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk"];
+const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","holk","orlog","windlaeufer","kriegsholk"];
+// Ort auf der Karte nach Größe und Lage
+const townImg=i=>i===HOME?"heimat":ICY.includes(i)?"schneestadt":[19,20,21].includes(i)?"flussstadt":T[i][5]>=6000?"grossstadt":T[i][5]>=4400?"mauerstadt":T[i][5]>=3000?"hafen":"dorf";
+// Treibgut: Bernstein, Pelz und Kostbares bekommen eigene Bilder
+const lootImg=l=>l.rich?"truhe":/Bernstein/.test(G[l.g][0])?"bernstein":/Pelz/.test(G[l.g][0])?"pelz":l.g%2?"kiste":"fass";

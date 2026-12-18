@@ -60,7 +60,7 @@ const bombHTML=n=>`<span class="bombs" title="${n} von 5 Bomben">${"<i>💣</i>"
 const dangerLine=(a,b)=>{const n=bombs(a,b);return`<div class="danger"><small>Gefahr</small>${bombHTML(n)}<b>${DANGER.find(d=>n<=d[0])[1]}</b></div>`};
 // Kaper-Animation: eigenes Schiff legt an, Enterhaken, Flagge wechselt
 const kaperAnim=(s,k,took)=>`<div class="kaper"><span class="ka">${shipPic(s.k,grade(s),s.jolly)}</span><span class="kr"></span><span class="kb">${shipPic(k,100,false)}</span>${took?`<span class="kb kj">${shipPic(k,100,true)}</span>`:""}</div>`;
-const shipPic=(k,g=100,jolly)=>`<svg viewBox="-44 -70 88 92" aria-hidden="true" class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}">${hull(jolly?"#26262a":"#fff",KINDS[k][4])}</svg>`;
+const shipPic=(k,g=100,jolly)=>`<svg viewBox="-44 -70 88 92" aria-hidden="true" class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><image href="img/schiffe/seite/${jolly?"pirat":g>=160?"meister":SHIPIMG[k]}.webp" x="-46" y="-72" width="92" height="94" preserveAspectRatio="xMidYMax meet"/></svg>`;
 const gradeTag=g=>`<span class="grade ${g>=150?"epic":g>100?"good":g<100?"bad":""}">${g}</span>`;
 const armList=s=>WPN.map((w,i)=>s.arms[i]?`${s.arms[i]}× ${w[0]}`:"").filter(Boolean).join(", ")||"keine Waffen";
 function yardTab(t){const ds=docked(t),r=S.rank;
