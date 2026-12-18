@@ -22,7 +22,7 @@ $("foe").addEventListener("click",e=>{if(e.target.closest("[data-foex]"))$("foe"
 const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}${r.esc?.length?`, mit ${r.esc.length} Begleitschiff${r.esc.length>1?"en":""}`:""}.`;
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
-const press=(x,y)=>{const d0=dotAt(x,y),t=d0>=0?d0:townAt(x,y);if(t>=0)return sailTo({t},true);const p=seaAt(x,y);p?sailTo({p},true):toast("Dort ist Land. Wähle eine Stadt oder das Meer.")};
+const press=(x,y)=>{const d0=dotAt(x,y),t=d0>=0?d0:townHit(x,y);if(t>=0)return sailTo({t},true);const p=seaAt(x,y);p?sailTo({p},true):toast("Dort ist Land. Wähle eine Stadt oder das Meer.")};
 const drop=()=>{if(hold){clearTimeout(hold.id);hold=null;dirty=true}};
 cv.onpointerdown=e=>{mouse=e.pointerType==="mouse";if(e.button)return;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;else{drop();moved=99}pts.set(e.pointerId,[e.offsetX,e.offsetY]);
  if(pts.size===1){const x=e.offsetX,y=e.offsetY;hold={x,y,t:performance.now(),id:setTimeout(()=>{hold=null;moved=99;try{navigator.vibrate?.(25)}catch{}press(x,y)},HOLD)}}};
@@ -33,7 +33,7 @@ cv.onpointerleave=()=>{if(mouse)tip(-1)};cv.onpointercancel=e=>{drop();pts.delet
 cv.oncontextmenu=e=>{e.preventDefault();if(mouse)press(e.offsetX,e.offsetY)};
 cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||moved>9)return;const X=e.offsetX,Y=e.offsetY,[x,y]=world(X,Y),now=performance.now(),dbl=now-lastTap[0]<320&&Math.hypot(X-lastTap[1],Y-lastTap[2])<40;lastTap=[dbl?0:now,X,Y];
  const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(ph&&ph[2]>=0){cur=ph[2];open(-1);return}
- const t=townAt(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
+ const t=townHit(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
  if(i>=0){cur=i;open(-1);return}
  const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){foeBox(X,Y,pi,true);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
  const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){foeBox(X,Y,rv,false);return}

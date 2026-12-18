@@ -12,7 +12,7 @@ function startBattle(kind,s,foe){speed=0;const W=S.wind,us=[s,...flock(s)].map((
  if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i)=>Object.assign(unitOf({...e,name:"Begleitschiff"},1),{x:1080,y:400+i*280,a:Math.PI}))];
  if(kind==="nest"){land=160;const parts=[NOARMS(),NOARMS(),NOARMS()];foe.arms.forEach((c,i)=>{for(let k=0;k<c;k++)parts[k%3][i]++});them=parts.map((a,i)=>battery(500+i*330,150,a,"Schanze"));if(foe.crew>30)them.push(Object.assign(unitOf({k:6,arms:kit(foe.crew*.4,6),crew:Math.round(foe.crew*.5),q:0},1),{x:1100,y:420,a:Math.PI,name:"Wachschiff"}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};them.push(Object.assign(unitOf(guard(t),1),{x:1150,y:480,a:Math.PI}))}
- war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land),balls:[],fx:[],t:0,land,msg:"",keys:{},auto:false,over:null};
+ war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land),balls:[],fx:[],t:0,land,msg:"Klick aufs Wasser: dorthin segeln. Klick auf einen Gegner: angreifen, die Breitseiten feuern von selbst.",keys:{},auto:false,over:null,zm:1,sel:null};
  $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":`Gefecht gegen ${foe.name}`;
  wsize();warT0=performance.now();requestAnimationFrame(wframe)}
 // Kleine Inseln: Deckung vor Kugeln, Hindernis zum Umfahren. Auflaufen bremst und kostet Rumpf.
@@ -30,28 +30,34 @@ const me=()=>war.units.find(u=>u.me);
 const alive=u=>!u.dead&&!u.gone;
 // Windfaktor: Rückenwind 1, Gegenwind 0,35
 const wf=a=>.35+.65*(1+Math.cos(a-S.wind))/2;
-function steerAI(u,dt){const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!foes.length){u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
+function steerAI(u,dt,T0){const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!T0&&!foes.length){u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=T0||foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
  const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x),best=Math.max(...u.arms.map((n,i)=>n?WPN[i][3]:0),60);let want;
  if(u.flee||u.hp<22&&!u.me)want=to+Math.PI;else if(d>best*.85)want=to;else{const l=to+Math.PI/2,r=to-Math.PI/2;want=Math.abs(ang(l-u.a))<Math.abs(ang(r-u.a))?l:r;if(d<best*.4)want+=(want===l?.5:-.5)}
  for(const o of war.isles){const dx=o.x-u.x,dy=o.y-u.y,d2=Math.hypot(dx,dy),side=ang(Math.atan2(dy,dx)-u.a);if(d2<o.r+u.len+110&&Math.abs(side)<1.3)want=u.a-(side>0?1:-1)*1.1}
  const m=120;if(u.x<m||u.x>AW-m||u.y<(war.land||0)+m||u.y>AH-m)if(!u.flee)want=Math.atan2(AH/2-u.y,AW/2-u.x);
- u.steer=clamp(ang(want-u.a)*2,-1,1);u.sail=1;
+ u.steer=clamp(ang(want-u.a)*2,-1,1);if(!T0)u.sail=1;
  for(const sd of[0,1]){const dir=u.a+(sd?Math.PI/2:-Math.PI/2);if(Math.abs(ang(to-dir))<.38)fire(u,sd,d)}}
 const ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// Mit der Maus befohlener Kurs: hinsegeln, Inseln ausweichen, am Ziel geradeaus weiter
+function steerGo(u){const g=u.go,d=Math.hypot(g.x-u.x,g.y-u.y);if(d<u.len*1.3){u.go=null;u.steer=0;return}let want=Math.atan2(g.y-u.y,g.x-u.x);
+ for(const o of war.isles){const dx=o.x-u.x,dy=o.y-u.y,d2=Math.hypot(dx,dy),side=ang(Math.atan2(dy,dx)-u.a);if(d2<o.r+u.len+90&&d2<d&&Math.abs(side)<1.1)want=u.a-(side>0?1:-1)*1.1}
+ u.steer=clamp(ang(want-u.a)*2.2,-1,1)}
+const sel=()=>war.sel&&alive(war.sel)?war.sel:me();
 // Breitseite: alle bereiten Waffen einer Seite; dist begrenzt die KI auf passende Reichweite
 function fire(u,sd,dist=1e9){let n=0;u.arms.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
  for(let k=0;k<shots;k++){const off=u.still?0:(k/(Math.max(1,shots-1))-.5)*u.len*1.2,sp=dir+(R()-.5)*.12,x=u.x+Math.cos(u.a)*off,y=u.y+Math.sin(u.a)*off;
   war.balls.push({x,y,vx:Math.cos(sp)*BALL,vy:Math.sin(sp)*BALL,life:WPN[i][3]/BALL*(.9+R()*.2),dmg:WPN[i][4]*c/shots,side:u.side,w:i,fx:WPN[i][8]})}
  u.rl[sd][i]=WPN[i][5]*(u.crew>=u.min?1:1.7)*(u.hp<30?1.3:1);n++;war.fx.push({x:u.x+Math.cos(dir)*u.wid*1.5,y:u.y+Math.sin(dir)*u.wid*1.5,t:0,k:"puff"})});if(n)sfx("boom",u.me?1:.45);return n}
 function hit(u,b){sfx("hit",u.me||b.side===0?.9:.5);u.hp-=b.dmg*100/(u.pool*u.tough);if(R()<b.dmg/18)u.crew=Math.max(0,u.crew-1);if(b.fx==="crew")u.crew=Math.max(0,u.crew-(R()<.7?1+Math.floor(R()*2):0));if(b.fx==="sails")u.slow=Math.max(u.slow,3);if(b.fx==="fire")u.burn=Math.min(8,u.burn+3);war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;sfx("sink");war.msg=`${u.name} ${u.still?"ist zerstört":"sinkt"}!`}}
-function canBoard(){const m=me();return war.units.find(o=>o.side===1&&alive(o)&&!o.still&&o.hp<35&&Math.hypot(o.x-m.x,o.y-m.y)<m.len+o.len)}
-function boardIt(){const m=me(),o=canBoard();if(!o)return;sfx("board");const ch=m.crew/(m.crew+o.crew*1.3*(o.hp/100+.5));
+function canBoard(){const m=sel();return war.units.find(o=>o.side===1&&alive(o)&&!o.still&&o.hp<35&&Math.hypot(o.x-m.x,o.y-m.y)<m.len+o.len)}
+function boardIt(){const m=sel(),o=canBoard();if(!o)return;sfx("board");const ch=m.crew/(m.crew+o.crew*1.3*(o.hp/100+.5));
  if(R()<ch){o.gone=true;o.taken=true;m.crew=Math.max(1,m.crew-Math.ceil(o.crew*.3*R()));war.msg=`Geentert! ${o.name} ist deine Prise.`}else{m.crew=Math.ceil(m.crew*.6);o.crew=Math.ceil(o.crew*.8);m.v=-20;war.msg="Der Enterversuch scheitert, deine Leute ziehen sich zurück."}}
 
 function wstep(dt){war.t+=dt;const m=me();for(const f of war.fog){f.x+=Math.cos(S.wind)*6*dt;f.y+=Math.sin(S.wind)*6*dt}
  for(const u of war.units){for(const r of u.rl)for(let i=0;i<3;i++)r[i]=Math.max(0,r[i]-dt);if(u.dead){u.dead+=dt;continue}if(u.gone)continue;u.slow=Math.max(0,u.slow-dt);if(u.burn>0){u.burn-=dt;u.hp-=1.3*dt;if(R()<dt*6)war.fx.push({x:u.x+(R()-.5)*u.len,y:u.y+(R()-.5)*u.wid,t:0,k:"fire"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;war.msg=`${u.name} brennt nieder!`}}
   if(u.still){const t=war.units.filter(o=>o.side!==u.side&&alive(o)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(t){u.aim=Math.atan2(t.y-u.y,t.x-u.x)+(R()-.5)*.1;fire(u,0,Math.hypot(t.x-u.x,t.y-u.y))}continue}
-  if(!u.me||war.auto)steerAI(u,dt);
+  if(u.tgt&&!alive(u.tgt))u.tgt=null;
+  if(u.side===0&&!war.auto&&(u.go||u.tgt)){if(u.go)steerGo(u);else steerAI(u,dt,u.tgt)}else if(!u.me||war.auto)steerAI(u,dt);
   // Fliehende Händler werfen ab und zu Ladung ab, um schneller zu werden
   if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2])*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
   // Tempo: Wind, Segel, Schäden und Mannschaft
@@ -80,7 +86,7 @@ function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(t
 
 /* Zeichnen */
 const wcv=$("wcv"),wcx=wcv.getContext("2d");let WV={w:1,h:1,z:1},warT0=0;const wpat={};
-function wsize(){const b=wcv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);WV.w=b.width;WV.h=b.height;wcv.width=b.width*d;wcv.height=b.height*d;WV.z=clamp(Math.min(WV.w,WV.h)/520,.6,1.3)}
+function wsize(){const b=wcv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);WV.w=b.width;WV.h=b.height;wcv.width=b.width*d;wcv.height=b.height*d;WV.z=clamp(Math.min(WV.w,WV.h)/760,.45,1)}
 addEventListener("resize",()=>war&&wsize());
 // Gemalte Schiffe (Schiffe 3): Bug zeigt je Bild etwas anders nach unten, BOW gleicht das aus
 const BOW={k0:1.0,k1:1.75,k2:2.35,k3:2.55,pirat:1.7,kriegsholk:2.0};
@@ -99,8 +105,8 @@ function topShip(u){const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;
  for(const mx of L>24?[L*.35,-L*.25]:[L*.1]){c.fillStyle=sailC;c.beginPath();c.moveTo(mx,-Wd*1.7);c.quadraticCurveTo(mx+6+bend*8,0,mx,Wd*1.7);c.lineTo(mx-3,Wd*1.7);c.quadraticCurveTo(mx+3+bend*8,0,mx-3,-Wd*1.7);c.fill();c.fillStyle=u.col||"#888";c.fillRect(mx-2,-Wd*.4,3,Wd*.8)}
  if(shabby){c.strokeStyle="#4a443c";c.lineWidth=1.5;c.beginPath();c.moveTo(-L*.5,-Wd*.3);c.lineTo(-L*.2,Wd*.2);c.moveTo(L*.1,-Wd*.5);c.lineTo(L*.3,-Wd*.1);c.stroke()}
  c.fillStyle=u.side?"#d8382a":"#f0b429";c.fillRect(-L-6,-3,7,6);c.restore()}
-function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=me()||war.units[0],z=WV.z,cxp=clamp(m.x,WV.w/2/z,AW-WV.w/2/z),cyp=clamp(m.y,WV.h/2/z,AH-WV.h/2/z);
- c.setTransform(1,0,0,1,0,0);c.fillStyle="#13606d";c.fillRect(0,0,wcv.width,wcv.height);c.setTransform(r*z,0,0,r*z,(WV.w/2-cxp*z)*r,(WV.h/2-cyp*z)*r);
+function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0],z=WV.z*war.zm,cxp=clamp(m.x,WV.w/2/z,AW-WV.w/2/z),cyp=clamp(m.y,WV.h/2/z,AH-WV.h/2/z);
+ war.cam=[cxp,cyp,z];c.setTransform(1,0,0,1,0,0);c.fillStyle="#13606d";c.fillRect(0,0,wcv.width,wcv.height);c.setTransform(r*z,0,0,r*z,(WV.w/2-cxp*z)*r,(WV.h/2-cyp*z)*r);
  c.fillStyle=picOk("karte/boden/see")?(wpat.see||=c.createPattern(pic("karte/boden/see"),"repeat")):"#1a7280";c.fillRect(0,0,AW,AH);c.strokeStyle="#ffffff22";c.lineWidth=4;c.strokeRect(0,0,AW,AH);
  for(const o of war.isles){const path=g=>{c.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.283,r=isleR(o,a)+g;c[i?"lineTo":"moveTo"](o.x+Math.cos(a)*r,o.y+Math.sin(a)*r)}c.closePath()};
   path(26);c.fillStyle="#7fd3d044";c.fill();path(9);c.fillStyle="#e8d39a";c.fill();path(0);c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#6f9a45";c.fill();
@@ -112,6 +118,11 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=me()||war.units[0],z=WV.z,cx
   const hs=war.kind==="nest"?["karte/orte/nest"]:["stadt/haus/haus_back","stadt/haus/haus_fach","stadt/haus/haus_creme","stadt/geb/kirche","stadt/haus/haus_ocker","stadt/haus/haus_rot"];if(picOk(hs[0])){for(let x=60,i=0;x<AW;x+=war.kind==="nest"?260:110,i++)picDraw(c,hs[i%hs.length],x+17,war.land-30,war.kind==="nest"?150:84)}else for(let x=60;x<AW;x+=110){c.fillStyle=war.kind==="nest"?"#4a3b2e":"#e0894f";c.fillRect(x,war.land-70,34,26);c.fillStyle=war.kind==="nest"?"#2b211a":"#8e2415";c.beginPath();c.moveTo(x-4,war.land-70);c.lineTo(x+17,war.land-88);c.lineTo(x+38,war.land-70);c.fill()}}
  for(const u of war.units)if(u.still&&!u.gone){c.save();c.globalAlpha=u.dead?Math.max(0,1-u.dead):1;c.fillStyle="#7d7466";c.beginPath();c.arc(u.x,u.y,u.len,0,7);c.fill();c.fillStyle="#5d564b";c.beginPath();c.arc(u.x,u.y,u.len*.6,0,7);c.fill();c.strokeStyle="#2a2622";c.lineWidth=5;c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.x+Math.cos(u.aim||1.57)*u.len*1.3,u.y+Math.sin(u.aim||1.57)*u.len*1.3);c.stroke();c.restore()}
  for(const u of war.units)if(!u.still&&!u.gone&&(u.side===0||seen(u,m)))topShip(u);
+ for(const u of war.units){if(u.side||!alive(u))continue;const on=u===m;c.globalAlpha=on?.95:.45;c.lineWidth=on?2.5:1.5;
+  if(on){const best=Math.max(0,...u.arms.map((n,i)=>n?WPN[i][3]:0));if(best){c.fillStyle="#ffffff10";for(const sd of[-1,1]){const d=u.a+sd*Math.PI/2;c.beginPath();c.moveTo(u.x,u.y);c.arc(u.x,u.y,best,d-.38,d+.38);c.closePath();c.fill()}}}
+  c.setLineDash([7,6]);if(u.go){c.strokeStyle="#f0b429";c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.go.x,u.go.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(u.go.x,u.go.y,9,0,7);c.moveTo(u.go.x-5,u.go.y);c.lineTo(u.go.x+5,u.go.y);c.moveTo(u.go.x,u.go.y-5);c.lineTo(u.go.x,u.go.y+5);c.stroke()}
+  if(u.tgt){const t=u.tgt;c.strokeStyle="#ff5a4a";c.beginPath();c.moveTo(u.x,u.y);c.lineTo(t.x,t.y);c.stroke();c.setLineDash([]);c.lineWidth=3;c.beginPath();c.arc(t.x,t.y,t.len*1.15,0,7);c.stroke()}
+  c.setLineDash([]);if(on){c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.ellipse(u.x,u.y,u.len*1.05,u.len*1.05,0,0,7);c.stroke()}c.globalAlpha=1}
  if(m&&alive(m)){const[w,col]=windWord(m.a);c.strokeStyle=col;c.lineWidth=3;c.globalAlpha=.8;c.beginPath();c.arc(m.x,m.y,m.len*1.25,0,7);c.stroke();const wa=S.wind,R1=m.len*1.25;c.fillStyle=col;c.save();c.translate(m.x+Math.cos(wa)*R1,m.y+Math.sin(wa)*R1);c.rotate(wa);c.beginPath();c.moveTo(10,0);c.lineTo(-6,-7);c.lineTo(-6,7);c.fill();c.restore();c.globalAlpha=1}
  for(const f of war.fog)for(const[a,d,s]of f.p){const x=f.x+Math.cos(a+war.t*.05)*f.r*d*.6,y=f.y+Math.sin(a+war.t*.05)*f.r*d*.6,rr=f.r*s*1.3,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,"rgba(232,236,236,.85)");g.addColorStop(.6,"rgba(225,230,232,.55)");g.addColorStop(1,"rgba(225,230,232,0)");c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
  for(const b of war.balls){const sp=Math.hypot(b.vx,b.vy),bi=b.w===5?"kette":b.w===6?"brandtopf":b.w===3?null:"kugel";if(bi&&picOk("schiffe/kampf/"+bi)){c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx)+(bi==="kugel"?.4:bi==="brandtopf"?-.5:0));picDraw(c,"schiffe/kampf/"+bi,0,0,b.w===7?22:b.w===2?17:14,.5,.5);c.restore();continue}if(b.w===3){c.strokeStyle="#2a2018";c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.vx/sp*9,b.y-b.vy/sp*9);c.stroke();continue}
@@ -131,20 +142,33 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=me()||war.units[0],z=WV.z,cx
  for(const f of war.fog){c.fillStyle="#e8ecec66";c.beginPath();c.arc(ox+f.x*q,oy+f.y*q,f.r*q,0,7);c.fill()}
  for(const u of war.units){if(!alive(u)||u.side===1&&!seen(u,m))continue;c.fillStyle=u.me?"#fff":u.side?"#ff5a4a":"#f0b429";c.beginPath();c.arc(ox+u.x*q,oy+u.y*q,u.me?3.5:2.8,0,7);c.fill()}
  c.strokeStyle="#f0b429";c.strokeRect(ox+(cxp-WV.w/2/z)*q,oy+(cyp-WV.h/2/z)*q,WV.w/z*q,WV.h/z*q)}
-function whud(){const m=me();if(!m)return;const t=war.units.filter(u=>u.side===1&&alive(u)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
+function whud(){const m=sel();if(!m)return;const t=war.units.filter(u=>u.side===1&&alive(u)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
  const bar=(u)=>`<div class="wb"><b>${u.name}</b><span>${Math.round(u.hp)} % · ${u.crew} Mann</span><i style="width:${clamp(u.hp,0,100)}%"></i></div>`;
  const ww=windWord(m.a);put($("warhud"),bar(m).replace('</span>',` · <b style="color:${ww[1]}">${ww[0]}</b></span>`)+(t&&seen(t,m)?bar(t):""));put($("warmsg"),war.msg);
  for(const sd of[0,1]){const b=$(sd?"wfr":"wfl"),ready=m.arms.some((c,i)=>c&&!m.rl[sd][i]),wait=Math.max(0,...m.arms.map((c,i)=>c?m.rl[sd][i]/WPN[i][5]:0));b.disabled=!m.arms.some(c=>c);b.style.setProperty("--p",(1-wait)*100+"%");b.classList.toggle("ready",ready)}
  $("wbd").hidden=!canBoard();$("wsail").textContent=["Segel ein","Halbe Segel","Volle Segel"][m.sail*2|0]??"Volle Segel";
  $("warwind").style.transform=`rotate(${S.wind}rad)`}
-function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT0=now;if(!war.over){const m=me();if(m&&!war.auto){m.steer=(war.keys.r?1:0)-(war.keys.l?1:0)}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
+function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT0=now;if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.tgt=null;m.steer=kk}else if(!m.go&&!m.tgt&&m.me)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
 
 /* Bedienung im Gefecht: halten zum Steuern, tippen zum Feuern */
 for(const[id,k]of[["wl","l"],["wr","r"]]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();war&&(war.keys[k]=true);b.setPointerCapture(e.pointerId)};for(const x of["pointerup","pointercancel","pointerleave"])b.addEventListener(x,()=>war&&(war.keys[k]=false))}
-$("wfl").onclick=()=>war&&me()&&fire(me(),0);$("wfr").onclick=()=>war&&me()&&fire(me(),1);$("wbd").onclick=()=>war&&boardIt();
-$("wsail").onclick=()=>{const m=war&&me();if(m)sfx("sail",.6);if(m)m.sail=m.sail>=1?.25:m.sail>=.5?1:.5};
+$("wfl").onclick=()=>war&&sel()&&fire(sel(),0);$("wfr").onclick=()=>war&&sel()&&fire(sel(),1);$("wbd").onclick=()=>war&&boardIt();
+$("wsail").onclick=()=>{const m=war&&sel();if(m)sfx("sail",.6);if(m)m.sail=m.sail>=1?.25:m.sail>=.5?1:.5};
 $("wauto").onclick=()=>{if(!war)return;war.auto=!war.auto;$("wauto").setAttribute("aria-pressed",war.auto)};
 $("war").addEventListener("click",e=>{if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
 addEventListener("keydown",e=>{if(!war||war.over)return;const k={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[e.code];if(k){war.keys[k]=true;e.preventDefault()}
- if(e.code==="KeyQ")fire(me(),0);if(e.code==="KeyE")fire(me(),1);if(e.code==="KeyF")boardIt();if(e.code==="KeyW"){const m=me();m.sail=Math.min(1,m.sail+.5)}if(e.code==="KeyS"){const m=me();m.sail=Math.max(0,m.sail-.5)}},true);
+ if(e.code==="KeyQ")fire(sel(),0);if(e.code==="KeyE")fire(sel(),1);if(e.code==="KeyF")boardIt();if(e.code==="KeyW"){const m=sel();m.sail=Math.min(1,m.sail+.5)}if(e.code==="KeyS"){const m=sel();m.sail=Math.max(0,m.sail-.5)}},true);
 addEventListener("keyup",e=>{if(!war)return;const k={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[e.code];if(k)war.keys[k]=false});
+// Maussteuerung: Klick aufs Wasser segelt hin, Klick auf Gegner greift an, Klick auf eigenes Schiff wählt es
+const wworld=(X,Y)=>{const[cx,cy,z]=war.cam||[0,0,1];return[(X-WV.w/2)/z+cx,(Y-WV.h/2)/z+cy]};
+function wclick(X,Y){if(!war||war.over)return;const[x,y]=wworld(X,Y),m=sel(),near=(u,p)=>Math.hypot(u.x-x,u.y-y)<u.len+p;
+ const own=war.units.find(u=>u.side===0&&alive(u)&&u!==m&&near(u,10));if(own){war.sel=own;war.msg=`${own.name} gewählt.`;return}
+ if(!m)return;const foe=war.units.filter(u=>u.side===1&&alive(u)&&seen(u,m)&&near(u,18)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+ if(foe){m.tgt=foe;m.go=null;war.auto=false;$("wauto").setAttribute("aria-pressed",false);war.msg=`Die ${m.name} greift ${foe.name} an.`;sfx("click",.5);return}
+ if(inIsle(x,y,4)||war.land&&y<war.land){war.msg="Dort ist Land.";return}
+ m.go={x:clamp(x,-40,AW+40),y:clamp(y,0,AH+40)};m.tgt=null;war.auto=false;$("wauto").setAttribute("aria-pressed",false);sfx("click",.4)}
+let wdn=null;
+wcv.addEventListener("pointerdown",e=>{wdn=[e.offsetX,e.offsetY]});
+wcv.addEventListener("pointerup",e=>{if(wdn&&Math.hypot(e.offsetX-wdn[0],e.offsetY-wdn[1])<12)wclick(e.offsetX,e.offsetY);wdn=null});
+wcv.addEventListener("contextmenu",e=>e.preventDefault());
+wcv.addEventListener("wheel",e=>{if(!war)return;e.preventDefault();war.zm=clamp(war.zm*Math.exp(-e.deltaY*.0015),.55,1.8)},{passive:false});
