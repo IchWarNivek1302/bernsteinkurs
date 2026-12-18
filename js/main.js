@@ -46,6 +46,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("ach");
  if(d.tw&&buildTower(t))sfx("build");if(d.wd&&widen(t))sfx("ach");if(d.fs&&feast(t))sfx("ach");
  if(d.rk!=null)fit.r=+d.rk;
+ if(d.rent!=null&&S.homes[t]){S.rentLv[t]=+d.rent;toast(`Miete in ${T[t][0]}: ${RENT[+d.rent][0]}.`)}
  if(d.lend){if(lend(t,+d.lend))sfx("coin")}if(d.sz){const r=seize(+d.sz);if(r){toast(r);sfx("coin")}}if(d.dfr)defer(+d.dfr);
  if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k)){sfx("build");toast(S.log[0][1])}}
  if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined,ok=w==="h"?buildHouse(t,+i,L??freeLot(t)):w==="b"?buildBiz(t,+i,L??freeLot(t)):found(t,+i,L);

@@ -136,7 +136,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  for(let k=0;k<5;k++){const[i,j]=tpos[k],x=X(i,j),y=Y(i,j)+TH/2;
   if(k<tw.lv)add(i,j,spr("turm/t"+tw.lv,x,y,TW*(.95+tw.lv*.17))+(k===0?pin(x,y-TW*(1.3+tw.lv*.1),`${TOWER[tw.lv][0]} · Stufe ${tw.lv} von 5`):""),.5);else if(k===tw.lv&&tw.b)add(i,j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.3,`${TOWER[tw.bl][0]} bis ${dstr(tw.b)}`,"site"),.5)}
  // Leuchtturm im Wasser
- if(has(t,2)){const[i,j]=P.light;add(i,j,spr("geb/leuchtturm",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW*1.5,"Leuchtturm"))}
+ if(has(t,2)){const[i,j]=P.light,x=X(i,j),y=Y(i,j)+TH/2;add(i,j,hitBox("info","Leuchtturm",x-TW*.3,y-TW*1.6,TW*.6,TW*1.6,spr("geb/leuchtturm",x,y,TW*.9),`data-say="Leuchtturm von ${T[t][0]}: ${FOUND[2][3]}"`)+pin(x,y-TW*1.7,"Leuchtturm"))}
  else if((S.fwork[t]||[]).some(f=>f.i===2)){const[i,j]=P.light;add(i,j,spr("bau/bau1",X(i,j),Y(i,j)+TH/2,TW*.9)+pin(X(i,j),Y(i,j)-TW,"Leuchtturm im Bau","site"))}
  // Schiffe am Kai: deine zum Antippen, fremde nur zum Ansehen
  const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,Math.floor((P.b-P.a)/2)+1);
