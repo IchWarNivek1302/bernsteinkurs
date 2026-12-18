@@ -22,6 +22,10 @@ const gIcon=ICON.map(x=>sprite(x,0,0,24,24));
 const PICS={};
 const pic=p=>PICS[p]||(PICS[p]=Object.assign(new Image(),{onload:()=>dirty=true,src:`img/${p}.webp`}));
 const picOk=p=>{const i=pic(p);return i.complete&&i.naturalWidth>0};
+// Schiffe in 5 Ansichten (img/karte/schiffe/r/<name>_<v>): 0 rechts, 1 rechts unten, 2 zum Betrachter, 3 rechts oben weg, 4 Heck.
+// Aus dem Kurswinkel (Bildschirm, y nach unten) wird Ansicht, Spiegeln und der Rest-Winkel für sanftes Drehen.
+const SVIEW=[[0,0],[1,0],[2,0],[1,1],[0,1],[3,1],[4,0],[3,0]];
+const shipView=a=>{const t=((a%6.2832)+6.2832)%6.2832/(Math.PI/4),s=Math.round(t)%8;return[...SVIEW[s],(t-Math.round(t))*Math.PI/4]};
 function picDraw(c,p,x,y,w,ax=.5,ay=1){const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
 // Schiffsbilder je Typ (Reihenfolge wie KINDS)
 const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk"];

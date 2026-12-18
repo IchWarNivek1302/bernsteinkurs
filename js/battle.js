@@ -91,7 +91,15 @@ addEventListener("resize",()=>war&&wsize());
 // Gemalte Schiffe (Schiffe 3): Bug zeigt je Bild etwas anders nach unten, BOW gleicht das aus
 const BOW={k0:1.0,k1:1.75,k2:2.35,k3:2.55,pirat:1.7,kriegsholk:2.0};
 const warImg=u=>u.pir?"pirat":u.side===1&&war.kind==="stadt"?"kriegsholk":"k"+(u.len<40?0:u.len<52?1:u.len<66?2:3);
-function topShip(u){const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;c.save();c.translate(u.x,u.y);
+// Schräge Ansicht wie auf der Karte: Bild je Kurs, dazwischen leicht gedreht
+const warShip=u=>u.pir?(u.len<45?"kaperjolle":"pirat"):u.side===1&&war.kind==="stadt"?"kriegsholk":MAPSHIP[u.k??1]||"kogge";
+function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiffe/r/"+n+"_"+v;if(!picOk(p))return false;const c=wcx,w=u.len*3;c.save();c.translate(u.x,u.y);
+ if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);c.translate(0,u.dead*6);c.rotate(u.dead*.25)}
+ if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
+ c.rotate(rest*.5+Math.sin(war.t*1.3+u.x)*.025);if(fl)c.scale(-1,1);picDraw(c,p,0,u.wid*.9,w,.5,1);c.shadowBlur=0;c.restore();
+ if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);
+ if(!u.dead){c.fillStyle=u.side?"#d8382a":"#f0b429";c.beginPath();c.arc(u.x,u.y-u.len*1.9,5,0,7);c.fill()}return true}
+function topShip(u){if(isoShip(u))return;const n=warImg(u);if(picOk("schiffe/kampf/"+n)){const c=wcx;c.save();c.translate(u.x,u.y);
   if(u.dead){c.globalAlpha=Math.max(0,1-u.dead/1.4);picDraw(c,"schiffe/kampf/sinkt",0,0,u.len*2.6,.5,.5);c.restore();return}
   if(u.glow>0){c.shadowColor=`rgba(255,205,70,${Math.min(1,.35+u.glow/110)})`;c.shadowBlur=8+u.glow*.35}
   c.rotate(u.a-BOW[n]);picDraw(c,"schiffe/kampf/"+n,0,0,u.len*(n==="k0"?1.9:1.6),.5,.5);c.shadowBlur=0;c.restore();
