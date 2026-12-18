@@ -268,7 +268,9 @@ const coast=(x,y)=>[[50,0],[-50,0],[0,50],[0,-50],[36,36],[-36,36],[36,-36],[-36
 function newNest(){for(let k=0;k<3000;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(!free[i]||!coast(x,y)||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<230)||safe(x,y)||S.nests.some(n=>Math.hypot(n.x-x,n.y-y)<600))continue;
  const top=Math.max(12,...S.ships.map(s=>armPow(s)+s.crew)),aim=top*(1.2+R()*.4),arms=kit(aim*.5,20),guns=sum(arms);
  const n={id:S.nid++,name:NESTN.find(m=>!S.nests.some(o=>o.name===m))||"Piratenversteck",x,y,found:false,guns,arms,crew:Math.max(10,Math.round(aim-armPow({arms}))),loot:Math.round((2500+S.rank*1200+R()*1500)/100)*100,cool:0};n.hint=hintOf(n);S.nests.push(n);return n}}
-function spawnPirate(){const home=pick(S.nests);for(let k=0;k<400;k++){const i=Math.floor(R()*free.length),[x,y]=home&&k<300?[home.x+(R()-.5)*300,home.y+(R()-.5)*300]:xy(i);if(!isFree([x,y])||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<300)||safe(x,y))continue;
+// Freie Wasserzellen einmal sammeln, daraus wählen Piraten ihren Startplatz
+let seaCells=null;
+function spawnPirate(){const home=pick(S.nests);seaCells??=[...free.keys()].filter(i=>free[i]);for(let k=0;k<1200;k++){const i=seaCells[Math.floor(R()*seaCells.length)],[x,y]=home&&k<300?[home.x+(R()-.5)*300,home.y+(R()-.5)*300]:xy(i);if(!isFree([x,y])||PORT.some(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)<300)||safe(x,y))continue;
  // Piraten sind etwa so stark wie dein bestes Schiff, mal etwas schwächer, mal stärker
  const top=Math.max(8,...S.ships.map(s=>armPow(s)+s.crew)),aim=top*(.75+R()*.5),arms=kit(aim*.45,14),guns=sum(arms),crew=Math.max(6,Math.round(aim-armPow({arms})));
  const p={id:S.nid++,name:PIRN.find(n=>!S.pir.some(q=>q.name===n))||"Namenloser Freibeuter",x,y,w:null,dist:0,guns,arms,crew,cool:0,k:pick([0,1,6,6,8]),q:R()<.45?-Math.round(45*R()):rollQ(),tr:rollTr(),bounty:Math.round((150+armPow({arms})*15+crew*12)/10)*10};p.hint=hintOf(p);
