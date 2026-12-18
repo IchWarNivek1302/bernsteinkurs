@@ -242,3 +242,7 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 #tsv .cship{transform-box:view-box}
 .intown #dock{inset:auto auto 10px 8px;justify-items:start}
 #foe{position:absolute;z-index:6;width:250px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 16px #0006;padding:8px 10px;font-size:14px}#foe h4{margin:0 24px 2px 0;font-size:16px}#foe .x{position:absolute;right:4px;top:4px;width:28px;min-height:28px;padding:0;background:none;color:inherit}#foe dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:4px 0 0}#foe dt{color:var(--soft)}#foe dd{margin:0}
+
+/* Laufbilder: 4 Schritte reihum */
+#tsv .lf{opacity:0;animation:lf .9s step-end infinite}@keyframes lf{0%{opacity:1}25%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#tsv .lf{animation:none}#tsv .lf:first-child{opacity:1}}

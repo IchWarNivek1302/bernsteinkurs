@@ -19,6 +19,8 @@ const WINTER={"haus/haus_fach":"winter2/creme","haus/haus_back":"winter2/schmal"
  "geb/rathaus":"winter/w_rathaus","geb/kirche":"winter/w_kirche","geb/kontor":"winter/w_kontor","geb/schenke":"winter/w_schenke","bau/gras":"winter/w_gras","bau/pflaster":"winter/w_pflaster"};
 // Bäume nach Jahreszeit, Leute aus Bildern
 const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel","weide","fichte","kirsche"],ctree=r=>"baum/"+TREES[Math.floor(r()*TREES.length)];
+// Figuren mit echten Laufbildern (4 Schritte je Richtung in img/stadt/lauf)
+const LAUF=new Set(["haendler","marktfrau","traeger","matrose","wache","magd","moench","junge"]);
 const WALKERS=["haendler","marktfrau","traeger","matrose","wache","magd","moench","junge","dame","bauer","zimmermann","fischer"];
 const PEOPLE=["haendler","marktfrau","fischer","traeger","matrose","junge","gaensemagd","moench","ratsherr","wache","bauer","magd","schmied","zimmermann","dame","bettler"];
 
@@ -143,7 +145,8 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
  const pav=[],kai=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=g[i]?.[j];if(!c||c.o)continue;if(c.k==="pflaster")pav.push([i,j]);else if(c.k==="kai")kai.push([i,j])}
  for(let k=0;k<Math.min(24,pav.length/3);k++){const[i,j]=pk(pav),x=X(i,j),y=Y(i,j)+TH*.2,dir=r()<.5?1:-1,ax=r()<.5,dx=dir*(ax?TW:-TW),dy=dir*TH,f=pk(WALKERS),d=dx>0?(dy>0?0:2):(dy>0?1:3);
-  add(i,j,`<g class="istroll" style="--d:${14+r()*20}s;--dx:${dx}px;--dy:${dy}px"><g class="fw"><g class="walk" style="animation-delay:-${(r()*.4).toFixed(2)}s">${im(`gehen/${f}_${d}`,x,y,30,56)}</g></g><g class="bw"><g class="walk" style="animation-delay:-${(r()*.4).toFixed(2)}s">${im(`gehen/${f}_${3-d}`,x,y,30,56)}</g></g></g>`,.3)}
+  const lf=LAUF.has(f),T0=r()*.9,steps=q=>[0,1,2,3].map(s=>im(`lauf/${f}_${q}_${s}`,x,y,30,58,` class="lf" style="animation-delay:-${((4-s)*.225+T0).toFixed(3)}s"`)).join(""),one=q=>lf?steps(q):`<g class="walk" style="animation-delay:-${(r()*.4).toFixed(2)}s">${im(`gehen/${f}_${q}`,x,y,30,56)}</g>`;
+  add(i,j,`<g class="istroll" style="--d:${lf?6+r()*4:14+r()*20}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${one(d)}</g><g class="bw">${one(3-d)}</g></g>`,.3)}
  // Leute bei der Arbeit: am Markt und am Kai, dazu Tiere
  for(let k=0;k<Math.min(8,pav.length/6);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im("arbeit/"+pk(["stand","prediger","laute","handschlag","besen","reifen","trinker","wache","bank","waesche"]),x,y,40,62)),.25)}
  for(let k=0;k<Math.min(9,kai.length/2);k++){const[i,j]=pk(kai),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im(pk(["hafen/kapitaen","hafen/steuermann","hafen/schiffsjunge","hafen/koch","hafen/seebaer","hafen/schreiber","hafen/traeger","hafen/fischfrau","hafen/winker","hafen/hafenmeister","hafen/truhe","arbeit/fass","arbeit/kiste","arbeit/netz","arbeit/seil","arbeit/fisch","arbeit/karre"]),x,y,40,62)),.25)}
