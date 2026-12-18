@@ -7,9 +7,12 @@ const arrived=s=>{save();sfx("bell");if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(
 $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addEventListener("pointerdown",()=>down=true);for(const x of["pointerup","pointercancel"])addEventListener(x,()=>setTimeout(()=>down=false));
 $("tempo").oninput=e=>setSpeed(+e.target.value);
 $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dataset.s)};
+// Weltkarte: Stadt verlassen, Blatt schließen, ganze Karte zeigen
+const worldMap=()=>{if(cityOn>=0)leaveTown();if(sheet)shut();V.z=0;limit();V.x=W/2-V.w/V.z/2;V.y=H/2-V.h/V.z/2;limit()};
+$("wmap").onclick=worldMap;
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
 const keys={Digit1:1,Digit2:5,Digit3:10,Digit4:20};
-addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===20?1:20);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===20?1:20);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};

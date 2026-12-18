@@ -4,7 +4,7 @@ const cv=$("cv"),cx=cv.getContext("2d"),V={x:0,y:0,z:1,w:1,h:1};
 const L=new Path2D();LAND.forEach(p=>{p.forEach(([x,y],i)=>i?L.lineTo(x,y):L.moveTo(x,y));L.closePath()});
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const spot=(m,far)=>{for(let k=0;k<400;k++){const x=rnd()*(W+900)-450,y=rnd()*(H+1100)-550;if([[0,0],[m,0],[-m,0],[0,m],[0,-m]].every(([a,b])=>isLand(x+a,y+b))&&T.every(t=>Math.hypot((x-t[1])*.8,y-t[2]+20)>far))return[x,y]}};
-const hills=Array.from({length:90},()=>spot(20,0)).filter(Boolean).map(([x,y])=>[x,y,60+rnd()*110]),waves=[];
+const waves=[];
 for(let i=0;i<1500&&waves.length<170;i++){const x=rnd()*W,y=rnd()*H;if(free[(y/C|0)*NX+(x/C|0)]&&waves.every(w=>Math.hypot(w[0]-x,w[1]-y)>62))waves.push([x,y])}
 const sprite=(svg,x,y,w,h)=>{const o={x,y,w,h,c:null},im=new Image;im.onload=()=>{const c=document.createElement("canvas");c.width=w*3;c.height=h*3;c.getContext("2d").drawImage(im,0,0,w*3,h*3);o.c=c;dirty=true};im.src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*3}" height="${h*3}" viewBox="${x} ${y} ${w} ${h}">${svg}</svg>`);return o};
 const stamp=(s,x,y,k=1)=>{if(s.c)cx.drawImage(s.c,x+s.x*k,y+s.y*k,s.w*k,s.h*k)};
@@ -18,6 +18,3 @@ const rogue=sprite(hull("#2b2b2e","#111114","#d8382a")+`<circle cx="0" cy="-38" 
 const pennant=sprite(`<path d="M0 0V-34" stroke="#3b2418" stroke-width="3"/><path d="M1-34H24L18-27L24-20H1Z" fill="#f0b429" stroke="#8a5a1d" stroke-width="1.500"/>`,-3,-36,30,38);
 const crate=sprite(`<path d="M-20 8Q0 15 20 8" stroke="#bfe6e2" stroke-width="3" fill="none" stroke-linecap="round"/><g transform="rotate(-9)"><path d="M-13-13H13V9H-13Z" fill="#a8703d"/><path d="M0-13H13V9H0Z" fill="#8a5a33"/><path d="M-13-13H13V9H-13ZM-13-6H13M-13 2H13" fill="none" stroke="#5f3a1d" stroke-width="2"/></g><path d="M4-13V-28" stroke="#5f3a1d" stroke-width="2"/><path d="M4-28L17-24L4-19Z" fill="#f0b429"/>`,-24,-32,48,48);
 const gIcon=ICON.map(x=>sprite(x,0,0,24,24));
-const scen=[];for(let i=0;i<22;i++){const p=[rnd()*(W+100)-50,rnd()*150-90];if(T.every(t=>Math.hypot(p[0]-t[1],p[1]-t[2])>120)&&isLand(p[0]-60,p[1]+20)&&isLand(p[0]+60,p[1]+20)&&isLand(p[0],p[1]+30))scen.push([p[1],rock,p[0],.7+rnd()*.4,-1])}
-for(let i=0;i<330;i++){const p=spot(26,78);if(p)scen.push([p[1],tree,p[0],.6+rnd()*.35,-1])}
-T.forEach((t,i)=>scen.push([t[2],towns[i%6],t[1],.8,i]));scen.sort((a,b)=>a[0]-b[0]);

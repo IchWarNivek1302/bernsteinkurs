@@ -107,6 +107,9 @@ function cityScene(t){pinLayer="";const P=cityPlan(t),{W,X}=P,r=seeded(P.seed),s
  const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,Math.floor((W-500)/170));
  let sx=P.yard==="l"?470:150;for(const[v,own]of fleet){const k=.9+KINDS[v.k][1]/400,g=grade(v);const art=`<g transform="translate(${sx+60} ${QUAY+62}) scale(${k*1.5})" class="${g>100?"glow":g<100?"shabby":""}" style="--g:${Math.abs(g-100)/100}"><g class="bob">${own?hull(v.jolly?"#26262a":"#fff",KINDS[v.k][4]):hull("#c9d1d3","#6b7d83")}</g></g>`;
   s+=own?hitBox("ship",v.name,sx,QUAY-40,140,150,sx+60,2,art,`data-id="${v.id}"`)+pin(sx+60,QUAY+120,v.name+" "+g):art;sx+=170}
+ // Hinterhäuser vor der Mauer und Bäume in den Gassen: die Stadt wirkt dichter
+ for(let x=-10;x<W;x+=44+r()*14)s+=bld(x,wy+46,36+r()*10,30+r()*34,{r,wall:pick2(WALL),roof:pick2(ROOF),rh:22+r()*10});
+ for(let i=0;i<P.n;i++)if(P.alley(i))for(const y of[SY[0]+60,SY[1]+60])s+=`<path d="M${X(i)+55} ${y+50}v-22" stroke="#5c3b22" stroke-width="5"/><circle cx="${X(i)+55}" cy="${y+16}" r="20" fill="${tree}"/>`;
  // Häuserzeilen
  const lotAt={};P.lots.forEach((c,j)=>lotAt[c.row+c.i]=j);
  for(const row of["A","B","C"]){const b=rowBase[row],st=rowStreet[row],cells=P.rows[row];
@@ -130,15 +133,15 @@ function cityScene(t){pinLayer="";const P=cityPlan(t),{W,X}=P,r=seeded(P.seed),s
    if(k&&k[0]==="w"){const g=+k.slice(1);s+=hitBox("info",bizName(g),x,b-160,CELL-10,160,x+50,st,shop(g,x,b,CELL-10,R2,false),`data-say="${bizName(g)} der Stadt: ${G[g][0]} gibt es hier auf dem Markt günstig."`)+pin(x+50,b-170,bizName(g));continue}
    const j=lotAt[row+i];
    if(j!=null&&j<plots(t)){const l=S.lots[t][j];
-    if(!l){const ok=!buildRight(t,"h");s+=hitBox("lot","Bauplatz "+(j+1),x,b-110,CELL-10,110,x+50,st,`<rect x="${x+4}" y="${b-40}" width="${CELL-18}" height="40" fill="${winter?"#f4f7f8":"#b9cf7a"}"/><path d="M${x+4} ${b-40}h${CELL-18}v40" stroke="#8a6a3a" stroke-width="3" stroke-dasharray="6 6" fill="none"/><path d="M${x+20} ${b-10}v-50" stroke="#5c3b22" stroke-width="4"/><rect x="${x+6}" y="${b-80}" width="58" height="28" rx="5" fill="${ok?"#2f8a4b":"#8f8577"}"/><text x="${x+35}" y="${b-60}" text-anchor="middle" class="lotno">${j+1}</text>`,`data-lot="${j}"`);continue}
+    if(!l){const ok=!buildRight(t,"h");if(!S.kon[t]){s+=`<rect x="${x+4}" y="${b-40}" width="${CELL-18}" height="40" fill="${winter?"#f4f7f8":"#b9cf7a"}"/><path d="M${x+4} ${b-40}h${CELL-18}v40" stroke="#8a6a3a" stroke-width="3" fill="none"/>`;continue}s+=hitBox("lot","Bauplatz "+(j+1),x,b-110,CELL-10,110,x+50,st,`<rect x="${x+4}" y="${b-40}" width="${CELL-18}" height="40" fill="${winter?"#f4f7f8":"#b9cf7a"}"/><path d="M${x+4} ${b-40}h${CELL-18}v40" stroke="#8a6a3a" stroke-width="3" stroke-dasharray="6 6" fill="none"/><path d="M${x+20} ${b-10}v-50" stroke="#5c3b22" stroke-width="4"/><rect x="${x+6}" y="${b-80}" width="58" height="28" rx="5" fill="${ok?"#2f8a4b":"#8f8577"}"/><text x="${x+35}" y="${b-60}" text-anchor="middle" class="lotno">${j+1}</text>`,`data-lot="${j}"`);continue}
     if(l.end){s+=hitBox("lot","Baustelle",x,b-220,CELL-10,220,x+50,st,site(x,b,CELL-10,l),`data-lot="${j}"`);continue}
     const art=l.w==="h"?home(l.i,x,b,CELL-10,R2):l.w==="b"?shop(l.i,x,b,CELL-10,R2,true):bld(x+2,b,CELL-14,110,{wall:"#f4ead2",roof:"#b92f1d",r:R2})+`<path d="M${x+38} ${b-60}h20M${x+48} ${b-70}v20" stroke="#b92f1d" stroke-width="7"/>`;
     s+=hitBox(l.w==="b"?"kontor":"stadt",whatName(l.w,l.i),x,b-180,CELL-10,180,x+50,st,art)+pin(x+50,b-(l.w==="h"?[100,190,235][l.i]:l.w==="b"?150:190),whatName(l.w,l.i),"own");continue}
    // Bürgerhäuser der Stadt
-   s+=bld(x+4+r()*8,b,CELL-18-r()*10,row==="C"?66+r()*44:80+r()*110,{r,wall:pick2(WALL),roof:pick2(ROOF),gable:row!=="C"&&r()<.3,timber:r()<.35,chim:r()<.5,smoke:r()<.15});
+   for(const[ox,ww]of r()<.6?[[2,48],[54,48]]:[[4,CELL-18]])s+=bld(x+ox,b,ww-r()*6,row==="C"?60+r()*44:74+r()*110,{r,wall:pick2(WALL),roof:pick2(ROOF),gable:row!=="C"&&r()<.35,timber:r()<.35,chim:r()<.5,smoke:r()<.12});
    if(r()<.25)s+=`<path d="M${x-4} ${b}l12 -40l12 40z" fill="${tree}"/>`}}
  // Leute auf den Straßen, Karren, Möwen
- for(let i=0;i<Math.round(W/160);i++){const y=SY[i%3]+12,x=r()*W,c=pick2(["#b92f1d","#1d6b74","#6b3a7a","#5c3b22","#f0b429","#2f8a4b"]);s+=`<g class="stroll" style="--d:${30+r()*40}s;--dx:${(r()<.5?-1:1)*(200+r()*400)}px">${person(x,y,c)}</g>`}
+ for(let i=0;i<Math.round(W/70);i++){const y=SY[i%3]+12,x=r()*W,c=pick2(["#b92f1d","#1d6b74","#6b3a7a","#5c3b22","#f0b429","#2f8a4b"]);s+=`<g class="stroll" style="--d:${30+r()*40}s;--dx:${(r()<.5?-1:1)*(200+r()*400)}px">${person(x,y,c)}</g>`}
  for(let i=0;i<2;i++){const x=r()*W;s+=`<g class="stroll" style="--d:${60+r()*40}s;--dx:${300+r()*300}px"><g transform="translate(${x} ${SY[1+i]+14})"><rect x="-26" y="-30" width="40" height="20" fill="#a8703d"/><circle cx="-16" cy="-8" r="9" fill="#5c3b22"/><circle cx="6" cy="-8" r="9" fill="#5c3b22"/><path d="M14 -24h16" stroke="#5c3b22" stroke-width="3"/><ellipse cx="44" cy="-24" rx="16" ry="10" fill="#8a6a4a"/></g></g>`}
  for(let i=0;i<4;i++){const x=r()*W,y=QUAY-120-r()*200;s+=`<path class="gull" style="--d:${8+r()*6}s" d="M${x-10} ${y}q5 -6 10 0q5 -6 10 0" stroke="#fff" stroke-width="3" fill="none"/>`}
  if(banned(t))s+=`<rect width="${W}" height="${CH}" fill="#3a0a0a55"/>`+pin(W/2,120,"Du bist hier geächtet!","site");
@@ -188,7 +191,6 @@ function cityZoom(k,cx,cy){const b=tsv.getBoundingClientRect(),px=cx-b.left,py=c
 function cityEnter(){const m=CV.me;let best=null,bd=90;for(const el of tsv.querySelectorAll("[data-go]")){if(+el.dataset.r!==m.s)continue;const d=Math.abs(+el.dataset.x-m.x);if(d<bd){bd=d;best=el}}if(best)cityTap(best);else toast("Hier ist keine Tür. Geh näher an ein Gebäude.")}
 function cityStreet(dir){const m=CV.me,s=clamp(m.s+dir,0,2);if(s!==m.s)walkTo(m.x,s,null)}
 $("tleave").onclick=leaveTown;
-$("tgo").onclick=e=>{const b=e.target.closest("[data-to]");if(!b)return;if(b.dataset.to==="bau"){buildAt=-1;open(cityOn,"stadt");return}const el=tsv.querySelector(`[data-go="${b.dataset.to}"]`);if(el)cityTap(el)};
 addEventListener("keydown",e=>{if(cityOn<0||sheet||war||$("enc").open||$("dlg").open||e.ctrlKey||e.metaKey||e.altKey)return;const k={ArrowLeft:"l",KeyA:"l",ArrowRight:"r",KeyD:"r"}[e.code];
  if(k){CV.keys[k]=true;e.preventDefault();return}if(e.code==="ArrowUp"||e.code==="KeyW"){e.preventDefault();cityStreet(-1)}if(e.code==="ArrowDown"||e.code==="KeyS"){e.preventDefault();cityStreet(1)}
  if(e.code==="KeyE"){e.preventDefault();cityEnter()}});

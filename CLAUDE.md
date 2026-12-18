@@ -26,11 +26,11 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/logic.js` | Regeln ohne DOM: Schiffstypen `KINDS`, Ränge `RANKS`, Preise, Handel `trade`/`shift`, Kontore und Betriebe `work`, Aufträge, Piraten `fight`, Jahreszeiten, `tick`, `advance` |
 | `js/state.js` | Zustand der Oberfläche, `save()` |
 | `js/icons.js`, `js/art.js` | Warensymbole, gezeichnete Figuren |
-| `js/mapview.js` | Kamera `V`, `paint()` zeichnet die Canvas-Karte |
+| `js/mapview.js` | Kamera `V`, `paint()` zeichnet die Canvas-Karte: Hintergrundbild `img/map.webp` (aus Höhendaten gerechnet), Stadtpunkte, Schiffszähler, Blasen |
 | `js/texts.js` | Textbausteine, Meldungen, Ton `sfx`, Infokarte für die Maus |
 | `js/controls.js` | Tippen, lange drücken, Ziehen, Zoomen |
 | `js/city.js` | Begehbare Stadt über die ganze Seite: fester Plan je Stadt `cityPlan(t)`, Zeichnung `cityScene(t)`, eigene Figur `walkTo`, Kamera `CV`, `enterTown`/`leaveTown`; Wappen `crest(t)` |
-| `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch, `draw()` |
+| `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus mit Wahl; in der begehbaren Stadt ohne Reiter, Gebäude öffnen die Bereiche), Schiff (Ladung, Route), Kontorbuch, `draw()` |
 | `js/battle.js` | Seegefecht zum selbst Steuern `startBattle(kind,s,foe)`, Ergebnis über dieselben Regeln wie der Schnellkampf (`pirateWon`, `nestWon`, `townWon`, `rivalWon` …) |
 | `js/main.js` | Klicks, Tastatur, Begegnungen (Piraten, Verstecke, Händler unter schwarzer Flagge), Spielschleife, Start |
 

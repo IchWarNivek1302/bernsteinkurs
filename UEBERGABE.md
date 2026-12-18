@@ -164,7 +164,7 @@ Geplant sind drei Schritte, jeder einzeln veröffentlicht.
   3. Gewählt werden.
 - Korruption spielt mit: Stimmen kaufen, Ratsherren bestechen, mit dem Risiko, aufzufliegen (zum Beispiel über das Badehaus).
 
-### Schritt 2: Aussehen der Weltkarte
+### Schritt 2: Aussehen der Weltkarte (ERLEDIGT: Kartenbild `img/map.webp` aus Höhendaten, Punkte, Blasen ab Zoom 0,4, Weltkarten-Knopf, Markt kompakter und lesbarer)
 - Gemalte Landschaft in eigenem Stil, nicht im Anime-Look: Berge, grüne und trockene Gegenden, Wassertiefen in Blautönen. Zum Beispiel einmal als Bild vorberechnen und in `icons/` oder `img/` ablegen.
 - Städte als Punkte:
   - rot = fremd
@@ -177,7 +177,7 @@ Geplant sind drei Schritte, jeder einzeln veröffentlicht.
 - Ein Knopf zur Weltkarte, immer sichtbar neben dem Tempo.
 - Das Geld größer und deutlicher.
 
-### Schritt 3: Neue Stadt
+### Schritt 3: Neue Stadt (ERLEDIGT, erste Fassung: volle Höhe, dichter bebaut, keine Reiter in der Stadt, Bauplätze nur mit Kontor, Wahl im Rathaus. Echte Iso-Ansicht wäre ein eigener nächster Schritt)
 - Volle Bildschirmhöhe, Schrägansicht von oben mit dichten Häusern, Straßen, Plätzen, Bäumen, Leuten und Kai mit Schiffen. Eigene Grafik, nicht abmalen.
 - Die Reiter oben (Kontor, Werft, Rathaus, Pfand, Bad, Bauen) fallen weg, man tippt die Häuser an.
 - Was ohne Kontor nicht geht, ist nicht anklickbar.

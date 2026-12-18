@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2a33);--ink:light-dark(#10272d,#eef5f3);--soft:light-dark(#4c6268,#a9c2c4);--line:light-dark(#d5e0e0,#24484f);--pane:light-dark(#e6f0ee,#15434e);--red:#b92f1d;--hud:#0c414c}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b2a33);--ink:light-dark(#10272d,#eef5f3);--soft:light-dark(#38505a,#c4d9db);--line:light-dark(#d5e0e0,#24484f);--pane:light-dark(#e6f0ee,#15434e);--red:#b92f1d;--hud:#0c414c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:#146b78;color:var(--ink);font:15px/1.35 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -122,7 +122,6 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 .intown #dock,.intown #zoom{display:none}
 #tbar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;gap:6px;pointer-events:none}
 #tbar>*{pointer-events:auto}
-#tgo{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#tgo button{background:#0c414cee;color:#fff;flex:1 0 auto;min-height:40px;padding:4px 10px}
 #trow{display:flex;gap:8px;align-items:center;background:#0c414cee;color:#fff;border-radius:11px;padding:6px 6px 6px 12px}#trow>div{flex:1}#trow b{font-family:"Grenze Gotisch",Georgia,serif;font-size:21px;display:block}#trow small{color:#b9d8da}#tleave{white-space:nowrap}
 @media (min-width:800px){#tbar{left:auto;width:min(560px,calc(100% - 420px))}}
 #tsv .pin rect{fill:#10272dd9}#tsv .pin text{font:700 14px "Alegreya Sans",system-ui,sans-serif;fill:#fff}#tsv .pin.own rect{fill:#f0b429}#tsv .pin.own text{fill:#10272d}#tsv .pin.site rect{fill:#8a5a1d}
@@ -159,7 +158,7 @@ em.pb,em.ps{font-style:normal;font-weight:700;font-size:13px;margin-left:4px;bor
 input.num{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
 /* Gefahr in Bomben und Kaper-Animation */
 .danger{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 10px;border-radius:8px;background:#0001}
-.danger small{opacity:.7}.danger b{margin-left:auto;color:#b92f1d}
+.danger small{color:inherit}.danger b{margin-left:auto;color:#b92f1d}
 .bombs{font-size:20px;letter-spacing:1px;white-space:nowrap}.bombs i{font-style:normal;display:inline-block}
 .bombs i.no{filter:grayscale(1);opacity:.25}.bombs i.hb{width:.55em;overflow:hidden;vertical-align:bottom}
 .vs svg{width:64px;height:56px;display:block;margin:0 auto}
@@ -174,18 +173,22 @@ input.num{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;
 @keyframes kJ{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.kaper *{animation-duration:.01s!important;animation-delay:0s!important}}
 /* Markt in zwei Spalten, Sofortkauf mit Rückgabe */
-.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
-.mc{background:#fff8;border:1px solid #0001;border-radius:8px;padding:5px 6px;min-width:0}
-.mc.want{border-color:#e0a21c;background:#fff4d6}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
+.mc{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:3px 5px;min-width:0}
+.mc.want{border-color:#e0a21c;background:light-dark(#fff4d6,#3a3518)}
 .mh{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}.mh b{overflow:hidden;text-overflow:ellipsis}
-.mh .ic{width:20px;height:20px;flex:none}.mc>small{display:block;opacity:.75;font-size:12px;margin:1px 0 4px}
-.mc i{color:#1d7a3a;font-style:normal;font-weight:700}
-.mb{display:flex;align-items:center;gap:3px}.mb>button{flex:1;min-width:0;min-height:36px;padding:0 4px}
-.mb .mini{flex:none;width:26px;min-height:26px;padding:0;border-radius:50%;font-weight:700}
-.bord{flex:none;min-width:34px;text-align:center;line-height:1.05}.bord small{display:block;font-size:10px;opacity:.7}
-.sess{margin-top:8px;font-size:13px;opacity:.85}
+.mh .ic{width:20px;height:20px;flex:none}.mc>small{display:block;color:var(--ink);font-size:12px;font-weight:500;margin:0 0 2px}
+.mc i{color:light-dark(#1d7a3a,#7fe09a);font-style:normal;font-weight:700}
+.mb{display:flex;align-items:center;gap:3px}.mb>button{flex:1;min-width:0;min-height:32px;padding:0 3px;font-size:14px;border-radius:7px}
+.mb .mini{flex:none;width:24px;min-height:24px;padding:0;border-radius:50%;font-weight:700}
+.bord{flex:none;min-width:30px;text-align:center;line-height:1;font-size:14px}.bord small{display:block;font-size:10px;color:var(--ink)}
+.sess{margin-top:6px;font-size:13px}
 .icy{background:#e4f1f7;border-radius:8px;padding:6px 8px;margin:4px 0;color:#1d4b63}
 @media (max-width:330px){.mgrid{grid-template-columns:1fr}}
 .debtfree{font-family:inherit;font-size:24px;font-weight:800;text-align:center;color:#1d7a3a;margin:2px 0 6px;letter-spacing:.5px}
-ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;opacity:.75}ul.need li.ok{opacity:1;color:#1d7a3a;font-weight:700}
+ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:var(--soft)}ul.need li.ok{color:light-dark(#1d7a3a,#7fe09a);font-weight:700}
 .mleg{margin:4px 0 0;font-size:12px}
+/* Weltkarten-Knopf und deutlicheres Geld */
+#wmap{display:flex;align-items:center;justify-content:center;min-width:44px;padding:0 8px;color:#fff}
+#purse b{font-size:21px;color:#ffd75e;letter-spacing:.3px}#purse b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#e0a21c 60%,#9a6a0c);vertical-align:-1px}
+@media (max-width:420px){#purse b{font-size:18px}}
