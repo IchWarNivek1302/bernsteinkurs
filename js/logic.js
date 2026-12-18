@@ -104,11 +104,14 @@ function depart(s,to){if(s.at<0||s.at===to)return;s.from=s.at;s.to=to;s.dist=0;s
 
 /* Handel. x ist ein Schiff oder ein Kontor; gehandelt wird nur in der Stadt, in der x gerade liegt. */
 // Rückgabe im selben Hafen zum selben Preis: m>0 gibt Gekauftes zurück, m<0 kauft Verkauftes zurück
-function undoTrade(x,g,m,money){const t=x.at;if(!(t>=0)||banned(t))return false;if(m>0){if(x.hold[g]<m)return false;const c=x.paid[g]/x.hold[g]*m;x.paid[g]-=c;x.hold[g]-=m;S.stock[t][g]+=m;S.gold+=money}
+function undoTrade(x,g,m,money){const t=x.at;if(!(t>=0)||banned(t))return false;if(!x.kon)flow(x,m>0?money:-money);if(m>0){if(x.hold[g]<m)return false;const c=x.paid[g]/x.hold[g]*m;x.paid[g]-=c;x.hold[g]-=m;S.stock[t][g]+=m;S.gold+=money}
  else{m=-m;if(S.gold<money||space(x)<m||S.stock[t][g]<m)return false;x.hold[g]+=m;x.paid[g]+=money;S.stock[t][g]-=m;S.gold-=money;S.turn-=money}return true}
+// Gewinn je Schiff: Einnahmen minus Einkauf, je Monat (30 Tage); pm = [Monat, dieser, letzter]
+function flow(x,v){const m=Math.floor(S.t/30);if(!x.pm||x.pm[0]!==m)x.pm=[m,0,x.pm&&x.pm[0]===m-1?x.pm[1]:0];x.pm[1]+=v}
+const shipPL=x=>{const m=Math.floor(S.t/30);return!x.pm?[0,0]:x.pm[0]===m?[x.pm[1],x.pm[2]]:x.pm[0]===m-1?[0,x.pm[1]]:[0,0]};
 function trade(x,g,n,ok=()=>true){const t=x.at;if(!(t>=0)||!S.stock[t]||banned(t))return[0,0];let k=0,tot=0;
- if(n>0)while(k<n&&space(x)>0&&S.stock[t][g]>=1&&S.gold>=buyP(t,g)&&ok(buyP(t,g))){const p=Math.round(buyP(t,g)*capDeal(x));S.gold-=p;x.paid[g]+=p;S.stock[t][g]--;x.hold[g]++;k++;tot+=p}
- else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=Math.round(sellP(t,g)*(2-capDeal(x))),c=x.paid[g]/x.hold[g];if(S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}S.gold+=p;S.turn+=p;x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c}
+ if(n>0)while(k<n&&space(x)>0&&S.stock[t][g]>=1&&S.gold>=buyP(t,g)&&ok(buyP(t,g))){const p=Math.round(buyP(t,g)*capDeal(x));S.gold-=p;x.paid[g]+=p;S.stock[t][g]--;x.hold[g]++;k++;tot+=p;if(!x.kon)flow(x,-p)}
+ else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=Math.round(sellP(t,g)*(2-capDeal(x))),c=x.paid[g]/x.hold[g];if(S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}S.gold+=p;S.turn+=p;if(!x.kon)flow(x,p);x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c}
  see(t);if(k&&!x.kon)learn(x,3,k*.0006);return[k,tot]}
 // Umladen zwischen Schiff und Kontor derselben Stadt; n > 0 bringt Ware ins Kontor
 function shift(s,ko,g,n){if(s.at<0||s.at!==ko.at)return 0;const[a,b]=n>0?[s,ko]:[ko,s],m=Math.min(Math.abs(n),a.hold[g],space(b));if(m<=0)return 0;
@@ -539,6 +542,7 @@ function tick(){const day=Math.floor(S.t);finishWork();elections();elderDay();S.
  // Piraten kommen erst ab dem vierten Monat und wenn du Krämer bist
  if(S.t>90&&S.rank>=1){if(S.nests.length<(S.rank>=4?2:1)&&S.t>=(S.nestCalm||0)&&R()<.05)newNest();
   const most=Math.min(3,1+Math.floor((S.t-90)/360)+Math.floor(S.rank/4));if(S.nests.length&&S.pir.length<most&&S.t>=(S.calm||0)&&R()<.015*dif("pir"))spawnPirate()}
+ if(day%7===0){S.ph??=T.map(()=>G.map(()=>[]));T.forEach((_,t)=>G.forEach((_,g)=>{const a=S.ph[t][g]||(S.ph[t][g]=[]);a.push(Math.round(price(t,g)));if(a.length>16)a.shift()}))}
  if(day%4===0){for(const p of S.pir)p.hint=hintOf(p);for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
  S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(R()-.5)*.008)));
  S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank()}
