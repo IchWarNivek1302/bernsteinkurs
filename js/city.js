@@ -117,8 +117,8 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
    const img=l.w==="h"?["haus/kate","haus/haus_fach","haus/patrizier"][l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";
    add(o.i,o.j,hitBox(l.w==="b"?"kontor":"stadt",whatName(l.w,l.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,spr(img,x,y,TW)+ownFlag(x+TW*.18,y-TW*1.05))+pin(x,y-TW*1.4,whatName(l.w,l.i),"own"));continue}
   if(!o.go&&!o.big&&nearT(o.i,o.j))continue;
-  let img=o.img;if(o.kontor&&S.kon[t])img="geb/kontor_gold";
-  const art=spr(img,x,y,w,{flip:o.house&&r()<.4});
+  let img=o.img;
+  const art=spr(img,x,y,w,{flip:o.house&&r()<.4})+(o.kontor&&S.kon[t]?ownFlag(x+TW*.22,y-TW*1.1):"");
   if(!o.go){add(o.i,o.j,art);continue}
   const name=o.kontor?(S.kon[t]?"Dein Kontor":"Kontorhaus"):o.go==="rathaus"&&o.name==="Rathaus"&&S.offers.some(q=>q.t===t)?"Rathaus · Aufträge":o.pawn&&!S.debt?"Pfandhaus · schuldenfrei":o.name;
   const extra=o.say?`data-say="${o.say.replace(/"/g,"")}"`:o.bath?`data-say="Im Badehaus erzählt man sich: ${gossip(t).replace(/"/g,"")}"`:"";
