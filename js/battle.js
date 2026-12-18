@@ -11,20 +11,25 @@ function startBattle(kind,s,foe){speed=0;const W=S.wind,us=[s,...flock(s)].map((
  if(kind==="pirat"||kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:kind==="handel"})];
  if(kind==="nest"){land=160;const parts=[NOARMS(),NOARMS(),NOARMS()];foe.arms.forEach((c,i)=>{for(let k=0;k<c;k++)parts[k%3][i]++});them=parts.map((a,i)=>battery(500+i*330,150,a,"Schanze"));if(foe.crew>30)them.push(Object.assign(unitOf({k:6,arms:kit(foe.crew*.4,6),crew:Math.round(foe.crew*.5),q:0},1),{x:1100,y:420,a:Math.PI,name:"Wachschiff"}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};them.push(Object.assign(unitOf(guard(t),1),{x:1150,y:480,a:Math.PI}))}
- war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),balls:[],fx:[],t:0,land,msg:"",keys:{},auto:false,over:null};
+ war={kind,s,foe,units:[...us,...them],isles:isles(land,[...us,...them]),fog:fogs(land),balls:[],fx:[],t:0,land,msg:"",keys:{},auto:false,over:null};
  $("war").hidden=false;$("warname").textContent=kind==="stadt"?`Überfall auf ${T[foe][0]}`:kind==="nest"?`Angriff auf ${foe.name}`:kind==="handel"?"Kaperfahrt":`Gefecht gegen ${foe.name}`;
  wsize();warT0=performance.now();requestAnimationFrame(wframe)}
 // Kleine Inseln: Deckung vor Kugeln, Hindernis zum Umfahren. Auflaufen bremst und kostet Rumpf.
 function isles(land,units){const L=[],n=1+Math.floor(R()*3),top=(land||0)+170;for(let k=0;k<200&&L.length<n;k++){const r=38+R()*48,x=430+R()*(AW-860),y=top+R()*(AH-top-150);
   if(L.some(o=>Math.hypot(o.x-x,o.y-y)<o.r+r+170)||units.some(u=>Math.hypot(u.x-x,u.y-y)<r+150))continue;
   const sh=Array.from({length:12},()=>.82+R()*.3),tr=Array.from({length:Math.floor(r/30)},()=>[R()*6.283,R()*.5,pick(["kiefer","birke","fichte","eiche","busch"])]);L.push({x,y,r,sh,tr,rock:R()<.4})}return L}
+// Nebelbänke: wer drin steckt, ist aus der Ferne unsichtbar. Sie ziehen langsam mit dem Wind.
+function fogs(land){const n=R()<.35?0:1+Math.floor(R()*2),L=[];for(let k=0;k<n;k++)L.push({x:350+R()*(AW-700),y:(land||0)+200+R()*(AH-(land||0)-350),r:120+R()*90,p:Array.from({length:7},()=>[R()*6.283,.3+R()*.6,.45+R()*.4])});return L}
+const inFog=u=>war.fog.some(f=>Math.hypot(u.x-f.x,u.y-f.y)<f.r*.9);
+const seen=(u,by)=>!inFog(u)||Math.hypot(u.x-by.x,u.y-by.y)<140;
+const windWord=a=>{const w=wf(a);return w>.82?["Rückenwind","#7bd88f"]:w>.55?["Halber Wind","#f0d35a"]:["Gegenwind","#ff7a6b"]};
 const isleR=(o,a)=>{const k=(a/6.283*12%12+12)%12,i=Math.floor(k),f=k-i;return o.r*(o.sh[i]*(1-f)+o.sh[(i+1)%12]*f)};
 const inIsle=(x,y,pad=0)=>war.isles.find(o=>Math.hypot(x-o.x,y-o.y)<isleR(o,Math.atan2(y-o.y,x-o.x))+pad);
 const me=()=>war.units.find(u=>u.me);
 const alive=u=>!u.dead&&!u.gone;
 // Windfaktor: Rückenwind 1, Gegenwind 0,35
 const wf=a=>.35+.65*(1+Math.cos(a-S.wind))/2;
-function steerAI(u,dt){const foes=war.units.filter(o=>o.side!==u.side&&alive(o));if(!foes.length)return;const t=foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
+function steerAI(u,dt){const foes=war.units.filter(o=>o.side!==u.side&&alive(o)&&(u.side===0||seen(o,u)));if(!foes.length){u.steer=Math.sin(war.t*.3+u.x)*.3;u.sail=.5;return}const t=foes.sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];
  const d=Math.hypot(t.x-u.x,t.y-u.y),to=Math.atan2(t.y-u.y,t.x-u.x),best=Math.max(...u.arms.map((n,i)=>n?WPN[i][3]:0),60);let want;
  if(u.flee||u.hp<22&&!u.me)want=to+Math.PI;else if(d>best*.85)want=to;else{const l=to+Math.PI/2,r=to-Math.PI/2;want=Math.abs(ang(l-u.a))<Math.abs(ang(r-u.a))?l:r;if(d<best*.4)want+=(want===l?.5:-.5)}
  for(const o of war.isles){const dx=o.x-u.x,dy=o.y-u.y,d2=Math.hypot(dx,dy),side=ang(Math.atan2(dy,dx)-u.a);if(d2<o.r+u.len+110&&Math.abs(side)<1.3)want=u.a-(side>0?1:-1)*1.1}
@@ -42,7 +47,7 @@ function canBoard(){const m=me();return war.units.find(o=>o.side===1&&alive(o)&&
 function boardIt(){const m=me(),o=canBoard();if(!o)return;const ch=m.crew/(m.crew+o.crew*1.3*(o.hp/100+.5));
  if(R()<ch){o.gone=true;o.taken=true;m.crew=Math.max(1,m.crew-Math.ceil(o.crew*.3*R()));war.msg=`Geentert! ${o.name} ist deine Prise.`}else{m.crew=Math.ceil(m.crew*.6);o.crew=Math.ceil(o.crew*.8);m.v=-20;war.msg="Der Enterversuch scheitert, deine Leute ziehen sich zurück."}}
 
-function wstep(dt){war.t+=dt;const m=me();
+function wstep(dt){war.t+=dt;const m=me();for(const f of war.fog){f.x+=Math.cos(S.wind)*6*dt;f.y+=Math.sin(S.wind)*6*dt}
  for(const u of war.units){for(const r of u.rl)for(let i=0;i<3;i++)r[i]=Math.max(0,r[i]-dt);if(u.dead){u.dead+=dt;continue}if(u.gone)continue;u.slow=Math.max(0,u.slow-dt);if(u.burn>0){u.burn-=dt;u.hp-=1.3*dt;if(R()<dt*6)war.fx.push({x:u.x+(R()-.5)*u.len,y:u.y+(R()-.5)*u.wid,t:0,k:"fire"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;war.msg=`${u.name} brennt nieder!`}}
   if(u.still){const t=war.units.filter(o=>o.side!==u.side&&alive(o)).sort((a,b)=>Math.hypot(a.x-u.x,a.y-u.y)-Math.hypot(b.x-u.x,b.y-u.y))[0];if(t){u.aim=Math.atan2(t.y-u.y,t.x-u.x)+(R()-.5)*.1;fire(u,0,Math.hypot(t.x-u.x,t.y-u.y))}continue}
   if(!u.me||war.auto)steerAI(u,dt);
@@ -105,7 +110,9 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=me()||war.units[0],z=WV.z,cx
  if(war.land){c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#d9b34c";c.beginPath();c.moveTo(0,0);c.lineTo(AW,0);c.lineTo(AW,war.land-20);for(let x=AW;x>=0;x-=80)c.lineTo(x,war.land-10+Math.sin(x*.03)*14);c.closePath();c.fill();c.strokeStyle="#f3dc94";c.lineWidth=10;c.stroke();
   const hs=war.kind==="nest"?["karte/orte/nest"]:["stadt/haus/haus_back","stadt/haus/haus_fach","stadt/haus/haus_creme","stadt/geb/kirche","stadt/haus/haus_ocker","stadt/haus/haus_rot"];if(picOk(hs[0])){for(let x=60,i=0;x<AW;x+=war.kind==="nest"?260:110,i++)picDraw(c,hs[i%hs.length],x+17,war.land-30,war.kind==="nest"?150:84)}else for(let x=60;x<AW;x+=110){c.fillStyle=war.kind==="nest"?"#4a3b2e":"#e0894f";c.fillRect(x,war.land-70,34,26);c.fillStyle=war.kind==="nest"?"#2b211a":"#8e2415";c.beginPath();c.moveTo(x-4,war.land-70);c.lineTo(x+17,war.land-88);c.lineTo(x+38,war.land-70);c.fill()}}
  for(const u of war.units)if(u.still&&!u.gone){c.save();c.globalAlpha=u.dead?Math.max(0,1-u.dead):1;c.fillStyle="#7d7466";c.beginPath();c.arc(u.x,u.y,u.len,0,7);c.fill();c.fillStyle="#5d564b";c.beginPath();c.arc(u.x,u.y,u.len*.6,0,7);c.fill();c.strokeStyle="#2a2622";c.lineWidth=5;c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.x+Math.cos(u.aim||1.57)*u.len*1.3,u.y+Math.sin(u.aim||1.57)*u.len*1.3);c.stroke();c.restore()}
- for(const u of war.units)if(!u.still&&!u.gone)topShip(u);
+ for(const u of war.units)if(!u.still&&!u.gone&&(u.side===0||seen(u,m)))topShip(u);
+ if(m&&alive(m)){const[w,col]=windWord(m.a);c.strokeStyle=col;c.lineWidth=3;c.globalAlpha=.8;c.beginPath();c.arc(m.x,m.y,m.len*1.25,0,7);c.stroke();const wa=S.wind,R1=m.len*1.25;c.fillStyle=col;c.save();c.translate(m.x+Math.cos(wa)*R1,m.y+Math.sin(wa)*R1);c.rotate(wa);c.beginPath();c.moveTo(10,0);c.lineTo(-6,-7);c.lineTo(-6,7);c.fill();c.restore();c.globalAlpha=1}
+ for(const f of war.fog)for(const[a,d,s]of f.p){const x=f.x+Math.cos(a+war.t*.05)*f.r*d*.6,y=f.y+Math.sin(a+war.t*.05)*f.r*d*.6,rr=f.r*s*1.3,g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,"rgba(232,236,236,.85)");g.addColorStop(.6,"rgba(225,230,232,.55)");g.addColorStop(1,"rgba(225,230,232,0)");c.fillStyle=g;c.beginPath();c.arc(x,y,rr,0,7);c.fill()}
  for(const b of war.balls){const sp=Math.hypot(b.vx,b.vy),bi=b.w===5?"kette":b.w===6?"brandtopf":b.w===3?null:"kugel";if(bi&&picOk("schiffe/kampf/"+bi)){c.save();c.translate(b.x,b.y);c.rotate(Math.atan2(b.vy,b.vx)+(bi==="kugel"?.4:bi==="brandtopf"?-.5:0));picDraw(c,"schiffe/kampf/"+bi,0,0,b.w===7?22:b.w===2?17:14,.5,.5);c.restore();continue}if(b.w===3){c.strokeStyle="#2a2018";c.lineWidth=1.6;c.beginPath();c.moveTo(b.x,b.y);c.lineTo(b.x-b.vx/sp*9,b.y-b.vy/sp*9);c.stroke();continue}
   if(b.w===5){c.strokeStyle="#333";c.lineWidth=1.5;c.beginPath();c.moveTo(b.x-b.vy/sp*5,b.y+b.vx/sp*5);c.lineTo(b.x+b.vy/sp*5,b.y-b.vx/sp*5);c.stroke()}
   c.fillStyle=b.w===6?"#ff7a1a":"#141414";c.beginPath();c.arc(b.x,b.y,b.w===7?5.5:b.w===2?4:b.w===6?3.4:2.6,0,7);c.fill()}
@@ -115,10 +122,17 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=me()||war.units[0],z=WV.z,cx
   if(f.k==="puff"){c.fillStyle=`rgba(235,235,225,${.7-a})`;c.beginPath();c.arc(f.x,f.y,5+a*16,0,7);c.fill()}
   if(f.k==="smoke"){c.fillStyle=`rgba(60,60,60,${.45-a*.18})`;c.beginPath();c.arc(f.x+a*wx*20,f.y-a*10+a*wy*20,4+a*8,0,7);c.fill()}}
  // Gegner außerhalb des Bildes: Pfeil am Rand
- c.setTransform(r,0,0,r,0,0);for(const u of war.units){if(u.side!==1||!alive(u))continue;const sx=(u.x-cxp)*z+WV.w/2,sy=(u.y-cyp)*z+WV.h/2;if(sx>0&&sx<WV.w&&sy>0&&sy<WV.h)continue;const a=Math.atan2(sy-WV.h/2,sx-WV.w/2),ex=clamp(sx,24,WV.w-24),ey=clamp(sy,70,WV.h-120);c.save();c.translate(ex,ey);c.rotate(a);c.fillStyle="#d8382a";c.beginPath();c.moveTo(12,0);c.lineTo(-8,-8);c.lineTo(-8,8);c.fill();c.restore()}}
+ c.setTransform(r,0,0,r,0,0);for(const u of war.units){if(u.side!==1||!alive(u))continue;const sx=(u.x-cxp)*z+WV.w/2,sy=(u.y-cyp)*z+WV.h/2;if(sx>0&&sx<WV.w&&sy>0&&sy<WV.h)continue;if(!seen(u,m))continue;const a=Math.atan2(sy-WV.h/2,sx-WV.w/2),ex=clamp(sx,24,WV.w-24),ey=clamp(sy,70,WV.h-120);c.save();c.translate(ex,ey);c.rotate(a);c.fillStyle="#d8382a";c.beginPath();c.moveTo(12,0);c.lineTo(-8,-8);c.lineTo(-8,8);c.fill();c.restore()}
+ // Übersicht oben rechts: Inseln, Nebel, Schiffe, sichtbarer Ausschnitt
+ const ow=Math.min(170,WV.w*.32),oh=ow*AH/AW,ox=WV.w-ow-8,oy=150,q=ow/AW;c.fillStyle="#0c414cdd";c.fillRect(ox,oy,ow,oh);c.strokeStyle="#cfe9ea88";c.lineWidth=1;c.strokeRect(ox,oy,ow,oh);
+ if(war.land){c.fillStyle="#6f9a45";c.fillRect(ox,oy,ow,war.land*q)}
+ for(const o of war.isles){c.fillStyle="#d9c58a";c.beginPath();c.arc(ox+o.x*q,oy+o.y*q,Math.max(2,o.r*q),0,7);c.fill()}
+ for(const f of war.fog){c.fillStyle="#e8ecec66";c.beginPath();c.arc(ox+f.x*q,oy+f.y*q,f.r*q,0,7);c.fill()}
+ for(const u of war.units){if(!alive(u)||u.side===1&&!seen(u,m))continue;c.fillStyle=u.me?"#fff":u.side?"#ff5a4a":"#f0b429";c.beginPath();c.arc(ox+u.x*q,oy+u.y*q,u.me?3.5:2.8,0,7);c.fill()}
+ c.strokeStyle="#f0b429";c.strokeRect(ox+(cxp-WV.w/2/z)*q,oy+(cyp-WV.h/2/z)*q,WV.w/z*q,WV.h/z*q)}
 function whud(){const m=me();if(!m)return;const t=war.units.filter(u=>u.side===1&&alive(u)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
  const bar=(u)=>`<div class="wb"><b>${u.name}</b><span>${Math.round(u.hp)} % · ${u.crew} Mann</span><i style="width:${clamp(u.hp,0,100)}%"></i></div>`;
- put($("warhud"),bar(m)+(t?bar(t):""));put($("warmsg"),war.msg);
+ const ww=windWord(m.a);put($("warhud"),bar(m).replace('</span>',` · <b style="color:${ww[1]}">${ww[0]}</b></span>`)+(t&&seen(t,m)?bar(t):""));put($("warmsg"),war.msg);
  for(const sd of[0,1]){const b=$(sd?"wfr":"wfl"),ready=m.arms.some((c,i)=>c&&!m.rl[sd][i]),wait=Math.max(0,...m.arms.map((c,i)=>c?m.rl[sd][i]/WPN[i][5]:0));b.disabled=!m.arms.some(c=>c);b.style.setProperty("--p",(1-wait)*100+"%");b.classList.toggle("ready",ready)}
  $("wbd").hidden=!canBoard();$("wsail").textContent=["Segel ein","Halbe Segel","Volle Segel"][m.sail*2|0]??"Volle Segel";
  $("warwind").style.transform=`rotate(${S.wind}rad)`}
