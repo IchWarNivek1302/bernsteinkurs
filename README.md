@@ -1,4 +1,4 @@
-# Bernsteinkurs
+# Kenilzia
 
 Endloses Handelsspiel im Browser, zuerst für Handys gebaut. Nord- und Ostsee mit Flüssen und verdrehten Städtenamen (Holmstock, Kobenhavn, Beckelü, Donlon, Kölle …), 24 Häfen und 30 Waren mit Warenketten.
 

@@ -1,4 +1,6 @@
-# Bernsteinkurs
+# Kenilzia
+
+Das Spiel hieß früher Bernsteinkurs. Repo, Adresse und Speicherschlüssel (`bernsteinkurs` in localStorage) heißen weiter so, damit Spielstände und Links erhalten bleiben.
 
 Endloses Handelsspiel im Browser: Segelschiffe, 24 Häfen an Nord- und Ostsee mit Flüssen, 30 Waren mit Warenketten, Kontore, Betriebe, Piraten, Aufträge, Ränge. Zuerst für Handys gebaut.
 Eigenständiges Spiel: Name, Welt, Grafik und Texte sind selbst gemacht. Nichts aus anderen Spielen übernehmen.

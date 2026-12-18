@@ -1,4 +1,4 @@
-# Übergabe: Bernsteinkurs
+# Übergabe: Kenilzia
 
 Stand: 18.12.2026 (zweite Sitzung), A, B, C und D veröffentlicht. Für eine neue KI-Sitzung: erst diese Datei lesen, dann `CLAUDE.md` (Regeln im Code) und `README.md` (Spielerklärung).
 
@@ -56,7 +56,7 @@ Python mit shapely, numpy, scipy, Pillow.
 - **D Iso-Stadt:** neu in `city.js`, als SVG mit Bildern statt Canvas (Antippen, Tastatur und Vorlesen gehen so weiter wie vorher). Eigene Figur entfernt, Pfeiltasten schieben die Ansicht.
 
 ## Was als Nächstes kommt
-- **E. Umbenennen: Das Spiel heißt künftig „Kenilzia“.** Titel, Kopfzeile, Manifest, README, CLAUDE.md, Texte. Offen klären: Repo-Name und Adresse (GitHub Pages) mit umbenennen? Den Speicherschlüssel `bernsteinkurs` in localStorage nicht ändern (sonst sind Spielstände weg) oder alten Stand einmal übernehmen.
+- **E. Umbenannt in „Kenilzia“** (Titel, Kopfzeile, Manifest, README, CLAUDE.md). Repo, Adresse und Speicherschlüssel `bernsteinkurs` bleiben, damit Spielstände und Links gelten. Repo umbenennen geht später in den GitHub-Einstellungen; GitHub leitet alte Links dann weiter, die Pages-Adresse ändert sich aber.
 - Feinschliff Iso-Stadt: Bodenrauten zeigen noch leichte Fugen am Kai, Gebäude dürfen größer/kleiner je Art, mehr Deko aus Bild 6 (Laternen, Banner, Bänke) an den Gassen.
 - Schiffe 1 hat noch ungenutzte Bilder (Kogge gold, Stadtwache, beschädigter Holk) und Karte 2 (Burg, Kloster, Ruine …), Karte 4 (Riff, Strudel, Nebel, Boje, Flaschenpost): für Ereignisse und Orte auf der Karte.
 

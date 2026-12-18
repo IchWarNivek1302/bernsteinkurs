@@ -11,7 +11,7 @@ const PIC={"karte/orte":"dorf hafen mauerstadt grossstadt flussstadt schneestadt
  "stadt/land":"birken bruecke_holz bruecke_stein fels gemuese hanf hof holz kuehe obst schafe steg teich wegweiser wein weizen",
  "stadt/werk":"bernstein boettcher gerber gold hering imker kaese kuerschner lehm met metzger mine pech salz schneider seiler",
  "stadt/winter":"w_gras w_gras_r w_haus_back w_haus_blau w_haus_creme w_haus_fach w_haus_ocker w_haus_rot w_kate w_kirche w_kontor w_patrizier w_pflaster w_pflaster_r w_rathaus w_schenke w_tanne w_wasser w_wasser_r"};
-const VERSION="bk-16",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="bk-17",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","logic","state","icons","art","mapview","texts","controls","city","panels","battle","main"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
