@@ -52,6 +52,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
   if(ok){sfx("up");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
  if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"up":"boom")}}
  if(d.jn){const L=byId(d.jn);if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x)x.lead=null}
+ if(d.tip!=null){const r=buyTip(t,+d.tip);if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true}
+ if(d.el){if(runElder())sfx("coin");else toast("Das geht noch nicht.")}
  if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ship().at===t?ship():docked(t).find(x=>!x.lead);if(c&&hireCap(c,v)){sfx("coin");toast(`${c.name} ist angeheuert${capOf(v||{})===c?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`)}}
  if(d.cs){const[a,b]=d.cs.split(":"),c=S.caps.find(x=>x.id===+a),v=byId(b);if(c&&v&&seatCap(c,v))toast(`${c.name} führt jetzt die ${v.name}.`)}
  if(d.cl){const c=S.caps.find(x=>x.id===+d.cl);if(c&&landCap(c))toast(`${c.name} wartet jetzt in ${T[c.t][0]}.`)}

@@ -68,7 +68,8 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Orte als Bild unter dem Stadtpunkt
  if(V.z>.32)T.forEach(([,x,y],i)=>{if(on(x,y))picDraw(cx,"karte/orte/"+townImg(i),x,y+12,i===HOME||T[i][5]>=6000?56:46)});
  // Piratenverstecke: gefundene als Totenkopfhütte, gesuchte als Suchgebiet
- const nhunt=new Set(S.jobs.filter(j=>j.type==="nest").map(j=>j.nid));
+ const nhunt=new Set([...S.jobs.filter(j=>j.type==="nest").map(j=>j.nid),...(S.tipNest||[])]);
+ for(const l of S.loot)if(l.tip&&!lootSeen(l)){cx.fillStyle="#f0b42914";cx.strokeStyle="#f0b429";cx.lineWidth=2.5/V.z;cx.setLineDash([4/V.z,6/V.z]);cx.beginPath();cx.arc(l.tip.x,l.tip.y,170,0,7);cx.fill();cx.stroke();cx.setLineDash([]);cx.font=`700 ${14/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a5a10";cx.lineWidth=4/V.z;cx.strokeText("Treibgut?",l.tip.x,l.tip.y);cx.fillText("Treibgut?",l.tip.x,l.tip.y)}
  S.nests?.forEach(n=>{if(!n.found&&nhunt.has(n.id)&&n.hint){const h=n.hint;cx.fillStyle="#d8382a14";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([4/V.z,6/V.z]);cx.beginPath();cx.arc(h.x,h.y,230,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
    cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Versteck: "+n.name,h.x,h.y);cx.fillText("Versteck: "+n.name,h.x,h.y)}
   if(!n.found||!on(n.x,n.y))return;if(picOk("karte/orte/nest")){picDraw(cx,"karte/orte/nest",n.x,n.y+18,80);cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3;cx.strokeText(n.name,n.x,n.y+30);cx.fillText(n.name,n.x,n.y+30);return}cx.save();cx.translate(n.x,n.y);cx.fillStyle="#3b2b20";cx.beginPath();cx.moveTo(-16,4);cx.lineTo(-16,-10);cx.lineTo(0,-22);cx.lineTo(16,-10);cx.lineTo(16,4);cx.fill();
