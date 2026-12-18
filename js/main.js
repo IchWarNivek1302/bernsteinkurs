@@ -3,7 +3,7 @@
 const setSpeed=v=>{speed=v;if(v)last=v;draw()};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
 function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);break}}speed=0;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
-const arrived=s=>{save();sfx("bell");if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
+const arrived=s=>{save();sfx("bell");capToast(s,"arrive",.35);if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
 $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addEventListener("pointerdown",()=>down=true);for(const x of["pointerup","pointercancel"])addEventListener(x,()=>setTimeout(()=>down=false));
 $("tempo").oninput=e=>setSpeed(+e.target.value);
 $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dataset.s)};
@@ -54,7 +54,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.jn){const L=byId(d.jn);if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x)x.lead=null}
  if(d.tip!=null){const r=buyTip(t,+d.tip);if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true}
  if(d.el){if(runElder())sfx("coin");else toast("Das geht noch nicht.")}
- if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ship().at===t?ship():docked(t).find(x=>!x.lead);if(c&&hireCap(c,v)){sfx("coin");toast(`${c.name} ist angeheuert${capOf(v||{})===c?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`)}}
+ if(d.ch){const c=S.tav.find(x=>x.id===+d.ch),v=ship().at===t?ship():docked(t).find(x=>!x.lead);if(c&&hireCap(c,v)){sfx("coin");{const l=CSAY.hire[c.tr]&&(c.pir?PSAY.hire:CSAY.hire[c.tr]);if(l)setTimeout(()=>toast(`${c.name}: „${l[Math.floor(Math.random()*l.length)]}“`),2500)}toast(`${c.name} ist angeheuert${capOf(v||{})===c?` und führt jetzt die ${v.name}`:` und wartet in ${T[t][0]}`}.`)}}
  if(d.cs){const[a,b]=d.cs.split(":"),c=S.caps.find(x=>x.id===+a),v=byId(b);if(c&&v&&seatCap(c,v))toast(`${c.name} führt jetzt die ${v.name}.`)}
  if(d.cl){const c=S.caps.find(x=>x.id===+d.cl);if(c&&landCap(c))toast(`${c.name} wartet jetzt in ${T[c.t][0]}.`)}
  if(d.cf){const c=S.caps.find(x=>x.id===+d.cf);if(c){fireCap(c);toast(`${c.name} ist entlassen.`)}}
@@ -103,10 +103,10 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
  if(k==="steer"){enc.shift();encNow=null;$("enc").close();return startBattle(x.p?"pirat":x.n?"nest":"handel",s,foeOf(x))}
  if(k==="leave"){foeOf(x).cool=S.t+3;enc.shift();encNow=null;$("enc").close();if(enc.length)showEnc();else draw(true);return}
  if(k!=="yield")sfx("boom");const rk=x.r?.k??1,r=x.p?(k==="auto"?fight(s,x.p):k==="flee"?flee(s,x.p):yieldTo(s,x.p)):x.n?raid(s,x.n):board(s,x.r,k==="auto");
- $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/entert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p><div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
+ $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/entert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p>${capHtml(s,/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"win":"lose")}<div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
 
 let t0=0,painted=0,lastRank=-1;
-function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0))sfx("storm",.6);frame.st=S.storms?.length||0;if(cityOn>=0)cityStep(dt);
+function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0)){sfx("storm",.6);const st=S.storms[S.storms.length-1],v=S.ships.find(s=>s.at<0&&Math.hypot(here(s)[0]-st.x,here(s)[1]-st.y)<st.r+200);if(v)capToast(v,"storm")}frame.st=S.storms?.length||0;if(cityOn>=0)cityStep(dt);
  if(speed&&!enc.length&&!war){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
   if(w.length){speed=0;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}
