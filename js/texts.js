@@ -14,11 +14,13 @@ let toastT;const toast=x=>{$("toast").textContent=x;$("toast").classList.remove(
 const SNDN={"01":4,"02":2,"03":2,"04":4,"05":3,"06":3,"07":4,"08":4,"09":4,"10":4,"11":4,"12":2,"13":6,"14":3,"15":3,"16":5,"17":5,"18":2,"19":2,"20":6,"21":4,"22":5};
 const SND={coin:"01",sell:"02",bell:"03",boom:"04",hit:"05",splash:"06",sail:"07",sink:"08",board:"09",horn:"10",up:"11",ach:"12",build:"13",click:"14",page:"15",gull:"16",storm:"17",ground:"18"};
 const muted=()=>{try{return localStorage.getItem("bk-ton")==="0"}catch{return false}};
-let VOL={fx:.5,amb:.4,mus:.3};try{Object.assign(VOL,JSON.parse(localStorage.getItem("kz-vol2")||"{}"))}catch{}
+let VOL={fx:.5,amb:.4,mus:.3,sig:.2};try{Object.assign(VOL,JSON.parse(localStorage.getItem("kz-vol2")||"{}"))}catch{}
 const volSave=()=>{try{localStorage.setItem("kz-vol2",JSON.stringify(VOL))}catch{}audioScene(true)};
 const sndUrl=n=>`snd/t${n}_${1+Math.floor(Math.random()*(SNDN[n]||1))}.mp3`,sndLast={};
-function sfx(k,v=1){if(muted()||!VOL.fx)return;const n=SND[k];if(!n)return;const now=performance.now();if(now-(sndLast[k]||0)<(k==="boom"?90:60))return;sndLast[k]=now;
- try{const a=new Audio(sndUrl(n));a.volume=Math.min(1,VOL.fx*v*.45);a.play().catch(()=>{})}catch{}}
+// Signale (Glocke bei Ankunft, Ablegen, Klicks) haben einen eigenen, leisen Regler
+const SIGS=new Set(["bell","sail","click"]);
+function sfx(k,v=1){const vv=SIGS.has(k)?VOL.sig:VOL.fx;if(muted()||!vv)return;const n=SND[k];if(!n)return;const now=performance.now();if(now-(sndLast[k]||0)<(k==="boom"?90:60))return;sndLast[k]=now;
+ try{const a=new Audio(sndUrl(n));a.volume=Math.min(1,vv*v*.45);a.play().catch(()=>{})}catch{}}
 // Zwei Spuren: Umgebung (wechselnde Varianten) und Musik (Schleife), sanft überblendet
 const AMB={karte:"19",stadt:"20",schenke:"21",gefecht:"22"},MUS={karte:"karte",stadt:"stadt",schenke:"stadt",gefecht:"gefecht"};
 const track={amb:{el:null,key:""},mus:{el:null,key:""}};let audioOk=false;

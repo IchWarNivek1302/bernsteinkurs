@@ -44,7 +44,7 @@ function steerGo(u){const g=u.go,d=Math.hypot(g.x-u.x,g.y-u.y);if(d<u.len*1.3){u
  u.steer=clamp(ang(want-u.a)*2.2,-1,1)}
 const sel=()=>war.sel&&alive(war.sel)?war.sel:me();
 // Breitseite: alle bereiten Waffen einer Seite; dist begrenzt die KI auf passende Reichweite
-function fire(u,sd,dist=1e9){let n=0;u.arms.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
+function fire(u,sd,dist=0){let n=0;u.arms.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
  for(let k=0;k<shots;k++){const off=u.still?0:(k/(Math.max(1,shots-1))-.5)*u.len*1.2,sp=dir+(R()-.5)*.12,x=u.x+Math.cos(u.a)*off,y=u.y+Math.sin(u.a)*off;
   war.balls.push({x,y,vx:Math.cos(sp)*BALL,vy:Math.sin(sp)*BALL,life:WPN[i][3]/BALL*(.9+R()*.2),dmg:WPN[i][4]*c/shots,side:u.side,w:i,fx:WPN[i][8]})}
  u.rl[sd][i]=WPN[i][5]*(u.crew>=u.min?1:1.7)*(u.hp<30?1.3:1);n++;war.fx.push({x:u.x+Math.cos(dir)*u.wid*1.5,y:u.y+Math.sin(dir)*u.wid*1.5,t:0,k:"puff"})});if(n)sfx("boom",u.me?1:.45);return n}
@@ -62,7 +62,7 @@ function wstep(dt){war.t+=dt;const m=me();for(const f of war.fog){f.x+=Math.cos(
   if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2])*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
   // Tempo: Wind, Segel, Schäden und Mannschaft
   const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*(.35+.65*u.hp/100)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
-  u.a+=u.steer*u.turn*dt*(.35+.65*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
+  u.a+=u.steer*u.turn*(u.side===0?1.5:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
   for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
   if(u.x<-60||u.x>AW+60||u.y<-60||u.y>AH+60){u.gone=true;u.fled=true;war.msg=`${u.name} ist entkommen.`}
@@ -165,8 +165,8 @@ $("wsail").onclick=()=>{const m=war&&sel();if(m)sfx("sail",.6);if(m)m.sail=m.sai
 $("wauto").onclick=()=>{if(!war)return;war.auto=!war.auto;$("wauto").setAttribute("aria-pressed",war.auto)};
 $("war").addEventListener("click",e=>{if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
 addEventListener("keydown",e=>{if(!war||war.over)return;const k={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[e.code];if(k){war.keys[k]=true;e.preventDefault()}
- if(e.code==="KeyQ")fire(sel(),0);if(e.code==="KeyE")fire(sel(),1);if(e.code==="KeyF")boardIt();if(e.code==="KeyW"){const m=sel();m.sail=Math.min(1,m.sail+.5)}if(e.code==="KeyS"){const m=sel();m.sail=Math.max(0,m.sail-.5)}},true);
-addEventListener("keyup",e=>{if(!war)return;const k={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[e.code];if(k)war.keys[k]=false});
+ if(e.code==="Space"){e.preventDefault();const m=sel();if(m){fire(m,0);fire(m,1)}}if(e.code==="KeyQ")fire(sel(),0);if(e.code==="KeyE")fire(sel(),1);if(e.code==="KeyF")boardIt();if(e.code==="KeyW"){const m=sel();m.sail=Math.min(1,m.sail+.5)}if(e.code==="KeyS"){const m=sel();m.sail=Math.max(0,m.sail-.5)}},true);
+addEventListener("keyup",e=>{if(!war)return;if(e.code==="Space")e.preventDefault();const k={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[e.code];if(k)war.keys[k]=false});
 // Maussteuerung: Klick aufs Wasser segelt hin, Klick auf Gegner greift an, Klick auf eigenes Schiff wählt es
 const wworld=(X,Y)=>{const[cx,cy,z]=war.cam||[0,0,1];return[(X-WV.w/2)/z+cx,(Y-WV.h/2)/z+cy]};
 function wclick(X,Y){if(!war||war.over)return;const[x,y]=wworld(X,Y),m=sel(),near=(u,p)=>Math.hypot(u.x-x,u.y-y)<u.len+p;
@@ -176,7 +176,9 @@ function wclick(X,Y){if(!war||war.over)return;const[x,y]=wworld(X,Y),m=sel(),nea
  if(inIsle(x,y,4)||war.land&&y<war.land){war.msg="Dort ist Land.";return}
  m.go={x:clamp(x,-40,AW+40),y:clamp(y,0,AH+40)};m.tgt=null;war.auto=false;$("wauto").setAttribute("aria-pressed",false);sfx("click",.4)}
 let wdn=null;
-wcv.addEventListener("pointerdown",e=>{wdn=[e.offsetX,e.offsetY]});
-wcv.addEventListener("pointerup",e=>{if(wdn&&Math.hypot(e.offsetX-wdn[0],e.offsetY-wdn[1])<12)wclick(e.offsetX,e.offsetY);wdn=null});
+wcv.addEventListener("pointerdown",e=>{wdn=[e.offsetX,e.offsetY];wcv.setPointerCapture(e.pointerId);wclick(e.offsetX,e.offsetY)});
+// Mit gedrückter Taste ziehen: Kursziel folgt der Maus
+wcv.addEventListener("pointermove",e=>{if(!wdn||!war||war.over)return;const m=sel();if(!m||m.tgt)return;const[x,y]=wworld(e.offsetX,e.offsetY);if(m.go){m.go.x=clamp(x,-40,AW+40);m.go.y=clamp(y,0,AH+40)}});
+wcv.addEventListener("pointerup",()=>{wdn=null});
 wcv.addEventListener("contextmenu",e=>e.preventDefault());
 wcv.addEventListener("wheel",e=>{if(!war)return;e.preventDefault();war.zm=clamp(war.zm*Math.exp(-e.deltaY*.0015),.55,1.8)},{passive:false});
