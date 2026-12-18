@@ -42,10 +42,10 @@ const ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function fire(u,sd,dist=1e9){let n=0;u.arms.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
  for(let k=0;k<shots;k++){const off=u.still?0:(k/(Math.max(1,shots-1))-.5)*u.len*1.2,sp=dir+(R()-.5)*.12,x=u.x+Math.cos(u.a)*off,y=u.y+Math.sin(u.a)*off;
   war.balls.push({x,y,vx:Math.cos(sp)*BALL,vy:Math.sin(sp)*BALL,life:WPN[i][3]/BALL*(.9+R()*.2),dmg:WPN[i][4]*c/shots,side:u.side,w:i,fx:WPN[i][8]})}
- u.rl[sd][i]=WPN[i][5]*(u.crew>=u.min?1:1.7)*(u.hp<30?1.3:1);n++;war.fx.push({x:u.x+Math.cos(dir)*u.wid*1.5,y:u.y+Math.sin(dir)*u.wid*1.5,t:0,k:"puff"})});if(n&&u.me)sfx("boom");return n}
-function hit(u,b){u.hp-=b.dmg*100/(u.pool*u.tough);if(R()<b.dmg/18)u.crew=Math.max(0,u.crew-1);if(b.fx==="crew")u.crew=Math.max(0,u.crew-(R()<.7?1+Math.floor(R()*2):0));if(b.fx==="sails")u.slow=Math.max(u.slow,3);if(b.fx==="fire")u.burn=Math.min(8,u.burn+3);war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;war.msg=`${u.name} ${u.still?"ist zerstört":"sinkt"}!`}}
+ u.rl[sd][i]=WPN[i][5]*(u.crew>=u.min?1:1.7)*(u.hp<30?1.3:1);n++;war.fx.push({x:u.x+Math.cos(dir)*u.wid*1.5,y:u.y+Math.sin(dir)*u.wid*1.5,t:0,k:"puff"})});if(n)sfx("boom",u.me?1:.45);return n}
+function hit(u,b){sfx("hit",u.me||b.side===0?.9:.5);u.hp-=b.dmg*100/(u.pool*u.tough);if(R()<b.dmg/18)u.crew=Math.max(0,u.crew-1);if(b.fx==="crew")u.crew=Math.max(0,u.crew-(R()<.7?1+Math.floor(R()*2):0));if(b.fx==="sails")u.slow=Math.max(u.slow,3);if(b.fx==="fire")u.burn=Math.min(8,u.burn+3);war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;sfx("sink");war.msg=`${u.name} ${u.still?"ist zerstört":"sinkt"}!`}}
 function canBoard(){const m=me();return war.units.find(o=>o.side===1&&alive(o)&&!o.still&&o.hp<35&&Math.hypot(o.x-m.x,o.y-m.y)<m.len+o.len)}
-function boardIt(){const m=me(),o=canBoard();if(!o)return;const ch=m.crew/(m.crew+o.crew*1.3*(o.hp/100+.5));
+function boardIt(){const m=me(),o=canBoard();if(!o)return;sfx("board");const ch=m.crew/(m.crew+o.crew*1.3*(o.hp/100+.5));
  if(R()<ch){o.gone=true;o.taken=true;m.crew=Math.max(1,m.crew-Math.ceil(o.crew*.3*R()));war.msg=`Geentert! ${o.name} ist deine Prise.`}else{m.crew=Math.ceil(m.crew*.6);o.crew=Math.ceil(o.crew*.8);m.v=-20;war.msg="Der Enterversuch scheitert, deine Leute ziehen sich zurück."}}
 
 function wstep(dt){war.t+=dt;const m=me();for(const f of war.fog){f.x+=Math.cos(S.wind)*6*dt;f.y+=Math.sin(S.wind)*6*dt}
@@ -58,10 +58,10 @@ function wstep(dt){war.t+=dt;const m=me();for(const f of war.fog){f.x+=Math.cos(
   const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*(.35+.65*u.hp/100)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
   u.a+=u.steer*u.turn*dt*(.35+.65*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;
   if(war.land&&u.y<war.land+u.len){u.y=war.land+u.len;u.v*=.5}
-  for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me)war.msg="Aufgelaufen! Der Rumpf ächzt."}u.v*=.3}}
+  for(const o of war.isles){const a=Math.atan2(u.y-o.y,u.x-o.x),R0=isleR(o,a)+u.wid+4,d=Math.hypot(u.x-o.x,u.y-o.y);if(d<R0){u.x=o.x+Math.cos(a)*R0;u.y=o.y+Math.sin(a)*R0;if(u.v>18){u.hp-=Math.min(6,(u.v-18)*.12);if(u.me){war.msg="Aufgelaufen! Der Rumpf ächzt.";sfx("ground")}}u.v*=.3}}
   if(u.x<-60||u.x>AW+60||u.y<-60||u.y>AH+60){u.gone=true;u.fled=true;war.msg=`${u.name} ist entkommen.`}
   if(u.hp<40&&R()<dt*3)war.fx.push({x:u.x-Math.cos(u.a)*u.len*.3,y:u.y-Math.sin(u.a)*u.len*.3,t:0,k:"smoke"})}
- for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(inIsle(b.x,b.y)){b.life=-1;war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});continue}for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1)war.fx.push({x:b.x,y:b.y,t:0,k:"splash"})}
+ for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(inIsle(b.x,b.y)){b.life=-1;war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});continue}for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1){war.fx.push({x:b.x,y:b.y,t:0,k:"splash"});sfx("splash",.4)}}
  war.balls=war.balls.filter(b=>b.life>0);war.fx=war.fx.filter(f=>(f.t+=dt)<(f.k==="smoke"?2.4:f.k==="fire"?.8:.7));
  // Ende des Gefechts
  const foes=war.units.filter(u=>u.side===1),left=foes.filter(alive);
@@ -142,7 +142,7 @@ function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT
 /* Bedienung im Gefecht: halten zum Steuern, tippen zum Feuern */
 for(const[id,k]of[["wl","l"],["wr","r"]]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();war&&(war.keys[k]=true);b.setPointerCapture(e.pointerId)};for(const x of["pointerup","pointercancel","pointerleave"])b.addEventListener(x,()=>war&&(war.keys[k]=false))}
 $("wfl").onclick=()=>war&&me()&&fire(me(),0);$("wfr").onclick=()=>war&&me()&&fire(me(),1);$("wbd").onclick=()=>war&&boardIt();
-$("wsail").onclick=()=>{const m=war&&me();if(m)m.sail=m.sail>=1?.25:m.sail>=.5?1:.5};
+$("wsail").onclick=()=>{const m=war&&me();if(m)sfx("sail",.6);if(m)m.sail=m.sail>=1?.25:m.sail>=.5?1:.5};
 $("wauto").onclick=()=>{if(!war)return;war.auto=!war.auto;$("wauto").setAttribute("aria-pressed",war.auto)};
 $("war").addEventListener("click",e=>{if(e.target.id==="warok"){closeWar();if(enc.length)showEnc()}});
 addEventListener("keydown",e=>{if(!war||war.over)return;const k={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[e.code];if(k){war.keys[k]=true;e.preventDefault()}

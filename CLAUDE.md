@@ -17,6 +17,7 @@ Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, nächste Schr
 - Push auf `main` testet und veröffentlicht über `.github/workflows/pages.yml` auf GitHub Pages
 - Pfade immer relativ halten (`js/...`, nicht `/js/...`), die Seite liegt in einem Unterordner
 - Neue Dateien für das Spiel auch im Kopierschritt des Workflows und in der Liste `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen
+- Töne: neue Dateien als `snd/tNN_i.mp3` ablegen, Stille vorne abschneiden, mono 80 kbit/s (Schleifen 64), dann `SNDN` in `texts.js` anpassen. `snd` steht im Kopierschritt des Workflows, wird nicht vorab gespeichert.
 - Bilder liegen als webp in `img/karte`, `img/schiffe`, `img/stadt` (freigestellt mit `werkzeug/ausschneiden.py`), Zeichnen mit `picDraw(ctx,pfad,x,y,breite)` aus `art.js`, sonst Ersatzzeichnung.
 - Installierbar als App: `manifest.webmanifest`, Symbole in `icons/`, Offline-Speicher `sw.js` (erst Netz, dann Speicher)
 
@@ -30,7 +31,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/state.js` | Zustand der Oberfläche, `save()` |
 | `js/icons.js`, `js/art.js` | Warensymbole, gezeichnete Figuren |
 | `js/mapview.js` | Kamera `V`, `paint()` zeichnet die Canvas-Karte: Hintergrundbild `img/map.webp` (aus Höhendaten gerechnet), Stadtpunkte, Schiffszähler, Blasen |
-| `js/texts.js` | Textbausteine, Meldungen, Ton `sfx`, Infokarte für die Maus |
+| `js/texts.js` | Textbausteine, Meldungen, Infokarte für die Maus. Ton: `sfx(name,lautstärke)` spielt eine zufällige Variante aus `snd/tNN_i.mp3` (Namen in `SND`, Anzahl in `SNDN`), Umgebung und Musik je Ort über `audioScene()` (Karte, Stadt, Schenke, Gefecht; Musik in `snd/musik/`), Regler `VOL` (localStorage `kz-vol`), aus mit `bk-ton` |
 | `js/controls.js` | Tippen, lange drücken, Ziehen, Zoomen |
 | `js/city.js` | Stadt in Iso-Ansicht (Rauten 2:1, SVG mit Bildern aus `img/stadt/`): fester Plan je Stadt `cityPlan(t)` (Raster `g`, Dinge `objs`, Bauplätze `lots`, Wasser ab Zeile `WT`, Kai `Q`), Zeichnung `cityScene(t)` (Boden zuerst, Dinge nach i+j sortiert, Winterbilder sonst Klasse `snow`), Kamera `CV`, `enterTown`/`leaveTown`; Wappen `crest(t)`. Keine eigene Figur mehr, Leute laufen nur als Deko (`stadt/gehen/<figur>_<richtung>`, Richtung 0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben), dazu Arbeit, Hafenleute, Tiere, Vögel; Winterbilder aus `stadt/w/` (`W3`), sonst `WINTER`, sonst Schnee-Ersatz |
 | `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus mit Wahl; keine Reiter: draußen nur der Markt, alles andere nur über das Gebäude in der begehbaren Stadt; `open(t,tab)` mit anderem Reiter betritt sonst die Stadt), Schiff (Ladung, Route), Kontorbuch, `draw()` |

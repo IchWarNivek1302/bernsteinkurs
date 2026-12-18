@@ -4,11 +4,11 @@ const HOLD=480;let hold=null,moved=0,lastTap=[0,0,0],mouse=false;const pts=new M
 const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du bist in ${T[v][0]}. Tippe auf das Gebäude, das du brauchst.`);return}mark=null;const was=sheet;sheet=true;tip(-1);
  if(v>=0){mode="town";view=v;tab=t||"markt"}else{mode="ship";view=-1;tab=t||"ladung"}
  draw(true);if(!was||v>=0)$("body").scrollTop=0;if(v>=0)near({x:T[v][1],y:T[v][2]-20});else limit()};
-const book=t=>{mode="book";view=-1;tab=t||"lage";mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
+const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
 const shut=()=>{sheet=false;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
 function sailTo(d,fast){const s=ship();if(d.t>=0&&d.t===s.at){open(d.t,"markt");return}let off="";if(s.route){s.oldRoute=s.route;s.route=null;off=" Die Route wartet, bis du sie wieder aufnimmst."}
- order(s,d);mark=null;learned();toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?10:1)}
+ order(s,d);mark=null;learned();sfx("sail",.6);toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?10:1)}
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
 const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}${r.esc?.length?`, mit ${r.esc.length} Begleitschiff${r.esc.length>1?"en":""}`:""}.`;

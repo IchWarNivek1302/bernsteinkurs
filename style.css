@@ -223,3 +223,4 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 #tabs button{padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 
 .cap .face{float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 4px 0}.cap .sk,.cap .row{clear:both}
+.vol{display:grid;gap:6px;margin:6px 0 10px}.vol label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:8px}

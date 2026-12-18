@@ -22,7 +22,7 @@ $("fleet").onclick=e=>{if(e.target.closest("[data-fl]"))return sheet&&mode==="bo
 $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
  if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s)){halt(s);save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
-$("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(el.id==="loanamt")return;
+$("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt")return;
  if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="deftempo"){last=v;try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}}
@@ -36,21 +36,21 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.q)q=+d.q;
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
  if(d.run!=null){if(runFor(+d.run))sfx("coin")}if(d.buyv!=null){const r=buyVotes(+d.buyv);if(r==="caught")sfx("boom");else if(r)sfx("coin")}if(d.skim!=null){const r=skim(+d.skim);if(r==="caught")sfx("boom");else if(r)sfx("coin")}
- if(d.g!=null){if(mTrade(t,+d.g,d.d*q))sfx("coin")}if(d.ug!=null){if(mUndo(t,+d.ug,q))sfx("coin")}
+ if(d.g!=null){if(mTrade(t,+d.g,d.d*q))sfx(d.d>0?"sell":"coin")}if(d.ug!=null){if(mUndo(t,+d.ug,q))sfx("coin")}
  if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")shift(x.x,x.k,+d.sh,d.d*q)}
- if(d.act==="kontor"&&buildKontor(t))sfx("up");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
+ if(d.act==="kontor"&&buildKontor(t))sfx("ach");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null)(+d.d>0?buildBiz:sellBiz)(t,+d.bz);
  const own=byId(d.rp??d.cr??d.gn??d.sl);
  if(d.rp&&own&&!repair(own,+(d.pt||100)))toast("Dafür fehlt das Geld.");if(d.bribe!=null&&!bribe(+d.bribe))toast("Das reicht nicht für die Ratsherren.");if(d.rumor!=null&&!rumor(+d.rumor))toast("Dafür fehlt das Geld.");if(d.cr&&own)hire(own,+d.n);if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
- if(d.of){const n=buyOffer(t,+d.of);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("up")}}
- if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("up");
- if(d.tw&&buildTower(t))sfx("up");if(d.wd&&widen(t))sfx("up");if(d.fs&&feast(t))sfx("up");
+ if(d.of){const n=buyOffer(t,+d.of);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("ach")}}
+ if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("ach");
+ if(d.tw&&buildTower(t))sfx("build");if(d.wd&&widen(t))sfx("ach");if(d.fs&&feast(t))sfx("ach");
  if(d.rk!=null)fit.r=+d.rk;
  if(d.lend){if(lend(t,+d.lend))sfx("coin")}if(d.sz){const r=seize(+d.sz);if(r){toast(r);sfx("coin")}}if(d.dfr)defer(+d.dfr);
- if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k))sfx("up")}
+ if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k))sfx("ach")}
  if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined,ok=w==="h"?buildHouse(t,+i,L??freeLot(t)):w==="b"?buildBiz(t,+i,L??freeLot(t)):found(t,+i,L);
-  if(ok){sfx("up");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
- if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"up":"boom")}}
+  if(ok){sfx("build");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
+ if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"ach":"boom")}}
  if(d.jn){const L=byId(d.jn);if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x)x.lead=null}
  if(d.tip!=null){const r=buyTip(t,+d.tip);if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true}
  if(d.el){if(runElder())sfx("coin");else toast("Das geht noch nicht.")}
@@ -68,16 +68,16 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.sv)toast(saveSlot(+d.sv)?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.");
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=p?.found?p:p?.hint;if(h){shut();centre({x:h.x,y:h.y});return}}
- if(d.k){const n=buyShip(t,+d.k);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("up")}}
+ if(d.k){const n=buyShip(t,+d.k);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("ach")}}
  if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
- if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl),x=d.src==="k"?S.kon[t]:byId(d.src);if(j&&x&&deliver(j,x))sfx("up")}
+ if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl),x=d.src==="k"?S.kon[t]:byId(d.src);if(j&&x&&deliver(j,x))sfx("ach")}
  if(d.dn)donate(t,+d.dn);if(d.lo){const v=d.lo==="x"?Math.round(+($("loanamt")?.value||0)/100)*100:+d.lo;if(v>0&&borrow(v))sfx("coin");else toast(`So viel leiht dir niemand. Höchstens ${f(loanMax())} Taler.`)}if(d.rpay){const v=d.rpay==="x"?+($("loanamt")?.value||0):S.gold;repay(v)}
  if(d.sel!=null){cur=+d.sel;mark=null;part="";centre(pos(ship()));return open(ship().at)}
  if(d.ko!=null&&+d.ko>=0)return open(+d.ko,d.tab||"kontor");
  if(D){if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);if(d.act==="add")D.push({t:T.findIndex((_,i)=>!D.some(x=>x.t===i)),load:[],mode:"sell"})}
  if(d.act==="end"){s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`)}
  if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
- if(d.act==="snd"){try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}sfx("coin")}
+ if(d.act==="snd"){try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new"){$("dlg").showModal();return}
  save();draw(true)};
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
@@ -87,7 +87,7 @@ $("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();if(c
 let encNow=null;
 const foeOf=e=>e.p||e.n||e.r;
 function showEnc(){speed=0;draw(true);const ok=e=>S.ships.includes(e.s)&&(e.p?S.pir.includes(e.p):e.n?S.nests.includes(e.n):S.riv.includes(e.r));while(enc.length&&!ok(enc[0]))enc.shift();if(!enc.length){encNow=null;$("enc").open&&$("enc").close();return}
- const e=encNow=enc[0],{s}=e,x=foeOf(e),a=fleetStr(s),b=e.r?rstr(e.r):pstr(x),fl=flock(s).length;cur=S.ships.indexOf(s);centre(pos(s));
+ if(encNow!==enc[0]&&enc[0].p)sfx("horn");const e=encNow=enc[0],{s}=e,x=foeOf(e),a=fleetStr(s),b=e.r?rstr(e.r):pstr(x),fl=flock(s).length;cur=S.ships.indexOf(s);centre(pos(s));
  const shine=x.q>30?" Das Schiff glänzt verdächtig: eine seltene Prise!":"";
  const head=e.p?`<h2>Piraten!</h2><p style="margin-top:6px">${x.name}${x.n>1?` mit ${x.n} Schiffen`:""} hält mit gehisster Flagge auf die ${s.name} zu.${shine}</p>`
   :e.n?`<h2>Das Versteck</h2><p style="margin-top:6px">Vor der ${s.name} liegt ${x.name}: Schanzen, Geschütze und eine Menge Gesindel. Dort lagert Beute.</p>`
@@ -105,7 +105,7 @@ $("enc").onclick=e=>{const b=e.target.closest("[data-en]");if(!b||!encNow)return
  $("enc").innerHTML=`<h2>${/Sieg|entkommt|ausgehoben|entert|versenkt|erobert|erbeut/i.test(r)?"Glück gehabt":"Bitter"}</h2>${x.r&&/entert/.test(r)?kaperAnim(s,rk,/gehört jetzt dir/.test(r)):""}<p style="margin-top:8px">${r}</p><div class="row"><button class="go" data-en="ok">Weiter</button></div>`;$("enc").querySelector("button").focus();save()};
 
 let t0=0,painted=0,lastRank=-1;
-function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;if(cityOn>=0)cityStep(dt);
+function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S.storms&&S.storms.length>(frame.st||0))sfx("storm",.6);frame.st=S.storms?.length||0;if(cityOn>=0)cityStep(dt);
  if(speed&&!enc.length&&!war){const w=[];for(let n=Math.ceil(dt*speed/.15),i=0;i<n&&!w.length;i++)w.push(...advance(dt*speed/1.5/n));dirty=true;
   if(w.length){speed=0;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}

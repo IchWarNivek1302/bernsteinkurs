@@ -166,7 +166,7 @@ function camSize(){const b=$("town").getBoundingClientRect();if(!b.width||cityOn
 function cityKey(t){return[t,month(),S.wide[t]||0,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),!!S.kon[t],docked(t).map(v=>v.id+":"+grade(v)+(v.jolly?"j":"")).join(),S.riv.filter(v=>v.at===t).length,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
 function cityRefresh(force){if(cityOn<0)return;const k=cityKey(cityOn);if(!force&&k===citySig)return;citySig=k;tsv.innerHTML=cityScene(cityOn);
  const no=buildRight(cityOn,"h");$("tinfo").textContent=no||`Du hast Baurecht · ${usedPlots(cityOn)} von ${plots(cityOn)} Bauplätzen belegt`}
-function enterTown(t){const fresh=cityOn!==t;cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
+function enterTown(t){const fresh=cityOn!==t;if(fresh)sfx("gull",.5);cityOn=t;view=t;citySig="";document.body.classList.add("intown");$("town").hidden=false;
  put($("tname"),`${crest(t)}${T[t][0]}`);if(fresh)CV.z=1;camSize();cityRefresh(true);if(fresh){const P=cityPlan(t);CV.x=isoX(P,P.mi,P.mj+2)-vbW()/2;CV.y=isoY(P,P.mi,P.mj+2)-vbH()*.45;camClamp()}dirty=true;draw()}
 function leaveTown(){cityOn=-1;buildAt=-1;$("town").hidden=true;document.body.classList.remove("intown");tsv.innerHTML="";if(sheet)shut();dirty=true}
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
