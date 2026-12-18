@@ -6,7 +6,7 @@ const open=(v,t)=>{mark=null;const was=sheet;sheet=true;tip(-1);
  draw(true);if(!was||v>=0)$("body").scrollTop=0;if(v>=0)near({x:T[v][1],y:T[v][2]-20});else limit()};
 const book=t=>{mode="book";view=-1;tab=t||"lage";mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
 const shut=()=>{sheet=false;view=-1;draw(true);limit()};
-function sailTo(d){const s=ship();if(s.route){toast(`Die ${s.name} fährt ihre Route. Beende sie zuerst.`);open(-1,"route");return}if(d.t>=0&&d.t===s.at){open(d.t);return}
+function sailTo(d){const s=ship();if(s.route){toast(`Die ${s.name} fährt ihre Route. Beende sie zuerst.`);open(-1,"route");return}if(d.t>=0&&d.t===s.at){enterTown(d.t);return}
  order(s,d);mark=null;learned();toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}: ${trip(wayOf(s),s)}`);shut();save();if(!speed)setSpeed(last)}
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
@@ -23,7 +23,7 @@ cv.onpointerup=e=>{drop();if(!pts.delete(e.pointerId)||moved>9)return;const X=e.
  const t=townAt(X,Y),P=spots(),i=P.findIndex((p,k)=>Math.hypot(p.x-x,p.y-18-y)<Math.max(26,22/V.z)&&!(k===cur&&t>=0));
  if(i>=0){cur=i;open(S.ships[i].at);return}
  const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){toast(`${pi.name}: ${pi.guns} Kanonen, ${pi.crew} Mann. Kopfgeld ${f(pi.bounty)} Taler.`);return}
- if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;open(t);return}
+ if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;enterTown(t);return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
  if(sheet){shut();return}
  mark=ship().route?null:seaAt(X,Y);draw(true)};

@@ -115,3 +115,31 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 @media (min-width:760px){#warpad{left:auto;width:560px;grid-template-columns:repeat(7,minmax(0,1fr))}#warpad button{order:0!important;min-height:52px!important}}
 .crest{width:24px;height:28px}
 #warhud .wb{max-width:340px}
+
+/* Begehbare Stadt */
+#town{position:absolute;inset:0;background:#76bfd4;overflow:hidden}
+#tsv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#tsv:active{cursor:grabbing}
+.intown #dock,.intown #zoom{display:none}
+#tbar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;gap:6px;pointer-events:none}
+#tbar>*{pointer-events:auto}
+#tgo{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}#tgo button{background:#0c414cee;color:#fff;flex:1 0 auto;min-height:40px;padding:4px 10px}
+#trow{display:flex;gap:8px;align-items:center;background:#0c414cee;color:#fff;border-radius:11px;padding:6px 6px 6px 12px}#trow>div{flex:1}#trow b{font-family:"Grenze Gotisch",Georgia,serif;font-size:21px;display:block}#trow small{color:#b9d8da}#tleave{white-space:nowrap}
+@media (min-width:800px){#tbar{left:auto;width:min(560px,calc(100% - 420px))}}
+#tsv .pin rect{fill:#10272dd9}#tsv .pin text{font:700 14px "Alegreya Sans",system-ui,sans-serif;fill:#fff}#tsv .pin.own rect{fill:#f0b429}#tsv .pin.own text{fill:#10272d}#tsv .pin.site rect{fill:#8a5a1d}
+#tsv .pin{pointer-events:none}#tsv .lotno{font:700 18px "Alegreya Sans",sans-serif;fill:#fff;pointer-events:none}#tsv .cryt{font:700 17px "Alegreya Sans",sans-serif;fill:#10272d}
+#tsv .hit{cursor:pointer}#tsv .hit:hover,#tsv .hit:focus-visible{filter:brightness(1.12) drop-shadow(0 0 6px #f0b429)}#tsv .hit:focus{outline:none}
+#tsv .smoke{animation:csmoke 4s linear infinite;opacity:0;transform-box:fill-box}#tsv .s2{animation-delay:2s}
+@keyframes csmoke{0%{opacity:.75;transform:translate(0,0)}100%{opacity:0;transform:translate(16px,-60px) scale(2.6)}}
+#tsv .stroll{animation:stroll var(--d) linear infinite alternate}@keyframes stroll{to{transform:translateX(var(--dx))}}
+#tsv .walk{animation:walk 14s linear infinite alternate}#tsv .w1{animation-duration:19s}#tsv .w2{animation-duration:23s;animation-direction:alternate-reverse}
+#tsv .cloud{animation:stroll var(--d) linear infinite alternate;--dx:300px}
+#tsv .mill{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#tsv .swing{animation:swing 3s ease-in-out infinite;transform-box:fill-box;transform-origin:top}@keyframes swing{50%{transform:translateY(14px)}}
+#tsv .work{animation:work .7s ease-in-out infinite alternate}@keyframes work{to{transform:translateY(-3px)}}
+#tsv .bob{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(2px) rotate(1deg)}}
+#tsv .gull{animation:gull var(--d) ease-in-out infinite alternate}@keyframes gull{to{transform:translate(160px,-30px)}}
+#tsv .beam{animation:beam 2s ease-in-out infinite}#tsv .drop{animation:drop 1.4s ease-in infinite}#tsv .cry{animation:cry 1.6s ease-in-out infinite}
+#me .body{transform-origin:0 0}#me.go .body{animation:step .32s ease-in-out infinite alternate}@keyframes step{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
+.lot{border:2px solid #f0b429;border-radius:12px;padding:10px;margin:6px 0 10px;background:light-dark(#fff8e6,#2a3a2a)}
+.mat{display:flex;gap:10px;flex-wrap:wrap}.mat span{display:inline-flex;align-items:center;gap:3px}
+.why{background:light-dark(#fdecea,#4a1f1a);border-radius:9px;padding:8px 10px;margin:6px 0}

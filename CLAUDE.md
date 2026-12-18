@@ -26,7 +26,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 | `js/mapview.js` | Kamera `V`, `paint()` zeichnet die Canvas-Karte |
 | `js/texts.js` | Textbausteine, Meldungen, Ton `sfx`, Infokarte für die Maus |
 | `js/controls.js` | Tippen, lange drücken, Ziehen, Zoomen |
-| `js/city.js` | `cityView(t)`: Stadtansicht als SVG, je Stadt anders, Gebäude mit `data-go` führen zu den Reitern; Wappen `crest(t)` |
+| `js/city.js` | Begehbare Stadt über die ganze Seite: fester Plan je Stadt `cityPlan(t)`, Zeichnung `cityScene(t)`, eigene Figur `walkTo`, Kamera `CV`, `enterTown`/`leaveTown`; Wappen `crest(t)` |
 | `js/panels.js` | Blatt: Stadt (Stadt, Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch, `draw()` |
 | `js/battle.js` | Seegefecht zum selbst Steuern `startBattle(kind,s,foe)`, Ergebnis über dieselben Regeln wie der Schnellkampf (`pirateWon`, `nestWon`, `townWon`, `rivalWon` …) |
 | `js/main.js` | Klicks, Tastatur, Begegnungen (Piraten, Verstecke, Händler unter schwarzer Flagge), Spielschleife, Start |
@@ -42,13 +42,14 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Oberfläche auf Deutsch, Bedienflächen mindestens 36 px hoch, bei 360 px Breite prüfen.
 - Schiffstypen `KINDS` und Waffen `WPN` nur hinten anhängen; `s.arms` hat eine Zahl je Waffe, `defaults()` füllt fehlende auf.
 - Güte: `grade(s)=100+plus(s)`, Werftbonus `q`/`tr`, Veredelungen `s.up`. `refit(s)` nach Änderungen aufrufen.
+- Bauen: nur mit Kontor, eigenem Schiff im Hafen und Ansehen ab `BAUREP` (`buildRight`). Jedes Bauwerk steht auf einem Bauplatz `S.lots[t][j]`, Baustellen haben `end`; `finishWork()` in `tick()` stellt sie fertig. Stiftungen ohne Bauplatz laufen in `S.fwork`. Bauzeit und Baustoffe in `BUILD`.
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten.
 
 ## Stellschrauben
 - Tempo: `SPEED`, Wind: `windF` (derzeit 45 % Einfluss), Tageslänge: 1,5 Sekunden bei 1× in `frame()`
 - Preise: `price()`, Marktgröße `baseT()` (Einwohner), Erholung der Lager: Faktor `.08` in `tick()`, Ereignisse: `R()<.24` in `tick()`
 - Jahreszeiten: `prodS`, `demS`, Eis `iceF`; Piraten: Anzahl und Pause in `tick()` (`S.calm`), Stärke `spawnPirate` (am besten Schiff gemessen), Kampf `winChance`
-- Seegefecht: Windfaktor `wf`, Zoom in `wsize`, Waffenwerte `WPN`; Türme `TOWER`, Bauzeit `TOWERDAYS`; Meisterwerk `REFIT`, `RISK`
+- Seegefecht: Windfaktor `wf`, Zoom in `wsize`, Waffenwerte `WPN`; Türme `TOWER`, Bauzeit `TOWERDAYS`; Bauen `BUILD`, `BAUREP`, Bauplätze `plots`; Meisterwerk `REFIT`, `RISK`
 - Betriebe: `bizOut`, `bizCost`, Zutaten `NEED`; Ränge: `RANKS`, Grenzen `maxShips`, `maxKontor`
 
 ## Ideen

@@ -3,12 +3,12 @@
 const setSpeed=v=>{speed=v;if(v)last=v;draw()};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
 function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);break}}speed=0;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
-const arrived=s=>{save();sfx("bell");if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
+const arrived=s=>{save();sfx("bell");if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0){enterTown(s.at);open(s.at,"markt")}else{shut();near(pos(s))}};
 $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addEventListener("pointerdown",()=>down=true);for(const x of["pointerup","pointercancel"])addEventListener(x,()=>setTimeout(()=>down=false));
 $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dataset.s)};
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
 const keys={Digit1:1,Digit2:4,Digit3:15};
-addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="Escape"){mark=null;shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===15?1:15);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
+addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===15?1:15);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
 $("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
@@ -16,7 +16,7 @@ $("close").onclick=shut;
  const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition=$("sheet").style.transform="";if(d>70)shut()};g.onpointerup=end;g.onpointercancel=end}
 $("fleet").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 $("acts").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
- if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
+ if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;enterTown(s.at);return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s)){halt(s);save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];
  if(el.id==="tg")target=v;if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
@@ -27,7 +27,7 @@ $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.val
 $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset,s=ship(),D=draft[s.id],t=view;
  if(d.act==="sail")return sailTo({t:+d.to});
  if(d.act==="jumpto"&&!s.route){order(s,{t:+d.to});return jump(s)}
- if(d.act==="town")return open(+d.to);
+ if(d.act==="town"){shut();return enterTown(+d.to)}
  if(d.pt!=null){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q)q=+d.q;
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
@@ -41,12 +41,14 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("up");
  if(d.tw&&buildTower(t))sfx("up");if(d.wd&&widen(t))sfx("up");if(d.fs&&feast(t))sfx("up");
  if(d.rk!=null)fit.r=+d.rk;
+ if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined,ok=w==="h"?buildHouse(t,+i,L??freeLot(t)):w==="b"?buildBiz(t,+i,L??freeLot(t)):found(t,+i,L);
+  if(ok){sfx("up");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
  if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"up":"boom")}}
  if(d.jn){const L=byId(d.jn);if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x)x.lead=null}
  if(d.jl){const x=byId(d.jl);if(x){hoist(x);toast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
  if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}toast(assaultTown(x,t));sfx("boom")}}
  if(d.sv)toast(saveSlot(+d.sv)?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.");
- if(d.ld&&loadSlot(+d.ld)){toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
+ if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=p?.found?p:p?.hint;if(h){shut();centre({x:h.x,y:h.y});return}}
  if(d.k){const n=buyShip(t,+d.k);if(n){cur=S.ships.indexOf(n);part="s"+n.id;sfx("up")}}
  if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
@@ -61,10 +63,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="new"){$("dlg").showModal();return}
  save();draw(true)};
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
-const goSpot=g=>{const go=g.dataset.go;tab=go==="bau"?"stadt":go;draw(true);$("body").scrollTop=0;if(go==="bau")$("body").querySelector("#bau")?.scrollIntoView({block:"start"})};
-$("body").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){e.stopPropagation();goSpot(g)}},true);
-$("body").addEventListener("keydown",e=>{const g=e.target.closest?.("[data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();goSpot(g)}});
-$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();fresh();cur=0;tab="markt";speed=0;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))};
+$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();if(cityOn>=0)leaveTown();fresh();cur=0;tab="markt";speed=0;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))};
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;
@@ -93,7 +92,7 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;
   if(w.length){speed=0;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
- if(V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}
+ cityStep(dt);if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
  try{if(o?.v===3){S=o;upgrade(o)}else if(o?.v===1||o?.v===2)upgrade(o);else fresh()}catch(err){console.error(err);fresh()}

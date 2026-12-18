@@ -7,7 +7,8 @@ erfülle Aufträge der Stadträte, rüste Schiffe mit Kanonen und Mannschaft aus
 Jahreszeiten verändern Ernte und Bedarf, im Winter treibt im Norden Eis, Stürme ziehen über die See.
 
 Neu in Version 2:
-- Jede Stadt hat eine eigene, begehbare Ansicht: Rathaus, Markt, Kontor, Schenke, Werft, Wohnhäuser, Türme. Antippen führt hinein.
+- Jede Stadt öffnet sich über die ganze Seite und ist begehbar: ziehen zum Umschauen, Gebäude antippen, deine Figur läuft hin. Rathaus, Kirche, Markt, Kontor, Schenke, Badehaus, Zunfthaus, Werkstätten, Werft, Kai mit Schiffen.
+- Bauen nur mit eigenem Kontor, eigenem Schiff im Hafen und genug Ansehen. Jedes Bauwerk steht auf einem festen Bauplatz, braucht Holz und Ziegel und wächst als Baustelle Tag für Tag.
 - Wohnhäuser bringen Miete, Mannschaft kostet Heuer. Wer genug Ansehen hat, wird Bürgermeister und baut seine Stadt aus: Türme, neue Bauplätze, Feste.
 - Aufträge holst du persönlich im Rathaus ab, auch Lieferungen in andere Städte, Kopfgelder auf Piraten mit Hinweisen und Angriffe auf Piratenverstecke.
 - Piraten kommen erst später, sind etwa so stark wie du, plündern auch andere Händler und sind nur aus der Nähe zu sehen.
@@ -40,7 +41,8 @@ Mit kostenlosem GitHub-Konto braucht Pages ein öffentliches Repository.
 Es wird nur Node gebraucht, keine Pakete.
 
 ## Bedienung
-- Stadt antippen: Stadtansicht, darin Gebäude antippen (Markt, Kontor, Werft, Rathaus)
+- Stadt antippen: die Stadt öffnet sich. Gebäude oder Bauplatz antippen, ziehen zum Umschauen, Rad oder zwei Finger zum Zoomen
+- In der Stadt am PC: A/D oder Pfeile laufen, W/S wechseln die Straße, E betritt das nächste Gebäude, Esc verlässt die Stadt
 - Seegefecht: ⟲ ⟳ halten zum Steuern, Feuer links oder rechts (Tasten A/D, Q/E, F entern, W/S Segel)
 - Geldanzeige oben links (Taste B): Kontorbuch mit Rang, Besitz, Aufträgen und Chronik
 - Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick)
