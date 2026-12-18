@@ -1,191 +1,160 @@
 # Übergabe: Bernsteinkurs
 
-Stand: 18.12.2026, letzter veröffentlichter Commit `e0d90d5`. Diese Datei ist für eine neue KI-Sitzung oder ein neues Fenster gedacht. Erst diese Datei lesen, dann `CLAUDE.md` (Regeln im Code) und `README.md` (Spielerklärung).
+Stand: 18.12.2026, veröffentlicht bis Commit `aa5035f`. Für eine neue KI-Sitzung: erst diese Datei lesen, dann `CLAUDE.md` (Regeln im Code) und `README.md` (Spielerklärung).
 
 ## Worum es geht
 - Endloses Handelsspiel im Browser auf Deutsch, zuerst für Handys gebaut, auch als App installierbar.
-- Segelschiffe, Häfen an Nord- und Ostsee mit verdrehten Städtenamen, Waren, Kontore, Betriebe, Bauen, Piraten, Seegefechte zum Selbststeuern, Aufträge, Ränge, Pfandhaus und Badehaus.
-- Vorbild ist das Spielgefühl alter Hanse-Handelsspiele. **Wichtig:** Name, Welt, Grafik und Texte sind selbst gemacht. Aus anderen Spielen werden keine Bilder, Texte, Namen oder Karten übernommen, nur allgemeine Ideen.
-- Echte Geografie ist erlaubt (Küsten aus Natural Earth), die Städtenamen werden verdreht.
+- Segelschiffe, 24 Häfen an Nord- und Ostsee (mit Flüssen), 30 Waren mit Warenketten, Kontore, Betriebe, Bauen, Piraten, Seegefechte zum Selbststeuern, Aufträge, Ränge, Bürgermeisterwahl, Pfandhaus, Badehaus.
+- Vorbild ist das Spielgefühl alter Hanse-Handelsspiele. **Wichtig:** Name, Welt, Grafik und Texte sind selbst gemacht. Aus anderen Spielen werden keine Bilder, Texte, Namen oder Karten übernommen, nur allgemeine Ideen (zum Beispiel Iso-Ansicht wie in Aufbauspielen, Waffenplätze links und rechts am Schiff).
+- Echte Geografie ist erlaubt (Natural Earth), die Städtenamen sind verdreht (Holmstock = Stockholm, Beckelü = Lübeck, Heimat).
 
 ## Links und Ablauf
 - Repo: https://github.com/IchWarNivek1302/bernsteinkurs (öffentlich)
 - Spiel: https://ichwarnivek1302.github.io/bernsteinkurs/
-- Ein Push auf `main` führt `npm test` aus und veröffentlicht über `.github/workflows/pages.yml` auf GitHub Pages.
-- Arbeitsweise:
-  - In einem eigenen Branch bauen.
-  - Vor jedem Commit `npm test` ausführen.
-  - Dann per Fast-Forward nach `main` mergen und pushen.
-  - Den Deploy über die GitHub API prüfen (`/actions/runs`).
-- Neue Dateien in den Kopierschritt im Workflow und in `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen (derzeit `bk-9`).
-- **Wenig testen**, das kostet sonst zu viel: `npm test` und höchstens ein kurzer Playwright-Screenshot. Lokal: `python3 -m http.server` im Projektordner.
+- Push auf `main` führt `npm test` aus und veröffentlicht über `.github/workflows/pages.yml`. Deploy prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
+- In einem eigenen Branch bauen, vor jedem Commit `npm test`, dann Fast-Forward nach `main` und pushen.
+- Neue Spieldateien in den Kopierschritt im Workflow und in `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen (derzeit `bk-12`).
+- **Wenig testen**, das kostet sonst zu viel: `npm test` (21 Tests) und höchstens ein kurzer Playwright-Screenshot. Lokal: `python3 -m http.server 8765` im Projektordner.
 
 ## Wünsche zur Zusammenarbeit
 - Antworten auf Deutsch, locker und kurz.
-- Vor großen Umbauten zuerst zusammenfassen und fragen, ob es so passt.
-- Fehlermeldungen offen sagen, nicht schönreden.
+- Vor großen Umbauten kurz zusammenfassen und fragen. Wenn der Spieler „mach alles“ sagt, am Stück bauen.
+- Fehler offen sagen.
 - Keine persönlichen Daten in Commits oder externe Anfragen.
 
 ## Technik in Kürze
-- Klassische Skripte in einem gemeinsamen globalen Scope, ohne Build-Schritt und ohne Abhängigkeiten. Die Reihenfolge in `index.html`: world, logic, state, icons, art, mapview, texts, controls, city, panels, battle, main.
-- Gleiche Namen in zwei Dateien brechen alles: vorher mit `grep` prüfen und `node --check js/*.js` laufen lassen.
-- `world.js` und `logic.js` bleiben ohne DOM, weil der Test (`test/logic.test.js`, 20 Tests) sie über `new Function` lädt.
-- Welt (`world.js`):
-  - 2400 × 1600, Raster 20 px.
-  - Städte `T` = [Name, x, y, stellt her, braucht, Einwohner].
-  - `SHAPES` sind Landpolygone, aus Natural Earth erzeugt (10m-Land, vereinfacht, Engen per Puffer freigeschnitten).
-  - Wasser ist `free` (Flutfüllung ab Zelle `60*NX+65`), Häfen in `PORT`.
-  - Eine Wasserzelle braucht ±13 px freies Wasser.
-- Spielstand `S` (v:3) im localStorage `bernsteinkurs`. Waren und Städte sind über ihren Index gespeichert. `defaults()` und `upgrade()` füllen neue Felder auf, `newMap()` schiebt alte Stände auf die neue Karte.
-- Das Skript, mit dem die Küste erzeugt wurde, liegt nicht im Repo. Neu schreiben mit Python und shapely:
-  1. Natural Earth `ne_10m_land.geojson` von raw.githubusercontent.com laden.
-  2. Projektion: x = (Länge − 2) · 75, y = (66,2 − Breite) · 125.
-  3. Glätten mit `buffer(7)`, `buffer(-14)`, `buffer(7)`.
-  4. Kanäle als `LineString.buffer` abziehen.
-  5. `simplify(4)` und Inseln unter 500 px² weglassen.
-  6. Danach prüfen, ob alle Häfen verbunden sind.
+Details in `CLAUDE.md`. Das Wichtigste:
+- Klassische Skripte ohne Build. Reihenfolge: world, logic, state, icons, art, mapview, texts, controls, city, panels, battle, main. Gleiche Namen in zwei Dateien brechen alles.
+- `world.js` und `logic.js` ohne DOM (der Test lädt sie über `new Function`).
+- Welt 2560 × 2060, Raster 20 px. Projektion: x = (Länge + 4,5) · 68, y = (66,2 − Breite) · 128.
+- Spielstand `S` mit `v:3, world:2`. Andere Stände starten neu, das ist so gewollt.
+- Kartenbild: `img/map.webp`, gezeichnet bei (0, −480) in der Größe W × (H+960), Maßstab 0,75.
 
-## Was schon fertig ist
-- Ostsee-Karte, Wind, Eis, Stürme, Jahreszeiten.
-- Markt mit Warenkorb (`cart` in `panels.js`), gesuchte Ware bringt 15 % mehr.
-- Kontore, Betriebe, Bauplätze mit echten Baustellen (`BUILD`, `BAUREP`).
-- Begehbare Stadt (SVG, leichte Schrägansicht), mit Tippen auf ein Gebäude öffnet sich das passende Fenster.
-- Werft: Grundtypen neu bauen, Umbau zu Sonderschiffen, Veredelung, Güte 100 bis 200.
-- Ausbessern in Teilen.
-- Piraten, Verstecke und Türme. Seegefecht zum Selbststeuern mit Wind und Waffen.
-- Händler entern (Schiff und Beute) oder versenken (nur Beute). Die Gefahr wird vorher in Bomben (½ bis 5) angezeigt.
-- Volle Ladung macht langsamer, Händler werfen per Zufall Ladung ab.
-- Pfandhaus: Kredite geben und nehmen, pfänden. Leere Kasse macht keine Schulden.
-- Badehaus: Ächtung wegschmieren, Gerüchte streuen.
-- Flottenübersicht, Heimat 🏠 und ⚓-Anzahl auf der Karte.
-- Installierbar als App, Tempo-Regler 1× bis 20×.
+### Werkzeuge für die Karte (`werkzeug/`)
+Python mit shapely, numpy, scipy, Pillow.
+- `kueste.py`: macht aus Natural Earth die Spielküste `SHAPES`/`LAKES` (geglättet, Engen und Flüsse als breite Kanäle freigeschnitten, weil Schiffe auf dem 20-px-Raster fahren).
+- `kartenbild.py`: malt `img/map.webp` aus Spielküste und Höhendaten.
+- `kartenvorlage.py`: malt eine saubere Vorlage mit **feiner** Küste und **schmalen** Flüssen für das Bildprogramm (Ausgabe in `kartenvorlage/`, nicht im Repo).
+- `staedte.py`: Hilfe zum Setzen der Städte.
+- Die Daten liegen nicht im Repo, die Pfade in den Skripten anpassen:
+  - `ne/land.geojson`, `ne/lakes.geojson`: Natural Earth 10m (geojson von raw.githubusercontent.com, Repo `nvkelso/natural-earth-vector`).
+  - `dem/6_X_Y.png`: Höhenkacheln Terrarium, Zoom 6, x 30–39, y 13–22, von `s3.amazonaws.com/elevation-tiles-prod/terrarium/6/X/Y.png`.
 
-## Was als Nächstes kommt
-Der Spieler hat zugestimmt: Mit der neuen Welt gibt es immer einen neuen Spielstand. Alte Stände müssen nicht weiterlaufen. Den Versionstest in `test/logic.test.js` entsprechend anpassen oder sauber auf „neues Spiel“ umstellen.
+## Was zuletzt fertig wurde
+- Weltkarte als Landschaftsbild, Städte als Punkte (rot fremd, blau Heimat, blauer Kern = Kontor, Goldring = Bürgermeister), Schiffszähler, Blasen ab Zoom 0,4, Weltkarten-Knopf (Taste M).
+- Markt in zwei Spalten, sofort handeln mit Rückgabe zum selben Preis, kompakt und lesbar (auch im dunklen Modus).
+- Stadt: volle Höhe, dichter, keine Reiter mehr, Gebäude antippen, Bauplätze nur mit Kontor, Wahl im Rathaus.
+- Meisterwerk: nur vier Rezepte (Wachssegel, Doppelrumpf, Zwischendeck, Geschützdeck = mehr Waffenplätze), Wagnis-Stufen in zwei Reihen.
+- Waffen: Deck mit Plätzen, Werte des Schiffs, Vorschau je Waffe (Kampfkraft hoch, Laderaum runter).
 
-Geplant sind drei Schritte, jeder einzeln veröffentlicht.
+## Was als Nächstes kommt (vom Spieler gewünscht)
 
-### Schritt 1: Karte, Städte, Waren, Markt, Regeln (ERLEDIGT, siehe CLAUDE.md)
-**Karte**
-- Größer: etwa von Schottland und London bis Nowgorod und vom Rhein bis Oulu. W und H dürfen wachsen, dann die festen Zahlen in `art.js` und `mapview.js` mit anpassen.
-- Befahrbare Flüsse:
+### A. Karte: nicht mehr kantig, Städte an Land, Flüsse schmal
+- Ursache: Das Bild wurde aus der groben Spielküste gemalt, Flüsse sind 50 px breite Kanäle, Häfen liegen auf Wasserzellen.
+- Lösung: **Aussehen und Fahrwege trennen.**
+  - Das Bild aus der feinen Küste malen, beziehungsweise das Bild des Spielers nehmen (siehe C).
+  - Die breiten Kanäle bleiben unsichtbar im Raster `free`.
+  - Städte auf Land an die Küste setzen, der Anleger bleibt die Wasserzelle (`PORT`).
+- Den Küstenstrich aus `SHAPES` auf der Karte nicht mehr zeichnen, wenn das Bild die Küste zeigt.
 
-  | Ziel | Fluss |
-  |---|---|
-  | Kölle | Rhein |
-  | St. Pauli | Elbe |
-  | Remen | Weser |
-  | Donlon | Themse |
-  | Nishni | Newa, Ladogasee, Wolchow |
+### B. Spielregeln
+- **Eis-Slalom:** In den Eisgebieten (`ICEZ`, bei Oulu, Talen, Nishni) treiben Eisberge, die Wege führen drumherum (gesperrte Zellen), Streifen kostet Rumpf. Dort gibt es **richtig gutes Treibgut** (Bernstein, Pelzmäntel, Schmuck, Gewürze, mehrere tausend Taler). Auf offenem Meer bleibt es selten und klein.
+- **Waffenplätze wie Slots links und rechts:**
+  - Jede Waffe genau 1 Platz, immer paarweise.
+  - Nach Schiffstyp 4, 6, 8, 12, 16, 20, 24 bis 30 oder 32.
+  - Geschützdeck gibt +2 je Stufe.
+  - Anzeige als Draufsicht aufs Deck mit Waffen links und rechts (Bild „Schiffe 2“).
+  - `WPN[i][7]` (Plätze je Waffe) dann auf 1 setzen. Schwere Waffen kosten mehr Laderaum. `KINDS[k][7]` anpassen, `slotMax(s)` nutzen.
 
-- Seeland neben Kobenhavn kleiner und unten herum befahrbar.
+### C. Bilder vom Spieler einbauen (Spieler lässt sie per Bildprogramm machen)
+Alle Bilder: Sprite-Sheets mit **4 × 4 Feldern**, ein Objekt je Feld, Hintergrund **reines Grün #00FF00** (freistellen). Iso-Bilder in 2:1-Projektion, Eingang unten links. Die Reihenfolge der Felder steht unten, Zeile für Zeile von links nach rechts. Fehlt ein Bild oder misslingt ein Feld, selbst zeichnen.
+- Ablage: Der Spieler lädt die Bilder im Chat hoch oder legt sie in `img/roh/`. Ausgeschnitten und verkleinert (webp) nach `img/stadt/`, `img/karte/`, `img/schiffe/`.
 
-**Städte (24)**
+**Stadt (für die neue Iso-Stadt):**
+1. Gebäude:
+   - Zeile 1: Rathaus, Kirche, Markt, Kontor
+   - Zeile 2: eigenes Kontor (gold), Schenke, Badehaus, Pfandhaus
+   - Zeile 3: Zunfthaus, Lagerhaus, Schule, Werft
+   - Zeile 4: Brunnen, Hafenkran, Leuchtturm, Stadttor
+2. Häuser und Werkstätten:
+   - Zeile 1: 4 Bürgerhäuser (Fachwerk, Backstein, creme, ocker)
+   - Zeile 2: Bürgerhaus hellblau, Bürgerhaus dunkelrot, Kate, Patrizierhaus
+   - Zeile 3: Brauerei, Schmiede, Weberei, Ziegelei
+   - Zeile 4: Sägewerk, Räucherei, Windmühle, Werkstatt mit leerem Schild
+3. Mauer, Bau, Boden:
+   - Zeile 1: Mauer gerade, Mauer Ecke, Holzturm, Steinturm
+   - Zeile 2: Bauplatz, Baustelle 1, 2, 3
+   - Zeile 3 (Bodenrauten): Gras, Pflaster, Kai, Wasser
+   - Zeile 4: Laubbaum, Tanne, Fässer und Kisten, Karren
+4. Weitere Werkstätten:
+   - Zeile 1: Salzsiede, Bernstein, Imker, Gerber
+   - Zeile 2: Käserei, Seilerei, Böttcher, Schneider
+   - Zeile 3: Kürschner, Goldschmied, Pechsieder, Met
+   - Zeile 4: Metzger, Heringspacker, Erzmine, Lehmgrube
+5. Umland:
+   - Zeile 1: Bauernhof, Weizenfeld, Weinberg, Hanffeld
+   - Zeile 2: Schafweide, Kuhweide, Gemüsegarten, Obstgarten
+   - Zeile 3: Felsen, Birken, Schilfteich, Holzstapel
+   - Zeile 4: Holzbrücke, Steinbrücke, Steg, Wegweiser
+6. Hafen und Gassen:
+   - Zeile 1: Getreidesäcke, Netze, Taue und Anker, Bretter
+   - Zeile 2: Stand Fisch, Stand Tuch, Stand Gemüse, Blumen und Bank
+   - Zeile 3: Laterne, Banner, Ziehbrunnen, Heuwagen
+   - Zeile 4: Poller, Ruderboot, Ziegelstapel, Brennholz
+7. Winter:
+   - Zeile 1 und 2: die 8 Häuser aus Bild 2 mit Schnee
+   - Zeile 3: Rathaus, Kirche, Kontor, Schenke
+   - Zeile 4: Schneegras, Schneepflaster, Eiswasser, Schneetanne
 
-| Name | Vorbild |
-|---|---|
-| Holmstock | Stockholm |
-| Kobenhavn | Kopenhagen |
-| Beckelü | Lübeck, Heimat |
-| Stockrost | Rostock |
-| Tinstett | Stettin |
-| Dansk | Danzig, bisher Zigdan |
-| Linigarad | Königsberg, bisher Bergskönig |
-| Melem | Memel |
-| Ragi | Riga |
-| Linntal | Tallinn |
-| Kihelsin | Helsinki |
-| Whiskey | Visby |
-| Vallsund | Sundsvall |
-| Oulu | Oulu, bisher Ulolu |
-| Talen | Bergen, bisher Genberg |
-| Oslouw | Oslo, bisher Losloh |
-| Borgaal | Aalborg |
-| Bire | Ribe, statt Bjergsee |
-| St. Pauli | Hamburg |
-| Remen | Bremen |
-| Kölle | Köln |
-| Donlon | London |
-| Edins' Burg | Edinburgh |
-| Nishni | Nowgorod |
+**Karte:**
+- Karte 1 (Bodenmuster von oben, kachelbar):
+  - Zeile 1: Flachwasser, offene See, Tiefsee, Eismeer
+  - Zeile 2: Wiese, trockenes Grasland, Wald, Herbstwald
+  - Zeile 3: Fels, Hügel, Sand, Schnee
+  - Zeile 4: Felder, Moor, Heide, Kiefernwald mit Schnee
+- Karte 2 (Orte, Iso):
+  - Zeile 1: Dorf, kleine Hafenstadt, Stadt mit Mauer, große Stadt
+  - Zeile 2: Flussstadt, Schneestadt, Heimat mit Goldfahne, Ruine
+  - Zeile 3: Burg, Kloster, Leuchtturm, Mühle
+  - Zeile 4: Piratenversteck, Turmruine, Berge, Wäldchen
+- Karte 3 (Schiffe, nach rechts fahrend):
+  - Zeile 1: Schnigge, Kogge, Ewer, Kaperjolle
+  - Zeile 2: Holk, Kraweel, Karacke, Orlogkogge
+  - Zeile 3: Kriegsholk, Windläufer, Piratenkogge, sinkendes Schiff
+  - Zeile 4: Kogge mit Goldsegel, Schiff im Eis, Wrack, Ruderboot
+- Karte 4 (Meer):
+  - Zeile 1: 3 Eisberge, Eisschollen
+  - Zeile 2: Fass, Kiste, Mast, Planken
+  - Zeile 3: Schatztruhe, Pelzbündel, Bernsteinkästchen, Flaschenpost
+  - Zeile 4: Riff, Strudel, Nebel, Boje
+- **Ganze Karte neu gemalt:** aus `kartenvorlage.png` (1920 × 2265, gleicher Ausschnitt wie `img/map.webp`, also x 0..W, y −480..H+480 im Maßstab 0,75) oder in 4 Stücken mit 120 px Überlappung (oben links, oben rechts, unten links, unten rechts). Einbauen:
+  - Auf 1920 × 2265 bringen, Stücke überblenden.
+  - Leicht verschobene Küsten mit der feinen Natural-Earth-Maske nachschneiden: Land aus dem gemalten Bild, Wasser aus dem gemalten Bild, dazwischen die echte Küste.
+  - Als `img/map.webp` speichern.
 
-- Weg fallen: Sandkristi, Angerstav, Kuturbo, Levgä, Leåluh.
-- Später soll man Städte ergänzen können. Also nicht fest auf 24 bauen, sondern Städte als Daten-Liste halten.
-- Ganz spät kommen Landwege dazu. Darauf in der Struktur Rücksicht nehmen, aber noch nicht bauen.
+**Schiffe:**
+- Schiffe 1 (groß, Seitenansicht nach rechts):
+  - Zeile 1: Schnigge, Kogge, Holk, Kraweel
+  - Zeile 2: Karacke, Ewer, Kaperjolle, Hulk
+  - Zeile 3: Orlogkogge, Windläufer, Kriegsholk, Kogge gold (Spieler)
+  - Zeile 4: Kogge Pirat, Orlogkogge Stadtwache, Holk beschädigt, Kraweel Meisterwerk
+- Schiffe 2:
+  - Zeile 1 und 2: Decks von oben mit 4, 6, 8, 12, 16, 20, 24, 30 Plätzen
+  - Zeile 3 und 4: die 8 Waffen von oben in der Reihenfolge von `WPN` (Steinschleuder, Kanone, Bombarde, Armbrustbatterie, Langrohr, Kettenschleuder, Brandtopf-Blide, Donnerbüchse)
+- Schiffe 3 (Seegefecht von oben):
+  - Zeile 1: 4 Schiffe
+  - Zeile 2: Pirat, Kriegsholk, brennend, sinkend
+  - Zeile 3 und 4: Effekte (Rauch, Spritzer, Explosion, Feuer, Kugel, Kettenkugel, Brandtopf, Trümmer)
 
-**Reisen**
-- „Eisige Anreise“ nach Oulu, Talen und Nishni:
-  - Die Fahrt dauert deutlich länger und kostet etwa 5 % mehr Schiffszustand.
-  - Das steht sichtbar auf der Karte und im Markt.
-  - Dafür gibt es dort gute Preise und seltene Ware, zum Beispiel Pelze, die in fernen Städten viel wert sind.
-- Normale Fahrt nutzt Schiffe nur ganz leicht ab. Man muss selten reparieren, aber ab und zu.
-- Treibgut gibt es selten, dafür lohnt es sich: gute Ware.
+### D. Stadt in echter Iso-Ansicht (größter Umbau)
+- Eine Rautenkarte (2:1) je Stadt aus festem Plan (`cityPlan`, Zufall mit festem Samen).
+- Wasser und Kai unten, Marktplatz mit Rathaus und Kirche in der Mitte, Gassen, Bauplätze, Mauer.
+- Zeichnen in Canvas, hinten zuerst (nach x+y sortiert), Bilder aus `img/stadt/`. Fehlende Bilder als einfache Iso-Körper im Code.
+- Ziehen, Zoomen und Antippen wie bisher. Die eigene Figur fällt weg, Leute laufen nur als Deko.
+- Jahreszeiten: Winterbilder, sonst weiße Schicht.
+- Gebäude öffnen die Bereiche (Markt, Kontor, Werft, Rathaus, Pfand, Bad, Bauen). Ohne Kontor sind Bauplätze nicht anklickbar.
 
-**Markt**
-- Kurze Zahlen statt Sätze, etwa „113 da · 56 Ziel“.
-- Waren in zwei Spalten.
-- „Vergleich“ fällt weg.
-- Kauf und Verkauf gelten sofort, mit kleinem + und −. Solange man in der Stadt ist, kann man zum selben Preis zurückgeben. Erst beim Verlassen der Stadt ist es fest. Dafür pro Stadt merken, was zu welchem Preis gehandelt wurde.
-
-**Waren und Ketten** (mehr Ideen erwünscht)
-- Jede Stadt stellt nur wenige Waren her, verteilt über die Karte, damit sich weite Wege lohnen.
-- Grundwaren: Getreide, Holz, Fisch, Salz, Eisenerz, Wolle, Milch, Honig, Hanf, Lehm, Pelze (nur Norden), Bernstein (nur Linigarad und Melem), Wein (Kölle), Gewürze (Donlon).
-- Weiterverarbeitet (in Betrieben, mit Zutaten):
-
-  | Ware | Zutaten |
-  |---|---|
-  | Käse | Milch, Salz |
-  | Salzhering | Fisch, Salz |
-  | Pökelfleisch | Fleisch, Salz |
-  | Bier | Getreide, Honig oder Hopfen |
-  | Met | Honig |
-  | Tuch | Wolle |
-  | Kleidung | Tuch, Hanf |
-  | Pelzmäntel | Pelze, Tuch, sehr wertvoll |
-  | Eisen | Eisenerz, Holz für Holzkohle |
-  | Werkzeug | Eisen, Holz |
-  | Waffen | Eisen, Holz, nur mit Kontor |
-  | Seile | Hanf |
-  | Pech | Holz |
-  | Ziegel | Lehm, Holz |
-  | Fässer | Holz, Eisen |
-  | Kerzen | Honigwachs |
-  | Schmuck | Bernstein, Eisen oder Silber |
-
-- Leder kommt aus Fleisch (Häute) und Salz.
-- Neue Symbole: Fleischbeil (Fleisch), Fell (Pelze), Krug mit Trauben (Wein).
-- Bauen erzeugt Bedarf: Waffen und Schiffe (vom Spieler und von anderen) verbrauchen vor Ort Eisen, Holz, Pech, Hanf, Seile und Tuch. Die Ware wird gesucht und teurer.
-
-**Regeln**
-- Pfandhaus: „Gottlob schuldenfrei!“ steht groß ganz oben, aber **nur wenn wirklich keine Schulden** da sind.
-- Bürgermeister wird man nicht mehr über den Rang, sondern so:
-  1. Verdienste in der Stadt sammeln: Bauten, Stiftungen, Spenden, Lieferungen.
-  2. Aufgaben für die Stadt erledigen.
-  3. Gewählt werden.
-- Korruption spielt mit: Stimmen kaufen, Ratsherren bestechen, mit dem Risiko, aufzufliegen (zum Beispiel über das Badehaus).
-
-### Schritt 2: Aussehen der Weltkarte (ERLEDIGT: Kartenbild `img/map.webp` aus Höhendaten, Punkte, Blasen ab Zoom 0,4, Weltkarten-Knopf, Markt kompakter und lesbarer)
-- Gemalte Landschaft in eigenem Stil, nicht im Anime-Look: Berge, grüne und trockene Gegenden, Wassertiefen in Blautönen. Zum Beispiel einmal als Bild vorberechnen und in `icons/` oder `img/` ablegen.
-- Städte als Punkte:
-  - rot = fremd
-  - blau = Heimat
-  - rot mit blauem Kern = Kontor
-  - goldener Ring = Bürgermeister
-- Eigene Schiffe im Hafen: auf der Karte nur ein Schiffssymbol mit Anzahl, die Schiffe selbst nur in der Stadt.
-- Blasen über der Stadt, bis zu 4: rot mit Pfeil hoch = gebraucht, grün mit Pfeil runter = billig. Nichts davon, keine Blase.
-- Weniger Wellen, sie zeigen nur den Wind an. Der Wind dreht seltener.
-- Ein Knopf zur Weltkarte, immer sichtbar neben dem Tempo.
-- Das Geld größer und deutlicher.
-
-### Schritt 3: Neue Stadt (ERLEDIGT, erste Fassung: volle Höhe, dichter bebaut, keine Reiter in der Stadt, Bauplätze nur mit Kontor, Wahl im Rathaus. Echte Iso-Ansicht wäre ein eigener nächster Schritt)
-- Volle Bildschirmhöhe, Schrägansicht von oben mit dichten Häusern, Straßen, Plätzen, Bäumen, Leuten und Kai mit Schiffen. Eigene Grafik, nicht abmalen.
-- Die Reiter oben (Kontor, Werft, Rathaus, Pfand, Bad, Bauen) fallen weg, man tippt die Häuser an.
-- Was ohne Kontor nicht geht, ist nicht anklickbar.
+Reihenfolge: A und B zuerst (ohne Bilder möglich), dann C und D, sobald die Bilder da sind.
 
 ## Ideen für später
-- Kapitäne mit Erfahrung
-- Belagerungen über mehrere Tage
-- Seeschlachten mit mehreren Gegnern
-- Handelsbündnisse
-- Städte ergänzen
-- Landwege
+Kapitäne mit Erfahrung, Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse, Städte ergänzen, Landwege.

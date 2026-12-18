@@ -1,0 +1,3 @@
+TW=[("Talen",5.32,60.39),("Vallsund",17.3,62.39),("Holmstock",18.07,59.33),("Oulu",25.47,65.01),("Kihelsin",24.94,60.17),("Nishni",31.27,58.52),("Linntal",24.75,59.44),("Ragi",24.1,56.95),("Melem",21.13,55.7),("Linigarad",20.45,54.72),("Beckelü",10.69,53.87),("Dansk",18.65,54.35),("Tinstett",14.3,53.9),("Stockrost",12.25,54.12),("Kobenhavn",12.57,55.68),("Bire",8.76,55.33),("Borgaal",10.3,57.3),("Oslouw",10.75,59.91),("Whiskey",18.3,57.64),("St. Pauli",9.99,53.55),("Remen",8.8,53.08),("Kölle",6.96,50.94),("Donlon",-0.1,51.5),("Edins' Burg",-3.19,55.95)]
+KX,KY,LO0,LA0=68,128,-4.5,66.2
+P=lambda lo,la:(round((lo-LO0)*KX),round((LA0-la)*KY))
