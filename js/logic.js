@@ -198,7 +198,15 @@ function sellShip(s){if(s.work||S.ships.length<2||s.at<0||load(s)||s.route)retur
 const yardF=t=>t===HOME?.6:t>=0&&S.kon[t]?.75:1.2;
 const fixPer=s=>KINDS[s.k][3]/260*(s.at>=0&&has(s.at,1)?.7:1)*yardF(s.at),fixCost=s=>Math.ceil((100-s.hp)*fixPer(s));
 // Ausbessern ganz oder in Teilen, höchstens so weit das Geld reicht
-function repair(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;S.gold-=Math.ceil(p*per);s.hp=Math.min(100,s.hp+p);return true}
+// Ausbessern braucht Holz und Eisen: erst aus Schiff und Kontor, sonst vom Markt der Stadt
+const repMat=(s,p)=>[[1,Math.ceil(p*KINDS[s.k][1]/450)],[5,Math.ceil(p*KINDS[s.k][1]/1400)]];
+const repOwn=(s,g)=>s.hold[g]+(S.kon[s.at]?.hold[g]||0),repHave=(s,g)=>repOwn(s,g)+Math.floor(S.stock[s.at]?.[g]||0);
+const repMax=s=>{let p=Math.ceil(100-s.hp);while(p>0&&repMat(s,p).some(([g,n])=>repHave(s,g)<n))p--;return p};
+const repCost=(s,p)=>Math.ceil(p*fixPer(s))+Math.round(sum(repMat(s,p).map(([g,n])=>Math.max(0,n-repOwn(s,g))*buyP(s.at,g))));
+function repWhy(s){if(s.at<0)return"Nur im Hafen.";if(s.hp>=100||repMax(s))return"";const m=repMat(s,1).find(([g,n])=>repHave(s,g)<n);return`Zum Ausbessern fehlt ${G[m[0]][0]}. Bring es her oder lege im Kontor einen Kaufauftrag an.`}
+function useRep(s,p){const k=S.kon[s.at];for(const[g,n]of repMat(s,p)){let m=n;for(const x of[s,k].filter(Boolean)){const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}}S.stock[s.at][g]=Math.max(0,S.stock[s.at][g]-m)}}
+function repair(s,pts=100){if(s.at<0)return false;let p=Math.min(Math.ceil(100-s.hp),pts,repMax(s));while(p>0&&repCost(s,p)>S.gold)p--;if(p<1)return false;S.gold-=repCost(s,p);useRep(s,p);s.hp=Math.min(100,s.hp+p);return true}
+function repairOld(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;S.gold-=Math.ceil(p*per);s.hp=Math.min(100,s.hp+p);return true}
 function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.max(0,Math.min(n,s.crew-s.knives,Math.floor(S.gold/KNIFEP),(space(s)+(10-s.knives%10)%10)*1)):Math.max(n,-s.knives);if(!m)return 0;s.knives+=m;S.gold-=m>0?m*KNIFEP:Math.round(m*KNIFEP*.5);return m}
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/HIRE)):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){S.gold-=m*HIRE;S.sail[s.at]-=m}else S.sail[s.at]-=m;return m}
 /* Waffenschmiede: Waffen in Auftrag geben, sie landen im Kontor. Eisen und Holz kommen aus dem Kontor, was fehlt, kauft der Schmied auf dem Markt. */
@@ -225,10 +233,12 @@ function arm(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w],k=S.k
 /* Kontore und Betriebe */
 const newKontor=t=>({at:t,kon:1,cap:300,hold:G.map(()=>0),paid:G.map(()=>0),biz:G.map(()=>0),mgr:G.map(()=>[0,0,0]),idle:-1});
 function buildKontor(t){if(S.kon[t]||kontors().length>=maxKontor()||S.gold<KONTOR)return false;S.gold-=KONTOR;S.kon[t]=newKontor(t);fame(t,3);see(t);say(`Dein Kontor in ${T[t][0]} ist eröffnet.`);return true}
-function storeUp(t){const k=S.kon[t];if(!k||k.cap>=1300||S.gold<STOREUP)return false;S.gold-=STOREUP;k.cap+=200;return true}
+const STOREMAX=2500,storeCost=k=>Math.round(STOREUP*(1+(k.cap-300)/400)/100)*100;
+function storeUp(t){const k=S.kon[t];if(!k||k.cap>=STOREMAX||S.gold<storeCost(k))return false;S.gold-=storeCost(k);k.cap+=200;return true}
 function buildBiz(t,g,lot=freeLot(t)){const k=S.kon[t],c=bizCost(g);if(!k||!canBiz(t,g)||sum(k.biz)+sites(t).filter(x=>x.w==="b").length>=MAXBIZ||buildRight(t,"b")||!lotOk(t,lot)||S.gold<c+matCost(t,"b",g))return false;return startWork(t,"b",g,lot,c)}
 function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;k.biz[g]--;dropLot(t,"b",g);S.gold+=Math.round(bizCost(g)*.5);return true}
-const konStaff=k=>2+Math.round((k.cap-300)/200)+sum(k.biz)*BIZSTAFF+(k.mgr.some(m=>m[0])?2:0),kontorCost=k=>konStaff(k)*WORKER;
+const konHands=k=>Math.ceil(load(k)/250),konMgrs=k=>Math.ceil(k.mgr.filter(m=>m[0]).length/6);
+const konStaff=k=>2+konHands(k)+sum(k.biz)*BIZSTAFF+konMgrs(k)*2,kontorCost=k=>konStaff(k)*WORKER;
 const staff=()=>sum(S.ships.map(s=>s.crew))+sum(kontors().map(konStaff));
 // Tagesarbeit eines Kontors: Betriebe herstellen, Verwalter handelt
 function work(k){const t=k.at;
@@ -237,7 +247,7 @@ function work(k){const t=k.at;
   if(out<full*.5){if(k.idle!==g){k.idle=g;const miss=need.find(([i,q])=>k.hold[i]<full*q);say(`Betriebe in ${T[t][0]} stocken: ${miss?"es fehlt "+G[miss[0]][0]:"das Lager ist voll"}.`)}}else if(k.idle===g)k.idle=-1;
   if(!out)return;for(const[i,q]of need){const u=Math.min(k.hold[i],Math.floor(out*q+R())),c=k.hold[i]?k.paid[i]/k.hold[i]*u:0;k.hold[i]-=u;k.paid[i]-=c;k.paid[g]+=c}
   k.paid[g]+=n*BIZWAGE*Math.min(1,out/full);k.hold[g]+=out});
- k.mgr.forEach(([m,p,n],g)=>{if(m===1&&k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p);if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}
+ k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300);else if(k.hold[g]>(n2??0))trade(k,g,-Math.min(30,Math.floor(k.hold[g]-(n2??0))),x=>x>=(p2??1e9));return}if(m===1&&k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p);if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}
 
 /* Wohnhäuser und Stiftungen: Name, Preis, Miete am Tag, ab Rang */
 const HOUSE=[["Kate",1000,10,0],["Bürgerhaus",3000,28,1],["Giebelhaus",8000,70,3]];
@@ -357,10 +367,12 @@ function jollyDay(){for(const s of S.ships)if(s.jolly&&S.t>=(s.jollyEnd||0)){s.j
 function witness(s,r){const[x,y]=here(s);const o=S.riv.find(v=>v!==r&&v.at<0&&Math.hypot(here(v)[0]-x,here(v)[1]-y)<SEEN+40);if(o)return`ein Händler von ${S.houses[o.house||0].n}`;if(nearPort(x,y,SEEN+60))return"die Hafenwache";return""}
 const suitF=t=>S.rep[t]>=60?.5:S.rep[t]>=35?.8:1;
 function sue(s,r,pz,goods){const who=witness(s,r);if(!who)return"";const t=nearest(here(s)),base=pz?Math.max(400,shipPrice(pz.k,pz.q)*.85-fixCost(pz)):300+goods*.6,amt=Math.round(base*suitF(t)/50)*50;
- S.suits??=[];S.suits.push({id:S.nid++,t,amt,due:Math.floor(S.t)+30,who,ship:s.name});const x=`Gesehen! ${who[0].toUpperCase()+who.slice(1)} hat das Kapern beobachtet. ${T[t][0]} verklagt dich: ${f0(amt)} Taler, zu zahlen bis ${dstr(S.t+30)} im Rathaus von ${T[t][0]}. Wer dort den Richter schmiert, kommt billiger davon.`;finMsg(x);return x}
+ S.suits??=[];S.suits.push({id:S.nid++,t,amt,gain:Math.round(pz?shipPrice(pz.k,pz.q)*.6+goods:goods),due:Math.floor(S.t)+30,who,ship:s.name});const x=`Gesehen! ${who[0].toUpperCase()+who.slice(1)} hat das Kapern beobachtet. ${T[t][0]} verklagt dich: ${f0(amt)} Taler, zu zahlen bis ${dstr(S.t+30)} im Rathaus von ${T[t][0]}. Wer dort den Richter schmiert, kommt billiger davon.`;finMsg(x);return x}
 function paySuit(id){const c=S.suits?.find(x=>x.id===id);if(!c||S.gold<c.amt)return false;S.gold-=c.amt;S.suits=S.suits.filter(x=>x!==c);fame(c.t,2);say(`Die Klage in ${T[c.t][0]} ist bezahlt.`);return true}
-const judgeCost=c=>Math.round(c.amt*.35/10)*10,bribeP=c=>clamp(.45+S.rep[c.t]/200,.45,.9);
-function bribeJudge(id){const c=S.suits?.find(x=>x.id===id);if(!c||S.gold<judgeCost(c))return null;S.gold-=judgeCost(c);if(R()<bribeP(c)){S.suits=S.suits.filter(x=>x!==c);say(`Der Richter in ${T[c.t][0]} hat ein Auge zugedrückt. Die Klage ist vom Tisch.`);return"ok"}
+// Schmieren geht nur vor Ort mit Kapitän. Je mehr Handel-Sterne, desto billiger; nie mehr als das Doppelte der Beute.
+const judgeCap=t=>S.ships.filter(v=>v.at===t).map(capOf).filter(Boolean).sort((a,b)=>stars(b,3)-stars(a,3))[0];
+const judgeCost=c=>{const k=judgeCap(c.t),g=c.gain??c.amt;return Math.round(Math.min(2*g,Math.max(100,g*.8*(1.5-.2*(k?stars(k,3):1))))/10)*10},bribeP=c=>clamp(.45+S.rep[c.t]/200,.45,.9);
+function bribeJudge(id){const c=S.suits?.find(x=>x.id===id);if(!c||!judgeCap(c.t)||S.gold<judgeCost(c))return null;S.gold-=judgeCost(c);if(R()<bribeP(c)){S.suits=S.suits.filter(x=>x!==c);say(`Der Richter in ${T[c.t][0]} hat ein Auge zugedrückt. Die Klage ist vom Tisch.`);return"ok"}
  c.amt=Math.round(c.amt*1.3/50)*50;fame(c.t,-5);say(`Der Richter in ${T[c.t][0]} ist empört über den Bestechungsversuch. Die Strafe steigt auf ${f0(c.amt)} Taler.`);return"bad"}
 function suitsDue(){for(const c of[...(S.suits||[])])if(c.due<=S.t){S.suits=S.suits.filter(x=>x!==c);S.ban[c.t]=Math.max(S.ban[c.t]||0,S.t+120);fame(c.t,-15);T.forEach((_,i)=>fame(i,-3));finMsg(`Du hast die Strafe in ${T[c.t][0]} nicht bezahlt. Die Stadt ächtet dich für vier Monate, überall spricht man schlecht über dich.`)}}
 function prize(s,foe){if(fleetFull())return null;const n=newShip(foe.k??1,-1,foe.q||0,foe.tr||"cap");n.at=-1;n.anchor=here(s);n.from=nearest(n.anchor);n.hp=30;const c=Math.min(KINDS[n.k][5],Math.max(1,Math.floor(s.crew*.35)));n.crew=c;s.crew-=c;n.arms=WPN.map((_,i)=>Math.floor((foe.arms?.[i]||0)/2));while(slotsUsed(n)>KINDS[n.k][7]){const i=n.arms.findIndex(x=>x>0);n.arms[i]--}n.guns=sum(n.arms);refit(n);n.cap=Math.max(n.cap,armRoom(n)+5);n.lead=s.id;Object.assign(n,{at:s.at,from:s.from,to:s.to,w:s.w,anchor:s.anchor,dist:s.dist});S.ships.push(n);return n}
