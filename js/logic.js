@@ -90,6 +90,8 @@ const HPC=[[0,.04],[10,.12],[15,.22],[20,.35],[60,.86],[100,1]],hpF=h=>{h=clamp(
 const cond=s=>s.hp==null?1:hpF(s.hp)*(s.crew>=KINDS[s.k][5]?1:.7);
 const minCrew=s=>KINDS[s.k][5],short=s=>s.crew<minCrew(s),NOSAIL=15;
 // Warum ein Schiff (mit seinem Geleit) nicht aus dem Hafen auslaufen darf
+function blocker(s){if(s.at<0)return null;for(const m of members(s))if(m.at===s.at&&(m.hp<NOSAIL||short(m)))return m;return null}
+function dissolve(L){const f=flock(L);for(const x of f)x.lead=null;return f.length}
 function stuck(s){if(s.at<0)return"";for(const m of members(s)){if(m.at!==s.at)continue;if(m.hp<NOSAIL)return`Die ${m.name} ist zu beschädigt zum Auslaufen (${Math.round(m.hp)} %, nötig ${NOSAIL} %). Erst in der Werft ausbessern.`;if(short(m))return`Auf der ${m.name} fehlen Leute: ${m.crew} von mindestens ${minCrew(m)}. Heuere in Schenke oder Werft Matrosen an.`}return""}
 // Wracks: ab 5 % Warnung, bei 1 % sinkt das Schiff, die Ladung treibt als Treibgut
 function wrecks(){for(const s of[...S.ships]){if(s.hp>5){s.warn5=false;continue}if(s.at>=0)continue;
