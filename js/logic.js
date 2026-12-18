@@ -401,8 +401,8 @@ function startRoute(s,stops){s.lead=null;s.route={stops:stops.map(x=>({t:x.t,loa
 
 /* Treibgut, Stürme, Ereignisse */
 function salvage(s){const[x,y]=here(s),i=S.loot.findIndex(l=>Math.hypot(l.x-x,l.y-y)<42);if(i<0)return false;const l=S.loot[i],n=Math.min(l.n,space(s));if(n<=0){if(l.full!==s.id){l.full=s.id;say(`Die ${s.name} findet Treibgut, hat aber keinen Platz im Laderaum.`)}return false}s.hold[l.g]+=n;l.n-=n;if(!l.n)S.loot.splice(i,1);say(`Treibgut geborgen! Die ${s.name} hat jetzt ${n} ${G[l.g][0]} mehr im Laderaum.`);return true}
-function drift(){for(let k=0;k<50;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(free[i]&&PORT.every(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)>130)){const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));S.loot.push({x,y,g,n:Math.max(2,Math.round((500+R()*900)/G[g][1])),end:S.t+40});return}}}
-function storm(){const i=Math.floor(R()*free.length);if(!free[i])return;const[x,y]=xy(i);S.storms.push({x,y,r:110+R()*90,end:S.t+4+R()*6});say("Ein Sturm zieht über die See. Schiffe darin werden langsam und nehmen Schaden.")}
+function drift(){for(let k=0;k<50;k++){const i=Math.floor(R()*free.length),[x,y]=xy(i);if(openSea[i]&&PORT.every(p=>Math.hypot(xy(p)[0]-x,xy(p)[1]-y)>130)){const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));S.loot.push({x,y,g,n:Math.max(2,Math.round((500+R()*900)/G[g][1])),end:S.t+40});return}}}
+function storm(){const i=Math.floor(R()*free.length);if(!openSea[i])return;const[x,y]=xy(i);S.storms.push({x,y,r:110+R()*90,end:S.t+4+R()*6});say("Ein Sturm zieht über die See. Schiffe darin werden langsam und nehmen Schaden.")}
 function event(){const t=Math.floor(R()*T.length);if(S.ev.some(e=>e.t===t))return;const r=R();
  if(r<.08&&!has(t,4)){[1,10].forEach(g=>{S.ev.push({t,g,k:.05,end:S.t+30});S.stock[t][g]=Math.min(S.stock[t][g],baseT(t,g)*.1)});S.pop[t]*=.97;return say(`Feuer in ${T[t][0]}! Für den Wiederaufbau fehlen Holz und Ziegel.`)}
  if(r<.16){[4,13,18].forEach(g=>{S.ev.push({t,g,k:.15,end:S.t+15});S.stock[t][g]=Math.min(S.stock[t][g],baseT(t,g)*.2)});return say(`${T[t][0]} feiert ein großes Fest. Bier, Wein und Fleisch sind gefragt.`)}

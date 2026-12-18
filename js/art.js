@@ -5,7 +5,7 @@ const L=new Path2D();LAND.forEach(p=>{p.forEach(([x,y],i)=>i?L.lineTo(x,y):L.mov
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const spot=(m,far)=>{for(let k=0;k<400;k++){const x=rnd()*(W+900)-450,y=rnd()*(H+1100)-550;if([[0,0],[m,0],[-m,0],[0,m],[0,-m]].every(([a,b])=>isLand(x+a,y+b))&&T.every(t=>Math.hypot((x-t[1])*.8,y-t[2]+20)>far))return[x,y]}};
 const waves=[];
-for(let i=0;i<1500&&waves.length<170;i++){const x=rnd()*W,y=rnd()*H;if(free[(y/C|0)*NX+(x/C|0)]&&waves.every(w=>Math.hypot(w[0]-x,w[1]-y)>62))waves.push([x,y])}
+for(let i=0;i<1500&&waves.length<170;i++){const x=rnd()*W,y=rnd()*H;if(openSea[(y/C|0)*NX+(x/C|0)]&&waves.every(w=>Math.hypot(w[0]-x,w[1]-y)>62))waves.push([x,y])}
 const sprite=(svg,x,y,w,h)=>{const o={x,y,w,h,c:null},im=new Image;im.onload=()=>{const c=document.createElement("canvas");c.width=w*3;c.height=h*3;c.getContext("2d").drawImage(im,0,0,w*3,h*3);o.c=c;dirty=true};im.src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*3}" height="${h*3}" viewBox="${x} ${y} ${w} ${h}">${svg}</svg>`);return o};
 const stamp=(s,x,y,k=1)=>{if(s.c)cx.drawImage(s.c,x+s.x*k,y+s.y*k,s.w*k,s.h*k)};
 const tree=sprite(`<ellipse cx="7" cy="2" rx="17" ry="5" fill="#0003"/><path d="M-2 0h4v-9h-4z" fill="#5c3b22"/><path d="M0-48C5-32 13-18 15-7Q0-1-15-7C-13-18-5-32 0-48Z" fill="#3f6b36"/><path d="M0-48C5-32 13-18 15-7Q8-4 3-4Q6-24 0-48Z" fill="#28502c"/>`,-18,-50,44,60);
