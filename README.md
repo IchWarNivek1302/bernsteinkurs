@@ -13,7 +13,7 @@ Neu in Version 2:
 - Aufträge holst du persönlich im Rathaus ab, auch Lieferungen in andere Städte, Kopfgelder auf Piraten mit Hinweisen und Angriffe auf Piratenverstecke.
 - Piraten kommen erst später, sind etwa so stark wie du, plündern auch andere Händler und sind nur aus der Nähe zu sehen.
 - Seegefecht zum selbst Steuern: Wind, Breitseiten links und rechts, Entern. Schaden macht langsamer.
-- 11 Schiffstypen vom Lastkahn bis zum Kriegsholk, 8 Waffen mit eigener Reichweite, Schaden, Nachladezeit, Gewicht und 1 bis 3 Plätzen.
+- 5 Grundschiffe in der Werft. Durch Umbau werden daraus größere, schnellere oder wehrhaftere Schiffe, jeweils mit einem Nachteil (insgesamt 11 Typen), 8 Waffen mit eigener Reichweite, Schaden, Nachladezeit, Gewicht und 1 bis 3 Plätzen.
 - Güte jedes Schiffs von 50 bis 200: je besser, desto mehr glänzt es. Seltene Prachtschiffe lassen sich kapern.
 - Meisterwerk der Werft: Rezepte aus Waren, sechs Wagnisstufen. Misslingt es, sinkt die Güte, ein Meisterbrief aus schweren Aufträgen schützt davor.
 - Geleitzüge, Piratenflagge, Überfälle auf Städte, drei Speicherplätze.
@@ -44,11 +44,11 @@ Es wird nur Node gebraucht, keine Pakete.
 Auf Android in Chrome die Spielseite öffnen, dann im Menü (drei Punkte) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen. Das Spiel startet dann ohne Browserleiste und läuft auch ohne Netz. Auf dem iPhone in Safari: Teilen, „Zum Home-Bildschirm“.
 
 ## Bedienung
-- Stadt antippen: Handelsfenster. Doppelt tippen oder Rechtsklick: die Stadt öffnet sich. Gebäude oder Bauplatz antippen, ziehen zum Umschauen, Rad oder zwei Finger zum Zoomen
+- Stadt antippen: Handelsfenster. Doppelt tippen oder Doppelklick: die Stadt öffnet sich. Gebäude oder Bauplatz antippen, ziehen zum Umschauen, Rad oder zwei Finger zum Zoomen
 - In der Stadt am PC: A/D oder Pfeile laufen, W/S wechseln die Straße, E betritt das nächste Gebäude, Esc verlässt die Stadt
 - Seegefecht: ⟲ ⟳ halten zum Steuern, Feuer links oder rechts (Tasten A/D, Q/E, F entern, W/S Segel)
 - Geldanzeige oben links (Taste B): Kontorbuch mit Rang, Besitz, Aufträgen und Chronik
-- Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick aufs Meer)
+- Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick, auch auf eine Stadt)
 - Meer antippen: Punkt markieren, Doppeltippen: zoomen
 - Tasten 1, 2, 3, 4 für das Tempo (1×, 5×, 10×, 20×), F12 für 20×, Leertaste für Pause, Esc schließt
 - Gehandelt wird nur mit Schiffen, die im Hafen liegen, oder mit dem eigenen Kontor

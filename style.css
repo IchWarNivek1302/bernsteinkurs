@@ -147,3 +147,5 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 
 #slide{display:none;align-items:center;gap:4px;padding:0 6px 0 4px;min-width:0}#slide input{flex:1;width:0;min-width:50px;accent-color:#f0b429;height:38px}#slide b{font-size:13px;min-width:30px;flex:none;text-align:right}
 @media (max-width:520px){#speed{flex:1;min-width:0}#speed [data-s]:not(#sp0){display:none}#slide{display:flex;flex:1}}
+
+b.up{color:#2f8a4b}b.down{color:#b92f1d}

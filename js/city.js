@@ -38,7 +38,8 @@ let pinLayer=null;
 const pin=(x,y,txt,cls="")=>{const w=txt.length*7.4+18,m=`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
 const sign=(x,y,g)=>`<g transform="translate(${x} ${y})"><path d="M-22 -26h44" stroke="#3b2418" stroke-width="3"/><circle cy="-4" r="17" fill="#f4ead2" stroke="#3b2418" stroke-width="3"/><g transform="translate(-12 -16)">${ICON[g]}</g></g>`;
 const hitBox=(go,label,x,y,w,h,door,street,inner,extra="")=>`<g class="hit" data-go="${go}" data-x="${door}" data-r="${street}" ${extra} role="button" tabindex="0" aria-label="${label}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
-const person=(x,y,c,cls="")=>`<g class="${cls}" transform="translate(${x} ${y})"><circle cy="-30" r="6" fill="#e2b985"/><path d="M-7 -23h14l2 18h-18z" fill="${c}"/><path d="M-5 -5v8M5 -5v8" stroke="#3b2418" stroke-width="3"/></g>`;
+// Position außen, Animation innen: sonst überschreibt die CSS-Animation die Position und die Figur schwebt davon
+const person=(x,y,c,cls="")=>`<g transform="translate(${x} ${y})"><g class="${cls}"><circle cy="-30" r="6" fill="#e2b985"/><path d="M-7 -23h14l2 18h-18z" fill="${c}"/><path d="M-5 -5v8M5 -5v8" stroke="#3b2418" stroke-width="3"/></g></g>`;
 
 // Werkstätten der Stadt und deine Betriebe: ein Haus mit Schild und passendem Beiwerk
 function shop(g,x,b,w,r,own){const feat={1:`<g>${[0,1,2].map(i=>`<rect x="${x+w-40+i*4}" y="${b-12-i*10}" width="40" height="10" rx="5" fill="#a8703d" stroke="#5c3b22"/>`).join("")}</g>`,

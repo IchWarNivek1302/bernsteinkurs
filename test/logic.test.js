@@ -65,6 +65,9 @@ fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2
 {fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);assert(S.ships.length===before+1&&S.ships[1].anchor,"gekapertes Schiff ankert")}
 ok("Stadtüberfall mit Ächtung, Kapern von Handelsschiffen");
 fresh();S.gold=1e6;assert(checkRank()&&S.rank>=1);ok("Aufstieg zum "+RANKS[S.rank][0]);
+fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");
+ assert(umbau(s,0)&&s.k===0,"zurück zur Schnigge");s.hold[0]=s.cap;assert(!umbau(s,6),"Ladung muss passen");assert(!KINDS.some((_,k)=>!BASE.includes(k)&&!Object.values(UMBAU).some(o=>o.some(x=>x[0]===k))),"jeder Sondertyp entsteht durch Umbau")}
+ok("Umbau: Grundtypen werden zu Sonderschiffen, mit Vor- und Nachteil");
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}
 T.forEach((_,t)=>G.forEach((_,g)=>assert(Number.isFinite(S.stock[t][g])&&S.stock[t][g]>=0)));assert(S.pop.every(n=>n>=1500&&n<=25000));assert(Number.isFinite(worth()));

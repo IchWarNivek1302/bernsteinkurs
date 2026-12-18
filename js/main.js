@@ -42,6 +42,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("up");
  if(d.tw&&buildTower(t))sfx("up");if(d.wd&&widen(t))sfx("up");if(d.fs&&feast(t))sfx("up");
  if(d.rk!=null)fit.r=+d.rk;
+ if(d.ub){const[id,k]=d.ub.split(":"),x=byId(id);if(x&&umbau(x,+k))sfx("up")}
  if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined,ok=w==="h"?buildHouse(t,+i,L??freeLot(t)):w==="b"?buildBiz(t,+i,L??freeLot(t)):found(t,+i,L);
   if(ok){sfx("up");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
  if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx(r.ok?"up":"boom")}}
@@ -99,7 +100,7 @@ try{last=+localStorage.getItem("bk-tempo")||1}catch{}
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
  try{if(o?.v===3){S=o;upgrade(o)}else if(o?.v===1||o?.v===2)upgrade(o);else fresh()}catch(err){console.error(err);fresh()}
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
- let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadt antippen zum Handeln, doppelt tippen oder Rechtsklick betritt die Stadt, lange drücken zum Hinsegeln");requestAnimationFrame(frame)};
+ let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadt antippen zum Handeln, doppelt tippen betritt die Stadt, lange drücken zum Hinsegeln");requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Als App installierbar: Offline-Speicher anmelden

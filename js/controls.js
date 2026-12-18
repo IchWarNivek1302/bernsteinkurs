@@ -18,7 +18,7 @@ cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mou
  if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>9){drop();tip(-1);V.x-=(n[0]-o[0])/V.z;V.y-=(n[1]-o[1])/V.z;limit()}}
  else{tip(-1);const m=[...pts].find(p=>p[0]!==e.pointerId)[1];zoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)};
 cv.onpointerleave=()=>{if(mouse)tip(-1)};cv.onpointercancel=e=>{drop();pts.delete(e.pointerId)};
-cv.oncontextmenu=e=>{e.preventDefault();if(!mouse)return;const t=townAt(e.offsetX,e.offsetY);if(t>=0){drop();enterTown(t);return}press(e.offsetX,e.offsetY)};
+cv.oncontextmenu=e=>{e.preventDefault();if(mouse)press(e.offsetX,e.offsetY)};
 cv.onpointerup=e=>{drop();if(!pts.delete(e.pointerId)||moved>9)return;const X=e.offsetX,Y=e.offsetY,[x,y]=world(X,Y),now=performance.now(),dbl=now-lastTap[0]<320&&Math.hypot(X-lastTap[1],Y-lastTap[2])<40;lastTap=[dbl?0:now,X,Y];
  const t=townAt(X,Y),P=spots(),i=P.findIndex((p,k)=>Math.hypot(p.x-x,p.y-18-y)<Math.max(26,22/V.z)&&!(k===cur&&t>=0));
  if(i>=0){cur=i;open(S.ships[i].at);return}
