@@ -155,7 +155,8 @@ function townTab(t){const free=plots(t)-usedPlots(t),rent=rentOf(t),lot=buildAt>
 
 // Kapitäne
 const starLine=(c,i)=>`<span class="stars" title="${CSKT[i]}">${"★".repeat(stars(c,i))}<i>${"★".repeat(5-stars(c,i))}</i></span>`;
-const capCard=(c,btns="")=>`<div class="cap"><b>${c.pir?"☠ ":""}${c.name}</b><small>${capAge(c)} Jahre · ${CTR[c.tr][0]}${c.tr?": "+CTR[c.tr][1]:""} · Heuer ${capWage(c)} Taler am Tag</small><div class="sk">${CSK.map((n,i)=>`<span title="${CSKT[i]}">${n}</span>${starLine(c,i)}`).join("")}</div>${btns?`<div class="row">${btns}</div>`:""}</div>`;
+const capFace=c=>`img/kapitaene/${c.pir?"x"+c.id%48:"p"+c.id%32}.webp`;
+const capCard=(c,btns="")=>`<div class="cap"><img class="face" src="${capFace(c)}" alt=""><b>${c.pir?"☠ ":""}${c.name}</b><small>${capAge(c)} Jahre · ${CTR[c.tr][0]}${c.tr?": "+CTR[c.tr][1]:""} · Heuer ${capWage(c)} Taler am Tag</small><div class="sk">${CSK.map((n,i)=>`<span title="${CSKT[i]}">${n}</span>${starLine(c,i)}`).join("")}</div>${btns?`<div class="row">${btns}</div>`:""}</div>`;
 function tavTab(t){const here=S.tav.filter(c=>c.t===t),ds=docked(t).filter(x=>!x.lead),s=ship().at===t?ship():ds[0];
  const mine=S.caps.filter(c=>{const v=byId(c.ship);return v?v.at===t:c.t===t});
  return`<p class="talk"><b>Aus der Schenke:</b> „${gossip(t)}“</p><p class="ph">${Math.floor(S.sail[t])} Seeleute warten auf Heuer, anheuern in der Werft.</p>

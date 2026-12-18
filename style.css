@@ -136,7 +136,7 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 #tsv .swing{animation:swing 3s ease-in-out infinite;transform-box:fill-box;transform-origin:top}@keyframes swing{50%{transform:translateY(14px)}}
 #tsv .work{animation:work .7s ease-in-out infinite alternate}@keyframes work{to{transform:translateY(-3px)}}
 #tsv .bob{animation:bob 3.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(2px) rotate(1deg)}}
-#tsv .gull{animation:gull var(--d) ease-in-out infinite alternate}@keyframes gull{to{transform:translate(160px,-30px)}}
+#tsv .gull{animation:gull var(--d) linear infinite}@keyframes gull{0%{transform:translate(-200px,20px);opacity:0}10%,90%{opacity:1}100%{transform:translate(500px,-60px);opacity:0}}#tsv .bob{animation:bob 3s ease-in-out infinite alternate}@keyframes bob{to{transform:translate(14px,3px)}}
 #tsv .beam{animation:beam 2s ease-in-out infinite}#tsv .drop{animation:drop 1.4s ease-in infinite}#tsv .cry{animation:cry 1.6s ease-in-out infinite}
 #me .body{transform-origin:0 0}#me.go .body{animation:step .32s ease-in-out infinite alternate}@keyframes step{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4px) rotate(3deg)}}
 .lot{border:2px solid #f0b429;border-radius:12px;padding:10px;margin:6px 0 10px;background:light-dark(#fff8e6,#2a3a2a)}
@@ -205,9 +205,9 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 .deck2 .sl,.deck2 .sr{position:absolute;left:0;font-size:11px;opacity:.75}.deck2 .sl{top:-24px}.deck2 .sr{bottom:-26px}
 /* Iso-Stadt */
 #tsv image{pointer-events:none}#tsv .snow{filter:saturate(.55) brightness(1.18)}#tsv .fall{filter:hue-rotate(-28deg) saturate(.85)}
-#tsv .istroll{animation:istroll var(--d) linear infinite alternate}@keyframes istroll{to{transform:translate(var(--dx),var(--dy))}}
+#tsv .istroll{animation:istroll calc(var(--d)*2) linear infinite}@keyframes istroll{50%{transform:translate(var(--dx),var(--dy))}}#tsv .istroll .fw,#tsv .istroll .bw{animation:fwk calc(var(--d)*2) step-end infinite}#tsv .istroll .bw{animation-name:bwk}@keyframes fwk{0%{opacity:1}50%{opacity:0}}@keyframes bwk{0%{opacity:0}50%{opacity:1}}
 #tsv .glow{filter:drop-shadow(0 0 calc(var(--g)*14px) #ffd65a)}
-@media (prefers-reduced-motion:reduce){#tsv .istroll{animation:none}}
+@media (prefers-reduced-motion:reduce){#tsv .istroll,#tsv .gull,#tsv .bob,#tsv .istroll .fw{animation:none}#tsv .istroll .bw{display:none}}
 /* Übersichtskarte */
 #mini{position:absolute;left:8px;top:64px;width:110px;height:auto;aspect-ratio:128/151;border:2px solid #10272d;border-radius:8px;box-shadow:0 2px 8px #0006;display:none;cursor:pointer;z-index:2}
 #mini.on{display:block}@media(min-width:800px){#mini{width:140px}}
@@ -219,3 +219,5 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 table.cg{width:100%;border-collapse:collapse;font-size:.92em;margin:4px 0 10px}table.cg th{text-align:left;font-weight:600;opacity:.75;padding:3px 4px}
 table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}table.cg td:first-child{white-space:normal}table.cg td.up{color:light-dark(#1f7a33,#7fd88f)}
 #tabs button{padding:4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+
+.cap .face{float:left;width:64px;height:64px;object-fit:contain;margin:0 8px 4px 0}.cap .sk,.cap .row{clear:both}

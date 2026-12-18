@@ -71,3 +71,7 @@ Python mit shapely, numpy, scipy, Pillow.
 
 ## Ideen für später
 Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse, Städte ergänzen, Landwege.
+
+
+### Bilder Runde 3 (fertig)
+Gebäude und Häuser neu (Sommer und Winter `img/stadt/w/`), laufende Leute mit vier Richtungen, Tiere im Umland, Möwen, Schwäne, Enten, Tauben, Leute bei der Arbeit und am Hafen, 32 Kapitäns- und 48 Piratengesichter. Werkzeuge: `werkzeug/ausschneiden3.py`, `werkzeug/ausschneiden_piraten.py`.
