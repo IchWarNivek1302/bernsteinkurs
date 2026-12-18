@@ -119,7 +119,7 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 /* Begehbare Stadt */
 #town{position:absolute;inset:0;background:#76bfd4;overflow:hidden}
 #tsv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#tsv:active{cursor:grabbing}
-.intown #dock,.intown #zoom{display:none}
+.intown #dock,.intown #zoom,.intown #mini{display:none}
 #tbar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));display:grid;gap:6px;pointer-events:none}
 #tbar>*{pointer-events:auto}
 #trow{display:flex;gap:8px;align-items:center;background:#0c414cee;color:#fff;border-radius:11px;padding:6px 6px 6px 12px}#trow>div{flex:1}#trow b{font-family:"Grenze Gotisch",Georgia,serif;font-size:21px;display:block}#trow small{color:#b9d8da}#tleave{white-space:nowrap}
