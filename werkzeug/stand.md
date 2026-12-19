@@ -2,6 +2,9 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## Für die abschließende Balancing-Runde
+- Schwere Waren müssen sich trotz ihres hohen Platzbedarfs stärker lohnen. Gewinn pro belegtem Laderaum mit leichten Waren auf vergleichbaren Strecken prüfen und die Handelsspanne entsprechend erhöhen. Noch offen.
+
 ## 19.12.2026 · Handelsfenster (bk-114)
 - Bis 560 px breit, bei 360 px zwei Spalten. Vollständige Warennamen, bei Bedarf Umbruch. Dringende Nachfrage mit drei goldenen Pfeilen auf Dunkelrot statt Text in der Kachel. Hinweis oben bleibt.
 
