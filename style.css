@@ -348,5 +348,5 @@ details.ctrl summary h3{margin:0}
 .guns i.on{opacity:1;color:#d9a21b}.guns i.half{opacity:1;color:light-dark(#10272d55,#eef5f340)}.guns i.half b{position:absolute;inset:0 50% 0 0;overflow:hidden;color:#d9a21b}.guns i.half b svg{width:20px}
 .guns.foe i.on,.guns.foe i.half b{color:#e0533d}.guns.maxed{outline:2px solid #f0b429;outline-offset:2px;border-radius:6px}
 .danger{flex-wrap:wrap}.danger .kk{display:grid;gap:2px}.danger .kk small{font-size:11px;opacity:.75}.danger b{flex-basis:100%;margin-left:0}
-.shipstat .gs .guns i,.kraft .guns i,.shipstat .gs .guns i svg,.kraft .guns i svg{width:15px;height:11px}.kraft{display:grid;justify-items:end;gap:2px}.kraft small{font-size:11px;opacity:.75}
+.kraft .guns i,.kraft .guns i svg{width:15px;height:11px}.shipstat .gs .guns{gap:0}.shipstat .gs .guns i,.shipstat .gs .guns i svg{width:8px;height:6px}.kraft{display:grid;justify-items:end;gap:2px}.kraft small{font-size:11px;opacity:.75}
 .vs .guns{margin:4px 0}

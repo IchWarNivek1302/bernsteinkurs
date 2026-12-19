@@ -271,6 +271,16 @@ ok("Kapitäns-Regel, Raubzug, Geleitschutz, Armada")
  let esc=0;for(let i=0;i<200;i++){fresh();S.car=null;const s=S.ships[0];s.spd=2;const p={name:"Testpirat",k:1,hp:90,crew:40,arms:[0,30,0,0,0,0,0,0],guns:30,n:1,bounty:0,x:0,y:0};S.pir.push(p);const x=fight(s,p);if(/schneller und entkommt/.test(x))esc++}
  assert(esc>20,"schnelles schwaches Schiff entkommt manchmal: "+esc)}
 ok("Kampfkraft-Stufen, Schnellkampf mit Pech und Flucht")
+// Quests: Wettfahrt, Monopol, Spekulant, Schiffbrüchige, Blockade, Informanten
+{freshCareer();S.gold=50000;for(const id of["L30i","F30w","F30m","F48s","F48t","F86w","F95b"])assert(CARM[id],"Aufgabe "+id);
+ S.inf=[10,13,14];assert(CARHAT.inf()===3,"drei Informanten");
+ CARON.mono();const m=S.mono;S.kon[21]=newKontor(21);S.kon[21].hold[13]=150;S.stock[21][13]=0;const r0=S.rep[21];for(let i=0;i<3;i++){S.stock[21][13]=0;monoDay()}assert(m.d===3&&CARHAT.mono()===3&&S.rep[21]<r0,"Monopol zählt Tage und kostet Ansehen");S.stock[21][13]=999;monoDay();assert(m.d===0&&CARHAT.mono()===3,"Monopol gebrochen, Bestwert bleibt");
+ CARON.wrack();const l=S.loot.find(x=>x.cast);assert(l&&l.tip,"Schiffbrüchige mit Suchgebiet");const s=S.ships[0];s.at=-1;s.anchor=[l.x,l.y];s.w=null;s.to=-1;const c0=S.car.c.gerettet||0;salvage(s);assert(s.cast===14&&(S.car.c.gerettet||0)===c0+1,"gefunden");
+ s.anchor=null;s.from=13;s.to=HOME;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(!s.cast&&S.car.c.heimgebracht>=14,"heimgebracht");
+ CARON.blockade();const p=S.pir.find(x=>x.block===11);assert(p&&p.n===3,"Blockade vor Dansk");const px=p.x;pirMove(p,5);assert(p.x===px,"Blockade bleibt liegen");const st=S.stock[11][0];blockDay();assert(S.stock[11][0]<st||st===0,"Stadt verarmt");
+ pirateWon(s,p,false);assert(S.car.c["blockade@11"]===1,"Blockade gebrochen zählt");
+ S.car.act.F30w={b:{},t:S.t-50};const g0=S.gold;carStep();assert(S.car.done.F30w<0&&S.gold===g0-3000,"Wettfahrt verloren kostet die Wette")}
+ok("Quests Wettfahrt, Monopol, Spekulant, Schiffbrüchige, Blockade")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");

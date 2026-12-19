@@ -80,7 +80,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-95 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-96 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -104,3 +104,8 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Schnellkampf: Verlierer entkommt, wenn schneller; Sieg kann das schwächste Geleitschiff kosten; beim Entern kann die Prise abbrennen; Händler können entkommen.
 - Route: Werftstadt wählbar (`s.fixT`), Preis je 10 % in der Auswahl (Heimat 0,6, Kontor 0,75, fremd 1,2, Werft am Ort 0,7).
 - Geleitschutz-Quest jetzt „7 Kanonen und 800 Laderaum“.
+
+## 19.12. Quests zweite Runde (bk-96)
+- L30i Augen und Ohren (Kap 3, 3 Informanten), F30w Die Wettfahrt (Kap 13, Pelze Nishni→Beckelü in 40 Tagen, `lose:1`: zu spät = verloren, Wette 3000 weg), F30m Das Monopol (Kap 13, Wein in Kölle 20 Tage beherrschen, `S.mono`/`monoDay`, kostet Ansehen), F48s Der Spekulant (Pelze im Winter, `wintergewinn`), F48t Messegewinn (`messegewinn`), F86w Schiffbrüchige im Eis (Kap 19, Loot `cast`, Suchgebiet, heimbringen), F95b Blockade brechen (Kap 20, Pirat `p.block` liegt vor Dansk, `blockDay` leert die Stadt).
+- „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
+- Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
