@@ -407,7 +407,7 @@ Ziel: `n.schiffverkauf ≥ 1` · Hinweis: Werft → [Verkaufen] (leer, ohne Rout
 
 ### Kapitel 9 – Schatten im Hafen (freiwillig)
 
-Beim Start ein Fenster: „Dieses Kapitel zeigt die dunkle Seite: Kapern, Klagen, Ächtung. Du kannst es ganz überspringen, die Missionen bleiben im Rathaus.“ Begleiterin: **Mette Swarte**, Schmugglerin (in der Schenke von St. Pauli).
+Beim Start fragt Mette: „Willst du auch die dunkle Seite lernen? Kapern, Klagen, Ächtung. Wer das kennt, wird nicht so leicht übers Ohr gehauen.“ [Ja, zeig es mir] [Nein, lieber nicht]. Bei Nein geht es mit Kapitel 10 weiter, Kapitel 9 lässt sich später im Reiter Karriere starten. Begleiterin: **Mette Swarte**, Schmugglerin (in der Schenke von St. Pauli).
 
 **L73 Ein Kapitän mit Vergangenheit**
 „Die schwarze Flagge hisst nur ein Kapitän mit drei Sternen Piraterie. Schick einen in die Lehre oder heuere einen, der es kann.“
@@ -857,15 +857,15 @@ In this order, row by row, left to right:
 
 ---
 
-## 13. Offene Fragen an dich
+## 13. Deine Antworten (19.12.2026)
 
-1. **Startgeld:** Karriere 2.000 Taler, freies Spiel bleibt bei 50.000? (Mit 50.000 ist man nach einem Tag Händler, siehe L1 in `vorschlaege.md`.)
-2. **Laufende Spielstände:** Karriere auch im laufenden Spiel zuschaltbar (Erfülltes mit halbem Lohn abgehakt), oder nur bei neuem Spiel?
-3. **Übungspiraten** in Kapitel 6 schon vor Tag 90: in Ordnung?
-4. **Abgelegte Bitten:** 60 Tage in der Mappe, oder für immer?
-5. **Schiff als Lohn bei voller Flotte:** stattdessen Taler im Wert, passt das?
-6. **Schatten (Kapitel 9, Kette 22):** freiwillig mit Warnung, oder ganz weglassen?
-7. **Länge:** 84 Lernmissionen. Zu viele? Kürzere Fassung wäre: je Kapitel die ersten 4 bis 6 als Pflicht (48), der Rest als freiwillige „Vertiefung“.
-8. **Entscheidungen:** Gnade für den Grauen Abt macht ihn zum Kapitän, Treue zu Mette ebenso. Gefällt dir das?
-9. **Gesichter:** neue Porträts (K1, K2) oder vorhandene Kapitänsgesichter?
-10. **Einstieg:** Vater gestorben, Kontor verkauft. Oder freundlicher: Der Vater setzt sich zur Ruhe und gibt dir die Möwe.
+1. **Startgeld:** Karriere 2.000 Taler. Freies Spiel: Startgeld beim Start wählen, 2.000 (empfohlen), 10.000 oder 25.000.
+2. **Laufende Spielstände:** Karriere lässt sich zuschalten. Schon Erfülltes wird abgehakt, ohne Taler, mit halbem Ansehen.
+3. **Übungspiraten:** nicht an Tag 90 gebunden. In der Karriere kommen Piraten erst, wenn die Übungsaufgabe in Kapitel 6 beginnt.
+4. **Mappe:** Abgelegtes bleibt in der Mappe, bis man es ablehnt (Knopf „Ablehnen“) oder erledigt.
+5. **Schiff als Lohn:** Die Flotte gilt dafür nie als voll. Das Schiff liegt dann im Heimathafen.
+6. **Schatten:** freiwillig. Zu Beginn von Kapitel 9 fragt Mette: „Willst du auch die dunkle Seite lernen?“ Ja: Kapitel 9 läuft. Nein: weiter mit Kapitel 10, Kapitel 9 und Kette 22 lassen sich später im Reiter Karriere starten.
+7. **Länge:** 48 Pflichtaufgaben (je Kapitel die ersten 4 bis 6), der Rest ist Vertiefung. Vertiefungen laufen nebenbei und belegen keinen der drei Plätze. Mehrere Dinge gleichzeitig erledigen zählt.
+8. **Entscheidungen** (Gnade für den Grauen Abt, Treue zu Mette): so lassen.
+9. **Gesichter:** vorhandene Kapitänsgesichter. Ohm Wessel p2, Tideke p4, Brakel p3, Alheyd Steen p29, Gebrüder Tamm p24, Ortwin Grote p31, Okke Vosswinkel p8, Gesa Holt p12, Witwe Ahlers p6, Reimar Flintwater p14, Hinrik Westphal p10, Grauer Abt x28, Mette Swarte x35.
+10. **Einstieg:** Der Vater ist in einer Seeschlacht gefallen. Vorgeschichte „Der letzte Geleitzug“ in 20 Bildern mit fertigen Prompts: `werkzeug/vorgeschichte.md`.

@@ -13,9 +13,11 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Top 10 aus `vorschlaege.md`: **Ja** zu 1 Handelshäuser als Gegenspieler, 2 drei neue Warenketten, 3 Messen, 4 Sundzoll/Schmuggel, 5 Seeschlacht mit mehreren Schiffen, 6 Hansetag, 9 Ehrentafel und Jahreschronik.
 - 7 Neue Häfen: ja, aber sie **erscheinen nach und nach**: der erste nach 3 Spieljahren, dann nach weiteren 2, 1,5, 2, 1 und 3 Jahren (sechs Häfen).
 - 8 Proviant und Moral: vielleicht später.
-- 10 Preisbuch und Handelsberater: Frage „Wie soll das aussehen?“ (beantwortet im Chat, Entscheidung offen).
+- 10 Preisbuch und Handelsberater: **Ja**, genau wie das Muster im Chat (Preisbuch mit Tabelle der zuletzt gesehenen Preise, Berater schlägt Fahrten vor).
 - Karriere: „klingt erst mal okay“. Wünsche: **nicht zu viele stumpfe Missionen (bring A nach B)**, **3 Aufgaben gleichzeitig** (eingebaut).
-- Die 10 Fragen aus Teil 13 des Entwurfs sind noch offen (im Chat aufgelistet).
+- Die 10 Fragen sind beantwortet, siehe Teil 13 in `karriere-entwurf.md`. Kurz: Freies Spiel mit Startgeld-Wahl 2.000 (empfohlen) / 10.000 / 25.000; Karriere im laufenden Spiel zuschaltbar (Erfülltes ohne Taler, halbes Ansehen); Piraten in der Karriere erst ab der Übungsaufgabe in Kapitel 6; Mappe hält, bis man ablehnt; Lohn-Schiffe liegen im Heimathafen, Flotte nie voll dafür; Schatten freiwillig („Willst du auch die dunkle Seite lernen?“); 48 Pflicht + Vertiefung nebenbei; vorhandene Gesichter; Vater in der Seeschlacht gefallen, epische Vorgeschichte mit 20 Bildern.
+- Später (nicht jetzt): Expeditionen in andere Welten, eigene Städte bauen.
+- Neu gewünscht: Spielstand zwischen Handy und PC tauschen, am liebsten mit eigenem 10-stelligem Code.
 
 ## Fertig
 - [x] Repo geklont, Übergabe, CLAUDE.md, Auftrag gelesen
@@ -28,15 +30,19 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Fix veröffentlicht: Kurzanleitung im Spiel erklärt Rathaus, Schenke, Übersichtskarte
 - [x] 1d `werkzeug/vorschlaege.md`: über 200 Ideen in 12 Gruppen, Top 10, fertige Bild-Prompts
 - [x] 3a Karriere Stufe 1 veröffentlicht: Grundgerüst (career.js ohne DOM, carui.js), drei Aufgaben gleichzeitig, Banner, Reiter Karriere, Mappe im Rathaus Beckelü, goldene Hinweise, Ring um Zielstädte, Kapitel 1 und 2 (L01–L24), Test dazu (25/25), Browser-Check 360 px ohne Fehler
+- [x] Antworten auf die 10 Fragen in den Entwurf eingearbeitet (Teil 13)
+- [x] `werkzeug/vorgeschichte.md`: Vorgeschichte „Der letzte Geleitzug“, 20 Seiten Text, 20 Bild-Prompts G01–G20
 - [x] 2 `werkzeug/karriere-entwurf.md`: 22 Kapitel, 84 Lernmissionen, 115 fortgeschrittene, 30 Bitten, 12 Jahreszeit-, 16 Ehrenaufgaben, Mappe im Rathaus, Anzeige, Technik, Bild-Prompts K1–K3, 10 offene Fragen
 
 ## Offen (der Reihe nach)
+- [ ] Spielstand-Code: Stand als Text kopieren, teilen, als Datei sichern und auf dem anderen Gerät einfügen (ohne Server)
+- [ ] Frage an dich: Online-Speicher mit eigenem 10-stelligem Code (braucht ein kostenloses Firebase-Projekt von dir, Anleitung in `werkzeug/spielstand-online.md`)
+- [ ] 3a+ Karriere Stufe 1b: Startgeld-Wahl im freien Spiel, Gesichter, Vorgeschichte (Text jetzt, Bilder G01–G20 später), Mappe mit „Ablehnen“, Karriere im laufenden Spiel zuschalten, Piraten erst ab Kapitel 6, Lohn-Schiffe im Heimathafen, Pflicht/Vertiefung (Vertiefungen nebenbei)
 - [ ] 3b Karriere Stufe 2: Kapitel 3–5 (L25–L48, Kontor, Flotte, Wind und Wetter), weniger reine Lieferungen
 - [ ] 3c Karriere Stufe 3: Kapitel 6–8 (Kanonen, Bürger, Werftkunst)
-- [ ] 3d Karriere Stufe 4: Kapitel 9–10, Lehrbrief, Überspringen, Karriere im laufenden Spiel (falls Frage 2 = ja)
+- [ ] 3d Karriere Stufe 4: Kapitel 9 (freiwillig, mit Frage „dunkle Seite“) und 10, Lehrbrief, Überspringen
 - [ ] 3e Karriere Stufen 5–9: Kapitel 11–22, Bitten, Jahreszeit, Ehrenaufgaben (jeweils neue Aufgabenarten statt A nach B)
-- [ ] 4 Freigegebene Neuerungen, je einzeln: Ehrentafel und Jahreschronik (9), Messen (3), Warenketten (2), Sundzoll/Schmuggel (4), Handelshäuser als Gegenspieler (1), Hansetag (6), neue Häfen mit Zeitplan (7, Bilder B1/B2 nötig), Seeschlacht mit mehreren Schiffen (5). Jede neue Funktion bekommt eine Lernaufgabe in der Karriere.
-- [ ] Antworten auf die 10 Fragen (Teil 13) abwarten und einarbeiten
+- [ ] 4 Freigegebene Neuerungen, je einzeln: Preisbuch und Handelsberater (10), Ehrentafel und Jahreschronik (9), Messen (3), Warenketten (2), Sundzoll/Schmuggel (4), Handelshäuser als Gegenspieler (1), Hansetag (6), neue Häfen mit Zeitplan (7, Bilder B1/B2 nötig), Seeschlacht mit mehreren Schiffen (5). Jede neue Funktion bekommt eine Lernaufgabe in der Karriere.
 
 ## Notizen
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
