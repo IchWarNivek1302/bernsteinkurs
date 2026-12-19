@@ -48,5 +48,6 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 Später, nicht jetzt: Mehrspieler (`werkzeug/mehrspieler.md`), Expeditionen in andere Welten, eigene Städte bauen, Proviant und Moral.
 
 ## Bilder
+- **Alle noch fehlenden Bilder mit Prompts und Reihenfolge: `werkzeug/bilder-prompts.md`.**
 - Vorgeschichte: 20 Prompts in `werkzeug/vorgeschichte.md`. Die fertigen Bilder kommen nach `img/geschichte/g01.webp` bis `g20.webp`, dann in `js/carui.js` `STORYPIC=true` setzen und den Ordner in `sw.js` (`PIC`) eintragen.
 - Weitere Prompts stehen in `werkzeug/vorschlaege.md` und `werkzeug/karriere-entwurf.md` (Teil 11).
