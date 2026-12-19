@@ -253,7 +253,7 @@ ok("Informanten")
  assert(s.route.fixC>0,"Werftkosten zählen gegen die Route");S.t=s.work.end+.01;yardWork();assert(!s.work&&s.at<0&&s.to===13,"danach geht die Route weiter");
  s.fixAt=0;s.at=13;s.to=-1;s.hp=20;s.route.i=1;doStop(s);assert(!s.work,"aus: keine Werftpause");
  s.fixAt=60;s.at=13;s.hp=20;s.route.i=1;doStop(s);assert(s.work,"unter 25 % in jedem Hafen");
- assert(s.route.laps>=1&&S.lapBy[2]!=null,"Runden werden gezählt");S.lapBy[15]=30000;assert(lapBest(10)===30000&&lapBest(16)===0,"beste Runde je Größe")}
+ assert(s.route.laps>=1&&S.lapBy[2]!=null,"Runden werden gezählt");s.fixT=13;assert(fixPorts(s)[0]===13,"Werftstadt wählbar");s.fixT=5;assert(fixPorts(s)[0]===HOME,"nicht auf der Route: automatisch");S.lapBy[15]=30000;assert(lapBest(10)===30000&&lapBest(16)===0,"beste Runde je Größe")}
 ok("Werftpause auf Routen, Runden")
 // Kapitäns-Regel für Route und Geleitzug, Aufgaben Raubzug, Geleitschutz, Armada
 {fresh();S.car=null;S.gold=99999;const s=S.ships[0],c=capOf(s);assert(c&&stars(c,3)>=2,"Startkapitän kann Routen");c.sk[3]=1.5;assert(/mindestens 2 Sterne Handel/.test(routeWhy(s))&&startRoute(s,[{t:10,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}])===false&&!s.route,"1 Stern: keine Route");
@@ -262,6 +262,15 @@ ok("Werftpause auf Routen, Runden")
  freshCareer();CARON.raub();assert(RAUBG.every(g=>S.stock[12][g]===0),"Tinstett geplündert");
  for(const id of["F40r","F70g","F99c"])assert(CARM[id],"Aufgabe "+id);}
 ok("Kapitäns-Regel, Raubzug, Geleitschutz, Armada")
+// Kampfkraft als Kanonen, Schnellkampf mit Pech und Flucht
+{assert(kLv(0)===0&&kLv(6.7)===3&&kLv(324)===13&&kLv(99999)===20,"Kampfstufen 0 bis 20");
+ const out={sieg:0,nieder:0,entk:0,flucht:0,feuer:0,prise:0,pech:0};
+ for(let i=0;i<250;i++){fresh();S.car=null;const s=S.ships[0];s.arms[1]=3;s.guns=sum(s.arms);const b=newShip(0,"Begleit");b.at=s.at;S.ships.push(b);b.lead=s.id;const r=S.riv[0];r.k=0;r.esc=[];
+  const n0=S.ships.length,x=board(s,r,true);if(/entkommen/.test(x))out.entk++;else if(/gesunken/.test(x))out.feuer++;else if(/wehren sich/.test(x))out.nieder++;else out.sieg++;if(S.ships.length<n0)out.pech++;if(S.ships.length>n0)out.prise++}
+ assert(out.nieder>5&&out.sieg>20&&out.entk>3&&out.feuer>3&&out.prise>10,"Schnellkampf hat Glück und Pech: "+JSON.stringify(out));
+ let esc=0;for(let i=0;i<200;i++){fresh();S.car=null;const s=S.ships[0];s.spd=2;const p={name:"Testpirat",k:1,hp:90,crew:40,arms:[0,30,0,0,0,0,0,0],guns:30,n:1,bounty:0,x:0,y:0};S.pir.push(p);const x=fight(s,p);if(/schneller und entkommt/.test(x))esc++}
+ assert(esc>20,"schnelles schwaches Schiff entkommt manchmal: "+esc)}
+ok("Kampfkraft-Stufen, Schnellkampf mit Pech und Flucht")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");

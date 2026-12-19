@@ -80,7 +80,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-94 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-95 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -98,3 +98,9 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Route nur mit Kapitän mit mind. 2 Sternen Handel (`routeWhy`, `ROUTESK`), Geleitzug nur mit Kapitän auf dem Führungsschiff (`convWhy`). Geht der Kapitän von Bord, hält die Route im nächsten Hafen an (`oldRoute`). Startkapitän im freien Spiel hat mind. 2,1 Handel.
 - Quests: F40r „Nach dem Raubzug“ (Kap 14, Tinstett geplündert `CARON.raub`, 7 Waren `RAUB`), F70g „Geleitschutz“ (Kap 17, Verband Kampfkraft 400 + 800 Laderaum), F99c „Die Armada“ (Kap 21, 10 Schiffe in einem Verband).
 - Als Nächstes (Wunsch Kev): Kampfkraft als Bild (Kanonen statt Bomben, Stufen 0–20), Autokampf mit Pech, Flucht, Prise versehentlich versenkt.
+
+## 19.12. Kanonen statt Bomben, Schnellkampf mit Pech, Werftstadt wählbar (bk-95)
+- Kampfkraft überall als Kanonen (`kLv`, `guns`), 0–20 Stufen in halben Kanonen. Verband: Log-Skala statt Durchschnitt (mehr Schiffe = stärker, aber abnehmend). Karte zeigt beim Kapern „Sieg x %“.
+- Schnellkampf: Verlierer entkommt, wenn schneller; Sieg kann das schwächste Geleitschiff kosten; beim Entern kann die Prise abbrennen; Händler können entkommen.
+- Route: Werftstadt wählbar (`s.fixT`), Preis je 10 % in der Auswahl (Heimat 0,6, Kontor 0,75, fremd 1,2, Werft am Ort 0,7).
+- Geleitschutz-Quest jetzt „7 Kanonen und 800 Laderaum“.

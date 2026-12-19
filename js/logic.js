@@ -409,7 +409,10 @@ function rivalWon(s,r,take){ev("kapern");if(S.shady){const h=r.house||0;S.shady.
   :p?`Die ${s.name} entert ein Schiff von ${h.n}. Es gehört jetzt dir: die ${p.name} (${label(p)}), schwer beschädigt (Zustand ${p.hp} %), mit ${n+extra} Fässern Ladung im Geleit der ${s.name}. In ${T[t][0]} spricht man von Piraterei.`
   :`Die ${s.name} entert ein Schiff von ${h.n} und räumt ${n+extra} Fässer aus. Für ein weiteres Schiff fehlt dir der Rang, ihr lasst es treiben. In ${T[t][0]} spricht man von Piraterei.`;say(x);const law=sue(s,r,p,(n+extra)*30);return law?x+" "+law:x}
 function rivalLost(s,r){r.cool=S.t+4;fame(nearest(here(s)),-3);const x=`Die Händler wehren sich, die ${s.name} dreht beschädigt ab.`;say(x);return x}
-function board(s,r,take=R()<.5){const a=fleetStr(s)*(take?.85:1),b=rstr(r),win=R()<winChance(a,b);if(win&&take){const my=s.crew+KNIFE*Math.min(s.knives||0,s.crew),dead=Math.min(s.crew-1,Math.ceil(r.crew*.35*s.crew/Math.max(1,my)));s.crew-=dead;s.knives=Math.min(s.knives||0,s.crew);if(dead)say(`Beim Entern fallen ${dead} Leute der ${s.name}.`)}const q=here(s),j=R()<.35?jettison(r,q[0],q[1]):0;if(j)say(`Die Händler werfen ${j} ${G[r.g][0]} über Bord, um schneller zu sein.`);if(win){hurt(s,a,b,2,12,.08);return rivalWon(s,r,take)}hurt(s,a,b,12,20,.2);for(const m of members(s))m.hp=Math.max(1,m.hp);return rivalLost(s,r)}
+function board(s,r,take=R()<.5){const a=fleetStr(s)*(take?.85:1),b=rstr(r),ch=winChance(a,b),win=R()<ch;if(win&&take){const my=s.crew+KNIFE*Math.min(s.knives||0,s.crew),dead=Math.min(s.crew-1,Math.ceil(r.crew*.35*s.crew/Math.max(1,my)));s.crew-=dead;s.knives=Math.min(s.knives||0,s.crew);if(dead)say(`Beim Entern fallen ${dead} Leute der ${s.name}.`)}const q=here(s),j=R()<.35?jettison(r,q[0],q[1]):0;if(j)say(`Die Händler werfen ${j} ${G[r.g][0]} über Bord, um schneller zu sein.`);if(win){hurt(s,a,b,2,12,.08);for(const m of members(s))m.hp=Math.max(3,m.hp);if(R()<escChance(foeSpd(r),eff(s))*.8){r.cool=S.t+4;ev("entkommen");const x=`Die Händler sind schneller und entkommen der ${s.name}.`+badLuck(s,ch);say(x);return x}
+  // Beim Entern kann es schiefgehen: Feuer an Bord, die Prise sinkt, nur ein Teil der Beute bleibt
+  if(take&&R()<.12+(1-ch)*.3){say(`Pech beim Entern: Auf dem Händler bricht Feuer aus, das Schiff sinkt. Die Prise ist verloren.`);ev("prisefeuer");const x=rivalWon(s,r,false),y=badLuck(s,ch);if(y)say(y.trim());return"Die Prise ist gesunken. "+x+y}
+  const x=rivalWon(s,r,take),y=badLuck(s,ch);if(y)say(y.trim());return x+y}hurt(s,a,b,12,20,.2);for(const m of members(s))m.hp=Math.max(1,m.hp);return rivalLost(s,r)}
 
 /* Selbst Pirat spielen: eine Stadt überfallen. Hohe Beute, aber Ächtung. */
 const guard=t=>({name:"Stadtwache von "+T[t][0],arms:kit(14+S.pop[t]/700+S.t/60,12),crew:Math.round(14+S.pop[t]/450),k:8});
@@ -474,6 +477,13 @@ const strength=s=>(armPow(s)+s.crew)*(.5+.5*s.hp/100)*Math.sqrt(tough(s)),fleetS
 // Waffen zufällig verteilen, bis die gewünschte Wucht erreicht ist
 const WGT=[3,5,2,3,2,2,2,.3],kit=(pow,max)=>{const a=NOARMS();let w=0;while(w<pow&&sum(a)<max){let r=R()*sum(WGT),i=0;while(r>WGT[i]){r-=WGT[i];i++}a[i]++;w+=WPN[i][6]}return a};
 const winChance=(a,b)=>a**1.5/(a**1.5+b**1.5);
+// Kampfkraft als Stufe 0 bis 20, zwei Stufen je Kanone. Log-Skala: jedes weitere Schiff im Verband macht stärker, aber immer weniger.
+// Schnigge ohne Waffen 3, Kogge voll bewaffnet 8, Kriegsholk 13, zehn Kriegsschiffe 20.
+const KLV=3.12,kLv=a=>clamp(Math.round(KLV*Math.log(1+Math.max(0,a)/5)),0,20);
+// Tempo eines fremden Schiffs; der Verlierer eines Schnellkampfs entkommt manchmal, wenn er schneller ist
+const foeSpd=o=>KINDS[o.k??1][2]*loadF(o)*(o.hp!=null?cond(o):1),escChance=(lo,hi)=>clamp((lo/Math.max(.1,hi)-.9)*1.5,0,.55);
+// Pech trotz Sieg: das schwächste Geleitschiff kann sinken, je knapper der Kampf, desto eher
+function badLuck(s,ch){const f=flock(s);if(!f.length||R()>=(1-ch)*.35)return"";const m=f.sort((x,y)=>strength(x)-strength(y))[0];lose(m);ev("pech");return` Pech: Die ${m.name} aus dem Geleit sinkt im Gefecht.`}
 const fleeChance=s=>clamp(.65+(eff(s)-.9)*1.3+.04*(sk(s,2)-1)-(capOf(s)?.tr===5?.08:0),.3,.95);
 // Hinweis auf ein Versteck: ungefähre Gegend, alle vier Tage neu
 const hintOf=p=>({x:p.x+(R()-.5)*220,y:p.y+(R()-.5)*220,t:nearest([p.x,p.y]),d:Math.floor(S.t)});
@@ -518,8 +528,10 @@ function pirateWon(s,p,take){const pz=take?prize(s,p):null;ev("sieg");if(p.name=
 function pirateLost(s,p){p.hp=Math.max(20,(p.hp??70)-10-R()*20);let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
  const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} wurde von ${p.name} gekapert.`);lose(m)});
  const r=gone.includes(s)?`Die ${s.name} wurde von ${p.name} gekapert und ist verloren.`:`Niederlage gegen ${p.name}. Die ${s.name} ist schwer beschädigt${n?`, ${n} Fässer Ladung sind fort`:""}.`;say(r);return r}
-function fight(s,p,k=1){const a=fleetStr(s)*k,b=pstr(p),win=R()<winChance(a,b);S.fights++;
- if(win){hurt(s,a,b,4,26,.12);return pirateWon(s,p,R()<.35)}hurt(s,a,b,25,35,.3);return pirateLost(s,p)}
+function fight(s,p,k=1){const a=fleetStr(s)*k,b=pstr(p),ch=winChance(a,b),win=R()<ch;S.fights++;
+ if(win){hurt(s,a,b,4,26,.12);if(R()<escChance(foeSpd(p),eff(s))){p.hp=Math.max(15,(p.hp??70)-15-R()*20);p.cool=S.t+5;for(const m of members(s))m.hp=Math.max(5,m.hp);ev("entkommen");const x=`${p.name} ist geschlagen, aber schneller als du und entkommt.`+badLuck(s,ch);say(x);return x}const x=pirateWon(s,p,R()<.35),y=badLuck(s,ch);if(y)say(y.trim());return x+y}
+ if(R()<escChance(eff(s),foeSpd(p))){hurt(s,a,b,14,24,.15);for(const m of members(s))m.hp=Math.max(5,m.hp);p.cool=S.t+3;ev("flucht");const x=`Die ${s.name} unterliegt ${p.name}, ist aber schneller und entkommt schwer beschädigt.`;say(x);return x}
+ hurt(s,a,b,25,35,.3);return pirateLost(s,p)}
 function flee(s,p){if(R()<fleeChance(s)){p.cool=S.t+3;ev("flucht");const r=`Die ${s.name} entkommt ${p.name}.`;say(r);return r}return"Flucht misslungen. "+fight(s,p,.8)}
 function yieldTo(s,p){p.cool=S.t+6;let n=0;for(const m of members(s))n+=loot(m,.5);let r;if(n)r=`${p.name} plündert die ${s.name}: ${n} Fässer Ladung sind weg.`;else{const x=Math.min(800,Math.floor(S.gold*.1));S.gold-=x;r=`${p.name} findet keine Ladung und erpresst ${x} Taler.`}say(r);return r}
 // Versteck ausheben: stärker bewacht als ein Schiff, aber reiche Beute
@@ -547,7 +559,9 @@ function doStop(s){const why=routeWhy(s);if(why){s.oldRoute=s.route;s.route=null
 // Werfthafen: die Heimat, wenn sie auf der Route liegt, sonst Häfen mit eigenem Kontor, sonst jeder Halt. Unter 25 % überall.
 // Das Schiff wartet in der Werft (s.work, 10 Punkte am Tag), danach geht die Route weiter. Kosten zählen gegen den Routengewinn.
 const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
-function fixPorts(s){const ts=[...new Set(s.route.stops.map(x=>x.t))];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
+// Werftstadt frei wählbar (s.fixT), sonst automatisch. Kosten je Prozent in einer Stadt: fixPerAt (Werft am Ort und eigene Baustoffe machen es billiger)
+const fixPerAt=(s,t)=>KINDS[s.k][3]/260*(has(t,1)?.7:1)*yardF(t);
+function fixPorts(s,stops=s.route.stops){const ts=[...new Set(stops.map(x=>x.t))];if(s.fixT>=0&&ts.includes(s.fixT))return[s.fixT];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
 function routeFix(s,to){const r=s.route,at=fixAtOf(s);if(!r||!at||s.at<0)return false;const here=fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
  let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m)){most=Math.max(most,m.hp-h);cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;r.fixC=(r.fixC||0)+cost;
  const days=Math.max(1,Math.ceil(most/FIXDAY)),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
