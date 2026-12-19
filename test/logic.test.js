@@ -586,3 +586,14 @@ new Function("assert",src+`
  }
 `)(assert);
 ok("Alle 24 Stadtgeschichten mit 72 Etappen, Zuzug und lokaler Produktion");
+{
+ const art=fs.readFileSync(path.join(__dirname,"../js/art.js"),"utf8");
+ new Function("assert",art.slice(art.indexOf("const HULL_MODELS="))+`
+ const c=new Proxy({},{get:()=> (...args)=>assert(!args.some(v=>typeof v==="number"&&!Number.isFinite(v)))});
+ for(const name in HULL_MODELS)for(let i=0;i<72;i++)projectHull(c,name,i*Math.PI/36);
+ const s={};easedCourse(s,Math.PI-.02,1,false);
+ assert(Math.abs(easedCourse(s,-Math.PI+.02,17,false)-Math.PI-.02)<1e-6);
+ assert.equal(easedCourse(s,0,18,true),0);
+ `)(assert)
+}
+ok("72 Ansichten je Schiff, kürzeste Drehung und reduzierte Bewegung");

@@ -41,7 +41,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="jumpto"&&s.lead)return sailTo({t:+d.to},true);if(d.act==="jumpto"&&!s.route){order(s,{t:+d.to});return jump(s)}
  if(d.act==="town"){shut();return enterTown(+d.to)}
  if(d.lookout){toast(askLookouts(t));(S.layers??={}).danger=true}
- if(d.layer){const a=S.layers??={};a[d.layer]=!a[d.layer]}
+ if(d.layer){const a=S.layers??={};a[d.layer]=!a[d.layer];dirty=true}
  if(d.showmap||d.report){
   const report=S.pir.find(p=>p.id===+d.report);
   if(report)(S.layers??={}).danger=true;
@@ -178,7 +178,7 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
  carTick();yrPop();warnHull();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
- cityStep(dt);if(cityOn>=0&&now-painted>300){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now);carRing(now)}requestAnimationFrame(frame)}
+ cityStep(dt);if(cityOn>=0&&now-painted>300){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>30)){dirty=false;painted=now;paint(now);carRing(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||.1}catch{}if(last===2)last=5;if(![.1,.5,5].includes(last))last=.1;
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}

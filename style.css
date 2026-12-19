@@ -213,7 +213,7 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 .deck2 .sl,.deck2 .sr{position:absolute;left:0;font-size:11px;opacity:.75}.deck2 .sl{top:-20px}.deck2 .sr{bottom:-22px}
 /* Iso-Stadt */
 #tsv image{pointer-events:none}#tsv .snow{filter:saturate(.55) brightness(1.18)}#tsv .fall{filter:hue-rotate(-28deg) saturate(.85)}
-#tsv .istroll{animation:istroll calc(var(--d)*2) linear infinite}@keyframes istroll{50%{transform:translate(var(--dx),var(--dy))}}#tsv .istroll .fw,#tsv .istroll .bw{animation:fwk calc(var(--d)*2) step-end infinite}#tsv .istroll .bw{animation-name:bwk}@keyframes fwk{0%{opacity:1}50%{opacity:0}}@keyframes bwk{0%{opacity:0}50%{opacity:1}}
+#tsv .istroll{animation:istroll calc(var(--d)*2) cubic-bezier(.36,0,.64,1) infinite}@keyframes istroll{50%{transform:translate(var(--dx),var(--dy))}}#tsv .istroll .fw,#tsv .istroll .bw{animation:fwk calc(var(--d)*2) step-end infinite}#tsv .istroll .bw{animation-name:bwk}@keyframes fwk{0%{opacity:1}50%{opacity:0}}@keyframes bwk{0%{opacity:0}50%{opacity:1}}
 #tsv .glow{filter:drop-shadow(0 0 calc(var(--g)*14px) #ffd65a)}
 @media (prefers-reduced-motion:reduce){#tsv .istroll,#tsv .gull,#tsv .bob,#tsv .swim,#tsv .walk,#tsv .sway,#tsv .idle,#tsv .flap,#tsv .istroll .fw{animation:none}#tsv .istroll .bw{display:none}}
 /* Übersichtskarte */

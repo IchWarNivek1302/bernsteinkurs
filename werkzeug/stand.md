@@ -1,15 +1,19 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
-n## 19.12.2026 · bk-124
+## 19.12.2026 · bk-125
+
+- Drehbare Schiffe auf Karte und im Gefecht. 72 aus räumlicher Geometrie gezeichnete Perspektiven je Modell, begrenzter Zwischenspeicher und weiche Kurswechsel. Alte Bilder über Kontorbuch → Karte wählbar. Fußgänger bremsen vor dem Wenden ab.
+
+## 19.12.2026 · bk-124
 
 - Jedes Rathaus hat drei zusammenhängende Aufgaben zu Lieferung, Vermietung und eigener Produktion. Mieter verändern Einwohnerzahl, Wochenbedarf und verfügbare Kräfte. Freie Kräfte erhöhen den lokalen Ausstoß bei guter Versorgung. Baumenü zeigt Auswirkungen, Stadtbild reagiert auf Belegung. Keine neuen Hafenindizes.
 
-n## 19.12.2026 · bk-123
+## 19.12.2026 · bk-123
 
 - 32 Geschichten und E1–E4 unter Karriere → Geschichten. Etappen, Entscheidungen, Fristen, Teillieferungen, Passagiere, Suchkreise und Ereignisse. Erste spielbare Fassung mit vorhandenen Mechaniken: Standardgefechte und Zähler statt benannter Gegner, Zeitlimit statt sichtbarem Rennschiff, vereinfachte Sonderbelohnungen. Neue Storybilder und Expedition bleiben offen.
 
-n## 19.12.2026 · bk-122
+## 19.12.2026 · bk-122
 
 - Optionaler Kurzstart im ersten Auftragsfenster ersetzt Kapitel 1 und 2 durch eine Salzlieferung. Lernhinweise im Tracker, Lieferungen mit Zielring, Abgabe in Lage oder Rathaus auch gemeinsam aus Schiffen und Kontor.
 

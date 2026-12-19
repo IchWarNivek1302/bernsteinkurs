@@ -34,3 +34,119 @@ const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle"
 const townImg=i=>i===HOME?"heimat":ICY.includes(i)?"schneestadt":[19,20,21].includes(i)?"flussstadt":T[i][5]>=6000?"grossstadt":T[i][5]>=4400?"mauerstadt":T[i][5]>=3000?"hafen":"dorf";
 // Treibgut: Bernstein, Pelz und Kostbares bekommen eigene Bilder
 const lootImg=l=>l.rich?"truhe":/Bernstein/.test(G[l.g][0])?"bernstein":/Pelz/.test(G[l.g][0])?"pelz":l.g%2?"kiste":"fass";
+
+// Drehbare Schiffe: orthografische Projektion, Bug auf +X, Höhe auf +Z.
+// Anzahl Masten, Farbe, Rahsegel mit Kreuz, Lateiner, Heckaufbau, Breite, Stückpforten.
+const HULL_MODELS={
+ schnigge:[1,"linen",1,0,4,12,0],kogge:[1,"linen",1,0,12,16,0],holk:[2,"linen",1,0,15,17,3],
+ kraweel:[3,"linen",0,1,7,13,2],karacke:[3,"linen",0,0,15,18,6],ewer:[1,"tan",0,0,3,14,0],
+ kaperjolle:[1,"black",0,0,9,13,2],orlog:[3,"linen",1,0,12,17,7],windlaeufer:[3,"linen",0,0,9,13,3],
+ kriegsholk:[3,"red",0,0,14,18,8],pirat:[3,"black",0,0,14,17,6]
+};
+const hullImages=new Map(),hullTurns=new WeakMap();
+function easedCourse(owner,angle,now,still){
+ const prev=hullTurns.get(owner);
+ if(!still&&prev&&now>=prev.time&&now-prev.time<400){
+  const delta=Math.atan2(Math.sin(angle-prev.a),Math.cos(angle-prev.a)),step=(now-prev.time)*.0038;
+  angle=prev.a+Math.max(-step,Math.min(step,delta))
+ }
+ hullTurns.set(owner,{a:angle,time:now});return angle
+}
+function drawHullView(ctx,name,angle,width){
+ const index=(Math.round(angle*36/Math.PI)%72+72)%72,scale=width>85?2:1,key=name+"/"+index+"/"+scale;
+ let img=hullImages.get(key);
+ if(!img){
+  img=document.createElement("canvas");img.width=144*scale;img.height=160*scale;
+  const c=img.getContext("2d");c.scale(scale,scale);c.translate(68,115);
+  projectHull(c,name,index*Math.PI/36);
+  if(hullImages.size>=160)hullImages.delete(hullImages.keys().next().value);
+ }else hullImages.delete(key);
+ hullImages.set(key,img);
+ const k=width/110;ctx.drawImage(img,-68*k,-115*k,144*k,160*k)
+}
+function projectHull(c,name,angle){
+ const [masts,cloth,cross,lateen,castle,beam,guns]=HULL_MODELS[name]||HULL_MODELS.kogge;
+ const tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a);
+ const project=([x,y,z])=>[x*co-y*si,(x*si+y*co)*tilt-z*.88];
+ const outline="#402918",rope="#483221",gold="#dbad60",black=cloth==="black",red=cloth==="red";
+ const palette={linen:["#c4ac87","#ebddbc","#fff3d4"],red:["#712720","#a43c30","#cc6040"],black:["#1b2024","#373938","#50514c"],tan:["#865032","#ad7446","#ca9260"]}[cloth];
+ c.lineJoin="round";c.lineCap="round";
+ function path(points,fill=null,ink=outline,w=.85){
+  c.beginPath();points.forEach((v,i)=>{const [x,y]=project(v);if(i)c.lineTo(x,y);else c.moveTo(x,y)});
+  if(fill){c.closePath();c.fillStyle=fill;c.fill()}
+  if(ink){c.strokeStyle=ink;c.lineWidth=w;c.stroke()}
+ }
+ const line=(u,v,color=rope,w=.72)=>path([u,v],null,color,w);
+ const ring=(scale,h)=>[[-46,-.57],[-30,-.91],[-5,-1],[19,-.9],[38,-.55],[52,0],[38,.55],[19,.9],[-5,1],[-30,.91],[-46,.57]].map(([x,y])=>[x*scale,y*beam*scale,h+Math.pow(Math.abs(x)/52,3)*7]);
+ path(ring(1.09,-2),"#103b4555","#fff7da88",2);
+ for(let j=0;j<4;j++){
+  const lo=ring(.82+j*.045,j*3),hi=ring(.865+j*.045,j*3+3);
+  for(let i=0;i<lo.length;i++){
+   const k=(i+1)%lo.length;
+   if((lo[k][0]-lo[i][0])*co-(lo[k][1]-lo[i][1])*si>0)continue;
+   path([lo[i],lo[k],hi[k],hi[i]],["#56331f","#88532a","#996437","#b78649"][j],outline,.65)
+  }
+ }
+ path(ring(1,12),"#cf9957",outline,1.4);
+ for(let i=-8;i<=8;i+=4)line([-41,i,16],[36,i,15],"#986034",.6);
+ path(ring(1,13),null,gold,1);
+ const side=co>0?1:-1;
+ for(let j=0;j<guns;j++){
+  const x=-29+57*(j+.5)/guns,y=side*beam*(.95-.00014*x*x);
+  path([[x-2,y,7],[x+2,y,7],[x+2,y,11],[x-2,y,11]],"#231c15","#dda657",.55)
+ }
+ function tower(x,l,b,z,h){
+  const top=[[x,-b,z+h],[x+l,-b,z+h],[x+l,b,z+h],[x,b,z+h]];
+  for(let j=0;j<4;j++){
+   const u=top[j],v=top[(j+1)%4];
+   if((v[0]-u[0])*co-(v[1]-u[1])*si>0)continue;
+   path([u,v,[v[0],v[1],z],[u[0],u[1],z]],j%2?"#794022":"#92572b");
+   const n=Math.max(2,Math.round(Math.hypot(u[0]-v[0],u[1]-v[1])/4));
+   for(let i=0;i<n;i++){
+    const p=[u[0]+(v[0]-u[0])*i/n,u[1]+(v[1]-u[1])*i/n];
+    line([...p,z],[...p,z+h+2],i%2?outline:gold,1.1)
+   }
+  }
+  path(top,"#b68142",gold,1)
+ }
+ line([31,0,13],[63,0,29],outline,2.4);
+ line([31,0,14],[63,0,30],gold,.7);
+ const spars=masts===1?[[0,84,48]]:masts===2?[[-11,89,43],[24,63,31]]:[[-30,61,24],[-3,91,40],[26,68,31]];
+ const pieces=[[-38,()=>tower(-46,17,beam*.65,16,castle)],[38,()=>tower(31,11,beam*.42,16,castle*.42)]];
+ for(const [x,h,b] of spars){
+  const main=h>=84;
+  pieces.push([x,()=>{
+   const base=[x,0,13],peak=[x,0,h];
+   line(base,peak,outline,3);line([x-1,0,13],[x-1,0,h],gold,.8);
+   line(peak,[x<0?-45:51,0,19]);line([x,0,h-10],[x>0?62:-38,0,25]);
+   for(const dir of [-1,1])for(const offset of [-8,-3,2])line([x,0,h-12],[x+offset,dir*beam*.8,14],"#443120cc",.65);
+   if(main&&castle>8)tower(x-3,6,3,h-10,4);
+   const flag=black?"#252423":red?"#efb03e":"#ae3426";
+   path([peak,[x-7,1,h+1],[x-16,0,h-2],[x-7,1,h-4],[x,0,h-5]],flag,outline,.55);
+   line([x,0,h-2],[x-9,1,h-1],black?"#eee3c5":"#ffe6a1",1);
+   if(lateen||masts===3&&x===-30&&!red&&!black){
+    line([x-15,0,h],[x+12,0,23],outline,2);
+    path([[x-14,0,h-2],[x+9,0,25],[x-4,5,26],[x-15,1,30]],palette[1],outline,.9);
+    line([x-12,0,h-6],[x-5,4,28],palette[0],1);return
+   }
+   function sail(top,depth,width,emblem){
+    const sheet=(u,v)=>[x+width*(.32*u+.23*Math.sin(v*Math.PI)+.035*Math.cos(u*3)),width*u*(1-.12*v),top-depth*v-3*u*u*v];
+    line(sheet(-.56,0),sheet(.56,0),outline,2.6);
+    for(let i=0;i<8;i++){
+     const u=-.5+i/8,v=u+.125,poly=[];
+     for(let k=0;k<=6;k++)poly.push(sheet(u,k/6));
+     for(let k=6;k>=0;k--)poly.push(sheet(v,k/6));
+     path(poly,palette[i===0||i===7?0:i<4?2:1],"#51351e60",.45)
+    }
+    for(const u of [-.5,.5])path(Array.from({length:7},(_,i)=>sheet(u,i/6)),null,outline,.85);
+    if(emblem){
+     const paint="#a53626";
+     path([[-.07,.08],[.07,.08],[.05,.4],[.31,.35],[.31,.56],[.05,.52],[.08,.88],[-.08,.88],[-.05,.52],[-.31,.56],[-.31,.35],[-.05,.4]].map(([u,v])=>sheet(u,v)),paint,null)
+    }
+   }
+   if(masts===3&&main){sail(h-10,18,b*.72,false);sail(h-31,34,b,!!cross)}
+   else sail(h-11,h-33,b,!!cross)
+  }])
+ }
+ pieces.sort((u,v)=>(u[0]-v[0])*si).forEach(([,draw])=>draw())
+}
