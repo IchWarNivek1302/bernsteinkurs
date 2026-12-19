@@ -175,16 +175,16 @@ input.num{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;
 /* Markt in zwei Spalten, Sofortkauf mit Rückgabe */
 .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}
 .mc{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:3px 5px;min-width:0}
-.mc.want{border-color:#e0a21c;background:light-dark(#fff4d6,#3a3518)}
-.mh{display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}.mh b{overflow:hidden;text-overflow:ellipsis}
+
+.mh{display:flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:20px}.mh b{overflow-wrap:anywhere}
 .mh .ic{width:20px;height:20px;flex:none}.mc>small{display:block;color:var(--ink);font-size:12px;font-weight:500;margin:0 0 2px}
 .mc i{color:light-dark(#1d7a3a,#7fe09a);font-style:normal;font-weight:700}
 .mb{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:center;gap:3px}.mb>button{flex:1;min-width:0;min-height:32px;padding:0 3px;font-size:14px;border-radius:7px}
 .bord{height:36px;display:grid;grid-template-rows:16px 12px;align-content:center;align-items:center;min-width:30px;text-align:center;line-height:1;font-size:14px}.bord small{white-space:nowrap;display:block;font-size:10px;color:var(--ink)}
 .sess{margin-top:6px;font-size:13px}
 .icy{background:#e4f1f7;border-radius:8px;padding:6px 8px;margin:4px 0;color:#1d4b63}
-/* Handy: drei Waren je Zeile, flache Karten, Rückgabe klein in der Ecke */
-@media (min-width:331px) and (max-width:620px){.mgrid{grid-template-columns:repeat(3,1fr);gap:3px}.mc{position:relative;padding:2px 3px}
+/* Kompakte Warenkarten auf kleinen Bildschirmen */
+@media (min-width:331px) and (max-width:620px){.mgrid{grid-template-columns:repeat(2,1fr);gap:3px}.mc{position:relative;padding:2px 3px}
  .mh{gap:2px;font-size:13px;line-height:1.25}.mh .ic{width:16px;height:16px}.mh .tag,.mh .spark{display:none}.mh .parr{flex:none}
  .mc>small{font-size:10.5px;line-height:1.3;margin:0 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .mb{gap:2px;grid-template-columns:minmax(0,1fr) 29px minmax(0,1fr)}.mb>button{min-height:34px;font-size:13px;padding:0 1px}.bord{min-width:18px;font-size:13px}.bord small{font-size:9px}
@@ -266,7 +266,7 @@ img.mini{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-alig
 .wsc{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;align-items:center;margin:5px 0 3px;font-size:12px}.wsc>span:first-child,.wsc>span:nth-child(3n+1){opacity:.8}.wbar{height:7px;border-radius:4px;background:light-dark(#0001,#fff2);overflow:hidden}.wbar i{display:block;height:100%;background:#2f8a4b;border-radius:4px}.wbar.heavy i{background:#b8452f}.wsc b{font-size:12px;text-align:right;min-width:52px}
 button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;color:#fff;margin:0}button.danger:disabled{opacity:.45}
 #body .top{position:sticky;top:-10px;z-index:4;background:var(--bg);padding:6px 0;margin-top:-6px}
-@media(min-width:800px){#sheet{width:480px}.mgrid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:800px){#sheet{width:480px}#sheet:has(.mgrid){width:min(560px,62vw)}.mgrid{grid-template-columns:repeat(3,1fr)}}
 .parr{flex:none;margin-left:auto}
 
 /* Handy: offenes Blatt verdeckt sonst die Übersichtskarte (in der Stadt liegt sie unten über dem Blatt) */
@@ -441,3 +441,11 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 .carmini>summary i{font-weight:bold;opacity:1;color:light-dark(#17683e,#8be5ae);white-space:nowrap}
 .cargoal li.ok{font-weight:700;color:light-dark(#17683e,#8be5ae)}
 @media(max-height:500px){#minibox:has(#car:not([hidden])){top:58px;bottom:auto}#car{top:calc(100% + 4px)}}
+
+/* Handelsfenster: Platz für Warennamen und eindeutige Nachfrage. */
+@media(min-width:510px) and (max-width:620px){.mgrid{grid-template-columns:repeat(3,1fr)}}
+.mc.want{--ink:#fff;--pane:#15434e;background:#711c21;color:#fff;border-color:#ffc65c;box-shadow:inset 0 0 0 1px #ffc65c}
+.mc.want>small{color:#fff}.mc.want small i{color:#a6ffbf}
+.mc.want .wt{border-color:#ffe8b0;background:conic-gradient(#ffe8b0 var(--w),transparent 0)}
+.mh .wt{margin-left:0}
+.mc.want button:disabled{background:#4b2226;color:#e3c9c7;opacity:1}
