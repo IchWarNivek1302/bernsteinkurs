@@ -28,6 +28,16 @@ Alles ist frei erfunden. Echte Geschichte und Geografie (Sundzoll, Messen, Herin
 
 ---
 
+## Quest-Ideen vom Nutzer (nicht vergessen)
+
+**Q1 „Der Vorstoß“ – Gefecht mit und gegen mehrere Schiffe** (gehört zu Top 5, Seeschlacht mit mehreren Schiffen)
+- Lage: Ein Piratenverband aus drei Schiffen jagt einen Geleitzug der Hanse. Du führst zwei oder drei eigene Schiffe ins Gefecht, alle auf der Karte einzeln sichtbar.
+- Tipp im Spiel (goldener Hinweis vor dem Gefecht): „Schick ein schnelles Schiff vor, das zuerst Schaden macht. Beschädigte Schiffe werden langsamer, dann holt der Rest sie ein und hat den Vorteil.“
+- Dafür nötig: Schaden bremst im Gefecht (Tempo sinkt mit dem Zustand, z. B. `hp<60` → 85 %, `hp<30` → 70 %), eigene Begleitschiffe mit einfachen Befehlen (folgen, vorfahren und angreifen, Händler schützen, fliehen), Gegner als mehrere Schiffe statt einer Summe (`p.n`).
+- Ziel der Quest: alle Piraten versenkt oder geentert, kein eigener Händler verloren. Bonus, wenn das schnelle Schiff zuerst trifft.
+- Lohn: viel Ansehen bei der Hanse, ein Teil der Beute, ggf. eine Prise. Danach als Lernmission für die neue Seeschlacht nutzbar.
+- Bild-Prompt: „Painterly illustration, late medieval Baltic Sea, a small fast cog racing ahead of two heavier hulks, firing at a group of three dark pirate ships, smoke and spray, evening light, dramatic but readable composition, no text.“
+
 ## A – Neue Waren und Warenketten
 
 Neue Waren immer hinten an `G` anhängen, `ICON` ergänzen, `NEED` für Zutaten, `T[..][3]`/`[4]` für Herstellung und Bedarf, alte Spielstände bekommen passende Längen in `hold`, `paid`, `stock`, `known` (siehe CLAUDE.md).
