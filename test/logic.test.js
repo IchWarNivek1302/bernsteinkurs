@@ -310,6 +310,12 @@ ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.som
 for(const t of ICY)ev("ankunft",t);honDay();assert(S.hon.h14,"Eisfahrer");
 {const y0=S.yr.y;ev("sieg");S.t=(y0-1400+1)*360-60+.5;yearDay();assert(S.chron[0]?.y===y0&&S.chron[0].c.sieg===1&&S.chron[0].c.gewinn===1200,"Jahresrückblick mit Zahlen");assert(S.yrShow===y0&&S.yr.y===y0+1&&!S.yr.c.sieg,"neues Jahr beginnt leer");}
 ok("Ehrentafel und Jahreschronik")
+// Der Vorstoß: nur mit Verband in Kobenhavn, Sieg ohne Verlust erfüllt die Aufgabe, mit Verlust nicht
+{fresh();const s=S.ships[0];assert(vorWhy(s)!=="","ohne Auftrag nicht");CARON.vorstoss();assert(S.vor&&S.vor.t===VORT,"Auftrag liegt in Kobenhavn");s.at=VORT;assert(/zwei Schiffe/.test(vorWhy(s)),"braucht zwei Schiffe");
+ const b=newShip(1,VORT);S.ships.push(b);b.lead=s.id;S.caps.push({id:991,name:"Test",ship:s.id,sk:[3,3,3,3,3],age:30});assert(vorWhy(s)==="","jetzt geht es: "+vorWhy(s));
+ const p=vorFoe(s);assert(p.n===3&&p.vor,"drei Seewölfe");const g=S.gold;let r=vorWon(s,p,1,true);assert(S.vor&&/verloren/.test(r)&&S.gold===g+p.bounty,"mit Verlust nicht erfüllt");
+ r=vorWon(s,p,0,true);assert(!S.vor&&S.gold===g+2*p.bounty+VORBONUS,"ohne Verlust erfüllt, Bonus fürs schnelle Schiff");}
+ok("Der Vorstoß")
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

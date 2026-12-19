@@ -602,6 +602,15 @@ function bestTrips(s,n=5){const K=S.known.map((k,t)=>k&&!banned(t)?t:-1).filter(
  r.sort((x,y)=>y.day-x.day);const seen=new Set();return r.filter(o=>{const k=o.g+"-"+o.a;if(seen.has(k))return false;seen.add(k);return true}).slice(0,n)}
 // Geleitzug nur mit Kapitän auf dem Führungsschiff, Route nur mit Kapitän, der mindestens 2 Sterne Handel hat
 const ROUTESK=2;
+// Der Vorstoß: ein Geleitzug der Hanse wartet in Kobenhavn, drei Piraten jagen ihn. Nur selbst gesteuert, mindestens zwei eigene Schiffe.
+const VORT=14,VORBONUS=2000;
+function vorWhy(s){if(!S.vor)return"Kein Auftrag";if(s.at!==S.vor.t)return`Der Geleitzug wartet in ${T[S.vor.t][0]}.`;if((S.vor.cool||0)>S.t)return"Die Händler warten noch auf frische Mannschaft.";if(flock(s).length<1)return"Du brauchst mindestens zwei Schiffe im Verband.";return convWhy(s)}
+function vorFoe(s){const top=sum(members(s).map(m=>armPow(m)+m.crew)),aim=Math.max(30,top*1.05*dif("kampf")),arms=kit(aim*.5,30),crew=Math.round(aim*.5);return{name:"Die Seewölfe",k:6,n:3,arms,guns:sum(arms),crew,hp:100,q:0,tr:"cap",bounty:Math.round(600+aim*12),vor:true}}
+function vorWon(s,p,lost,fast){S.gold+=p.bounty;S.bounty+=p.bounty;S.wins++;fame(VORT,lost?2:8);fame(S.hanse??VORT,lost?1:5);learn(s,2,.3);ev("sieg");
+ if(lost){S.vor.cool=S.t+10;return`Gefecht vorbei${p.bounty?`, Kopfgeld ${p.bounty} Taler`:""}. Aber ${lost} Händler der Hanse ${lost>1?"sind":"ist"} verloren. So gilt der Geleitzug nicht als durchgebracht. In zehn Tagen wagen sie es noch einmal.`}
+ S.vor=null;ev("vorstoss",VORT,null,1);let r=`Geschafft! Alle Händler der Hanse kommen durch. ${p.bounty?`Kopfgeld für die versenkten Seewölfe: ${p.bounty} Taler.`:"Die Seewölfe sind entkommen."}`;
+ if(fast){S.gold+=VORBONUS;ev("vorstossplus");r+=` Dein schnelles Schiff hat zuerst getroffen: Die Hanse legt ${VORBONUS} Taler drauf.`}return r}
+function vorLost(s){for(const m of members(s)){loot(m,.5);m.crew=Math.max(1,Math.ceil(m.crew*.7))}S.vor.cool=S.t+10;return"Die Seewölfe sind zu stark. Der Geleitzug kehrt in den Hafen zurück. In zehn Tagen wagen die Händler es noch einmal."}
 function convWhy(L){return capOf(L)?"":`Ein Geleitzug braucht einen Kapitän auf dem Führungsschiff. Die ${L.name} hat keinen.`}
 function routeWhy(s){const c=capOf(s);if(!c)return`Eine Route braucht einen Kapitän an Bord der ${s.name}. Ohne Kapitän nicht möglich.`;if(stars(c,3)<ROUTESK)return`Nicht möglich: Für eine Route braucht der Kapitän mindestens ${ROUTESK} Sterne Handel. ${c.name} hat ${stars(c,3)}.`;return""}
 function startRoute(s,stops){if(routeWhy(s))return false;ev("route");s.lead=null;s.route={stops:stops.map(x=>({t:x.t,load:[...x.load],mode:x.mode||"sell"})),i:0,earn:0,since:Math.floor(S.t)};if(s.at<0)return order(s,{t:stops[0].t});const i=stops.findIndex(x=>x.t===s.at);if(i>=0){s.route.i=i;doStop(s)}else depart(s,stops[0].t)}

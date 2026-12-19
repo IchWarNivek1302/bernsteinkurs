@@ -356,3 +356,13 @@ details.ctrl summary h3{margin:0}
 .qpic{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:12px;margin:8px 0 -4px}
 
 .ren{min-height:0;padding:0 6px;font-size:14px;line-height:1.4;background:none;border:1px solid var(--line,#8886);border-radius:6px;vertical-align:middle}
+
+/* Gefecht: Schiffsleiste und Befehle */
+#wfleet{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 62px);display:flex;flex-direction:column;gap:4px;pointer-events:none}
+#wfleet .wf,#wfleet .wo{display:flex;gap:4px;overflow-x:auto;pointer-events:auto;align-items:center}
+#wfleet button,#wfleet .ally{position:relative;min-height:36px;padding:3px 8px 7px;border-radius:8px;background:#0c414cdd;color:#fff;font-size:12px;white-space:nowrap;border:1px solid #fff3;overflow:hidden}
+#wfleet button.on{border-color:#f0b429;box-shadow:0 0 0 2px #f0b42988}#wfleet .sunk{opacity:.45;text-decoration:line-through}
+#wfleet i{position:absolute;left:0;bottom:0;height:4px;background:#7bd88f}#wfleet .ally{background:#3a2a12dd;display:flex;flex-direction:column;justify-content:center;font-size:11px}#wfleet .ally.safe{background:#1d5a2edd}
+#wfleet .wo small{color:#fff;text-shadow:0 1px 2px #000}
+.carmini.vor .tip{font-style:italic;color:light-dark(#7a5a10,#f0d35a)}
+@media (min-width:760px){#wfleet{left:auto;right:8px;width:560px}}

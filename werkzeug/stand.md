@@ -70,6 +70,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Heimatstadt im freien Spiel wählbar (`S.home`, `fresh(home)`), Karriere immer Beckelü; zweites Kontor in der Karriere (L81) nur in einer fernen Stadt (`KONFAR`)
 - [x] Bitten der Städte, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
 - [x] Messen, Sundzoll und Schmuggel, Informanten, Werftpause, 20 Quests mit Aushängen, Deck mit Ausbau
+- [x] Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [ ] Freigegebene Neuerungen, je mit Lernaufgabe: drei Warenketten, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
 - [ ] Stadtgeschichten (je Stadt 3 Aufgaben), weitere Ideen 1–12 in `vorschlaege.md`
@@ -81,7 +82,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-106 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-107 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -111,6 +112,12 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
 - Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
 - bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
+
+## 19.12. Seeschlacht mit mehreren Schiffen und „Der Vorstoß“ (bk-107)
+- Im Gefecht unten eine Schiffsleiste: eigene Schiffe antippen wählt sie (Zustand als Balken), Händler der Hanse werden mit angezeigt. Befehle für alle Begleiter: Folgen, Angriff, Schutz, Abdrehen.
+- Sinkt das Flaggschiff, führt das nächste eigene Schiff weiter. Gesunkene Schiffe gehen auch bei Sieg verloren (Meldung).
+- Schiffe können nicht mehr durcheinander fahren, sie schieben sich weg und bremsen. Rammen bei Berührung entert weiter.
+- Quest F45v „Der Vorstoß“ (Kap. 12, Aushang in Kobenhavn): mit mindestens zwei Schiffen und Kapitän vorne zwei Händler gegen drei Seewölfe durchbringen. Endet, sobald alle Händler durch sind; Kopfgeld nur für versenkte Piraten; Bonus, wenn das schnellste Schiff zuerst trifft. Mit Verlust: in 10 Tagen neuer Versuch.
 
 ## 19.12. Neue Decks ohne Kanonen (bk-101)
 - Elf Deckbilder `img/schiffe/deck/k0…k10.webp` aus D-DECK-A/B, `DECKK=true`, Rumpflinie neu gerechnet. Plätze gerade in einer Reihe, Größe nach Deckhöhe begrenzt, leere Plätze als Holzrahmen mit drei Sprossen (SVG), Waffen stehen auf dem Rahmen mit dunklem Umriss; immer genau eine Reihe je Seite ohne Überlappen, bei vielen Plätzen fast die ganze Schiffslänge, Bild `leer.webp` folgt mit D-WAFFEN oder D-SCHIENE.
