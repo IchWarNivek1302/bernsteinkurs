@@ -145,6 +145,16 @@ freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<7)c.done[m.id]=1;c.act=
  S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;rumor(HOME);assert(carMet("L67"),"Gerücht zählt");
  carBegin("L61");S.homes[HOME][0]=1;S.rentLv[HOME]=1;for(let d=0;d<7;d++)rentMood();assert(carMet("L61"),"Sieben Tage niedrige Miete");
  ok("Karriere Kapitel 7: Pfandhaus, Badehaus und Miete zählen")}
+// Kapitel 8–10: Frage nach der dunklen Seite, Nein überspringt Kapitel 9, Ja bietet es an; Überspringen; Lehrbrief
+freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<8)c.done[m.id]=1;c.act={};c.offer=[];c.news=[];carFill();assert(c.offer[0]==="L68","Kapitel 8 beginnt mit Güte");
+ for(const m of CAR)if(m.kap===8&&!m.opt){delete c.act[m.id];c.done[m.id]=1}c.offer=[];c.kap[8]=1;carFill();assert(c.news.some(e=>e.dark)&&!c.offer.length,"Mette fragt, vorher kein Kapitel 10");
+ carDark(false);assert(c.offer[0]==="L80"&&!c.offer.some(id=>CARM[id].dark),"Nein: weiter mit Kapitel 10");
+ const save0=JSON.stringify(c);carDark(true);c.offer=[];c.act={};carFill();assert(c.offer[0]==="L73","Ja: Kapitel 9 startet");
+ assert(!carBrief(),"noch kein Lehrbrief");assert(carSkip()>0&&carBrief(),"Überspringen mit Kapitel 9 gibt den Lehrbrief");
+ freshCareer();S.car.dark=0;carSkip();assert(carBrief()&&!S.car.done.L73&&CAR.filter(m=>m.kap<=10&&!m.opt&&!m.dark).every(m=>S.car.done[m.id]),"Überspringen ohne Kapitel 9 lässt die dunkle Seite offen");
+ freshCareer();const d=S.car;for(const m of CAR)if(m.kap<10)d.done[m.id]=1;d.dark=0;d.askd=1;d.offer=[];d.act={};for(const id of["L80","L81","L82","L83","L84"])d.done[id]=1;assert(carBrief(),"Lehrbrief ohne Kapitel 9, wenn abgelehnt");
+ const k0=S.ships.length;carPay(CARM.L84);assert(S.ships.length===k0+1&&S.ships.at(-1).k===1&&S.ships.at(-1).q===15,"Lohn: Kogge mit Güte 115");
+ ok("Karriere Kapitel 8–10: dunkle Seite freiwillig, Überspringen, Lehrbrief")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

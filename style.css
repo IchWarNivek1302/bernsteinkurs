@@ -315,3 +315,4 @@ details.ctrl summary{cursor:pointer;min-height:36px;display:flex;align-items:cen
 details.ctrl summary h3{margin:0}
 .mb button small.qn{display:block;font-size:10px;opacity:.8;line-height:1}
 .intown:has(#car:not([hidden])) #minibox{bottom:136px}
+.carbrief{border:3px double #a8842c;border-radius:6px;background:light-dark(#fbf3dc,#3a3220);padding:12px 14px;text-align:center;margin:8px 0}.carbrief b{font-family:var(--title,serif);font-size:22px;color:light-dark(#6b4e10,#f0d68a)}.carbrief p{margin:6px 0;font-size:14px}

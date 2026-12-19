@@ -14,6 +14,9 @@ function carCard(id,how){const m=CARM[id],w=carWho(m),c=S.car,run=c.act[id];
   :how==="pop"&&!m.fix?`<button data-carx="${id}">Später</button>`:how==="side"&&(m.sel||m.town!=null)?`<button data-carshow="${id}">Zeig mir</button>`:"";
  return dv(`<div class="carcard${m.opt?" side":""}">${carFace(w)}<div><small>${m.opt?"Vertiefung · ":""}Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4><p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><ul class="cargoal">${carGoals(id)}</ul><p class="carhi">Tipp: ${m.hi}</p><small>Lohn: ${carPayText(m)}${m.frist?run?` · bis ${dstr(run.t+m.frist)}`:` · ${m.frist} Tage Zeit`:""}</small>${btn?`<div class="row">${btn}</div>`:""}</div></div>`)}
 // Reiter „Karriere“ im Kontorbuch
+// Kapitel 9 freiwillig: Mette fragt
+const carDarkAsk=()=>`<div class="carcard">${carFace(CARF.mette)}<p><b>${CARF.mette[0]}</b>, ${CARF.mette[1]}: „Willst du auch die dunkle Seite lernen? Kapern, Klagen, Ächtung. Wer das kennt, wird nicht so leicht übers Ohr gehauen.“</p></div><div class="row"><button data-cardark="0">Nein, lieber nicht</button><button class="go" data-cardark="1">Ja, zeig es mir</button></div>`;
+const carLehr=()=>`<div class="carbrief"><b>Lehrbrief</b><p>Die Hanse bezeugt: Im Haus Valk führt wieder jemand das Kontor, der das Handwerk des Kaufmanns gelernt hat, von der ersten Fahrt bis vor den Eldermann.</p><small>Ausgestellt in ${T[HOME][0]}</small></div>`;
 function carTab(){const c=S.car;if(!c)return`<p>Dieses Spiel läuft ohne Karriere.</p>${carOpt()}`;const ids=carMain(),side=carSide();
  const kaps=CARKAP.slice(1).map((n,i)=>{const k=i+1,all=CAR.filter(m=>m.kap===k&&!m.opt),d=all.filter(m=>c.done[m.id]).length;return`<li class="${all.length&&d===all.length?"ok":""}"><span>${k}. ${n}</span><b>${all.length?`${d}/${all.length}`:"bald"}</b></li>`}).join("");
  const learnt=Object.keys(CARLEARN).filter(k=>c.kap[k]).map(k=>`<details><summary>Kapitel ${k}: ${CARKAP[k]}</summary><ul class="help">${CARLEARN[k].map(x=>`<li>${dv(x)}</li>`).join("")}</ul></details>`).join("");
@@ -21,8 +24,10 @@ function carTab(){const c=S.car;if(!c)return`<p>Dieses Spiel läuft ohne Karrier
  ${c.offer.length?`<h3>Neu angeboten</h3>${c.offer.map(x=>carCard(x,"offer")).join("")}`:""}
  ${side.length?`<details class="carside"><summary>Nebenbei: ${side.length} Vertiefung${side.length>1?"en":""}</summary><p><small>Laufen von selbst mit, ohne einen Platz zu belegen. Lohn gibt es, sobald du es nebenbei schaffst.</small></p>${side.map(x=>carCard(x,"side")).join("")}</details>`:""}
  <h3>Mappe im Rathaus von ${T[HOME][0]}</h3>${c.shelf.length?`<ul class="carmap">${c.shelf.map(x=>`<li><span>${CARM[x].ti}<small>Kapitel ${CARM[x].kap}: ${CARKAP[CARM[x].kap]}</small></span><button data-cardrop="${x}">Ablehnen</button></li>`).join("")}</ul><small>Wieder aufnehmen im Rathaus von ${T[HOME][0]}, mit einem Schiff im Hafen oder einem Kontor. Ablehnen streicht eine Aufgabe für immer.</small>`:`<small>Leer. Was du auf später legst, hebt der Stadtschreiber dort auf, bis du es erledigst oder ablehnst.</small>`}
+ ${c.kap[8]&&c.dark==null?`<h3>Eine Frage im Hafen</h3>${carDarkAsk()}`:""}
+ ${carBrief()?`<h3>Dein Lehrbrief</h3>${carLehr()}`:""}
  <h3>Kapitel</h3><ul class="carkap">${kaps}</ul>${learnt?`<h3>Das hast du gelernt</h3>${learnt}`:""}
- <div class="row"><button data-carstory="1">Vorgeschichte ansehen</button></div>`}
+ <div class="row"><button data-carstory="1">Vorgeschichte ansehen</button>${c.dark===0?`<button data-cardark="1">Dunkle Seite lernen</button>`:""}${carBrief()?"":`<button data-carskip="1">Lernteil überspringen</button>`}</div>`}
 // In den Einstellungen und im Reiter: Karriere im laufenden Spiel zuschalten
 const carOpt=()=>S.car?"":`<h3>Karriere</h3><p>Schalte die Karriere zu: Aufgaben von Leuten aus ${T[HOME][0]}, die dir das Spiel Stück für Stück zeigen. Was du schon kannst, wird abgehakt, ohne Taler und mit halbem Ansehen.</p><div class="row"><button data-carjoin="1">Karriere zuschalten</button></div>`;
 // Mappe des Stadtschreibers im Rathaus der Heimatstadt
@@ -47,11 +52,12 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  const dn=ne.filter(e=>e.done&&CARM[e.done]);
  if(dn.length)h+=`<h2>Geschafft!</h2><ul class="cardone">${dn.map(e=>{const m=CARM[e.done],w=carWho(m);return`<li><b>✓ ${m.ti}${m.opt?" (Vertiefung)":""}</b><small>${w[0]}: „${CARLINE[(parseInt(m.id.slice(1))||0)%CARLINE.length]}“ Lohn: ${carPayText(m)}</small></li>`}).join("")}</ul>`;
  for(const e of ne)if(e.kap&&CARLEARN[e.kap])h+=`<h3>Kapitel ${e.kap} geschafft: ${CARKAP[e.kap]}</h3><ul class="help">${CARLEARN[e.kap].map(x=>`<li>${dv(x)}</li>`).join("")}</ul>`;
+ for(const e of ne)if(e.dark&&S.car.dark==null)h+=`<h3>Eine Frage im Hafen</h3><div id="cardq">${carDarkAsk()}</div>`;
  for(const e of ne)if(e.late&&CARM[e.late])h+=`<p>Zu spät für „${CARM[e.late].ti}“. Sie liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.</p>`;
  const offers=()=>S.car.offer.length?`<h3>${start?"Deine ersten Aufgaben":S.car.offer.length>1?"Neue Aufgaben":"Neue Aufgabe"}</h3>${S.car.offer.map(x=>carCard(x,"pop")).join("")}`:dn.length&&!carMain().length?`<p><small>Mehr Kapitel kommen mit den nächsten Updates.</small></p>`:"";
  h+=`<div id="caroff">${offers()}</div><div class="row">${start?"":`<button id="cartab">Alle Aufgaben</button>`}<button class="go" id="carok"></button></div>`;
  d.innerHTML=h;const lab=()=>$("carok").textContent=S.car.offer.length?start?"Los geht's":"Annehmen":"Weiter";lab();sfx("page",.6);d.showModal();
- d.onclick=e=>{const b=e.target.closest("[data-carx]");if(b&&carShelve(b.dataset.carx)){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}};
+ d.onclick=e=>{const q=e.target.closest("[data-cardark]");if(q){e.stopPropagation();carDark(q.dataset.cardark==="1");$("cardq").innerHTML=`<p>${S.car.dark?"Mette nickt: „Gut. Wir sehen uns in der Schenke.“":"Mette zuckt mit den Schultern: „Dann eben nicht. Du weißt, wo du mich findest.“"}</p>`;$("caroff").innerHTML=offers();lab();save();return}const b=e.target.closest("[data-carx]");if(b&&carShelve(b.dataset.carx)){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}};
  // Ein verspätetes „close“ vom vorigen Inhalt (z. B. der Geschichte) nicht mitzählen: nur wenn wirklich zu und noch dieses Fenster
  const gen=d._g=(d._g||0)+1;d.addEventListener("close",function h(){if(d._g!==gen||d.open)return;d.removeEventListener("close",h);d.onclick=null;draw(true)});
  $("carok").onclick=()=>{carAcceptAll();d.close();save()};if($("cartab"))$("cartab").onclick=()=>{d.close();save();book("karriere")};$("carok").focus()}
@@ -66,10 +72,12 @@ function carTick(){const c=S.car;if(!c)return;const out=carStep();
  if(c.intro&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
 $("car").onclick=()=>{const c=S.car;if(c&&(c.offer.length||c.news.length))return carNews();sheet&&mode==="book"&&tab==="karriere"?shut():book("karriere")};
 // Knöpfe im Blatt (main.js speichert und zeichnet danach)
-$("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[data-carok],[data-cartake],[data-cardrop],[data-carshow],[data-carstory],[data-carjoin]");if(!b||b.disabled)return;const d=b.dataset;
+$("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[data-carok],[data-cartake],[data-cardrop],[data-carshow],[data-carstory],[data-carjoin],[data-cardark],[data-carskip]");if(!b||b.disabled)return;const d=b.dataset;
  if(d.carjoin){if(!S.car){carJoin();save();shut();carNews()}return}
  if(d.carstory){shut();return carStory(0)}
  if(!S.car)return;
+ if(d.cardark){carDark(d.cardark==="1");sfx("page",.6);save();draw(true);if(S.car.offer.length)carNews();return}
+ if(d.carskip){askBox(`Den ganzen Lernteil (Kapitel 1 bis 10) abhaken?<br><small>Ohne Lohn. Danach geht es mit den nächsten Kapiteln weiter, sobald es sie gibt.</small>`,()=>{const n=carSkip();toast(`${n} Aufgaben abgehakt.`);save();draw(true)},"Lieber nicht","Abhaken");return}
  if(d.carx&&carShelve(d.carx))sfx("page",.6);
  if(d.carok){const r=carAccept(d.carok);if(r)toast(r);else sfx("page",.6)}
  if(d.cardrop){const id=d.cardrop;askBox(`„${CARM[id].ti}“ für immer ablehnen?<br><small>Die Aufgabe ist dann weg, ohne Lohn.</small>`,()=>{carDrop(id);save();draw(true)},"Behalten","Ablehnen")}
