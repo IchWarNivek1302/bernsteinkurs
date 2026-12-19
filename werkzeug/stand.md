@@ -16,6 +16,8 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] 1b Browser: Handy 360 px angesehen (Karte, Markt, Stadt, Rathaus, Werft, Kontorbuch)
 - [x] Fix veröffentlicht: Übersichtskarte verdeckte in der Stadt das Blatt, Start-Hinweis lag unter der Übersichtskarte
 - [x] Fix veröffentlicht: Rückmeldung bei Spende, Gerücht, Bestechung, Betriebsbau; Gerüchte-Pause zeigt Datum; Stadtgespräch erkennt Bürgermeister; Beschreibung 24 Häfen/30 Waren
+- [x] Fix veröffentlicht: README-Bedienung auf aktuellen Stand (Markt sofort, keine Figur, Übersichtskarte, Tasten)
+- [x] Fix veröffentlicht: Kurzanleitung im Spiel erklärt Rathaus, Schenke, Übersichtskarte
 - [x] 1d `werkzeug/vorschlaege.md`: über 200 Ideen in 12 Gruppen, Top 10, fertige Bild-Prompts
 - [x] 2 `werkzeug/karriere-entwurf.md`: 22 Kapitel, 84 Lernmissionen, 115 fortgeschrittene, 30 Bitten, 12 Jahreszeit-, 16 Ehrenaufgaben, Mappe im Rathaus, Anzeige, Technik, Bild-Prompts K1–K3, 10 offene Fragen
 
@@ -25,5 +27,6 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 
 ## Notizen
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
-- Kleine Ideen für 1c: README-Bedienung ist veraltet (Warenkorb, eigene Figur, Doppeltippen); Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag, nicht ändern).
+- Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
+- Bei „weiter“ ohne OK zur Karriere: Grundgerüst im Branch `karriere` vorbereiten (Zähler `ev`, `S.car`, Banner, Reiter Karriere, Mappe im Rathaus, Kapitel 1–2). Nur den Branch pushen, nicht nach main (nur main veröffentlicht).
 - sw.js VERSION ist bk-68. Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
