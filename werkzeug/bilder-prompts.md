@@ -445,7 +445,7 @@ Plain flat pure green background (#00FF00), nothing green on the objects, no sha
 Grid of 3 columns and 3 rows:
 row 1: a small stone sling (a short wooden throwing arm with a round stone in a leather pouch); a bronze cannon of medium length; a short, very fat iron bombard with a wide mouth;
 row 2: three heavy crossbows side by side on one wooden frame, all aiming up; a very long thin iron cannon (culverin); a sling arm with two iron balls joined by a chain;
-row 3: a small trebuchet arm holding a clay pot with a small flame; a huge dark iron cannon with thick reinforcing rings, the biggest weapon; an EMPTY wooden gun carriage with iron fittings and no weapon on it.
+row 3: a small trebuchet arm holding a clay pot with a small flame; a huge dark iron cannon with thick reinforcing rings, the biggest weapon; an EMPTY short gun track like a tiny railway: two parallel silver iron rails on four dark wooden sleepers, running straight up, no weapon on it.
 ```
 Stilvorlage mitschicken: ein altes Deckbild (z. B. `img/schiffe/deck/deck24.webp`).
 
@@ -472,10 +472,20 @@ row 2: a long big caravel-like ship with fore and aft castle; a very long and wi
 row 3: the biggest and longest war ship, very long and wide, heavy reinforced rail, with a long clear strip along both sides for 15 weapons each.
 ```
 
+**D-SCHIENE – leere Waffenschiene** (nur falls die Schiene aus D-WAFFEN nicht gefällt; quadratisch, 2 × 2, vier Varianten zur Auswahl)
+Das Spiel setzt genau so viele Schienen, wie das Schiff Plätze hat (1+1 zeigt eine links und eine rechts). Darum reicht **ein** Schienenbild für alle Schiffe und Ausbaustufen.
+```
+Sprite sheet for a 2D top-down medieval trading game, in the same style as the reference image: hand-painted 2D game art, fine dark ink outlines, crisp and sharp.
+Seen exactly from straight above. 4 variants of an EMPTY gun track for a ship deck, each like a tiny short railway: two parallel silver iron rails on four or five dark oak sleepers, with small iron bolts, running straight up (taller than wide, about 3 to 5), no weapon on it.
+Each object alone and centered in its own grid cell with wide empty space around it, nothing touches the borders, same size in every cell.
+Plain flat pure green background (#00FF00), nothing green on the objects, no text, no grid lines, no frame.
+Grid of 2 columns and 2 rows.
+```
+
 **Ausschneiden** (mache ich, wenn du mir die Bilder schickst):
 ```
-python3 werkzeug/ausschneiden_decks.py deckA.png k5,k7,k0,k1,k6,k8 640
-python3 werkzeug/ausschneiden_decks.py deckB.png k2,k9,k3,k4,k10 640
+python3 werkzeug/ausschneiden_decks.py deckA.png k5,k7,k0,k1,k6,k8 440
+python3 werkzeug/ausschneiden_decks.py deckB.png k2,k9,k3,k4,k10 440   (erledigt 19.12.)
 python3 werkzeug/ausschneiden_decks.py waffen.png w0,w1,w2,w3,w4,w5,w6,w7,leer 128
 ```
 Danach in `js/panels.js` `DECKK=true` und `RAILPIC=true` setzen.

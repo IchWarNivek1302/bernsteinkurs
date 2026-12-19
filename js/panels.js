@@ -149,10 +149,10 @@ function forgeTab(t){const k=S.kon[t];
 let deckSel=null;// gewählter Waffenplatz {id,k}
 // Alte Deckbilder (Zahl = gemalte Kanonen). Sobald die neuen Decks ohne Kanonen da sind (img/schiffe/deck/k<Schiffsart>.webp), DECKK auf true.
 // RAILPIC auf true, sobald img/schiffe/deck/leer.webp (leere Lafette) da ist, sonst wird die Schiene gezeichnet.
-const DECKS=[4,6,8,12,16,20,24,30],DECKK=false,RAILPIC=false;
+const DECKS=[4,6,8,12,16,20,24,30],DECKK=true,RAILPIC=false;
 function armBox(s,t){const n=slotMax(s),sl=slotsUsed(s),st=strength(s),tryArm=(i,d)=>{s.arms[i]+=d;s.guns+=d;const v=strength(s);s.arms[i]-=d;s.guns-=d;return Math.round(v-st)};
  // Deck von oben: Platz k auf Seite k%2 (oben Backbord, unten Steuerbord). Antippen wählt, zweites Antippen tauscht.
- const dk=DECKS.find(x=>x>=n)||DECKS.at(-1),pic=DECKK?"k"+s.k:"deck"+dk,P=DECKPROF[pic],half=Math.max(1,Math.ceil(n/2)),xa=Math.max(P?.xa??14,14),xb=Math.min(P?.xb??76,76),sw=Math.min(9,(xb-xa)/half*.9);
+ const dk=DECKS.find(x=>x>=n)||DECKS.at(-1),pic=DECKK?"k"+s.k:"deck"+dk,P=DECKPROF[pic],half=Math.max(1,Math.ceil(n/2)),xa=Math.max(P?.xa??14,half>8?10:14),xb=Math.min(P?.xb??76,half>8?80:76),sw=Math.min(9,(xb-xa)/half*.9);
  const edge=(sd,x)=>{if(!P)return sd?92:8;const v=sd?P.b:P.t,i=Math.max(0,Math.min(49.999,x/2)),j=Math.floor(i);return v[j]+(v[j+1]-v[j])*(i-j)};
  // Platz an der Bordwand: folgt der Rumpflinie und dreht sich mit ihr (Rohr zeigt nach außen)
  const at=k=>{const sd=k%2,x=xa+((k>>1)+.5)*(xb-xa)/half,y=edge(sd,x),r=Math.atan((edge(sd,x+2)-edge(sd,x-2))/4/(P?.a||2.6))*180/Math.PI;return`left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--w:${sw.toFixed(1)}%;--r:${(r+(sd?180:0)).toFixed(1)}deg`};
