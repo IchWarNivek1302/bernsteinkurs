@@ -145,7 +145,7 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 @media (max-width:420px){#speed button{min-width:31px;padding:0 3px;font-size:13px}#purse{padding:5px 8px}#purse b{font-size:15px}}
 
 #slide{display:none;align-items:center;gap:4px;padding:0 6px 0 4px;min-width:0}#slide input{flex:1;width:0;min-width:50px;accent-color:#f0b429;height:38px}#slide b{font-size:13px;min-width:30px;flex:none;text-align:right}
-@media (max-width:520px){#speed{flex:1;min-width:0}#speed [data-s]:not(#sp0){display:none}#slide{display:flex;flex:1}}
+
 
 b.up{color:#2f8a4b}b.down{color:#b92f1d}
 
@@ -270,7 +270,7 @@ button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;colo
 /* Handy: offenes Blatt verdeckt sonst die Übersichtskarte (in der Stadt liegt sie unten über dem Blatt) */
 @media(max-width:799px){.sheeton #minibox{visibility:hidden}}
 /* Karriere: Banner über den Schiffen, Aufgabenkarten, Mappe, goldene Hinweise */
-#car{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:min(520px,100%);min-height:40px;padding:4px 12px;border:2px solid #f0b429;border-radius:12px;background:var(--hud);color:#fff;font:inherit;font-size:14px;text-align:left;box-shadow:0 2px 10px #0005;cursor:pointer}
+#car{pointer-events:auto;display:grid;place-items:center;flex:none;width:38px;height:38px;align-self:center;padding:0;border:0;border-radius:50%;background:none;color:#fff;font-size:18px;cursor:pointer}
 #car[hidden]{display:none}
 #car span{display:grid;line-height:1.2;min-width:0}#car span b,#car span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#car small{opacity:.85;font-size:12px}
 #car i{font-style:normal;background:#f0b429;color:#10272d;border-radius:9px;padding:1px 7px;font-weight:700;font-size:12px}
@@ -292,7 +292,7 @@ button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;colo
 /* Spielstand-Code */
 textarea.code{width:100%;box-sizing:border-box;font:11px/1.35 ui-monospace,Menlo,monospace;word-break:break-all;background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;max-height:40vh}
 /* Karriere: „!“ bei Neuem, Vertiefungen, Geschafft-Liste, Vorgeschichte, Spielwahl */
-#car .bang{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#f0b429;color:#10272d;font-size:18px;font-weight:800;line-height:1}
+#car .bang{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;background:#f0b429;color:#10272d;font-size:18px;font-weight:800;line-height:1}
 #car.news{animation:carn 1.6s ease-in-out infinite}
 @keyframes carn{50%{box-shadow:0 0 0 5px #f0b42970}}
 .carside summary{cursor:pointer;font-weight:700;margin:10px 0 4px;min-height:36px;display:flex;align-items:center}
@@ -314,7 +314,7 @@ textarea.code{width:100%;box-sizing:border-box;font:11px/1.35 ui-monospace,Menlo
 details.ctrl summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}
 details.ctrl summary h3{margin:0}
 .mb button small.qn{display:block;font-size:10px;opacity:.8;line-height:1}
-.intown:has(#car:not([hidden])) #minibox{bottom:136px}
+
 .carbrief{border:3px double #a8842c;border-radius:6px;background:light-dark(#fbf3dc,#3a3220);padding:12px 14px;text-align:center;margin:8px 0}.carbrief b{font-family:var(--title,serif);font-size:22px;color:light-dark(#6b4e10,#f0d68a)}.carbrief p{margin:6px 0;font-size:14px}
 #tsv .pin.sm{opacity:.82}#tsv .pin.sm.show{opacity:1}#tsv .pin.sm text{font-size:17px}#tsv .pin.sm rect{fill:#10272db3}#tsv .pin.own.sm rect{fill:#f0b429cc}
 .pbtrip{list-style:none;padding:0;margin:4px 0}.pbtrip li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}.pbtrip li>div{min-width:0}.pbtrip small{display:block;color:var(--soft)}.pbtrip button{flex:none;min-height:36px}.pbook td{padding:3px 2px;vertical-align:top}.pbook td small{display:block;font-size:11px;color:var(--soft)}.pbook .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
@@ -322,3 +322,16 @@ details.ctrl summary h3{margin:0}
 .hon{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}.hon>div{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:6px;opacity:.55;font-size:13px}.hon>div.on{opacity:1;background:rgba(200,160,60,.12)}.hon i{font-style:normal;width:20px;text-align:center}.hon b,.hon small{display:block;line-height:1.2}
 .yr{border-top:1px solid var(--line);padding:6px 0}.yr small{display:block}.yr .up{color:#2f8a4b}.yr .dn{color:#b92f1d}#ask .yr{border:0}
 .honx{margin:6px 0}.honx summary{cursor:pointer;padding:8px 0;min-height:36px}
+
+/* Stadt: Name klein oben, raus zur Karte nur als Kartensymbol unten rechts */
+#tbar{top:calc(66px + env(safe-area-inset-top));bottom:auto;left:auto;right:8px}
+#trow{padding:3px 10px;border-radius:9px;gap:4px}#trow b{font-size:17px}#trow small{display:none}
+#tleave{position:absolute;right:8px;bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--hud);border:1px solid #f0b42966;pointer-events:auto}
+@media (min-width:800px){#tbar{width:auto}}
+.goin{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin-left:8px;min-height:36px;padding:2px 8px;border-radius:10px;background:#f4ead2;border:1px solid #c0392b66}.goin b{font-size:20px;color:#c0392b;line-height:1}
+.carmini{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fffaf0}.carmini>summary{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:44px;cursor:pointer;list-style:none}.carmini>summary::-webkit-details-marker{display:none}
+.carmini>summary .carface{width:34px;height:34px;flex:none}.carmini>summary span{flex:1;min-width:0;display:grid;line-height:1.25}.carmini>summary small{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.carmini>summary i{font-style:normal;font-size:12px;opacity:.6}
+.carmini[open]>summary{border-bottom:1px solid var(--line)}.carmini .carcard{border:0;margin:0;background:none}
+.carhi{margin:4px 0;font-size:14px}.carhi>summary{cursor:pointer;color:#8a5a12;min-height:32px;display:flex;align-items:center}
+.carmini .carcard>.carface,.carmini .carcard h4{display:none}.carmini .carcard{display:block;padding:6px 10px 10px}
+#tbar{left:8px;right:auto;z-index:3}
