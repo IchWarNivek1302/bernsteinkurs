@@ -188,7 +188,7 @@ const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
  if(!o)setTimeout(()=>pickGame(true),600);
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
- let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("Stadtbild {{antippen|anklicken}} betritt die Stadt. Roten Punkt {{antippen|anklicken}} segelt hin, {{lange drücken|Rechtsklick}} segelt im Zeitraffer. Namensschild zeigt den Markt."));requestAnimationFrame(frame)};
+ let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("Stadtbild {{antippen|anklicken}} betritt die Stadt. Roten Punkt {{antippen|anklicken}} segelt hin, {{lange drücken|Rechtsklick}} segelt im Zeitraffer. Namensschild öffnet die Stadt."));requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Als App installierbar: Offline-Speicher anmelden

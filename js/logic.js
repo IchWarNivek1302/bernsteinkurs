@@ -19,9 +19,9 @@ const refit=s=>{const K=KINDS[s.k];s.cap=Math.round(K[1]*(1+bonus(s,"cap")/100))
 const label=s=>KINDS[s.k][0]+" "+grade(s);
 const bonusText=(q,tr)=>q?`Güte ${100+q}: ${TRAIT[tr]} ${q>0?"+":"−"}${Math.abs(tr==="spd"?Math.round(q/4):q)} %`:"Güte 100, gewöhnlich";
 // Waffe: Name, Preis, Laderaum, Reichweite, Schaden, Nachladen in Sekunden, Wucht (Schnellkampf), Waffenplätze, Besonderheit, Beschreibung. Nur hinten anhängen.
-const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",320,4,310,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",560,8,180,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],
- ["Armbrustbatterie",90,1,160,3,1.2,3,1,"crew","Leicht und günstig, lädt schnell. Trifft vor allem die Mannschaft."],["Langrohr",520,5,460,5,3.4,5,1,"","Schießt am weitesten, macht aber wenig Schaden."],["Kettenschleuder",380,4,230,4,3,5,1,"sails","Zerfetzt Segel und Takelage: der Gegner wird langsam."],
- ["Brandtopf-Blide",450,7,220,7,3.8,7,1,"fire","Wirft brennendes Pech. Das Feuer frisst weiter.."],["Donnerbüchse",1400,16,270,34,6.5,18,1,"","Riesiges Rohr, verheerender Schaden, sehr schwer.."]];
+const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",1200,4,310,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",2100,8,180,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],
+ ["Armbrustbatterie",90,1,160,3,1.2,3,1,"crew","Leicht und günstig, lädt schnell. Trifft vor allem die Mannschaft."],["Langrohr",1950,5,460,5,3.4,5,1,"","Schießt am weitesten, macht aber wenig Schaden."],["Kettenschleuder",380,4,230,4,3,5,1,"sails","Zerfetzt Segel und Takelage: der Gegner wird langsam."],
+ ["Brandtopf-Blide",450,7,220,7,3.8,7,1,"fire","Wirft brennendes Pech. Das Feuer frisst weiter.."],["Donnerbüchse",5250,16,270,34,6.5,18,1,"","Riesiges Rohr, verheerender Schaden, sehr schwer.."]];
 const FXT={crew:"tötet Mannschaft",sails:"bremst",fire:"setzt in Brand"};
 const KNIFE=.6,KNIFEP=12,NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2]))+Math.ceil((s.knives||0)/10),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
 const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walross","Morgenrot","Bernsteinherz","Graugans","Silberling","Hoffnung","Tide","Kranich","Abendstern","Lotte","Seebär","Brise","Margarete","Austernfischer"];
@@ -185,18 +185,22 @@ function tradeConv(sh,g,n){let k=0,tot=0;for(let i=0;i<Math.abs(n);i++){const v=
 function undoConv(sh,g,m,money){const per=money/Math.abs(m);let d=0;for(let i=0;i<Math.abs(m);i++){const v=m>0?sh.filter(x=>x.hold[g]>0).sort((a,b)=>b.hold[g]-a.hold[g])[0]:sh.filter(x=>fits(x,g)>0).sort((a,b)=>space(b)-space(a))[0];if(!v||!undoTrade(v,g,Math.sign(m),Math.round(per)))break;d++}return d>0}
 /* Meisterwerk der Werft: Veredelung mit Waren, je mehr Wagnis, desto mehr Gewinn und Gefahr */
 // Rezept: Name, Merkmal, Waren [[Ware, Menge]], Lohn des Meisters, Beschreibung
-const REFIT=[["Wachssegel","spd",[[32,15],[33,6]],300,"Segeltuch, mit Wachs getränkt: fängt jeden Hauch."],["Doppelrumpf","hull",[[1,40],[17,10]],450,"Eine zweite Haut aus Eichenplanken, mit Pech gedichtet."],
- ["Zwischendeck","cap",[[1,25],[15,5]],400,"Ein zweites Deck schafft Platz für Fracht."],["Geschützdeck","arm",[[1,30],[5,10]],600,"Verstärkte Planken und Pforten: je 10 Punkte ein Waffenplatz mehr auf jeder Seite, bis zum Höchsten des Schiffs."],["Rumpfverbreiterung","cap",[[1,40],[5,10],[17,8]],550,"Breitere Spanten schaffen mehr Laderaum."]];
+const REFIT_FEES=[2000,5000,12000,30000,75000];
+// Alte Spielstände kennen nur Gütepunkte. Vier Punkte entsprechen dem Wagnis „Sicher“.
+const refitStep=(s,tr)=>Math.min(5,1+(s.mastery?.[tr]??Math.ceil(Math.max(0,s.up?.[tr]||0)/4)));
+const refitFee=(s,i)=>REFIT_FEES[refitStep(s,REFIT[i][1])-1];
+const REFIT=[["Wachssegel","spd",[[32,15],[33,6]],"Segeltuch, mit Wachs getränkt: fängt jeden Hauch."],["Doppelrumpf","hull",[[1,40],[17,10]],"Eine zweite Haut aus Eichenplanken, mit Pech gedichtet."],
+ ["Zwischendeck","cap",[[1,25],[15,5]],"Ein zweites Deck schafft Platz für Fracht."],["Geschützdeck","arm",[[1,30],[5,10]],"Verstärkte Planken und Pforten: je 10 Punkte ein Waffenplatz mehr auf jeder Seite, bis zum Höchsten des Schiffs."],["Rumpfverbreiterung","cap",[[1,40],[5,10],[17,8]],"Breitere Spanten schaffen mehr Laderaum."]];
 // Wagnis: Name, Erfolgschance, Gewinn an Güte, Verlust bei Fehlschlag
 const RISK=[["Sacht",.9,2,0],["Sicher",.75,4,1],["Mutig",.45,10,3],["Kühn",.25,18,6],["Toll",.1,30,10],["Irre",.04,50,15]];
 const refitGain=r=>r[2];
 function stuff(s,need){const k=S.kon[s.at];return need.every(([g,n])=>s.hold[g]+(k?k.hold[g]:0)>=n)}
 function useStuff(s,need){const k=S.kon[s.at];for(const[g,n]of need){let m=n;const take=x=>{const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}};take(s);if(m&&k)take(k)}}
 // Meisterbrief: Joker für schwere Aufträge, schützt bei einem Fehlschlag vor dem Güteverlust
-function upgradeShip(s,i,r,joker=false){const F=REFIT[i];if(s.at<0||s.work||s.route||s.lead||flock(s).length||!stuff(s,F[2])||S.gold<F[3]||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-(F[3]));
+function upgradeShip(s,i,r,joker=false){const F=REFIT[i],fee=refitFee(s,i);if(grade(s)>=200||s.at<0||s.work||s.route||s.lead||flock(s).length||!stuff(s,F[2])||S.gold<fee||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-fee);
  const end=Math.floor(S.t)+refitDays(r);s.work={w:"r",i,r,j:joker,b:Math.floor(S.t),end};const x=`Der Meister beginnt mit ${F[0]} an der ${s.name}. Fertig am ${dstr(end)}, bis dahin bleibt das Schiff in der Werft.`;say(x);return{start:true,text:x}}
-function refitRoll(s,i,r,joker){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1];if(joker&&!S.jokers)joker=false;ev("meisterwerk",null,i);if(joker)ev("brief");
- if(R()<Rk[1]){const g=Math.min(refitGain(Rk,i),100-plus(s));s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name}: Güte ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
+function refitRoll(s,i,r,joker){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1],step=refitStep(s,tr);s.mastery??={};s.mastery[tr]=step-1;if(joker&&!S.jokers)joker=false;ev("meisterwerk",null,i);if(joker)ev("brief");
+ if(R()<Rk[1]){s.mastery[tr]=step;const g=Math.min(refitGain(Rk,i),100-plus(s));s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name}: Güte ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
  let x;if(!Rk[3])x=`${F[0]} ist misslungen. Die Waren sind verbraucht, das Schiff bleibt, wie es war.`;
  else if(joker){S.jokers--;x=`${F[0]} ist misslungen, aber der Meisterbrief bewahrt die ${s.name} vor Schaden.`}
  else{s.up[tr]=(s.up[tr]||0)-Rk[3];if(plus(s)<=-50)s.up[tr]+=-50-plus(s);x=`${F[0]} ist misslungen. Die ${s.name} verliert an Güte: nur noch ${grade(s)}.`}
@@ -521,6 +525,17 @@ function assaultTown(s,t){const a=fleetStr(s),b=defense(t),win=R()<winChance(a,b
 const canRaid=(s,t)=>s.at===t&&s.guns>0&&sk(s,4)>=3&&!s.route&&t!==HOME;
 
 /* Aufträge im Rathaus */
+function grandOrder(day){
+ if(day%30||S.jobs.some(j=>j.bulk)||S.offers.some(o=>o.bulk))return;
+ const wealth=worth(),level=wealth>=1e6?3:wealth>=500000?2:wealth>=200000?1:0;
+ if(!level)return;
+ const to=pick(T.map((_,t)=>t).filter(t=>t!==HOME&&!banned(t)));
+ if(to==null)return;
+ const g=pick([0,1,2,3,4,5,6,10]),n=level*500,pay=level*100000;
+ S.offers.push({type:"lief",bulk:n,id:S.nid++,t:HOME,to,g,n,pay,end:day+30,due:day+120});
+ say(`Großauftrag im Rathaus von ${T[HOME][0]}! ${n} ${G[g][0]} nach ${T[to][0]} für ${pay} Taler. Teillieferungen möglich.`)
+}
+const orderReward=o=>o.bulk?o.pay:scaledReward(o.pay);
 function newOffer(t){const o=newOffer0(t);if(o&&(t===S.hanse||S.elder?.me)){o.pay=Math.round(o.pay*(t===S.hanse?1.5:1)*(S.elder?.me?1.2:1)/10)*10;if(t===S.hanse)o.hanse=true}return o}
 function newOffer0(t){const r=R(),id=S.nid++;
  if(r<.12&&S.nests.length){const n=pick(S.nests);if(!S.offers.some(o=>o.nid===n.id)&&!S.jobs.some(o=>o.nid===n.id))return{id,type:"nest",t,nid:n.id,name:n.name,pay:Math.round((1500+n.guns*150)/100)*100,rep:8,due:S.t+150,end:S.t+30}}
@@ -537,11 +552,11 @@ const scaledReward=pay=>pay>=100?Math.round(pay*clamp(Math.sqrt(Math.max(0,worth
 function accept(o,sel){if(S.jobs.length>=4)return"Du hast schon vier offene Aufträge.";if(!present(o.t))return`Aufträge holst du persönlich im Rathaus von ${T[o.t][0]} ab: Leg dort mit einem Schiff an oder eröffne ein Kontor.`;
  if(S.rep[o.t]<(o.rep||0))return`Der Rat von ${T[o.t][0]} vertraut dir so einen großen Auftrag noch nicht an. Dein Ansehen dort muss erst wachsen.`;const ship=(o.type==="brief"||o.type==="gast")?(sel&&sel.at===o.t?sel:S.ships.find(s=>s.at===o.t)):null;
  if((o.type==="brief"||o.type==="gast")&&!ship)return"Dafür muss ein Schiff von dir im Hafen liegen.";
- S.offers=S.offers.filter(x=>x!==o);S.jobs.push({...o,pay:scaledReward(o.pay),ship:ship?.id});ev("annahme",o.t);ev("annahme."+o.type,o.t);say(`Auftrag angenommen: ${jobText(o)}.`);return null}
+ S.offers=S.offers.filter(x=>x!==o);S.jobs.push({...o,pay:orderReward(o),ship:ship?.id});ev("annahme",o.t);ev("annahme."+o.type,o.t);say(`Auftrag angenommen: ${jobText(o)}.`);return null}
 const dest=j=>j.type==="lief"?j.to??j.t:j.type==="jagd"||j.type==="nest"?-1:j.to;
-const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?`${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
+const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?`${o.bulk?"Großauftrag · noch ":""}${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
 // Lieferung aus einem Schiff oder Kontor in der Auftragsstadt
-function deliver(j,x){if(j.type!=="lief"||x.at!==dest(j)||x.hold[j.g]<j.n)return false;const c=x.paid[j.g]/x.hold[j.g]*j.n;x.hold[j.g]-=j.n;x.paid[j.g]-=c;S.stock[dest(j)][j.g]+=j.n;done(j);return true}
+function deliver(j,x){if(j.bulk)return deliverTogether(j,x.at,x);if(j.type!=="lief"||x.at!==dest(j)||x.hold[j.g]<j.n)return false;const c=x.paid[j.g]/x.hold[j.g]*j.n;x.hold[j.g]-=j.n;x.paid[j.g]-=c;S.stock[dest(j)][j.g]+=j.n;done(j);return true}
 function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");postGold("Aufträge",+(j.pay));S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
 function donate(t,x){if(S.gold<x)return false;postGold("Spenden",-(x));ev("spende",t,null,x);fame(t,x/150);merit(t,x/100);say(`${T[t][0]} dankt für deine Spende von ${x} Taler.`);return true}
 const loanMax=()=>Math.max(0,Math.round((1500+S.rank*4000+Math.max(0,worth())*.25)/100)*100-S.debt);
@@ -977,6 +992,7 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
  if(R()<.24)event();
  // Aufträge
  S.offers=S.offers.filter(o=>o.end>S.t&&(o.type!=="jagd"||S.pir.some(p=>p.id===o.pid))&&(o.type!=="nest"||S.nests.some(n=>n.id===o.nid)));
+ grandOrder(day);
  if(R()<.5){const t=Math.floor(R()*T.length);if(S.offers.filter(o=>o.t===t).length<2){const o=newOffer(t);if(o)S.offers.push(o)}}
  for(const j of[...S.jobs])if(j.due<S.t){S.jobs=S.jobs.filter(x=>x!==j);fame(j.t,-5);say(`Auftrag verfehlt: ${jobText(j)}. Dein Ansehen in ${T[j.t][0]} leidet.`)}
  // Piraten kommen erst ab dem vierten Monat und wenn du Krämer bist. In der Karriere erst ab der Übungsaufgabe in Kapitel 6 (S.car.pir = Starttag)
@@ -1324,17 +1340,21 @@ function weeklyNet(){const L=costPlan();return (L.rent+L.pay)*7-fixedSum(L)-Math
 
 // Ein gemeinsamer Auftrag darf nur Ware aus dem Zielhafen verbrauchen.
 function deliverySources(t){return [...S.ships.filter(s=>s.at===t),S.kon[t]].filter(Boolean)}
-function deliverTogether(j,t){
+function deliverTogether(j,t,only){
  if(!S.jobs.includes(j)||j.type!=="lief"||dest(j)!==t)return false;
- const sources=deliverySources(t);
- if(sum(sources.map(x=>x.hold[j.g]))<j.n)return false;
- let left=j.n;
+ const all=deliverySources(t),sources=only?all.filter(x=>x===only):all;
+ const available=sum(sources.map(x=>x.hold[j.g]));
+ if(!available||!j.bulk&&available<j.n)return false;
+ const amount=Math.min(available,j.n);let left=amount;
  for(const x of sources){
   const have=x.hold[j.g],take=Math.min(left,have);if(!take)continue;
   x.paid[j.g]*=(have-take)/have;x.hold[j.g]-=take;left-=take;
   if(!left)break
  }
- S.stock[t][j.g]+=j.n;done(j);return true
+ S.stock[t][j.g]+=amount;
+ if(amount<j.n){j.n-=amount;return true}
+ if(j.bulk){j.n=j.bulk;delete j.bulk}
+ done(j);return true
 }
 
 // Ein Haushalt entsteht erst mit dem Einzug. Direkte Zu- und Abgänge werden

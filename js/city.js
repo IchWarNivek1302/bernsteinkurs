@@ -174,12 +174,8 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
   const extra=o.say?`data-say="${o.say.replace(/"/g,"")}"`:o.bath?`data-say="Im Badehaus erzählt man sich: ${gossip(t).replace(/"/g,"")}"`:"";
   const hh=o.big?TW*1.6:o.deco?TW*.5:TW*1.15,hw=o.big?TW*1.6:o.deco?TW*.55:TW*.85;
   add(o.i,o.j,hitBox(o.go,o.name,x-hw/2,y-hh,hw,hh,art,extra)+(o.pin?pin(x,y-hh-14,name,(o.kontor&&S.kon[t]?"own ":"")+"key"):""))}
- // Mauer oder Palisade, Tore, Türme
- const wall=has(t,4),tw=S.tow[t],gate=(i,j)=>P.gates.some(q=>q[0]===i&&q[1]===j);
- for(const[i,j,ax]of wall?P.wall:[]){const x=X(i,j),y=Y(i,j)+TH/2;if(gate(i,j)){add(i,j,spr(ax==="y"?"mauer/tor_a":"mauer/tor_b",x,y,TW*1.05));continue}
-  const corner=(i===P.a-1||i===P.b+1)&&j===P.a-1;
-  if(corner){add(i,j,spr("mauer/mturm",x,y,TW*.8));continue}
-  if(wall)add(i,j,spr(ax==="y"?"mauer/m_a":"mauer/m_b",x,y,TW*1.02))}
+ const wall=has(t,4),tw=S.tow[t];
+ if(wall){s+=stoneDef(sn);stoneWall(P,X,Y,add,sn)}
  if((S.fwork[t]||[]).some(f=>f.i===4))s+=pin(X(P.mi,P.a-1),Y(P.mi,P.a-1)-TW*1.2,"Stadtmauer im Bau","site");
  // Wehrtürme (Stufen) an der Mauer
  const tpos=[[P.a-1,P.mj-3],[P.b+1,P.mj-3],[P.mi+3,P.a-1],[P.a-1,P.Q-2],[P.b+1,P.Q-2]];
@@ -307,4 +303,59 @@ function warmHarbour(){
  if(cityOn>=0||!S?.ships?.length||navigator.connection?.saveData)return;
  const t=ship().at>=0?ship().at:HOME;
  const old=snowT;cityImages(cityScene(t));snowT=old
+}
+
+// Eine Kachel pro Abschnitt. Alle Kanten folgen denselben Achsen wie das Pflaster.
+function stoneDef(snow){
+ const r=seeded(912),tones=["#aa9f89","#b5aa94","#a39987","#bcb19b","#a9a18f","#c1b399","#9f998c"];
+ let stones="";
+ for(let row=0;row<8;row++){
+  let a=0;
+  while(a<128){
+   const b=Math.min(128,a+(a===0&&row%2?5:9+Math.floor(r()*12))),y=row*7;
+   stones+=`<path fill="${tones[Math.floor(r()*tones.length)]}" d="M${a+.4} ${y+1}l1 -.7H${b-.6}L${b-.25} ${y+5.8}l-1 .9H${a+.6}Z"/><path stroke="#eee3c5" opacity=".52" stroke-width=".65" d="M${a+1} ${y+.9}H${b-1}"/>`;a=b
+  }
+ }
+ return `<defs><pattern id="fieldstone" width="128" height="56" patternUnits="userSpaceOnUse"><rect width="128" height="56" fill="#655f53"/>${stones}</pattern>
+ <linearGradient id="stoneShade"><stop stop-color="#fff5ce" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#201e23" stop-opacity=".65"/></linearGradient>
+ <linearGradient id="stoneFoot" x2="0" y2="1"><stop stop-color="#302b27" stop-opacity=".05"/><stop offset=".75" stop-color="#433f33" stop-opacity=".12"/><stop offset="1" stop-color="#322f22" stop-opacity=".59"/></linearGradient>
+ <linearGradient id="slate"><stop stop-color="${snow?"#f6fcff":"#95a1a1"}"/><stop offset=".55" stop-color="${snow?"#bfcdd2":"#495966"}"/><stop offset="1" stop-color="#252e37"/></linearGradient></defs>`
+}
+function stoneBay(x,y,dir,gate,snow,offset=0){
+ const top=snow?"#f7faff":"#d4c8ad",h=gate?81:53,d=dir*10;
+ let s=`<g transform="matrix(1 ${dir*.5} 0 1 ${x} ${y})" pointer-events="none">
+ <path fill="#342819" fill-opacity=".26" d="M-32 0H32v5h-64Z"/>
+ <path fill="#60594e" stroke="#483f35" d="M${-32+d} -${h+10}h64v${h}h-64Z"/>
+ <path fill="${top}" stroke="#594f40" d="M-32 -${h}l${d} -10h64l${-d} 10Z"/>
+ <rect transform="translate(${-offset} 0)" x="${offset-32.25}" y="-${h}" width="64.5" height="${h}" fill="url(#fieldstone)"/>
+ <rect x="-32.25" y="-${h}" width="64.5" height="${h}" fill="url(#stoneFoot)"/>
+ <path stroke="#514b41" stroke-width="4" d="M-32 -${h-5}h64M-32 -4h64"/>
+ <path stroke="#d3c7ac" stroke-width="2" d="M-32 -${h-6}h64M-32 -6h64"/>`;
+ for(let p=-32;p<32;p+=16)s+=`<g transform="translate(${p} -${h})" stroke="#544e42" stroke-width=".8"><path fill="#756d5d" d="M${dir>0?9:0} 0v-10l${d} -10v10Z"/><path fill="url(#fieldstone)" d="M0 0v-10h9V0Z"/><path fill="${top}" d="M0 -10l${d} -10h9l${-d} 10Z"/></g>`;
+ if(gate){
+  s+=`<path fill="#29241f" stroke="#54483a" stroke-width="12" d="M-18 0v-27a18 18 0 0 1 36 0V0"/><path fill="none" stroke="#d6c6a9" stroke-width="9" stroke-dasharray="8 1.2" d="M-18 0v-27a18 18 0 0 1 36 0V0"/>
+  <path fill="#736450" d="M-13 0h26v-6H-5Z"/><path fill="#ad873d" stroke="#473828" d="M-8 -70h16v10l-8 7-8-7Z"/><path fill="#234457" d="M-6 -68h12v7l-6 5-6-5Z"/><path stroke="#f4d293" stroke-width="2" d="M0 -67v9m-4-6h8"/>`;
+  for(let i=-12;i<=12;i+=6)s+=`<path stroke="#191818" stroke-width="2" d="M${i} -35v12"/>`
+ }
+ for(const i of gate?[-23,23]:[0])s+=`<path stroke="#e2d4b8" stroke-width="4" d="M${i} -${h-15}v10"/><path stroke="#352e26" stroke-width="3" d="M${i-1} -${h-16}v10"/>`;
+ return s+(dir>0?`<rect x="-32" y="-${h}" width="64" height="${h}" fill="#292331" opacity=".27"/>`:"")+"</g>"
+}
+function stoneTower(x,y,end,snow){
+ let s=`<g transform="translate(${x} ${y}) scale(${end?.91:1.13})" pointer-events="none"><ellipse rx="39" ry="17" fill="#322617" fill-opacity=".32"/>`;
+ for(const fill of ["url(#fieldstone)","url(#stoneShade)"])s+=`<path fill="${fill}" stroke="#433e36" d="M-31 -86h62v82c0 21-62 21-62 0Z"/>`;
+ for(const z of [-12,-65,-82])s+=`<path transform="translate(0 ${z})" fill="#817768" stroke="#514838" d="M-33 0c0 22 66 22 66 0v6c0 22-66 22-66 0Z"/><path stroke="${snow?"white":"#d7c6a7"}" stroke-width="2" fill="none" d="M-33 ${z}c0 22 66 22 66 0"/>`;
+ for(const i of [-22,0,22])s+=`<g transform="translate(${i} ${i?-50:-45})"><path stroke="#dccaaa" stroke-width="7" d="M0 0v16"/><path stroke="#282520" stroke-width="5" d="M-1 -1v16"/></g>`;
+ for(let i=0;i<5;i++){const w=38-i*7,z=-85-i*10;s+=`<path transform="translate(0 ${z})" fill="url(#slate)" stroke="#303637" d="M-${w} 0L0 -${54-i*10} ${w} 0Q0 ${w*.86} -${w} 0Z"/>`}
+ return s+`<path stroke="#443e2e" stroke-width="2" d="M0 -137v-21"/><path fill="#1e5266" stroke="#d9b469" d="M0 -157l24 5-24 6Z"/><circle cy="-158" r="2.5" fill="#f3cb70"/></g>`
+}
+function stoneWall(P,X,Y,add,sn){
+ for(const [i,j,ax] of P.wall){
+  const x=X(i,j),y=Y(i,j)+9,gate=P.gates.some(([a,b])=>a===i&&b===j);
+  const corner=j===P.a-1&&(i===P.a-1||i===P.b+1),end=j===P.Q-1;
+  // Enden nur bis zur Turmachse führen.
+  const shift=end||corner?(end||i===P.a-1?16:-16):0,dir=ax==="y"?-1:1;
+  const bay=stoneBay(x,y,dir,gate,sn,(i-j)*64);
+  add(i,j,shift?`<g transform="translate(${x+shift} ${y+dir*shift/2}) matrix(.5 ${-dir*.25} 0 1 0 0) translate(${-x} ${-y})">${bay}</g>`:bay);
+  if(corner||end)add(i,j,stoneTower(x,y,end,sn),1.2)
+ }
 }

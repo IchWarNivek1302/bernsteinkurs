@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-129
+- Stadtmauer als SVG auf dem 2:1-Raster mit graubeigem Naturstein, Torbögen, Zinnen, Rundtürmen und Winterauflagen. Stadtbild und Name öffnen die Stadt, Zielpunkt segelt. Beschrifteter Zugang aus dem Markt.
+- Werft-Meisterwerke kosten 2.000 / 5.000 / 12.000 / 30.000 / 75.000 Taler pro Versuch. Nur Erfolge erhöhen die Preisstufe, je Schiff und Eigenschaft. Deck und Verbreiterung teilen sie. Alte Schiffe ohne mastery werden anhand vorhandener Punkte eingestuft, je vier angefangene Punkte ein Erfolg. Teurere Kanone, Bombarde, Langrohr und Donnerbüchse. Güteobergrenze bleibt 200.
+- Alle 30 Tage höchstens ein Großauftrag im Heimatrathaus. Ab 200.000 / 500.000 / 1 Mio. Vermögen 500 / 1.000 / 1.500 Einheiten für 100.000 / 200.000 / 300.000 Taler Festlohn. Im Zielrathaus Teillieferungen aus Schiffen und Kontor, Restmenge gespeichert, Lohn einmal bei Abschluss. Frist 120 Tage ab Aushang.
+- Tests für Preisstaffel, alte Schiffe, Teillieferung, Laden, Einmalzahlung und Maueranschlüsse. Endgültiges Balancing offen.
+
 ## 19.12.2026 · bk-128
 - Betriebe im Kontor und in der Bauplatzliste bis Stufe 3 verdichten. Pro Stufe gelten Kosten, Bauzeit, Personal, Ertrag und Stadtlimit wie beim Neubau. Vorhandene Stufen arbeiten weiter. Verkauf entfernt eine fertige Stufe, Abriss den ganzen Standort. Alter Spielstand ohne lv gilt als Stufe 1.
 - Vorschau für die drei Hausstufen, Betriebe, fünf Turmstufen und fünf Kontoransichten bei 300, 500, 1500, 3100 und 5100 Lagerplätzen. 24 Lagererweiterungen unverändert.

@@ -141,7 +141,7 @@ fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
 S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
-fresh();{const s=S.ships[0];S.gold=1e5;s.hold[32]=200;s.hold[33]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
+fresh();{const s=S.ships[0];S.gold=1e6;s.hold[32]=200;s.hold[33]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
 {fresh();const s=S.ships[0];S.gold=1e5;assert.equal(slotMax(s),2,"Schnigge hat 1+1 Plätze");s.up={...(s.up||{}),arm:10};assert.equal(arm(s,6,1),4,"jede Waffe braucht genau 1 Platz");arm(s,-4,1);assert(arm(s,5,7)<=2,"Donnerbüchse frisst Laderaum");arm(s,-5,7);s.up.arm=50;assert.equal(slotMax(s),4,"Schnigge höchstens 2+2");assert.equal(slotMax(s,4),22,"Karacke 6+6 plus 5 Stufen");s.up.arm=0;arm(s,-9,1);arm(s,1,2);const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
 ok("Veredelung, Schiffsbonus, Waffenplätze");
@@ -640,3 +640,43 @@ new Function("assert",src+`
  assert.deepEqual([300,500,1500,3100,5100].map(cap=>storeStage({cap})),[0,1,2,3,4]);
 `)(assert);
 ok("Betriebsausbau, Laden, Rückbau und Ausbaustufen");
+new Function("assert",src+`
+ fresh();const s=S.ships[0];
+ for(const [n,fee] of [2000,5000,12000,30000,75000,75000].entries()){
+  s.mastery={cap:n};assert.equal(refitFee(s,2),fee);assert.equal(refitFee(s,4),fee);assert.equal(refitFee(s,0),2000)
+ }
+ delete s.mastery;s.up={spd:8};assert.equal(refitFee(s,0),12000);
+ s.hold[32]=15;s.hold[33]=6;S.gold=11999;assert(!upgradeShip(s,0,1));assert.equal(s.hold[32],15);
+ S.gold=12000;assert(upgradeShip(s,0,1));assert.equal(S.gold,0);
+ for(const [gold,pay] of [[10000,0],[220000,100000],[550000,200000],[1100000,300000]]){
+  fresh();S.gold=gold;grandOrder(30);grandOrder(30);
+  const a=S.offers.filter(o=>o.bulk);assert.equal(a.length,pay?1:0);if(!pay)continue;
+  const o=a[0];assert.equal(orderReward(o),pay);assert.equal(accept(o),null);
+  const x=S.ships[0];x.hold[o.g]=12;assert(!deliverTogether(S.jobs[0],HOME));
+  x.at=o.to;assert(deliverTogether(S.jobs[0],o.to));assert.equal(S.gold,gold);
+  upgrade(JSON.parse(JSON.stringify(S)));const j=S.jobs[0];assert.equal(j.n,o.n-12);
+  S.ships[0].hold[o.g]=j.n;assert(deliverTogether(j,o.to));assert.equal(S.gold,gold+pay);
+  assert(!deliverTogether(j,o.to));assert(!S.jobs.length)
+ }
+`)(assert);
+ok("Werftpreise je Bereich und Großaufträge mit gespeicherten Teillieferungen");
+{
+ const city=fs.readFileSync(path.join(__dirname,"../js/city.js"),"utf8");
+ new Function("assert",city.slice(city.indexOf("function stoneDef("))+`
+ const seeded=()=>()=>.45;
+ for(const sn of [false,true]){
+  const P={a:2,b:13,Q:11,gates:[[7,1],[1,5],[14,5]],wall:[]};
+  for(let i=1;i<=14;i++)P.wall.push([i,1,"x"]);
+  for(let j=2;j<11;j++)P.wall.push([1,j,"y"],[14,j,"y"]);
+  const parts=[];stoneWall(P,(i,j)=>(i-j)*64,(i,j)=>(i+j)*32,(i,j,s,d)=>parts.push({i,j,s,d}),sn);
+  assert.equal(parts.filter(p=>p.d).length,4);
+  assert.equal(parts.length,P.wall.length+4);
+  for(const {i,j,s,d} of parts)if(!d){
+   const dir=j===1?1:-1;
+   assert(s.includes("matrix(1 "+dir*.5+" 0 1 "+(i-j)*64+" "+((i+j)*32+9)+")"));
+  }
+  assert(!/NaN|undefined/.test(stoneDef(sn)+parts.map(p=>p.s).join("")))
+ }
+ `)(assert)
+}
+ok("Stadtmauer im Sommer und Winter mit vier Turmanschlüssen und Rasterachsen");
