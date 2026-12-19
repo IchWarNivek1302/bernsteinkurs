@@ -213,7 +213,7 @@ function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k],c=shipPrice(k,q);if(S.gold<c
 const newDays=(k,q=0)=>Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauCost(s,k)/150)),refitDays=r=>14+r*6;
 const fleetFull=()=>S.ships.length+S.orders.length>=maxShips();
 function yardWork(){S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
- for(const s of S.ships)if(s.work&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="u")doUmbau(s,w.k);else refitRoll(s,w.i,w.r,w.j)}}
+ for(const s of S.ships)if(s.work&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else refitRoll(s,w.i,w.r,w.j)}}
 function sellShip(s){if(s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;S.gold+=Math.round(s.val*(.4+.6*s.hp/100))+Math.round(armVal(s)*.6);S.ships.splice(S.ships.indexOf(s),1);S.jobs=S.jobs.filter(j=>j.ship!==s.id);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft.`);return true}
 // Ausbessern: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
 const yardF=t=>t===HOME?.6:t>=0&&S.kon[t]?.75:1.2;
@@ -536,13 +536,27 @@ const nearest=q=>{let b=0,d=1e9;T.forEach((t,i)=>{const e=Math.hypot(t[1]-q[0],t
 
 /* Routen: Halt {t, load:[Waren], mode:"sell"|"kontor"} */
 function doStop(s){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],keep=new Set(st.load);ev("routenhalt",t);
- if(s.hp<55&&S.gold>fixCost(s)+300)repair(s);if(s.crew<KINDS[s.k][5])hire(s,KINDS[s.k][5]-s.crew);
+ if(s.crew<KINDS[s.k][5])hire(s,KINDS[s.k][5]-s.crew);
  if(st.mode==="kontor"&&k)G.forEach((_,g)=>{if(s.hold[g]&&!keep.has(g))shift(s,k,g,s.hold[g])});
  G.forEach((_,g)=>{if(!s.hold[g]||keep.has(g))return;const c=s.paid[g]/s.hold[g];r.earn+=trade(s,g,-9999,p=>p>=c)[1];if(s.hold[g])r.earn+=trade(s,g,-Math.ceil(s.hold[g]/2))[1]});
- r.i=(r.i+1)%r.stops.length;const nx=r.stops[r.i],toK=nx.mode==="kontor"&&S.kon[nx.t];
+ r.i=(r.i+1)%r.stops.length;lapStep(s);const nx=r.stops[r.i],toK=nx.mode==="kontor"&&S.kon[nx.t];
  st.load.forEach((g,i)=>{const share=()=>Math.floor(space(s)/(st.load.length-i));if(k&&share()>0)shift(s,k,g,-Math.min(share(),k.hold[g]));
   if(share()>0)trade(s,g,share(),p=>S.gold-p>=200&&(toK?p<=G[g][1]*1.15:p<S.known[nx.t].p[g]*.92))});
- depart(s,nx.t)}
+ if(!routeFix(s,nx.t))depart(s,nx.t)}
+// Werftpause auf Route: Liegt ein Schiff des Verbands unter s.fixAt % (Vorgabe 60, 0 = aus), wird es im Werfthafen ausgebessert.
+// Werfthafen: die Heimat, wenn sie auf der Route liegt, sonst Häfen mit eigenem Kontor, sonst jeder Halt. Unter 25 % überall.
+// Das Schiff wartet in der Werft (s.work, 10 Punkte am Tag), danach geht die Route weiter. Kosten zählen gegen den Routengewinn.
+const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
+function fixPorts(s){const ts=[...new Set(s.route.stops.map(x=>x.t))];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
+function routeFix(s,to){const r=s.route,at=fixAtOf(s);if(!r||!at||s.at<0)return false;const here=fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
+ let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m)){most=Math.max(most,m.hp-h);cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;r.fixC=(r.fixC||0)+cost;
+ const days=Math.max(1,Math.ceil(most/FIXDAY)),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
+ say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
+// Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
+function lapStep(s){const r=s.route;r.n=(r.n||0)+1;if(r.n<r.stops.length)return;r.n=0;const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
+ const towns=new Set(r.stops.map(x=>x.t)).size;ev("runde");S.lapBy??={};S.lapBy[towns]=Math.max(S.lapBy[towns]??-1e9,lap);if(towns>=15)ev("runde15")}
+// Beste Runde einer Route mit mindestens n verschiedenen Städten
+const lapBest=n=>Math.max(0,...Object.entries(S.lapBy||{}).filter(([k])=>+k>=n).map(([,v])=>v));
 /* Zwielichtige Aufträge in Schenken: viel Geld, hohes Risiko fürs Ansehen, nie Pflicht */
 const SHADYN=["Einauge Jasper","Die graue Lene","Krummer Tönnies","Hein Schlick","Rote Wiebke","Stummer Ole","Fiete Fünffinger","Mutter Grete Ratz"],SHADYG=[7,13,14,19,28,26];
 function shadyOffer(t){const sh=S.shady,o=sh.o[t];if(o&&o.end>S.t)return o.done?null:o;const k=R(),id=S.nid++,who=Math.floor(R()*SHADYN.length),face=Math.floor(R()*48),h=Math.floor(R()*S.houses.length);let n;

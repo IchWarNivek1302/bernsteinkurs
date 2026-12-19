@@ -80,10 +80,16 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-92 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-93 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
 - Sundzoll: Kreis `SUND` vor Kobenhavn, 4 % der Ladung (halb als Bürgermeister/Eldermann, Faktor `S.zoll` für Hansetag), Schmuggel je Schiff `s.smug` (Risiko 35 % minus Kapitän). In der Karriere erst ab L48b oder Piratenzeit.
 - Informanten (Wunsch Kev): Namensschild auf der Karte antippen öffnet den Markt ohne Hinfahren (`labHits`). In besuchten Städten (`S.been`) Informant anheuern (`S.inf`, 5 Taler/Woche): meldet täglich Preise, Lager, Bedarf.
 - Aufgaben-Kärtchen im Kontorbuch waren im Dunkelmodus unlesbar (helle Fläche, helle Schrift): behoben.
+
+## 19.12. Werftpause auf Routen + lange Routen-Aufgaben (bk-93)
+- Wunsch Kev: Route bessert nicht mehr sofort bei 55 % aus, sondern nach Einstellung `s.fixAt` (aus/40–90 %, Vorgabe 60) im Werfthafen (`fixPorts`: Heimat auf der Route, sonst Kontor-Häfen, sonst jeder Halt; unter 25 % überall). Schiff wartet als `s.work` w:"f" (10 % am Tag), dann `depart` zur nächsten Station. Kosten gegen `r.earn` (`r.fixC`).
+- Runden: `lapStep` zählt Halte, `r.laps/last/best`, beste Runde je Städtezahl `S.lapBy`, `lapBest(n)`. Routen jetzt bis 16 Häfen.
+- Aufgaben: L45b Werftpause (Kap 5), F99a Zehn Häfen (8000/Runde), F99b Die große Runde (15 Städte, 25000/Runde) in Kap 21. Zahlen beim Balancing prüfen.
+- Kev will viele weitere, auch längere Quests: Ideen in vorschlaege.md sammeln.

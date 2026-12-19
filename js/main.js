@@ -23,6 +23,7 @@ $("acts").onclick=e=>{const j=e.target.closest("[data-jn]");if(j){const s=ship()
  if(a==="stop"&&moving(s)){halt(s);carUI("anhalten");save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();carUI("einstellung");if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt")return;
  if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="deftempo"){last=v;carUI("einstellung");try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
+ if(d.rfix){const x=byId(d.rfix);if(x){x.fixAt=v;save();draw(true)}return}
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[d.mm][1]*.85);m[2]=70;m[3]=Math.round(G[d.mm][1]*1.15);m[4]=50}}if(k&&d.mq!=null)k.mgr[d.mq][3]=Math.max(0,v||0);if(k&&d.mo!=null)k.mgr[d.mo][4]=Math.max(0,v||0);
  if(k&&d.mp!=null)k.mgr[d.mp][1]=Math.max(0,v||0);if(k&&d.mn!=null)k.mgr[d.mn][2]=Math.max(0,v||0);
@@ -154,7 +155,7 @@ const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
  if(!o)setTimeout(()=>pickGame(true),600);
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
- let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("Stadtbild {{antippen|anklicken}} betritt die Stadt. Roten Punkt {{antippen|anklicken}} segelt hin, {{lange drücken|Rechtsklick}} segelt im Zeitraffer."));requestAnimationFrame(frame)};
+ let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("Stadtbild {{antippen|anklicken}} betritt die Stadt. Roten Punkt {{antippen|anklicken}} segelt hin, {{lange drücken|Rechtsklick}} segelt im Zeitraffer. Namensschild zeigt den Markt."));requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Als App installierbar: Offline-Speicher anmelden

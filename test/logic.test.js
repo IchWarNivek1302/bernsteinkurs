@@ -246,6 +246,15 @@ ok("Messen und Sundzoll")
  assert(hireInf(13)==="ok"&&S.inf.includes(13),"Informant angeheuert");S.stock[13][3]=777;S.t=Math.floor(S.t)+1;tick();assert(S.known[13].s[3]>0&&S.known[13].d===Math.floor(S.t)-0||S.known[13].d>=Math.floor(S.t)-1,"meldet täglich");assert(S.led.inf===5,"kostet 5 die Woche");
  assert(hireInf(13)==="fire"&&!S.inf.length,"entlassen");{const o=JSON.parse(JSON.stringify(S));delete o.inf;delete o.been;S=o;defaults();assert(Array.isArray(S.inf)&&S.been.includes(HOME),"alter Spielstand")}}
 ok("Informanten")
+// Werftpause auf Routen und Runden über viele Städte
+{fresh();S.car=null;S.gold=99999;const s=S.ships[0];s.at=HOME;startRoute(s,[{t:HOME,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}]);assert(s.at<0,"Route fährt los");
+ let n=0;while(!move(s,.2)&&n++<5000);s.hp=50;doStop(s);assert(!s.work&&s.at<0,"Stockrost ist kein Werfthafen: weiter");
+ n=0;while(!move(s,.2)&&n++<5000);assert(s.at===HOME,"zurück in der Heimat");s.hp=50;const g0=S.gold;doStop(s);assert(s.work?.w==="f"&&s.at===HOME&&S.gold<g0&&s.hp>90,"Werftpause in der Heimat");
+ assert(s.route.fixC>0,"Werftkosten zählen gegen die Route");S.t=s.work.end+.01;yardWork();assert(!s.work&&s.at<0&&s.to===13,"danach geht die Route weiter");
+ s.fixAt=0;s.at=13;s.to=-1;s.hp=20;s.route.i=1;doStop(s);assert(!s.work,"aus: keine Werftpause");
+ s.fixAt=60;s.at=13;s.hp=20;s.route.i=1;doStop(s);assert(s.work,"unter 25 % in jedem Hafen");
+ assert(s.route.laps>=1&&S.lapBy[2]!=null,"Runden werden gezählt");S.lapBy[15]=30000;assert(lapBest(10)===30000&&lapBest(16)===0,"beste Runde je Größe")}
+ok("Werftpause auf Routen, Runden")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");

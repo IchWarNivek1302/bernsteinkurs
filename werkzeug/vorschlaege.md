@@ -426,3 +426,12 @@ Grid of 4 columns and 2 rows, 8 animals:
 row 1: flock of three seagulls flying; whale spouting water; pod of three dolphins jumping; seal swimming;
 row 2: flock of wild geese in a V; swan pair on the water; puffin on a tiny rock; walrus on a small ice floe.
 ```
+
+## Lange Quests (Wunsch Kev 19.12., noch nicht gebaut)
+- Die große Runde (gebaut, F99a/F99b): Route über 10 und 15 Städte mit Gewinn je Runde.
+- Ein Jahr ohne Verlust: zwölf Monate lang jedes Schiff mit Gewinn.
+- Die Messe-Reise: in einem Jahr auf allen fünf Messen verkaufen.
+- Der Wiederaufbau: eine Stadt nach Brand/Sturm drei Monate mit Holz, Ziegel, Getreide versorgen.
+- Die Eisroute: einen Winter lang Talen, Oulu und Nishni beliefern, ohne ein Schiff zu verlieren.
+- Der Lehrling: einen Kapitän von 1 auf 4 Sterne bringen.
+- Die Schuld der Familie: einen großen Kredit über ein Jahr in Raten tilgen.
