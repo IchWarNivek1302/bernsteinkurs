@@ -2,6 +2,16 @@
 
 Stand: 19.12.2026. Noch nichts davon ist gebaut. Diese Datei sammelt, was wir bräuchten und in welcher Reihenfolge es Sinn ergibt.
 
+## Entscheidung (19.12.2026)
+
+- **Erst das Spiel fertig machen** (Kapitel, Features, Story), **dann Mehrspieler**, dann Balancing ganz am Ende.
+- Ziel ist **Koop** (gleiche Familie) und danach **zwei Familien**.
+- **Zwei PCs in verschiedenen Netzen** (rund 90 km auseinander). Das ist für die Verzögerung egal, wenige Hundertstelsekunden.
+- **Kein eigener Server** (kein Favorit). Wir nehmen Weg A: Direktverbindung mit Raum-Code über den kostenlosen PeerJS-Vermittler. Klappt die Direktverbindung zwischen den beiden Netzen nicht, braucht es einen kostenlosen TURN-Dienst (Gratis-Konto). Das prüfen wir beim ersten Test.
+- **Eigenes Repo „kenilzia“** als Klon von Bernsteinkurs. Dort wird der Mehrspieler gebaut, Bernsteinkurs bleibt das stabile Einzelspieler-Spiel. Der Klon braucht eigene Speicher-Namen (localStorage), weil beide Seiten unter derselben github.io-Adresse liegen. Neue Inhalte holt Kenilzia per Git aus Bernsteinkurs nach.
+- **Grober Aufwand** (ein Block = etwa ein Kapitelbau): Koop 4 bis 6 Blöcke, zwei Familien noch einmal 6 bis 8.
+- **Bis dahin:** Neue Knöpfe so bauen, dass sie später leicht zu Befehlen werden. Jeder Knopf ruft genau eine Logik-Funktion mit einfachen Werten (Schiff, Ware, Menge) auf, ohne Spiellogik im Klick-Handler.
+
 ## Kurz gesagt
 
 - **Abwechselnd spielen geht schon heute ohne Server**: Wer gespielt hat, holt in den Einstellungen den Spielstand-Code und schickt ihn dem anderen. Das ist ein „Staffelstab“: Immer nur einer hat den aktuellen Stand.

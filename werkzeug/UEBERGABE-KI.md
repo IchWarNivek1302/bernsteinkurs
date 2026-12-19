@@ -46,7 +46,7 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 
 12. **Ganz am Ende: Belohnungen ausbalancieren** (Wunsch des Nutzers: erst am Schluss). Lohn der Missionen an den Spielstand anpassen, damit sie sich auch für Reiche lohnen (wer 500.000 Taler hat, fährt nicht für 400). Vorschlag: Lohn als Anteil vom Vermögen oder vom Monatsgewinn (z. B. `max(fest, worth()*x)`), dazu Lohn, der kein Geld ist (Ansehen, Waren, Schiffe, Rechte, Meisterbriefe). Vorher das Spiel simulieren: ein Skript in Node, das mit einfachen Händler-Regeln viele Jahre spielt und Vermögen, Rang und Gewinn je Monat aufschreibt. Daraus die Lohnkurve ableiten.
 
-Später, nicht jetzt: Mehrspieler (`werkzeug/mehrspieler.md`), Expeditionen in andere Welten, eigene Städte bauen, Proviant und Moral.
+Später, nicht jetzt: Mehrspieler, erst Koop, dann zwei Familien, nach Fertigstellung des Spiels und vor dem Balancing (`werkzeug/mehrspieler.md`, Abschnitt „Entscheidung“). Neue Knöpfe schon jetzt befehlsfreundlich bauen, Expeditionen in andere Welten, eigene Städte bauen, Proviant und Moral.
 
 ## Bilder
 - **Alle noch fehlenden Bilder mit Prompts und Reihenfolge: `werkzeug/bilder-prompts.md`. Story-Bilder S01–S32 und E1–E4: `werkzeug/story-missionen.md`.**
