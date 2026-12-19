@@ -2,6 +2,11 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · Markt und Musik (bk-111)
+- Marktfelder bleiben beim Handeln gleich groß. Rückgabe und Rückkauf unter der Warenliste, getrennt vom Werftbefehl. Hinweis für L16 angepasst.
+- Musik einmalig auf maximal 1 von 100 setzen. Stumm bleibt stumm. Anschließend frei in Einerschritten regelbar.
+- Eisenkauf, Rückgabe und Verkauf bei 360 und 1366 px geprüft. Musikwert bleibt nach eigener Änderung und Neuladen erhalten.
+
 ## 19.12.2026 · Handel, Stadt und Gefecht (bk-110)
 - Gesamte Übergabe mit Versionsvergleich, Steuerung, Speicherformat und Prüfungen in `werkzeug/UEBERGABE-bk-110.md`.
 

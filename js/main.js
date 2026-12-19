@@ -52,7 +52,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
  if(d.run!=null){if(runFor(+d.run))sfx("coin")}if(d.buyv!=null){const r=buyVotes(+d.buyv);if(r==="caught")sfx("boom");else if(r)sfx("coin")}if(d.skim!=null){const r=skim(+d.skim);if(r==="caught")sfx("boom");else if(r)sfx("coin")}
- if(d.g!=null){if(mTrade(t,+d.g,q>=999?d.d*Math.max(1,maxN(t,+d.g,+d.d,deal(t)?.x||{})):d.d*q))sfx(d.d>0?"sell":"coin")}if(d.ug!=null){if(mUndo(t,+d.ug,q))sfx("coin")}
+ if(d.g!=null){if(mTrade(t,+d.g,q>=999?d.d*Math.max(1,maxN(t,+d.g,+d.d,deal(t)?.x||{})):d.d*q))sfx(d.d>0?"sell":"coin")}if(d.refund!=null){if(mUndo(t,+d.refund,q))sfx("coin")}
  if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")shift(x.x,x.k,+d.sh,d.d*q)}
  if(d.act==="kontor"&&buildKontor(t))sfx("ach");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null){const up=+d.d>0;if((up?buildBiz:sellBiz)(t,+d.bz)){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.")}
@@ -184,6 +184,7 @@ window.addEventListener("load",()=>{if(window.requestIdleCallback)requestIdleCal
 
 $("body").addEventListener("input",e=>{
  const el=e.target;
+ if(el.dataset.vol==="mus")el.parentElement.querySelector("output").value=el.value;
  if(el.id==="guideSearch"){helpQuery=el.value;$("guideList").innerHTML=guideResults()}
  if(el.id==="layerGoods"){(S.layers??={}).goods=+el.value;save();dirty=true}
  if(el.id==="squadPort")fleetDest=+el.value;
