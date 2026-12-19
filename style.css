@@ -493,3 +493,5 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 @media(max-height:500px){#quests{left:clamp(8px,calc(var(--miniRight) + 6px),55vw);width:min(230px,36vw)}}
 .questRow{display:grid;grid-template-columns:1fr 36px}
 #quests [data-quest-hide]{padding:0;text-align:center;font-size:21px;color:#ffdfa9;min-height:36px}
+.delivery button{display:block;width:100%;margin:5px 0;min-height:40px;white-space:normal;overflow-wrap:anywhere}
+.delivery button:disabled{opacity:1;background:var(--pane);color:var(--soft);border:1px solid var(--line)}

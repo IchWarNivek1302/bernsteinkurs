@@ -503,3 +503,22 @@ new Function("assert",src+`
  carPin("L03");assert.deepStrictEqual(carTracked(),["L09","L03"]);
 `)(assert);
 ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
+{
+ const panels=fs.readFileSync(path.join(__dirname,"../js/panels.js"),"utf8");
+ const box=panels.slice(panels.indexOf("function deliveryBox("),panels.indexOf("function hallTab("));
+ new Function("assert",src+"\n"+box+`
+ const docked=t=>S.ships.filter(s=>s.at===t),ico=()=>"",due=()=>"",f=String;
+ freshCareer();carBegin("L22");const s=S.ships[0],t=5;
+ assert(deliveryBox(HOME).includes("Nimm zuerst"));assert(carNext("L22")[0].includes("Lieferauftrag"));
+ const o={id:999,type:"lief",t:HOME,to:t,g:3,n:10,pay:500,due:S.t+20};
+ S.offers.push(o);assert.equal(accept(o,s),null);
+ assert(carNext("L22")[0].includes(T[t][0]));assert(deliveryBox(HOME).includes("Zum Rathaus"));
+ assert(deliveryBox(t).includes("Kein eigenes Schiff"));
+ s.at=t;s.hold[3]=6;assert(deliveryBox(t).includes("fehlen noch 4"));
+ const k=S.kon[t]=newKontor(t);k.hold[3]=4;assert(deliveryBox(t).includes("Lade die gesamte Menge"));
+ s.hold[3]=10;assert(deliveryBox(t).includes(s.name+" (10/10)"));
+ assert(deliver(S.jobs[0],s));assert.equal(carProg("L22")[0][0],1);
+ assert(!deliveryBox(t).includes("data-dl="));
+ `)(assert);
+ ok("L22 und Rathaus: Auftrag, Ziel, Fehlmenge, verteilte Ware und Abgabe");
+}

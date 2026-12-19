@@ -95,7 +95,7 @@ const CAR=[
  {id:"L19",kap:2,who:"gesche",ti:"Billig hier, teuer dort",tx:"Jetzt allein: Kauf, wo etwas hergestellt wird, und verkauf, wo es gebraucht wird. Dreihundert Taler Gewinn, dann glaub ich, dass du Hinrichs Kind bist.",go:[cN("gewinn",null,null,300,"Taler Gewinn")],hi:"Fisch aus Kobenhavn ist in Beckelü gefragt.",pay:{g:300}},
  {id:"L20",kap:2,who:"gesche",opt:1,ti:"Die Warenkette",tx:"Die Packer von Beckelü machen aus Fisch und Salz Salzhering. Fehlt der Fisch, steht die Packerei still. Bring Fisch nach Beckelü.",go:[cN("verkauf",10,2,20,"Fisch in Beckelü verkaufen")],hi:"Fisch gibt es günstig in Kobenhavn.",pay:{g:250,r:[10,2]}},
  {id:"L21",kap:2,who:"jost",ti:"Ein Aushang",tx:"Im Rathaus hängen Aufträge. Annehmen musst du sie persönlich, also mit einem Schiff im Hafen oder mit einem Kontor. So steht es in der Ordnung.",go:[cN("annahme",null,null,1,"Einen Auftrag annehmen")],hi:"In Beckelü das Rathaus öffnen und einen Auftrag annehmen.",town:10,on:"lief",pay:{g:60}},
- {id:"L22",kap:2,who:"jost",ti:"Geliefert wie bestellt",tx:"Bring die Ware und liefere im Rathaus der Zielstadt ab. Pünktlich, sonst leidet dein Ruf, und den schreibe ich auf.",go:[cN("auftrag.lief",null,null,1,"Eine Lieferung abgeben")],hi:"Im Kontorbuch unter Aufträge stehen Ziel und Frist.",pay:{g:200}},
+ {id:"L22",kap:2,who:"jost",ti:"Geliefert wie bestellt",tx:"Bring die Ware und liefere im Rathaus der Zielstadt ab. Pünktlich, sonst leidet dein Ruf, und den schreibe ich auf.",go:[cN("auftrag.lief",null,null,1,"Eine Lieferung abgeben")],hi:"Im Kontorbuch unter Lage → Aufträge stehen Ziel und Frist. Zielort öffnet das Rathaus.",pay:{g:200}},
  {id:"L23",kap:2,who:"jost",opt:1,ti:"Briefe und Reisende",tx:"Manche zahlen nur für die Fahrt: ein Brief, ein paar Reisende. Leicht verdient, wenn du ohnehin hinfährst.",go:[cN("auftrag.post",null,null,1,"Brief oder Reisende ans Ziel bringen")],hi:"Im Rathaus von Beckelü liegt ein Brief nach Stockrost.",on:"brief",pay:{g:150}},
  {id:"L24",kap:2,who:"grete",opt:1,ti:"Was hat es gebracht?",tx:"Im Kontorbuch unter Flotte steht, was jedes Schiff diesen Monat eingebracht hat. Fünfhundert sollten es schon sein.",go:[cU("buch.besitz","Flotte im Kontorbuch ansehen"),cH("pm",500,"Taler Gewinn eines Schiffs in diesem Monat")],hi:"Weiter handeln, dann im Kontorbuch den Reiter Flotte öffnen.",pay:{g:300}},
  // Kapitel 3: Ein eigenes Haus
@@ -481,6 +481,10 @@ function carPin(id){
  return true
 }
 function carNext(id){
+ if(id==="L22"){
+  const j=S.jobs.find(o=>o.type==="lief"&&S.ships.some(s=>s.at===dest(o)))||S.jobs.find(o=>o.type==="lief");
+  return [j?jobText(j)+" · im Rathaus abliefern":"Nimm im Rathaus einen Lieferauftrag an.",0,1]
+ }
  const goals=carProg(id),i=goals.findIndex(([v,n])=>v<n);
  if(i<0)return [CARM[id].choice?"Entscheidung treffen":"Geschafft",0,1];
  const [v,n,label]=goals[i];
