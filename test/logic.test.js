@@ -199,6 +199,19 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=13)c
  carBegin("F39");carChoose("F39",1);assert(S.nests.every(x=>S.tipNest.includes(x.id)),"Gnade: alle Verstecke verraten");
  carBegin("F40");ev("ueberfall");carStep();assert(c.done.F40<0,"Überfall lässt Ruhe auf See scheitern");
  ok("Karriere Kapitel 14: Der Graue Abt")}
+// Kapitel 15 bis 22
+freshCareer();{const c=S.car;c.dark=1;c.askd=1;for(const m of CAR)if(m.kap<=14)c.done[m.id]=1;c.kap[9]=1;c.act={};c.offer=[];S.rank=3;carFill();assert(c.offer[0]==="F41","Kapitel 15 beginnt");
+ assert(c.act.F108,"Mettes Netz läuft nebenbei");assert(!c.act.F109,"Mettes Netz der Reihe nach");
+ carBegin("F48");const o=S.offers.find(x=>x.car==="okke");assert(o&&o.t===5&&o.to===HOME,"Okkes Tochter wartet in Nishni");
+ carBegin("F46");S.t=(year(S.t)-1400+1)*360-60-30+.5;assert(season()===3,"Winter");ev("winter",3,0,100);carStep();assert(c.done.F46>0,"Winterfahrt");
+ carBegin("F56");ev("verkauf",14,1,200);ev("verkauf",14,17,50);const j=S.jokers||0;carStep();assert(c.done.F56>0&&S.jokers===j+1,"Holz für die Meisterin gibt Meisterbrief");
+ carBegin("F66");carChoose("F66",1);S.gold=40000;carStep();assert(c.done.F66b>0&&S.kon[20]&&S.gold===10000,"Kauf: Kontor in Remen, 30.000 gezahlt");
+ carBegin("F86");const l=S.loot.find(x=>x.reimar);assert(l,"Reimars Wrack liegt im Eis");
+ carBegin("F92c");carChoose("F92c",0);assert(S.elderPlus>=.2,"Enthüllen hilft bei der Wahl");
+ carBegin("F108");ev("klage");carStep();assert(c.done.F108<0,"Klage lässt Die Unsichtbare scheitern");
+ c.done.F112=1;carFill();assert(c.act.F113,"Treue oder Verrat");const n0=S.caps.length;carChoose("F113",1);assert(S.caps.length===n0+1&&S.caps.at(-1).name==="Mette Swarte","Mette heuert an");carStep();carFill();assert(c.act.F114,"Der große Coup nach Treue");
+ carBegin("F107");assert(S.offers.some(x=>x.car==="wessel"&&x.to===0),"Wessels letzte Fahrt");
+ ok("Karriere Kapitel 15 bis 22")}
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");

@@ -63,8 +63,10 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Zwielichtige Aufträge in Schenken (Schmuggel, Verleumden, Versenken)
 - [x] Kapitel 14 „Der Graue Abt“ (F31–F40)
 - [ ] **Ganz am Ende: Belohnungen ausbalancieren** (Wunsch 19.12.): Spiel simulieren (Node-Skript, viele Jahre), dann Lohn an Vermögen/Gewinn koppeln, damit Missionen sich auch mit 500.000 Talern lohnen. Auch Lohn ohne Geld (Ansehen, Rechte, Schiffe, Meisterbriefe).
-- [ ] Karriere Kapitel 15–22 und Mettes Netz; Bitten, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
-- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: Ehrentafel und Jahreschronik, Messen, drei Warenketten, Sundzoll und Schmuggel, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
+- [x] Ehrentafel (44 Ehren) und Jahreschronik mit Rückblick zum Jahreswechsel (Kontorbuch → Chronik)
+- [x] Karriere Kapitel 15–21 und Kette 22 „Mettes Netz“ (F41–F115), die Karriere ist damit komplett
+- [ ] Bitten der Städte, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
+- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: Messen, drei Warenketten, Sundzoll und Schmuggel, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
 - [ ] Stadtgeschichten (je Stadt 3 Aufgaben), weitere Ideen 1–12 in `vorschlaege.md`
 - [ ] Bilder einbauen, sobald sie da sind (Vorgeschichte zuerst)
@@ -75,4 +77,4 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-83 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-85 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
