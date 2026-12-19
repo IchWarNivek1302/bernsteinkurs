@@ -115,3 +115,9 @@ freshCareer();{assert(S.car&&S.gold===2000&&!S.kon[HOME],"Karriere startet klein
 ok("Karriere: drei Aufgaben gleichzeitig, Zähler ab Aufgabenbeginn, Lohn, Mappe im Rathaus");
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
+
+// Alle Skripte teilen einen globalen Scope: doppelte Namen würden das Spiel im Browser anhalten
+{const order=[...fs.readFileSync(path.join(__dirname,"../index.html"),"utf8").matchAll(/<script src="js\/(\w+)\.js"/g)].map(m=>m[1]);
+ assert(order.length>10,"Skriptliste in index.html gefunden");
+ try{new Function(order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n;\n"))}catch(e){assert.fail("Skripte zusammen: "+e.message)}
+ ok("alle Skripte zusammen ohne doppelte Namen ("+order.length+" Dateien)")}

@@ -282,3 +282,6 @@ button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;colo
 @keyframes carp{50%{outline-color:#f0b42940}}
 @media(prefers-reduced-motion:reduce){.carhint{animation:none}}
 @media(max-width:380px){.carkap{grid-template-columns:1fr}}
+
+/* Spielstand-Code */
+textarea.code{width:100%;box-sizing:border-box;font:11px/1.35 ui-monospace,Menlo,monospace;word-break:break-all;background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;max-height:40vh}

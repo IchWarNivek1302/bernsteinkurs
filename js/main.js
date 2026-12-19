@@ -85,9 +85,26 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new"){$("dlg").showModal();return}
+ if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();
  save();draw(true)};
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
 // Neues Spiel: frei oder als Karriere
+// Spielstand auf ein anderes Gerät bringen: Code zeigen, kopieren, teilen, als Datei; Code oder Datei einfügen
+const standOf=o=>`${date(o.t)} ${year(o.t)}, ${f(o.gold)} Taler`;
+function codeOut(){packState().then(c=>{const g=$("ask");if(g.open)g.close();
+ g.innerHTML=`<p><b>Dein Spielstand-Code</b><br><small>${standOf(S)}, ${f(c.length)} Zeichen. Schick ihn dir selbst als Nachricht oder Mail, oder sichere ihn als Datei. Auf dem anderen Gerät: Einstellungen, Code einfügen.</small></p><textarea id="xcode" class="code" readonly rows="5" spellcheck="false">${c}</textarea><div class="row"><button id="xcopy">Kopieren</button>${navigator.share?'<button id="xshare">Teilen</button>':""}<button id="xfile">Als Datei</button></div><div class="row"><button class="go" id="xok">Fertig</button></div>`;
+ g.showModal();const ta=$("xcode"),done=()=>toast("Code kopiert. Jetzt auf dem anderen Gerät einfügen.");
+ $("xcopy").onclick=()=>{const old=()=>{ta.focus();ta.select();try{document.execCommand("copy");done()}catch{toast("Bitte den Code markieren und kopieren.")}};navigator.clipboard?.writeText(c).then(done,old)??old()};
+ if($("xshare"))$("xshare").onclick=()=>navigator.share({title:"Kenilzia Spielstand",text:c}).catch(()=>{});
+ $("xfile").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/plain"}));a.download=`kenilzia-${year(S.t)}-${date(S.t).replace(". ","-").toLowerCase()}.txt`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Die Datei wird gespeichert.")};
+ $("xok").onclick=()=>g.close()})}
+function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen</b><br><small>Füge den Code vom anderen Gerät ein oder wähle die Datei. Dein jetziger Stand wird ersetzt, sichere ihn vorher auf einem Platz, wenn du ihn behalten willst.</small></p><textarea id="xin" class="code" rows="5" spellcheck="false" placeholder="KZ1.…"></textarea><input type="file" id="xpick" accept=".txt,.json,text/plain,application/json" hidden><div class="row">${navigator.clipboard?.readText?'<button id="xpaste">Aus Zwischenablage</button>':""}<button id="xfilein">Datei wählen</button></div><p id="xerr" class="warn" hidden></p><div class="row"><button id="xno">Abbrechen</button><button class="go" id="xload">Laden</button></div>`;
+ g.showModal();const ta=$("xin"),err=m=>{$("xerr").textContent=m;$("xerr").hidden=false};
+ if($("xpaste"))$("xpaste").onclick=()=>navigator.clipboard.readText().then(t=>ta.value=t,()=>err("Kein Zugriff auf die Zwischenablage. Lange ins Feld tippen und Einfügen wählen."));
+ $("xfilein").onclick=()=>$("xpick").click();$("xpick").onchange=e=>{const fl=e.target.files[0];if(fl)fl.text().then(t=>ta.value=t)};
+ $("xno").onclick=()=>g.close();
+ $("xload").onclick=()=>unpackState(ta.value).then(o=>{if(!o)return err("Dieser Code passt nicht. Bitte ganz kopieren, er beginnt mit KZ1.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")})}
+function useState(o){upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
 function newGame(car){$("dlg").close();if(cityOn>=0)leaveTown();car?freshCareer():fresh();cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))}
 $("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>newGame(false);$("yescar").onclick=()=>newGame(true);
 
