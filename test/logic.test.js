@@ -106,7 +106,12 @@ ok("Veredelung, Schiffsbonus, Waffenplätze");
 fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2;townWon(s,3);assert(banned(3)&&S.rep[3]===0);const h=JSON.stringify(s.hold);trade(s,2,-5);trade(s,2,5);assert.equal(JSON.stringify(s.hold),h,"Geächtet: kein Handel")}
 {fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);const p=S.ships[1];assert(S.ships.length===before+1&&p.lead===s.id&&p.hold[7]>0,"gekapertes Schiff fährt mit seiner Ladung im Geleit");p.hold.fill(0);const e0=eff(p);p.hold[0]=room(p);assert(eff(p)<e0,"volle Ladung macht langsamer")}
 ok("Stadtüberfall mit Ächtung, Kapern von Handelsschiffen");
-fresh();S.gold=1e6;assert(checkRank()&&S.rank>=1);ok("Aufstieg zum "+RANKS[S.rank][0]);
+fresh();S.gold=1e6;S.rep[HOME]=100;
+for(let i=0;i<7;i++){
+ S.t+=30*(i+2)-1;assert(!checkRank()&&rankLeft()===1);S.t++;
+ assert(checkRank()&&S.rank===i+1);assert(!checkRank());upgrade(JSON.parse(JSON.stringify(S)));assert(!checkRank())
+}
+ok("Alle sieben Rangaufstiege brauchen Mindestzeit, auch nach dem Laden");
 fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.work&&(S.t=s.work.end,yardWork(),1)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");
  assert(umbau(s,0)&&(S.t=s.work.end,yardWork(),1)&&s.k===0,"zurück zur Schnigge");s.hold[0]=s.cap;assert(!umbau(s,6),"Ladung muss passen");assert(!KINDS.some((_,k)=>!BASE.includes(k)&&!Object.values(UMBAU).some(o=>o.some(x=>x[0]===k))),"jeder Sondertyp entsteht durch Umbau")}
 ok("Umbau: Grundtypen werden zu Sonderschiffen, mit Vor- und Nachteil");
@@ -148,6 +153,14 @@ ok("Waffenschmiede liefert ins Kontor");
 fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;rivalWon(s,r,false);assert.equal(S.suits.length,1,"Hafenwache sieht das Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
  rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
+CARAUTO=true;freshCareer();{
+ const s=S.ships[0];S.loot=[];drift();const l=S.loot[0];s.at=-1;s.w=null;s.to=-1;s.anchor=[l.x+80,l.y];advance(.05);
+ assert(lootMini(l));s.anchor=[l.x+800,l.y];S.t=l.lastSeen+27.99;assert(lootMini(l));S.t=l.lastSeen+28;assert(!lootMini(l)&&lootSeen(l));
+ s.anchor=[l.x,l.y];advance(.05);assert(lootMini(l));CARON.amber();const q=S.loot.find(x=>x.quest);assert(q);
+ upgrade(JSON.parse(JSON.stringify(S)));S.t=l.end-.01;renewLoot();assert(S.loot.some(o=>o.x===l.x&&o.y===l.y));
+ S.t=l.end;renewLoot();assert(!S.loot.some(o=>o.x===l.x&&o.y===l.y));assert(S.loot.some(o=>o.quest&&o.x===q.x&&o.y===q.y));assert(S.loot.some(o=>!o.quest&&!lootMini(o)&&o.end===S.t+360));
+ ok("Treibgut: 28 Spieltage auf der Minikarte, Ortswechsel nach einem Jahr, Quest geschützt")
+}
 CARAUTO=true;freshCareer();carGo("L09");carUI("stadtrein");carStep();carUI("gebaeude");carStep();
 upgrade(JSON.parse(JSON.stringify(S)));assert.deepEqual(carProg("L09").map(row=>row[0]),[1,1,0]);
 carUI("stadtraus");assert(carStep().includes("L09"));assert(S.car.done.L09>0);ok("Teilziele der Stadtmission bleiben beim Laden erhalten");

@@ -2,6 +2,11 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · Rangaufstiege, Treibgut und Stadtbitten (bk-113)
+- Rangaufstieg einzeln nach mindestens 2 bis 8 Monaten pro Rang, zusätzlich zu Ansehen und Vermögen. Restzeit unter Lage. Alte Spielstände behalten ihren Rang, ab Krämer beginnt die Frist beim ersten Laden.
+- Bei 80 % der normalen Funde bevorzugt geschützte Küsten abseits von Nachbarhafenrouten und laufenden Fahrten, Grundsicht 110 statt 28. Sichtungen im Logbuch und auf der Minikarte für 28 Spieltage nach letzter Sichtung, auf der Seekarte bis zur Bergung oder zum Ortswechsel nach 360 Tagen. Questfunde bleiben erhalten, alte Suchgebiete vorsichtshalber ebenfalls.
+- Kontrast im Dunkelmodus für Stadtbitten, Jahreszeit-Aufgaben, Kontorbuch, Hinweise, Erfolge und Finanzzahlen korrigiert.
+
 ## 19.12.2026 · Aufgaben und Tempo (bk-112)
 - Teilziele aller aktiven Karriereaufgaben mit Checkliste, Zähler und Sofortmeldung. Auch Stadtgebäude mit Infotext zählen. Erreichte Handlungsschritte sofort speichern. Bestandsziele beziehen sich weiter auf den aktuellen Bestand.
 - Goldene Schriftrolle unter der Minikarte mit Haken und rotem Ausrufezeichen bei neuen Meldungen, 57 px.

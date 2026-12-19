@@ -31,6 +31,7 @@ function mini(){if(!TERR.naturalWidth)return;const d=Math.min(2,devicePixelRatio
  if(cityOn<0){const[a,b]=pad(),[x,y]=P(V.x,V.y);mcx.strokeStyle="#f0b429";mcx.lineWidth=2*d;mcx.strokeRect(x,y,(V.w-a)/V.z*k,(V.h-b)/V.z*k)}
  const r=d*Math.min(4,1.6+mz*.6);
  T.forEach((t,i)=>{const[x,y]=P(t[1],t[2]);if(x<-5||y<-5||x>w+5||y>h+5)return;mcx.beginPath();mcx.arc(x,y,r,0,7);mcx.fillStyle=S.kon[i]?"#f0b429":"#c0392b";mcx.fill();mcx.lineWidth=d;mcx.strokeStyle="#fff";mcx.stroke();mhit.push({x:x/d,y:y/d,t:i})});
+ for(const l of S.loot)if(lootMini(l)){const[x,y]=P(l.x,l.y);mcx.fillStyle="#ffda54";mcx.strokeStyle="#452808";mcx.lineWidth=d;mcx.fillRect(x-2*d,y-2*d,4*d,4*d);mcx.strokeRect(x-2*d,y-2*d,4*d,4*d)}
  for(const p of S.pir)if(sighted(p)){const[x,y]=P(p.x,p.y);mcx.fillStyle="#111";mcx.fillRect(x-r,y-r,2*r,2*r)}
  S.ships.forEach((s,i)=>{if(s.lead!=null&&S.ships.some(v=>v.id===s.lead))return;const p=pos(s),[x,y]=P(p.x,p.y);mcx.beginPath();mcx.arc(x,y,r*1.3,0,7);mcx.fillStyle="#2a62c9";mcx.fill();mcx.lineWidth=(i===cur?2.5:1)*d;mcx.strokeStyle=i===cur?"#fff":"#10272d";mcx.stroke();mhit.push({x:x/d,y:y/d,s:i})})}
 const mworld=e=>{const b=mcv.getBoundingClientRect(),m=mview(),k=b.width/m.w;return{X:e.clientX-b.left,Y:e.clientY-b.top,x:m.x+(e.clientX-b.left)/k,y:m.y+(e.clientY-b.top)/k}};
@@ -72,7 +73,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  if(st)st.forEach((a,i)=>{const b=st[(i+1)%st.length];if(a.t!==b.t)line(way(a.t,b.t),0,"#f0b429")});
  if(moving(s))line(wayOf(s),s.dist,pv?"#ffffff77":"#fff");if(pv)line(pv,0,"#ffe08a");
  const bob=i=>still?0:Math.sin(now/600+i*2);
- for(const l of S.loot)if(on(l.x,l.y)&&lootSeen(l)){if(!picDraw(cx,"karte/meer/"+lootImg(l),l.x,l.y+10+bob(l.x)*2,l.rich?46:38))stamp(crate,l.x,l.y+bob(l.x)*2,1)}
+ for(const l of S.loot)if(on(l.x,l.y)&&lootSeen(l)){cx.beginPath();cx.arc(l.x,l.y,Math.max(23,13/V.z),0,7);cx.lineWidth=4/V.z;cx.strokeStyle="#422c19";cx.stroke();cx.lineWidth=2/V.z;cx.strokeStyle="#ffda54";cx.stroke();if(!picDraw(cx,"karte/meer/"+lootImg(l),l.x,l.y+10+bob(l.x)*2,l.rich?46:38))stamp(crate,l.x,l.y+bob(l.x)*2,1)}
  // Eisberge treiben auf der Stelle
  for(const[x,y,k,big]of BERGS)if(on(x,y)){const b=bob(x)*2;if(!picDraw(cx,"karte/meer/"+(k<3?"eisberg"+(k+1):"schollen"),x+b,y+(big?22:14)+b,big?66:40)){cx.fillStyle="#eef8fb";cx.beginPath();cx.arc(x,y,16,0,7);cx.fill()}}
  // Orte als Bild unter dem Stadtpunkt
