@@ -184,6 +184,9 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11&&
  const g0=S.gold,w0=S.houses[1].w;carBegin("F18");carChoose("F18",1);carStep();assert(c.done.F18b>0&&S.gold===g0+3000,"Schweigen zahlt sofort");
  carBegin("F27");carChoose("F27",0);assert(c.act.F28a&&c.done.F28b<0,"Fehde gewählt");carPay(CARM.F18a);assert(S.houses[1].w<w0,"Melden schadet Grotkop");
  ok("Karriere: Entscheidungen mit zwei Wegen, Scheitern, Sofortlohn")}
+// Preisbuch: Berater findet lohnende Fahrten aus bekannten Preisen
+fresh();{for(let t=0;t<T.length;t++)see(t);const s=S.ships[0],tr=bestTrips(s);assert(tr.length>0&&tr.every(o=>S.known[o.b].p[o.g]>S.known[o.a].b[o.g]&&o.d>=1),"Berater schlägt Fahrten mit Gewinn vor");
+ ok("Preisbuch: Handelsberater findet Fahrten")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

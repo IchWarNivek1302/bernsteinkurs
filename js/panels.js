@@ -1,6 +1,6 @@
 // Inhalte des aufklappbaren Blatts: Stadt (Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch
 /* Blatt */
-const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["schenke","Schenke"],["rathaus","Rathaus"],["pfand","Pfand"],["bad","Bad"],["schmiede","Schmiede"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["karriere","Karriere"],["lage","Lage"],["besitz","Flotte"],["auftraege","Aufträge"],["chronik","Chronik"],["opt","Einstellungen"]]};
+const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["schenke","Schenke"],["rathaus","Rathaus"],["pfand","Pfand"],["bad","Bad"],["schmiede","Schmiede"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["karriere","Karriere"],["lage","Lage"],["preise","Preise"],["besitz","Flotte"],["auftraege","Aufträge"],["chronik","Chronik"],["opt","Einstellungen"]]};
 let mgrOpen=false;
 const status=s=>s.work?`Werft ${T[s.at][0]} bis ${dstr(s.work.end)}`:s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
 const avg=(x,g)=>x.hold[g]?x.paid[g]/x.hold[g]:0;
@@ -32,6 +32,17 @@ function mUndo(t,g,q){const d=deal(t);if(!d||d.m==="x")return 0;const x=d.x,r=se
  if(!(d.m==="c"?undoConv(x.conv,g,m,Math.abs(money)):undoTrade(x,g,m,Math.abs(money))))return 0;o.n-=m;o.v-=money;if(!o.n)delete r[g];return Math.abs(m)}
 // Bester bekannter Preis anderswo
 const bestElse=(t,g)=>{let b=0,w=-1;S.known.forEach((k,i)=>{if(i!==t&&k?.p?.[g]>b){b=k.p[g];w=i}});return[b,w]};
+// Preisbuch: zuletzt gesehene Preise aller Städte und der Handelsberater für das gewählte Schiff
+const ageTxt=d=>{const a=Math.floor(S.t)-d;return a<1?"heute":a===1?"gestern":`vor ${a} Tagen`};
+function priceBook(){carUI("preisbuch");const s=ship(),k=S.known.filter(Boolean).length;if(k<2)return`<p>Das Preisbuch füllt sich, sobald du Preise kennst: in jeder Stadt, in der ein Schiff liegt oder du ein Kontor hast. Fahr ein paar Häfen an.</p>`;
+ const trips=s?bestTrips(s):[];
+ const rows=G.map(([n],g)=>{let lo=null,hi=null;S.known.forEach((x,t)=>{if(!x)return;const b=x.b?.[g],p=x.p[g];if(b&&(!lo||b<lo.v))lo={v:b,t,d:x.d};if(p&&(!hi||p>hi.v))hi={v:p,t,d:x.d}});
+  return`<tr><td>${ico(g)}${n}</td><td>${lo?`<b>${lo.v}</b> <small>${T[lo.t][0]} · ${ageTxt(lo.d)}</small>`:"–"}</td><td>${hi?`<b>${hi.v}</b> <small>${T[hi.t][0]} · ${ageTxt(hi.d)}</small>`:"–"}</td></tr>`}).join("");
+ return`<h3>Handelsberater${s?` für die ${s.name}`:""}</h3>${trips.length?`<p><small>Nach den zuletzt gesehenen Preisen. Jedes Fass verschiebt den Kurs, daher rechnet der Berater vorsichtig mit gut der Hälfte des Unterschieds.</small></p>
+ <ul class="pbtrip">${trips.map(o=>`<li><div><b>${ico(o.g)}${G[o.g][0]}</b>: ${T[o.a][0]} → ${T[o.b][0]}<small>kaufen um ${S.known[o.a].b[o.g]}, verkaufen um ${S.known[o.b].p[o.g]} · ${tage(o.d)} · etwa ${f(o.day)} Taler am Tag</small></div><button data-pbr="${o.a}:${o.b}:${o.g}">Route anlegen</button></li>`).join("")}</ul>`:`<p>Gerade kennt der Berater keine lohnende Fahrt. Sieh dir mehr Häfen an.</p>`}
+ <h3>Preisbuch</h3><p><small>Billigster Einkauf und bester Verkauf, die du kennst, mit Ort und Alter der Nachricht.</small></p><table class="pbook"><thead><tr><th>Ware</th><th>Einkauf ab</th><th>Verkauf bis</th></tr></thead><tbody>${rows}</tbody></table>`}
+$("body").addEventListener("click",e=>{const b=e.target.closest("[data-pbr]");if(!b)return;const[a,c,g]=b.dataset.pbr.split(":").map(Number),s=ship();if(!s)return;if(s.lead)return toast(`Die ${s.name} fährt im Konvoi. Wähle das Führungsschiff.`);
+ startRoute(s,[{t:a,load:[g],mode:"sell"},{t:c,load:[],mode:"sell"}]);ev("beraterroute");toast(`Route für die ${s.name}: ${G[g][0]} von ${T[a][0]} nach ${T[c][0]}.`);sfx("sail",.5);save();draw(true)});
 // Preisverlauf der letzten Wochen als kleine Linie (alle 7 Tage ein Wert)
 function priceLine(t,g){const a=S.ph?.[t]?.[g];if(!a||a.length<2)return"";const lo=Math.min(...a),hi=Math.max(...a),w=46,h=14,k=hi>lo?h/(hi-lo):0,pts=a.map((v,i)=>`${(i/(a.length-1)*w).toFixed(1)},${(h-(v-lo)*k+1).toFixed(1)}`).join(" "),up=a[a.length-1]>=a[0];
  return`<svg class="spark" viewBox="0 0 ${w} ${h+2}" width="${w}" height="${h+2}" aria-label="Preis zuletzt ${lo} bis ${hi}"><title>Preis in den letzten ${a.length} Wochen: ${lo} bis ${hi}</title><polyline points="${pts}" fill="none" stroke="${up?"#c0392b":"#2e8b57"}" stroke-width="1.5"/></svg>`}
@@ -275,4 +286,4 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  carDraw();if(!sheet)return;const tabs=mode==="book"&&!S.car?TABS.book.slice(1):TABS[mode];if(!tabs.some(x=>x[0]===tab)||mode==="town"&&cityOn!==view)tab=tabs[0][0];
  $("tabs").hidden=mode==="town";put($("tabs"),tabs.map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}>${n}</button>`).join(""));
  put($("ttl"),mode==="town"?`<h2>${crest(view)}${T[view][0]}</h2><small>${f(S.pop[view])} Einwohner · Ansehen: ${repWord(S.rep[view])}${S.kon[view]?" · Kontor":""}</small>`:mode==="ship"?`<h2>${s.name}</h2><small>${kindOf(s)}, ${status(s)}</small>`:`<h2>Kontorbuch</h2><small>${RANKS[S.rank][0]} aus ${T[HOME][0]}</small>`);
- put($("body"),mode==="town"?{markt:market,kontor:kontorTab,werft:yardTab,schenke:tavTab,rathaus:t=>hallTab(t)+carMappe(t),stadt:townTab,pfand:pawnTab,bad:bathTab,schmiede:forgeTab}[tab](view):mode==="ship"?{ladung:shipTab,route:routeTab}[tab](s):{karriere:carTab,lage,besitz,auftraege:jobsTab,chronik:news,opt:opts}[tab]());carDraw()}
+ put($("body"),mode==="town"?{markt:market,kontor:kontorTab,werft:yardTab,schenke:tavTab,rathaus:t=>hallTab(t)+carMappe(t),stadt:townTab,pfand:pawnTab,bad:bathTab,schmiede:forgeTab}[tab](view):mode==="ship"?{ladung:shipTab,route:routeTab}[tab](s):{karriere:carTab,lage,preise:priceBook,besitz,auftraege:jobsTab,chronik:news,opt:opts}[tab]());carDraw()}

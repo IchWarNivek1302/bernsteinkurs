@@ -537,6 +537,12 @@ function doStop(s){const r=s.route,st=r.stops[r.i],t=s.at,k=S.kon[t],keep=new Se
  st.load.forEach((g,i)=>{const share=()=>Math.floor(space(s)/(st.load.length-i));if(k&&share()>0)shift(s,k,g,-Math.min(share(),k.hold[g]));
   if(share()>0)trade(s,g,share(),p=>S.gold-p>=200&&(toK?p<=G[g][1]*1.15:p<S.known[nx.t].p[g]*.92))});
  depart(s,nx.t)}
+// Handelsberater (Preisbuch): lohnende Fahrten nach den zuletzt gesehenen Preisen, vorsichtig gerechnet
+function bestTrips(s,n=5){const K=S.known.map((k,t)=>k&&!banned(t)?t:-1).filter(t=>t>=0),from=s.at>=0?s.at:nearest(here(s)),cap=Math.max(1,room(s)),c=[];
+ for(const a of K)for(const b of K)if(a!==b)for(let g=0;g<NG;g++){const buy=S.known[a].b?.[g],sell=S.known[b].p[g];if(buy&&sell>buy*1.12)c.push({a,b,g,m:sell-buy})}
+ c.sort((x,y)=>y.m*Math.min(cap,G[y.g][2])-x.m*Math.min(cap,G[x.g][2]));
+ const r=c.slice(0,40).map(o=>{const d=(from===o.a?0:eta(from,o.a,eff(s)))+eta(o.a,o.b,eff(s)),q=Math.min(cap,Math.round(G[o.g][2]*.6));return{...o,d,q,day:Math.round(o.m*.6*q/Math.max(1,d))}});
+ r.sort((x,y)=>y.day-x.day);const seen=new Set();return r.filter(o=>{const k=o.g+"-"+o.a;if(seen.has(k))return false;seen.add(k);return true}).slice(0,n)}
 function startRoute(s,stops){ev("route");s.lead=null;s.route={stops:stops.map(x=>({t:x.t,load:[...x.load],mode:x.mode||"sell"})),i:0,earn:0,since:Math.floor(S.t)};if(s.at<0)return order(s,{t:stops[0].t});const i=stops.findIndex(x=>x.t===s.at);if(i>=0){s.route.i=i;doStop(s)}else depart(s,stops[0].t)}
 
 /* Treibgut, Stürme, Ereignisse */

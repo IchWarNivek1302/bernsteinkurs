@@ -38,6 +38,20 @@ Alles ist frei erfunden. Echte Geschichte und Geografie (Sundzoll, Messen, Herin
 - Lohn: viel Ansehen bei der Hanse, ein Teil der Beute, ggf. eine Prise. Danach als Lernmission für die neue Seeschlacht nutzbar.
 - Bild-Prompt: „Painterly illustration, late medieval Baltic Sea, a small fast cog racing ahead of two heavier hulks, firing at a group of three dark pirate ships, smoke and spray, evening light, dramatic but readable composition, no text.“
 
+## Neue Ideen (19.12., abends)
+1. **Folgen von Entscheidungen merken** – Schweigen bei den Fälschern → Jahre später Erpressung; ehrlich als Bürgermeister → der Rat hilft in der Not. Feld `S.car.why` mit den Wegen, spätere Missionen fragen es ab.
+2. **Ruf als zwei Werte** – neben Ansehen „Gefürchtet“ (Piraterie, Erpressung, Kassengriff). Öffnet billigere Waffen und Schmugglerwissen, schließt Ämter.
+3. **Kopfgeld auf dich** – nach vielen Kaperungen jagt ein Kopfgeldjäger der Hanse mit starkem Schiff, bis besiegt oder freigekauft.
+4. **Erben und Familie** – Heirat mit einem Handelshaus (Bündnis, gemeinsame Kontore), später übernimmt ein Kind das Kontor.
+5. **Würfelspiel am Tresen** – eigene kleine Regel, Einsatz Taler, Gewinn Taler, Gerüchte oder ein Kartenfetzen für die Schnitzeljagd.
+6. **Hafenblockade** – Feindschiffe sperren eine Stadt, Preise steigen stark; durchbrechen (Gefecht) oder nachts schmuggeln.
+7. **Wetterprophet** – Kapitän mit hoher Seemannschaft sagt Stürme zwei Tage vorher an (Warnung auf der Karte).
+8. **Brieftauben zwischen Kontoren** – Verwalter melden gute Preise sofort, Befehle aus der Ferne.
+9. **Berühmte Schiffe** – jedes Schiff sammelt Erlebnisse; ab einer Schwelle „berühmt“, bringt Ansehen beim Einlaufen.
+10. **Wettrennen zum Saisonmarkt** – z. B. Heringsfang im Herbst, Rivalen sichtbar, wer zuerst da ist, verkauft am teuersten.
+11. **Rettung auf See** – Notsignal mit Zeitlimit, Dank, Ansehen, manchmal ein Kapitän zum Anheuern.
+12. **Stadtgeschichten** – jede Stadt eine Kette aus 3 Aufgaben mit eigener Figur, Belohnung nur dort (bessere Preise, Bauplatz).
+
 ## A – Neue Waren und Warenketten
 
 Neue Waren immer hinten an `G` anhängen, `ICON` ergänzen, `NEED` für Zutaten, `T[..][3]`/`[4]` für Herstellung und Bedarf, alte Spielstände bekommen passende Längen in `hold`, `paid`, `stock`, `known` (siehe CLAUDE.md).
