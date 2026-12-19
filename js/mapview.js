@@ -57,7 +57,7 @@ $("mzi").onclick=()=>{carUI("minizoom");mz=Math.min(MZ.length-1,mz+1);miniSave()
 // Größe am Griff ziehen
 $("mgrip").onpointerdown=e=>{e.preventDefault();carUI("minigross");const g=$("mgrip"),bx=$("minibox"),x0=e.clientX,w0=bx.offsetWidth;g.setPointerCapture(e.pointerId);
  g.onpointermove=ev=>{bx.style.width=clamp(w0+ev.clientX-x0,110,Math.min(innerWidth*.7,520))+"px";mini()};g.onpointerup=()=>{g.onpointermove=null;miniSave();mini()}};
-let portHits=[],seeShow=null;
+let portHits=[],labHits=[],seeShow=null;
 function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V.y-40,E=V.y+V.h/V.z+120,on=(x,y)=>x>A&&x<B&&y>D&&y<E,s=ship(),still=calm.matches;
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle="#1d3a5e";cx.fillRect(0,0,cv.width,cv.height);
  cx.setTransform(z,0,0,z,-V.x*z,-V.y*z);cx.lineJoin="round";cx.lineCap="round";
@@ -119,7 +119,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";const used=[],sel=sheet?view:-1;
  const order=T.map((_,i)=>i).sort((a,b)=>(b===sel)-(a===sel)||(b===s.at)-(a===s.at)||(b===s.to)-(a===s.to));
  // Städte als Punkte: rot fremd, blau Heimat, rot mit blauem Kern Kontor, goldener Ring Bürgermeister; daneben Schiffe im Hafen
- portHits=[];const dots=[];T.forEach(([,x,y],i)=>{const a=(x-V.x)*V.z,b=(y-V.y)*V.z;if(!(a<-40||a>V.w+40||b<-40||b>V.h+40))dots.push([i,a,b])});
+ portHits=[];labHits=[];const dots=[];T.forEach(([,x,y],i)=>{const a=(x-V.x)*V.z,b=(y-V.y)*V.z;if(!(a<-40||a>V.w+40||b<-40||b>V.h+40))dots.push([i,a,b])});
  // Blasen: rot mit Pfeil hoch = gebraucht, grün mit Pfeil runter = billig, höchstens vier
  if(V.z>.4)for(const[i,a,b]of dots){const L=bubbles(i);if(!L.length)continue;const bs=Math.min(1,.55+V.z*.35),wd=30*bs,x0=a-(L.length*wd)/2+wd/2;const u=urgent(i);
   L.forEach(([g,d],k)=>{const c=d>0?"#b92f1d":"#2f8a3c",bx=x0+k*wd,by=b-24*bs-14;cx.save();cx.translate(bx,by);cx.scale(bs,bs);cx.fillStyle=c;cx.beginPath();cx.arc(0,0,14,0,7);cx.fill();cx.beginPath();cx.moveTo(-5,11);cx.lineTo(0,19);cx.lineTo(5,11);cx.fill();
@@ -133,7 +133,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   const hb=S.ships.filter(v=>v.at===i),n=hb.length;if(n&&n<6)hb.forEach((v,k)=>{const bx=a+21+k*21,by=b-4,j=S.ships.indexOf(v);cx.fillStyle="#10272dd0";cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();if(j===cur){cx.strokeStyle="#f0b429";cx.lineWidth=2.5;cx.stroke()}if(!picDraw(cx,"karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k]),bx,by+7,19))stamp(boats[0],bx-6,by-6,.17);if(capOf(v))hat(bx-7,by-8,4.5);portHits.push([bx,by,j])});
   else if(n){const bx=a+11,by=b-3;cx.fillStyle="#10272d";cx.beginPath();cx.roundRect(bx,by-9,34,18,9);cx.fill();stamp(boats[0],bx+10,by+5,.17);cx.fillStyle="#fff";cx.font='700 12px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.fillText(n,bx+26,by+1);portHits.push([bx+17,by,S.ships.indexOf(hb.find(v=>S.ships.indexOf(v)===cur)||hb[0]),i])}}
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";
- for(const i of order){const[n0,x,y]=T[i],n=(i===HOME?"🏠 ":"")+n0+(ICY.includes(i)?" ❄":""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+11;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);
+ for(const i of order){const[n0,x,y]=T[i],n=(i===HOME?"🏠 ":"")+n0+(ICY.includes(i)?" ❄":""),w=cx.measureText(n).width+12,a=(x-V.x)*V.z-w/2,b=(y-V.y)*V.z+11;if(a+w<0||b<-25||a>V.w||b>V.h||used.some(u=>a<u[0]+u[2]+3&&u[0]<a+w+3&&Math.abs(u[1]-b)<22))continue;used.push([a,b,w]);labHits.push([a,b,w,i]);
   cx.fillStyle=i===sel?"#b92f1dee":"#10272dcc";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle="#fff";cx.fillText(n,a+w/2,b+10)}
  // Ring füllt sich beim langen Drücken
  if(hold){const u=Math.min(1,(now-hold.t-90)/(HOLD-90));if(u>0){cx.lineWidth=6;cx.strokeStyle="#0c414c88";cx.beginPath();cx.arc(hold.x,hold.y,36,0,7);cx.stroke();cx.strokeStyle="#f0b429";cx.beginPath();cx.arc(hold.x,hold.y,36,-1.57,-1.57+u*6.283);cx.stroke()}}}

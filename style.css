@@ -329,7 +329,7 @@ details.ctrl summary h3{margin:0}
 #tleave{position:absolute;right:8px;bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;background:var(--hud);border:1px solid #f0b42966;pointer-events:auto}
 @media (min-width:800px){#tbar{width:auto}}
 .goin{display:inline-flex;align-items:center;gap:2px;vertical-align:middle;margin-left:8px;min-height:36px;padding:2px 8px;border-radius:10px;background:#f4ead2;border:1px solid #c0392b66}.goin b{font-size:20px;color:#c0392b;line-height:1}
-.carmini{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:#fffaf0}.carmini>summary{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:44px;cursor:pointer;list-style:none}.carmini>summary::-webkit-details-marker{display:none}
+.carmini{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--pane);color:var(--ink)}.carmini>summary{display:flex;align-items:center;gap:8px;padding:6px 8px;min-height:44px;cursor:pointer;list-style:none}.carmini>summary::-webkit-details-marker{display:none}
 .carmini>summary .carface{width:34px;height:34px;flex:none}.carmini>summary span{flex:1;min-width:0;display:grid;line-height:1.25}.carmini>summary small{opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.carmini>summary i{font-style:normal;font-size:12px;opacity:.6}
 .carmini[open]>summary{border-bottom:1px solid var(--line)}.carmini .carcard{border:0;margin:0;background:none}
 .carhi{margin:4px 0;font-size:14px}.carhi>summary{cursor:pointer;color:#8a5a12;min-height:32px;display:flex;align-items:center}
@@ -340,3 +340,6 @@ details.ctrl summary h3{margin:0}
 .fb{display:inline-flex;position:relative;width:46px;height:6px;border-radius:3px;background:#0002;overflow:hidden;vertical-align:middle;margin-left:6px}.fb i{display:block;height:100%}.fb b{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,#7a7a7a 0 2px,#a5a5a5 2px 4px)}
 .fb.big{display:flex;width:100%;height:9px;margin:4px 0 8px}#fleet .fb{display:block;width:100%;height:4px;margin:2px 0 0;background:#fff3}
 .bit{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fffaf0}.bit>b{display:block;font-size:16px}.bit p{margin:4px 0}.bit.jz{background:#f2f7f3}.bit .cargoal{margin:4px 0}
+.fairs{list-style:none;padding:0;margin:4px 0 8px}.fairs li{padding:4px 0;border-bottom:1px solid #ffffff14}.fairs li small{display:block;opacity:.75}.fairs li.on b{color:#f0b429}
+.inf{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--pane)}.inf small{grid-column:1;opacity:.8}.inf button{grid-row:1/3;grid-column:2;min-height:40px}
+.pl small{opacity:.65;margin-left:6px;font-size:12px}

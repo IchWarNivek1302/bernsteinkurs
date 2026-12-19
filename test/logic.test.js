@@ -62,7 +62,7 @@ fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;fo
 {fresh();const s=S.ships[0];S.gold=1e5;assert.equal(slotMax(s),4,"Schnigge hat 4 Plätze");assert.equal(arm(s,6,1),4,"jede Waffe braucht genau 1 Platz");arm(s,-4,1);assert(arm(s,5,7)<=2,"Donnerbüchse frisst Laderaum");arm(s,-5,7);s.up={...(s.up||{}),arm:10};assert.equal(slotMax(s),6,"Geschützdeck gibt 2 Plätze je Stufe");s.up.arm=0;arm(s,1,2);const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
 ok("Veredelung, Schiffsbonus, Waffenplätze");
 fresh();{const s=S.ships[0];s.at=s.from=s.to=3;s.arms=[0,0,2,0,0,0,0,0];s.guns=2;townWon(s,3);assert(banned(3)&&S.rep[3]===0);const h=JSON.stringify(s.hold);trade(s,2,-5);trade(s,2,5);assert.equal(JSON.stringify(s.hold),h,"Geächtet: kein Handel")}
-{fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);const p=S.ships[1];assert(S.ships.length===before+1&&p.lead===s.id&&p.hold[7]>0,"gekapertes Schiff fährt mit seiner Ladung im Geleit");p.hold[7]=0;const e0=eff(p);p.hold[0]=room(p);assert(eff(p)<e0,"volle Ladung macht langsamer")}
+{fresh();const s=S.ships[0];order(s,{t:0});advance(.5);const r=S.riv[0];r.n=10;r.g=7;const before=S.ships.length;rivalWon(s,r,true);const p=S.ships[1];assert(S.ships.length===before+1&&p.lead===s.id&&p.hold[7]>0,"gekapertes Schiff fährt mit seiner Ladung im Geleit");p.hold.fill(0);const e0=eff(p);p.hold[0]=room(p);assert(eff(p)<e0,"volle Ladung macht langsamer")}
 ok("Stadtüberfall mit Ächtung, Kapern von Handelsschiffen");
 fresh();S.gold=1e6;assert(checkRank()&&S.rank>=1);ok("Aufstieg zum "+RANKS[S.rank][0]);
 fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.work&&(S.t=s.work.end,yardWork(),1)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");
@@ -231,6 +231,21 @@ ok("Bitten der Städte und Jahreszeit-Aufgaben")
 // Ehrenaufgaben ab Ratsherr
 {fresh();S.car=null;honDay();S.rep=S.rep.map(()=>90);honDay();assert(!S.hon.e16,"vor Ratsherr keine Ehrenaufgabe");S.rank=5;const g0=S.gold;honDay();assert(S.hon.e16&&S.gold>=g0+60000,"Freund aller Städte mit Lohn");
 ev("verkauf",3,14,2100);honDay();assert(S.hon.e15,"Pelzfürst");for(const h of HONA)h[3]();ok("Ehrenaufgaben")}
+// Messen und Sundzoll
+{fresh();S.car=null;const i=0,a=fairStart(i,S.t);S.t=a+1;const t=FAIRS[i][0],g=FAIRS[i][2][0];assert(fairLive(i)&&fairOn(t,g),"Messe läuft");const p1=sellP(t,g);S.t=a+FAIRDAYS+1;assert(!fairOn(t,g)&&sellP(t,g)<p1,"nach der Messe billiger");assert(fairStart(i)>S.t&&fairStart(i)-a===360,"nächstes Jahr wieder");
+ S.t=a-30+.2;S.log=[];fairDay();assert(S.log.some(l=>/In 30 Tagen beginnt die Bernsteinmesse/.test(l[1])),"Messe angekündigt");
+ const s=S.ships[0];s.hold[3]=40;s.at=-1;s.from=10;s.to=2;s.w=null;s.dist=0;S.gold=10000;const v=cargoV(s);let n=0;while(!move(s,.2)&&n++<5000);assert(s.at===2,"angekommen");
+ assert(S.gold===10000-Math.round(v*ZOLL),"Sundzoll bezahlt");assert(!s.sund,"Zoll-Merker zurückgesetzt");
+ S.mayor=[14];assert(zollF()===.5,"Bürgermeister zahlt die Hälfte");S.mayor=[];
+ s.smug=1;let caught=0,free=0;for(let k=0;k<200;k++){s.hold[3]=40;S.gold=10000;sund(s);if(s.hold[3]<40)caught++;else free++}assert(caught>30&&free>80,"Schmuggel: mal erwischt, meist nicht "+caught);
+ freshCareer();const c=S.ships[0];c.hold[3]=40;const g0=S.gold;sund(c);assert(S.gold===g0,"Karriere: Sund erst nach der Lehre");CARON.sund();sund(c);assert(S.gold<g0,"danach Zoll")}
+ok("Messen und Sundzoll")
+// Informanten
+{fresh();S.car=null;assert(S.been.includes(HOME),"Heimat gilt als besucht");assert(hireInf(9)!=="ok"&&!S.inf.length,"nie dort gewesen");
+ const s=S.ships[0];s.at=-1;s.from=HOME;s.to=13;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(S.been.includes(13),"Stockrost besucht");
+ assert(hireInf(13)==="ok"&&S.inf.includes(13),"Informant angeheuert");S.stock[13][3]=777;S.t=Math.floor(S.t)+1;tick();assert(S.known[13].s[3]>0&&S.known[13].d===Math.floor(S.t)-0||S.known[13].d>=Math.floor(S.t)-1,"meldet täglich");assert(S.led.inf===5,"kostet 5 die Woche");
+ assert(hireInf(13)==="fire"&&!S.inf.length,"entlassen");{const o=JSON.parse(JSON.stringify(S));delete o.inf;delete o.been;S=o;defaults();assert(Array.isArray(S.inf)&&S.been.includes(HOME),"alter Spielstand")}}
+ok("Informanten")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");

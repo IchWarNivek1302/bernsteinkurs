@@ -80,4 +80,10 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-91 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-92 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+
+## 19.12. Messen, Sundzoll, Informanten (bk-92)
+- Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
+- Sundzoll: Kreis `SUND` vor Kobenhavn, 4 % der Ladung (halb als Bürgermeister/Eldermann, Faktor `S.zoll` für Hansetag), Schmuggel je Schiff `s.smug` (Risiko 35 % minus Kapitän). In der Karriere erst ab L48b oder Piratenzeit.
+- Informanten (Wunsch Kev): Namensschild auf der Karte antippen öffnet den Markt ohne Hinfahren (`labHits`). In besuchten Städten (`S.been`) Informant anheuern (`S.inf`, 5 Taler/Woche): meldet täglich Preise, Lager, Bedarf.
+- Aufgaben-Kärtchen im Kontorbuch waren im Dunkelmodus unlesbar (helle Fläche, helle Schrift): behoben.

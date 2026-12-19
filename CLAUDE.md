@@ -64,6 +64,8 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Gewinn je Schiff: `flow(x,v)` in `trade`/`undoTrade`, Monatswerte in `s.pm`, Anzeige `shipPL`/`plTable` im Kontorbuch (Flotte). Preisverlauf `S.ph[t][g]` (alle 7 Tage, 16 Werte), Kurve `priceLine` im Markt.
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten. Auf der Karte sieht man nur das Führungsschiff mit kleiner Zahl (`badge` in `mapview.js`). Piraten fahren im Verband `p.n` (1 bis 3, Stärke steckt schon in `arms`/`crew`, im Gefecht aufgeteilt), Händler haben Begleitschiffe `r.esc` (zählen in `rstr`).
 
+- Messen `FAIRS`/`fairOn` (Verkaufspreis ×`FAIRSELL`), Sundzoll `SUND`/`sund(s)` in `move`, Schmuggel `s.smug`. Informanten `S.inf` (nur in besuchten Städten `S.been`), Namensschild auf der Karte (`labHits`) öffnet den Markt ohne Hinfahren.
+
 ## Stellschrauben
 - Schwierigkeit im Kontorbuch, Reiter Einstellungen: `S.diff` (`kampf`, `pir`, `kost`, je 0,7 / 1 / 1,35), abgefragt mit `dif(k)`; Liste `DIFF`, Stufen `DLV`
 - Tempo: `SPEED`, Wind: `windF` (derzeit 45 % Einfluss), Tageslänge: 1,5 Sekunden bei 1× in `frame()`
