@@ -1,4 +1,4 @@
-# Übergabe an eine andere KI (Stand 19.12.2026, mittags)
+# Übergabe an eine andere KI (Stand 19.12.2026, nachmittags)
 
 Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies zuerst `CLAUDE.md` (Aufbau und Regeln im Code), dann diese Datei, dann `werkzeug/stand.md`. Den Plan für die Karriere findest du in `werkzeug/karriere-entwurf.md`.
 
@@ -35,14 +35,15 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 - Die wiederkehrende Aufgabe „weiter“ ist gelöscht, der Nutzer startet selbst.
 
 ## TODO in dieser Reihenfolge (je Paket einzeln veröffentlichen)
-1.–5. erledigt (siehe oben). Dazu: Markt am Handy kompakter (drei Waren je Zeile).
-**Neu, wichtig: Belohnungen ausbalancieren.** Lohn der Missionen an den Spielstand anpassen, damit sie sich auch für Reiche lohnen (wer 500.000 Taler hat, fährt nicht für 400). Vorschlag: Lohn als Anteil vom Vermögen oder vom Monatsgewinn (z. B. `max(fest, worth()*x)`), dazu Lohn, der kein Geld ist (Ansehen, Waren, Schiffe, Rechte, Meisterbriefe). Vorher das Spiel simulieren: ein Skript in Node, das mit einfachen Händler-Regeln viele Jahre spielt und Vermögen, Rang und Gewinn je Monat aufschreibt. Daraus die Lohnkurve ableiten. Gilt für Lernkapitel und alle späteren Missionen.
+1.–5. erledigt (siehe oben). Dazu: Markt am Handy kompakter (drei Waren je Zeile) und Kapitel 11 „Bürgermeister von Beckelü“ (F01–F10; F08 „Die volle Kasse“ ist vereinfacht ohne Entscheidung, eine echte Wahl mit zwei Knöpfen `choice` fehlt noch).
 6. **Preisbuch und Handelsberater** (freigegeben): ein Preisbuch mit den zuletzt gesehenen Preisen aller Städte als Tabelle, dazu ein Berater, der lohnende Fahrten vorschlägt. Mit einer Lernmission.
-7. **Kapitel 11 bis 15** (fortgeschritten, F01 bis F50 im Entwurf, Teil B).
+7. **Kapitel 12 bis 15** (fortgeschritten, F11 bis F50 im Entwurf, Teil B). Mission-IDs heißen ab hier F11, F12 … wie im Entwurf.
 8. **Kapitel 16 bis 22** und die Kette „Mettes Netz“ (freiwillig).
 9. **Freigegebene Neuerungen**, je mit einer Lernmission: Ehrentafel und Jahreschronik, Messen, drei neue Warenketten, Sundzoll und Schmuggel, Handelshäuser als Gegenspieler, Hansetag, sechs neue Häfen nach Zeitplan (nach 3, dann weiteren 2, 1,5, 2, 1 und 3 Jahren), Seeschlacht mit mehreren Schiffen. Neue Häfen sind knifflig, vorher fragen.
 10. **Nebenmissionen:** Zwielichtige Gestalten in Schenken geben schmutzige Aufträge, die viel Geld bringen, aber Ansehen kosten können. Sie sind nie Pflicht.
-11. **Zum Schluss:** `werkzeug/story-missionen.md` mit mindestens 30 neuen, anspruchsvollen Story-Missionen, jede mit fertigem Bild-Prompt. Dazu unvorhersehbare Pflicht-Ereignisse, z. B. ab 600.000 Talern: Entführung oder Todesfall, dann eine Schnitzeljagd mit Kartenstücken, die man sich in mehreren Schenken erarbeitet und die mit jedem Stück schärfer werden.
+11. **Story-Liste:** `werkzeug/story-missionen.md` mit mindestens 30 neuen, anspruchsvollen Story-Missionen, jede mit fertigem Bild-Prompt. Dazu unvorhersehbare Pflicht-Ereignisse, z. B. ab 600.000 Talern: Entführung oder Todesfall, dann eine Schnitzeljagd mit Kartenstücken, die man sich in mehreren Schenken erarbeitet und die mit jedem Stück schärfer werden.
+
+12. **Ganz am Ende: Belohnungen ausbalancieren** (Wunsch des Nutzers: erst am Schluss). Lohn der Missionen an den Spielstand anpassen, damit sie sich auch für Reiche lohnen (wer 500.000 Taler hat, fährt nicht für 400). Vorschlag: Lohn als Anteil vom Vermögen oder vom Monatsgewinn (z. B. `max(fest, worth()*x)`), dazu Lohn, der kein Geld ist (Ansehen, Waren, Schiffe, Rechte, Meisterbriefe). Vorher das Spiel simulieren: ein Skript in Node, das mit einfachen Händler-Regeln viele Jahre spielt und Vermögen, Rang und Gewinn je Monat aufschreibt. Daraus die Lohnkurve ableiten.
 
 Später, nicht jetzt: Mehrspieler (`werkzeug/mehrspieler.md`), Expeditionen in andere Welten, eigene Städte bauen, Proviant und Moral.
 

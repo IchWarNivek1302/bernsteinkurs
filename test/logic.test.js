@@ -155,6 +155,11 @@ freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<8)c.done[m.id]=1;c.act=
  freshCareer();const d=S.car;for(const m of CAR)if(m.kap<10)d.done[m.id]=1;d.dark=0;d.askd=1;d.offer=[];d.act={};for(const id of["L80","L81","L82","L83","L84"])d.done[id]=1;assert(carBrief(),"Lehrbrief ohne Kapitel 9, wenn abgelehnt");
  const k0=S.ships.length;carPay(CARM.L84);assert(S.ships.length===k0+1&&S.ships.at(-1).k===1&&S.ships.at(-1).q===15,"Lohn: Kogge mit Güte 115");
  ok("Karriere Kapitel 8–10: dunkle Seite freiwillig, Überspringen, Lehrbrief")}
+// Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser zählen
+freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;carFill();assert(c.offer[0]==="F01","Kapitel 11 beginnt mit der Wahl");
+ c.offer=[];for(const id of["F01","F03","F04","F05"])carBegin(id);S.mayor.push(HOME);S.gold=1e5;S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;assert(carMet("F01"),"Gewählt zählt");
+ assert(feast(HOME)&&carMet("F03"),"Fest zählt");assert(widen(HOME)&&carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
+ ok("Karriere Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

@@ -305,8 +305,8 @@ const winP=t=>clamp(myScore(t)/(myScore(t)+oppScore(t))*1.25-.1,.05,.95);
 function runFor(t){if(mayor(t)||S.vote[t]||banned(t)||!atTown(t)||S.gold<CAMPAIGN||!voteNeed(t).every(x=>x[1]))return false;S.gold-=CAMPAIGN;S.vote[t]={end:S.t+VOTEDAYS,buy:0,n:0};ev("kandidatur",t);say(`Du trittst in ${T[t][0]} zur Wahl an. Gewählt wird am ${dstr(S.vote[t].end)}.`);return true}
 function buyVotes(t){const v=S.vote[t],c=voteCost(t);if(!v||S.gold<c)return false;S.gold-=c;v.n++;
  if(R()<.06*v.n){delete S.vote[t];fame(t,-25);merit(t,-20);S.ban[t]=Math.max(S.ban[t]||0,S.t+60);say(`Skandal in ${T[t][0]}! Gekaufte Stimmen fliegen auf. Deine Kandidatur ist geplatzt, und man jagt dich aus der Stadt.`);return"caught"}v.buy+=20;return true}
-function elections(){for(const k in S.vote){const t=+k,v=S.vote[t];if(v.end>S.t)continue;delete S.vote[t];
-  if(R()<winP(t)){S.mayor.push(t);fame(t,10);say(`Die Bürger von ${T[t][0]} wählen dich zum Bürgermeister! ${SALARY} Taler Amtsgehalt am Tag, Stiftungen zum halben Preis, und du baust Türme.`)}else{merit(t,-15);say(`Die Wahl in ${T[t][0]} geht knapp verloren. Mehr Verdienste helfen beim nächsten Mal.`)}}
+function elections(){if(supply(HOME)>=.8)ev("versorgt",HOME);for(const k in S.vote){const t=+k,v=S.vote[t];if(v.end>S.t)continue;delete S.vote[t];
+  if(R()<winP(t)){S.mayor.push(t);fame(t,10);ev("gewaehlt",t);say(`Die Bürger von ${T[t][0]} wählen dich zum Bürgermeister! ${SALARY} Taler Amtsgehalt am Tag, Stiftungen zum halben Preis, und du baust Türme.`)}else{merit(t,-15);say(`Die Wahl in ${T[t][0]} geht knapp verloren. Mehr Verdienste helfen beim nächsten Mal.`)}}
  for(const t of [...S.mayor])if(S.rep[t]<20){S.mayor=S.mayor.filter(x=>x!==t);say(`Die Bürger von ${T[t][0]} haben genug: Du bist als Bürgermeister abgewählt.`)}}
 /* Eldermann der Hanse: höchstes Amt, nur für Bürgermeister, sitzt in der Hansehauptstadt S.hanse */
 const ELDERPAY=250,ELDERCOST=8000,ELDERDAYS=60;
@@ -325,7 +325,7 @@ function buyTip(t,k){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit e
  S.gold-=TIPCOST[1];S.tipT[t]=S.t+7;ev("tipp1",t);S.tipNest.push(n.id);return`Ein Matrose mit einer Narbe raunt: „${n.name} liegt irgendwo bei ${T[n.hint.t][0]}.“ Auf der Karte ist die Gegend markiert.`}
 // Griff in die Stadtkasse, höchstens einmal im Monat
 const skimSum=t=>Math.round(S.pop[t]*.3/100)*100;
-function skim(t){if(!mayor(t)||(S.skim[t]||0)>S.t)return false;S.gold+=skimSum(t);S.skim[t]=S.t+30;
+function skim(t){if(!mayor(t)||(S.skim[t]||0)>S.t)return false;S.gold+=skimSum(t);S.skim[t]=S.t+30;ev("kasse",t);
  if(R()<.25){S.mayor=S.mayor.filter(x=>x!==t);fame(t,-30);merit(t,-40);say(`Die Stadtkasse von ${T[t][0]} stimmt nicht! Der Rat setzt dich als Bürgermeister ab.`);return"caught"}fame(t,-2);say(`${f0(skimSum(t))} Taler aus der Stadtkasse von ${T[t][0]} wandern in deine Tasche. Noch merkt es keiner.`);return true}
 // Belegung: Arme ziehen fast immer ein, Reiche nur in gut versorgte Städte
 const occ=(t,i)=>clamp([.55+supply(t)*.5,.25+supply(t)*.85,supply(t)*1.15-.15][i],0,1);
@@ -362,8 +362,8 @@ const towerStr=t=>TOWER[S.tow[t].lv][2];
 function buildTower(t){const w=S.tow[t];if(!mayor(t)||w.b||w.lv>=5||S.gold<TOWER[w.lv+1][1])return false;S.gold-=TOWER[w.lv+1][1];w.b=Math.floor(S.t)+TOWERDAYS;w.bl=w.lv+1;say(`In ${T[t][0]} beginnt der Bau: ${TOWER[w.bl][0]}. Fertig am ${dstr(w.b)}.`);return true}
 // Weitere Vorhaben des Bürgermeisters
 const WIDEN=8000,FEAST=1500;
-function widen(t){if(!mayor(t)||(S.wide[t]||0)>=3||S.gold<WIDEN*((S.wide[t]||0)+1))return false;S.gold-=WIDEN*((S.wide[t]||0)+1);S.wide[t]=(S.wide[t]||0)+1;fame(t,4);say(`${T[t][0]} wächst über die alte Grenze hinaus: vier neue Bauplätze.`);return true}
-function feast(t){if(!mayor(t)||S.gold<FEAST||(S.fest[t]||0)>S.t)return false;S.gold-=FEAST;S.fest[t]=S.t+30;fame(t,6);say(`Ganz ${T[t][0]} feiert dein Stadtfest. Neue Bürger strömen herbei.`);return true}
+function widen(t){if(!mayor(t)||(S.wide[t]||0)>=3||S.gold<WIDEN*((S.wide[t]||0)+1))return false;S.gold-=WIDEN*((S.wide[t]||0)+1);S.wide[t]=(S.wide[t]||0)+1;fame(t,4);ev("erweitern",t);say(`${T[t][0]} wächst über die alte Grenze hinaus: vier neue Bauplätze.`);return true}
+function feast(t){if(!mayor(t)||S.gold<FEAST||(S.fest[t]||0)>S.t)return false;S.gold-=FEAST;S.fest[t]=S.t+30;fame(t,6);ev("fest",t);say(`Ganz ${T[t][0]} feiert dein Stadtfest. Neue Bürger strömen herbei.`);return true}
 // Überfall auf eine Stadt: Türme gegen Piraten
 function assault(t,p){const a=towerStr(t)*(.8+R()*.4),b=pstr(p),w=S.tow[t];
  if(a&&R()<winChance(a,b)){sinkPirate(p);say(`Die Türme von ${T[t][0]} schlagen ${p.name} in die Flucht. Der Pirat ist versenkt.`);return true}
