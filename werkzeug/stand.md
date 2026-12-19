@@ -12,13 +12,18 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 ## Fertig
 - [x] Repo geklont, Übergabe, CLAUDE.md, Auftrag gelesen
 - [x] Wiederkehrende Aufgabe eingeplant
+- [x] 1a Code gelesen (logic, panels, main, texts, state, Teile von city)
+- [x] 1b Browser: Handy 360 px angesehen (Karte, Markt, Stadt, Rathaus, Werft, Kontorbuch)
+- [x] Fix veröffentlicht: Übersichtskarte verdeckte in der Stadt das Blatt, Start-Hinweis lag unter der Übersichtskarte
+- [x] Fix veröffentlicht: Rückmeldung bei Spende, Gerücht, Bestechung, Betriebsbau; Gerüchte-Pause zeigt Datum; Stadtgespräch erkennt Bürgermeister; Beschreibung 24 Häfen/30 Waren
 
 ## Offen (der Reihe nach)
-- [ ] 1a Code durchlesen (logic, panels, main, city, battle, mapview, texts)
-- [ ] 1b kurz im Browser ansehen (Handy 360 px)
-- [ ] 1c kleine Fehler/Verbesserungen einbauen, je einzeln veröffentlichen
+- [ ] 1c weitere kleine Fehler/Verbesserungen (Liste unten unter Notizen), je einzeln veröffentlichen
 - [ ] 1d `werkzeug/vorschlaege.md` mit sehr vielen Ideen und Bild-Prompts
 - [ ] 2 `werkzeug/karriere-entwurf.md`
 - [ ] 3 Einbau erst nach OK (bis dahin höchstens im Branch `karriere` vorbereiten, nicht veröffentlichen)
 
 ## Notizen
+- Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
+- Kleine Ideen für 1c: README-Bedienung ist veraltet (Warenkorb, eigene Figur, Doppeltippen); Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag, nicht ändern).
+- sw.js VERSION ist bk-68. Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
