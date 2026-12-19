@@ -228,6 +228,9 @@ fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if
  S.bit.sn=-1;S.t=Math.max(S.t,10);bitDay();const j=S.bit.act.filter(b=>b.jz);assert(j.length===3&&j.every(b=>b.due>S.t),"drei Aufgaben der Jahreszeit");
  let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
 ok("Bitten der Städte und Jahreszeit-Aufgaben")
+// Ehrenaufgaben ab Ratsherr
+{fresh();S.car=null;honDay();S.rep=S.rep.map(()=>90);honDay();assert(!S.hon.e16,"vor Ratsherr keine Ehrenaufgabe");S.rank=5;const g0=S.gold;honDay();assert(S.hon.e16&&S.gold>=g0+60000,"Freund aller Städte mit Lohn");
+ev("verkauf",3,14,2100);honDay();assert(S.hon.e15,"Pelzfürst");for(const h of HONA)h[3]();ok("Ehrenaufgaben")}
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");

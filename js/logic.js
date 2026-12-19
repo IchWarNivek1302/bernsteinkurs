@@ -728,7 +728,7 @@ function chaseStep(out){for(const s of S.ships){const c=s.chase;if(!c)continue;c
 // Ehrentafel und Jahreschronik: Lebenszähler S.tot (mit Stadt k@t), Jahreszähler S.yr.c, Ehren S.hon (id → Tag), Rückblicke S.chron
 const YRK=["verkauf","gewinn","ankunft","sieg","kapern","versteck","treibgut","auftrag","haus","betrieb","stiftung","produziert","meisterwerk","flucht","ueberfall"];
 const yrNew=()=>({y:year(S.t||0),w0:null,c:{},best:null});
-function yrEv(k,t,g,n){if(!YRK.includes(k)||!S.tot)return;S.tot[k]=(S.tot[k]||0)+n;if(t!=null&&t>=0)S.tot[k+"@"+t]=(S.tot[k+"@"+t]||0)+n;const y=S.yr;if(!y)return;y.c[k]=(y.c[k]||0)+n;if(k==="gewinn"&&(!y.best||n>y.best[0]))y.best=[n,t,g]}
+function yrEv(k,t,g,n){if(!YRK.includes(k)||!S.tot)return;S.tot[k]=(S.tot[k]||0)+n;if(t!=null&&t>=0)S.tot[k+"@"+t]=(S.tot[k+"@"+t]||0)+n;const y=S.yr;if(!y)return;y.c[k]=(y.c[k]||0)+n;if(k==="verkauf"&&g!=null)y.c[k+"#"+g]=(y.c[k+"#"+g]||0)+n;if(k==="gewinn"&&(!y.best||n>y.best[0]))y.best=[n,t,g]}
 const tot=k=>S.tot?.[k]||0;
 // Platz unter den Handelshäusern (1 = reichstes)
 const housePlace=()=>1+S.houses.filter(h=>h.w>worth()).length;
@@ -783,8 +783,29 @@ const HON=[
  ["h42","Kriegsholk","einen Kriegsholk in der Flotte",()=>S.ships.some(s=>s.k===10)],
  ["h43","Alter Hase","fünf Jahre gehandelt",()=>S.t>=1800],
  ["h44","Lehrbrief","alle Lernkapitel der Karriere",()=>typeof carBrief==="function"&&carBrief()]];
+// Ehrenaufgaben ab Rang Ratsherr: wie Ehren, aber mit Lohn (6. Feld) und Ehrentitel
+const anyBiz=g=>kontors().some(k=>k.biz[g]>0),yrMax=k=>Math.max(S.yr?.c[k]||0,...(S.chron||[]).map(r=>r.c[k]||0));
+const HONA=[
+ ["e01","Herr der Flotte","18 Schiffe in der Flotte",()=>S.ships.length>=18,30000],
+ ["e02","Böttcherkönig","10.000 Fass in einem Jahr hergestellt",()=>yrMax("produziert")>=1e4,25000],
+ ["e03","Speicherfürst","5 Kontore mit Verwalter, jedes Lager zu 80 % voll",()=>kontors().filter(k=>k.mgr.some(m=>m&&m[0])&&load(k)>=k.cap*.8).length>=5,20000],
+ ["e04","Die ganze Kette","eigene Betriebe für Tuch und dazu Kleidung oder Pelzmäntel",()=>anyBiz(6)&&(anyBiz(25)||anyBiz(26)),25000],
+ ["e05","Festungsbauer","zwei Städte mit Turmstufe 5",()=>T.filter((_,t)=>(S.tow[t]?.lv||0)>=5).length>=2,40000],
+ ["e06","Hansegeleit","ein Geleitzug aus 6 Schiffen",()=>S.ships.some(s=>!s.lead&&flock(s).length>=5),30000],
+ ["e07","Kontore überall","Kontore in 10 Städten",()=>kontors().length>=10,20000],
+ ["e08","Friedensjahr","ein ganzes Jahr ohne Überfall, mit mindestens 3 Schiffen",()=>(S.chron||[]).some(r=>!r.c.ueberfall&&r.ships>=3),30000],
+ ["e09","Vierfacher Bürgermeister","4 Ämter zugleich",()=>(S.mayor||[]).length>=4,40000],
+ ["e10","Unerreicht","doppelt so reich wie jedes Handelshaus",()=>S.houses.every(h=>worth()>=2*h.w),50000],
+ ["e11","Kapitänsschule","3 Kapitäne mit 5 Sternen in einem Wert",()=>S.caps.filter(c=>c.sk.some((_,i)=>stars(c,i)>=5)).length>=3,25000],
+ ["e12","Prachtflotte","5 Schiffe mit Güte 170",()=>S.ships.filter(s=>grade(s)>=170).length>=5,40000],
+ ["e13","Stadtbaumeister","eine Stadt dreimal erweitert",()=>T.some((_,t)=>(S.wide[t]||0)>=3),25000],
+ ["e14","Stifter des Bundes","Stiftungen in 10 Städten",()=>T.filter((_,t)=>S.found[t]?.length).length>=10,35000],
+ ["e15","Pelzfürst","2.000 Pelze oder Pelzmäntel in einem Jahr verkauft",()=>Math.max((S.yr?.c["verkauf#14"]||0)+(S.yr?.c["verkauf#26"]||0),...(S.chron||[]).map(r=>(r.c["verkauf#14"]||0)+(r.c["verkauf#26"]||0)))>=2000,30000],
+ ["e16","Freund aller Städte","Ansehen 80 in allen Städten",()=>S.rep.every(r=>r>=80),60000]];
+const honaOpen=()=>S.rank>=5;
 // Täglich prüfen, neue Ehren melden (der Text beginnt mit „Ehrentafel“, die Oberfläche blendet das oben ein)
-function honDay(){if(!S.hon)return;const quiet=!S.honOk;S.honOk=1;for(const[id,ti,tx,ok]of HON)if(!S.hon[id]&&ok()){S.hon[id]=Math.floor(S.t)+1;if(!quiet)say(`Ehrentafel: „${ti}“ (${tx}).`)}}
+function honDay(){if(!S.hon)return;const quiet=!S.honOk;S.honOk=1;for(const[id,ti,tx,ok]of HON)if(!S.hon[id]&&ok()){S.hon[id]=Math.floor(S.t)+1;if(!quiet)say(`Ehrentafel: „${ti}“ (${tx}).`)}
+ if(honaOpen())for(const[id,ti,tx,ok,pay]of HONA)if(!S.hon[id]&&ok()){S.hon[id]=Math.floor(S.t)+1;S.gold+=pay;ev("ehrenaufgabe");say(`Ehrentafel: Ehrenaufgabe „${ti}“ geschafft (${tx}). Ehrentitel und ${f0(pay)} Taler.`)}}
 
 /* Bitten der Städte und Jahreszeit-Aufgaben (ohne Karriere spielbar). S.bit: off {Stadt: Angebot}, act [laufende], nx {Stadt: Tag}, sn Jahreszeit
    Ziel: {k Zähler oder Liste, ts Städte, gs Waren, x Menge, l Text, c erreicht}; k "hold": Ware im eigenen Kontor der Stadt, k "worth": Vermögen */
