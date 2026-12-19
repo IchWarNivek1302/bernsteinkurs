@@ -69,7 +69,11 @@ function fire(u,sd,dist=0){let n=0;
  for(let k=0;k<shots;k++){const off=u.still?0:(k/(Math.max(1,shots-1))-.5)*u.len*1.2,sp=dir+(R()-.5)*.12,x=u.x+Math.cos(u.a)*off,y=u.y+Math.sin(u.a)*off;
   war.balls.push({x,y,vx:Math.cos(sp)*BALL,vy:Math.sin(sp)*BALL,life:WPN[i][3]/BALL*(.9+R()*.2),dmg:WPN[i][4]*c/shots,side:u.side,w:i,fx:WPN[i][8],by:u})}
  u.rl[sd][i]=WPN[i][5]*(u.crew>=u.min?1:1.7)*(u.hp<30?1.3:1);n++;war.fx.push({x:u.x+Math.cos(dir)*u.wid*1.5,y:u.y+Math.sin(dir)*u.wid*1.5,t:0,k:"puff"})});if(n)sfx("boom",u.me?1:.45);return n}
-function hit(u,b){sfx("hit",u.me||b.side===0?.9:.5);if(b.side===0&&u.side===1&&!war.first)war.first=b.by;u.hp-=b.dmg*100/(u.pool*u.tough);if(R()<b.dmg/18)u.crew=Math.max(0,u.crew-1);if(b.fx==="crew")u.crew=Math.max(0,u.crew-(R()<.7?1+Math.floor(R()*2):0));if(b.fx==="sails")u.slow=Math.max(u.slow,3);if(b.fx==="fire")u.burn=Math.min(8,u.burn+3);war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;sfx("sink");war.msg=`${u.name} ${u.still?"ist zerstört":"sinkt"}!`}}
+function hit(u,b){const before=u.hp;sfx("hit",u.me||b.side===0?.9:.5);if(b.side===0&&u.side===1&&!war.first)war.first=b.by;u.hp-=b.dmg*100/(u.pool*u.tough);
+ if(b.side===0&&u.side===1){
+  const n=war.fx.filter(f=>f.k==="damage"&&f.unit===u&&f.t<.8).length;
+  war.fx.push({k:"damage",unit:u,x:b.x,y:b.y,t:0,row:n%6,value:Math.min(before,before-u.hp)})
+ }if(R()<b.dmg/18)u.crew=Math.max(0,u.crew-1);if(b.fx==="crew")u.crew=Math.max(0,u.crew-(R()<.7?1+Math.floor(R()*2):0));if(b.fx==="sails")u.slow=Math.max(u.slow,3);if(b.fx==="fire")u.burn=Math.min(8,u.burn+3);war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});if(u.hp<=0&&!u.dead){u.dead=.01;u.hp=0;sfx("sink");war.msg=`${u.name} ${u.still?"ist zerstört":"sinkt"}!`}}
 // Kampfkraft beim Entern: jeder Mann zählt, mit Entermesser zählt er mehr
 const melee=u=>u.crew+KNIFE*Math.min(u.knives||0,u.crew);
 
@@ -106,7 +110,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   if(u.hp<70&&R()<dt*(2+(70-u.hp)/6))war.fx.push({x:u.x+(R()-.5)*u.len*.6,y:u.y-u.len*.4+(R()-.5)*u.wid,t:0,k:"smoke",s:1+(70-u.hp)/70})}
  bump();
  for(const b of war.balls){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(inIsle(b.x,b.y)){b.life=-1;war.fx.push({x:b.x,y:b.y,t:0,k:"hit"});continue}for(const u of war.units){if(u.side===b.side||!alive(u))continue;const dx=b.x-u.x,dy=b.y-u.y,lx=dx*Math.cos(u.a)+dy*Math.sin(u.a),ly=-dx*Math.sin(u.a)+dy*Math.cos(u.a);if((lx/u.len)**2+(ly/u.wid)**2<1){hit(u,b);b.life=-1;break}}if(b.life<=0&&b.life>-1){war.fx.push({x:b.x,y:b.y,t:0,k:"splash"});sfx("splash",.4)}}
- war.balls=war.balls.filter(b=>b.life>0);war.fx=war.fx.filter(f=>(f.t+=dt)<(f.k==="smoke"?2.4:f.k==="shout"?1.6:f.k==="fire"?.8:.7));
+ war.balls=war.balls.filter(b=>b.life>0);war.fx=war.fx.filter(f=>(f.t+=dt)<(f.k==="smoke"?2.4:f.k==="damage"?1.25:f.k==="shout"?1.6:f.k==="fire"?.8:.7));
  // Ende des Gefechts
  const foes=war.units.filter(u=>u.side===1),left=foes.filter(alive);
  if(m&&m.dead&&!m.gone){const n=war.units.find(u=>u.side===0&&!u.ally&&alive(u));if(n){m.me=false;n.me=true;war.sel=null;war.msg=`Die ${m.name} sinkt! Die ${n.name} führt jetzt.`;return}}
@@ -129,6 +133,11 @@ function bump(){const contacts=new Set(),previous=war.contacts;war.contacts=cont
 /* Ergebnis an die Spielregeln geben */
 function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
  for(const u of war.units)if(u.side===1&&u.ref&&S.pir?.includes(u.ref))u.ref.hp=Math.max(15,Math.round(u.hp));for(const u of war.units)if(u.side===0&&u.ref&&S.ships.includes(u.ref)){u.ref.hp=Math.max(u.dead?0:1,Math.round(u.hp));u.ref.crew=Math.max(0,Math.round(u.crew));u.ref.knives=Math.min(u.ref.knives||0,u.ref.crew)}
+ for(const u of war.units)if(!u.side&&!u.ally){
+  const c=capOf(u.ref);if(!c)continue;
+  const outcome=u.dead?"Schiff verloren":res==="won"?"Sieg":res==="taken"?"Prise erobert":res==="fled"?"Rückzug":res==="lost"?"Niederlage":"Gegner entkommen";
+  sailorTale(c,outcome+" · "+u.name+" · "+Math.round(u.hp)+" % Rumpf")
+ }
  const take=res==="taken";let r;
  // Gesunkene eigene Schiffe gehen verloren. Ist das Flaggschiff gesunken, zählt das Schiff, das zuletzt geführt hat.
  const sunk=war.units.filter(u=>u.side===0&&!u.ally&&u.dead&&S.ships.includes(u.ref)).map(u=>u.ref),lead=war.units.find(u=>u.me&&alive(u))?.ref;if(lead&&S.ships.includes(lead)&&sunk.includes(s)){for(const x of S.ships)if(x.lead===s.id&&x!==lead)x.lead=lead.id;lead.lead=null}const sl=lead&&sunk.includes(s)?lead:s;
@@ -180,7 +189,7 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
  const z=war.zoom||Math.max(.21,fit);
  const [cx,cy]=war.pan||(war.zoom?[m.x,m.y]:[(left+right)/2,(top+bottom)/2]);
  const cxp=WV.w>AW*z?AW/2:clamp(cx,WV.w/2/z,AW-WV.w/2/z),cyp=WV.h>AH*z?AH/2:clamp(cy,WV.h/2/z,AH-WV.h/2/z);
- war.cam=[cxp,cyp,z];c.setTransform(1,0,0,1,0,0);c.fillStyle="#13606d";c.fillRect(0,0,wcv.width,wcv.height);c.setTransform(r*z,0,0,r*z,(WV.w/2-cxp*z)*r,(WV.h/2-cyp*z)*r);
+ if(war.pan)war.pan=[cxp,cyp];war.cam=[cxp,cyp,z];c.setTransform(1,0,0,1,0,0);c.fillStyle="#13606d";c.fillRect(0,0,wcv.width,wcv.height);c.setTransform(r*z,0,0,r*z,(WV.w/2-cxp*z)*r,(WV.h/2-cyp*z)*r);
  c.fillStyle=picOk("karte/boden/see")?(wpat.see||=c.createPattern(pic("karte/boden/see"),"repeat")):"#1a7280";c.fillRect(0,0,AW,AH);c.strokeStyle="#ffffff22";c.lineWidth=4;c.strokeRect(0,0,AW,AH);
  for(const o of war.isles){const path=g=>{c.beginPath();for(let i=0;i<=48;i++){const a=i/48*6.283,r=isleR(o,a)+g;c[i?"lineTo":"moveTo"](o.x+Math.cos(a)*r,o.y+Math.sin(a)*r)}c.closePath()};
   path(26);c.fillStyle="#7fd3d044";c.fill();path(9);c.fillStyle="#e8d39a";c.fill();path(0);c.fillStyle=picOk("karte/boden/wiese")?(wpat.wiese||=c.createPattern(pic("karte/boden/wiese"),"repeat")):"#6f9a45";c.fill();
@@ -197,10 +206,17 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
    const a=warArms(u,sd),range=Math.max(...a.map((n,i)=>n?WPN[i][3]:0));if(!range)continue;
    const d=u.a+(sd?1:-1)*Math.PI/2,targets=u.tgt?[u.tgt]:ships.filter(t=>t.side);
    const inside=i=>targets.some(t=>Math.abs(ang(Math.atan2(t.y-u.y,t.x-u.x)-d))<.38&&Math.hypot(t.x-u.x,t.y-u.y)<=WPN[i][3]);
-   const green=a.some((n,i)=>n&&!u.rl[sd][i]&&inside(i));
-   const col=green?"#55ff93":a.some((n,i)=>n&&u.rl[sd][i]&&inside(i))||!a.some((n,i)=>n&&!u.rl[sd][i])?"#ffd05e":"#ff8b79";
-   c.save();c.beginPath();c.moveTo(u.x,u.y);c.arc(u.x,u.y,range,d-.38,d+.38);c.closePath();
-   c.fillStyle=col+"38";c.fill();c.strokeStyle=col;c.lineWidth=1/z;c.stroke();
+   const rings=a.flatMap((n,i)=>n?[i]:[]).sort((i,j)=>WPN[j][3]-WPN[i][3]);
+   c.save();
+   for(const i of rings){
+    const reach=WPN[i][3],ready=!u.rl[sd][i],col=!ready?"#ffd05e":inside(i)?"#55ff93":"#ffd6c9";
+    c.beginPath();c.arc(u.x,u.y,reach,d-.38,d+.38);
+    c.strokeStyle=col;c.lineWidth=(ready&&inside(i)?2:1)/z;c.setLineDash(ready?[]:[4/z,3/z]);c.stroke();
+    if(ready&&inside(i)){c.lineTo(u.x,u.y);c.fillStyle=col+"0c";c.fill()}
+   }
+   c.setLineDash([]);c.strokeStyle="#ffffff55";c.lineWidth=1/z;
+   for(const theta of [d-.38,d+.38]){c.beginPath();c.moveTo(u.x,u.y);c.lineTo(u.x+Math.cos(theta)*range,u.y+Math.sin(theta)*range);c.stroke()}
+   const col=rings.some(i=>inside(i)&&!u.rl[sd][i])?"#55ff93":"#fff4d8";
    c.font="bold "+12/z+"px sans-serif";c.textAlign="center";c.fillStyle="#082e36";
    const labelDistance=Math.min(range*.8,Math.min(WV.w,WV.h)*.26/z);
    const x=u.x+Math.cos(d)*labelDistance,y=u.y+Math.sin(d)*labelDistance;
@@ -231,6 +247,15 @@ function wpaint(now){const c=wcx,r=wcv.width/WV.w,m=sel()||war.units[0];
   c.strokeStyle=inIsle(p.x,p.y,4)||p.y<(war.land||0)?"#ff674e":"#ffe68b";c.lineWidth=3/z;
   c.beginPath();c.moveTo(0,0);c.lineTo(len,0);c.lineTo(len-12/z,-7/z);c.moveTo(len,0);c.lineTo(len-12/z,7/z);c.stroke();c.restore()
  }
+ c.save();c.setTransform(r,0,0,r,0,0);c.textAlign="center";c.font="bold 15px sans-serif";c.lineWidth=3;c.strokeStyle="#392016";c.fillStyle="#ffec94";
+ for(const f of war.fx)if(f.k==="damage"){
+  const sx=(f.x-cxp)*z+WV.w/2,sy=(f.y-cyp)*z+WV.h/2;
+  if(sx<0||sx>WV.w||sy<0||sy>WV.h)continue;
+  const x=clamp(sx,35,WV.w-35),y=sy<175?sy+32+f.row*17+f.t*20:sy-24-f.row*17-f.t*32;
+  const txt="−"+f.value.toFixed(1).replace(".",",")+" %";
+  c.globalAlpha=Math.min(1,(1.25-f.t)*3);c.strokeText(txt,x,y);c.fillText(txt,x,y)
+ }
+ c.restore();
  // Gegner außerhalb des Bildes: Pfeil am Rand
  c.setTransform(r,0,0,r,0,0);for(const u of war.units){if(u.side!==1||!alive(u))continue;const sx=(u.x-cxp)*z+WV.w/2,sy=(u.y-cyp)*z+WV.h/2;if(sx>0&&sx<WV.w&&sy>0&&sy<WV.h)continue;if(!seen(u,m))continue;const a=Math.atan2(sy-WV.h/2,sx-WV.w/2),ex=clamp(sx,24,WV.w-24),ey=clamp(sy,70,WV.h-120);c.save();c.translate(ex,ey);c.rotate(a);c.fillStyle="#d8382a";c.beginPath();c.moveTo(12,0);c.lineTo(-8,-8);c.lineTo(-8,8);c.fill();c.restore()}
  // Übersicht oben rechts: Inseln, Nebel, Schiffe, sichtbarer Ausschnitt
@@ -248,6 +273,8 @@ function whud(){const m=sel();if(!m)return;const t=m.tgt||war.units.filter(u=>u.
   const b=$(sd?"wfr":"wfl"),a=warArms(m,sd),times=a.flatMap((n,i)=>n?[m.rl[sd][i]]:[]);
   const wait=Math.min(...times),ready=wait===0;
   b.disabled=war.auto||!ready;
+  const details=a.flatMap((n,i)=>n?[n+" × "+WPN[i][0]+" · Reichweite "+WPN[i][3]+" · Schaden "+WPN[i][4]]:[]).join("\n");
+  if(b.title!==details)b.title=details;
   b.classList.toggle("ready",ready&&!war.auto);
   b.style.setProperty("--p",Math.max(0,...a.map((n,i)=>n?1-m.rl[sd][i]/WPN[i][5]:0))*100+"%");
   b.textContent=(sd?"Stb.":"Bb.")+" "+(!times.length?"–":ready?"Feuer":wait.toFixed(1)+" s")
@@ -268,7 +295,12 @@ function fleetBar(){const own=war.units.filter(u=>u.side===0&&!u.ally),al=war.un
 $("wfleet").addEventListener("pointerdown",e=>{if(!war||war.over)return;const b=e.target.closest("[data-wu],[data-word]");if(!b||b.disabled)return;e.preventDefault();sfx("click",.4);
  if(b.dataset.word){war.ord=b.dataset.word;war.msg=`Begleiter: ${ORD.find(o=>o[0]===war.ord)[1]}.`;for(const u of war.units)if(u.side===0&&!u.me&&u!==war.sel){u.go=null;u.tgt=null}return}
  const u=war.units[+b.dataset.wu];if(u&&alive(u)){war.sel=u.me?null:u;war.msg=`${u.name} gewählt. Kurs durch Ziehen setzen.`}});
-function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT0=now;if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
+function edgePan(dt){
+ if(!war.edge||!war.cam||war.over)return;
+ const [x,y,z]=war.cam;
+ war.zoom=z;war.pan=[x+war.edge[0]*dt*490/z,y+war.edge[1]*dt*490/z]
+}
+function wframe(now){if(!war)return;const dt=Math.min(.05,(now-warT0)/1000);warT0=now;edgePan(dt);if(!war.over){const m=sel(),kk=(war.keys.r?1:0)-(war.keys.l?1:0);if(m&&!war.auto){if(kk){m.go=null;m.steer=kk}else if(!m.go)m.steer=0}wstep(dt);whud()}wpaint(now);requestAnimationFrame(wframe)}
 
 /* Bedienung im Gefecht: halten zum Steuern, tippen zum Feuern */
 function warMode(auto){
@@ -306,13 +338,13 @@ addEventListener("keydown",e=>{
  if(k==="KeyE"||k==="Space")fire(m,1)
 },true);
 addEventListener("keyup",e=>{if(war){const k={KeyA:"l",ArrowLeft:"l",KeyD:"r",ArrowRight:"r"}[e.code];if(k)war.keys[k]=false}});
-addEventListener("blur",()=>{if(war){war.keys={};war.points.clear();war.drag=null}});
+addEventListener("blur",()=>{if(war){war.edge=null;war.keys={};war.points.clear();war.drag=null}});
 function warWorld(X,Y){
  const [x,y,z]=war.cam;
  return {x:x+(X-WV.w/2)/z,y:y+(Y-WV.h/2)/z}
 }
-function warZoom(f){war.zoom=clamp((war.zoom||war.cam[2])*f,.21,1.9);war.pan=null}
-$("whome").onclick=()=>{war.pan=null;war.zoom=null};
+function warZoom(f){war.zoom=clamp((war.zoom||war.cam[2])*f,.21,1.9)}
+$("whome").onclick=()=>{war.edge=null;war.pan=null;war.zoom=null};
 wcv.onwheel=e=>{e.preventDefault();if(war?.cam)warZoom(Math.exp(-e.deltaY*.0015))};
 wcv.oncontextmenu=e=>e.preventDefault();
 function warPair(){
@@ -322,13 +354,19 @@ function warPair(){
 wcv.onpointerdown=e=>{
  if(!war?.cam||war.over)return;
  const X=e.offsetX,Y=e.offsetY;
- wcv.setPointerCapture(e.pointerId);war.points.set(e.pointerId,{x:X,y:Y});
+ war.edge=null;if(e.button===1)e.preventDefault();wcv.setPointerCapture(e.pointerId);war.points.set(e.pointerId,{x:X,y:Y});
  if(war.points.size>1){war.drag=null;war.pair=warPair();return}
  const p=warWorld(X,Y),dist=u=>Math.hypot(p.x-u.x,p.y-u.y);
  const hit=war.units.filter(u=>alive(u)&&!u.ally&&(!u.side||seen(u,sel()))&&dist(u)<Math.max(u.len*1.3,21/war.cam[2])).sort((a,b)=>dist(a)-dist(b))[0];
  war.drag={X,Y,hit,button:e.button,id:e.pointerId}
 };
+wcv.onpointerleave=()=>{if(war)war.edge=null};
 wcv.onpointermove=e=>{
+ if(war&&e.pointerType==="mouse"){
+  const axis=(v,n)=>clamp((v-n+26)/20,0,1)-clamp((26-v)/20,0,1);
+  const x=axis(e.offsetX,WV.w),y=axis(e.offsetY,WV.h);
+  war.edge=(x||y)&&!e.buttons?[x,y]:null
+ }
  if(!war?.points.has(e.pointerId)||war.over)return;
  const X=e.offsetX,Y=e.offsetY,d=war.drag;
  war.points.set(e.pointerId,{x:X,y:Y});
@@ -337,7 +375,7 @@ wcv.onpointermove=e=>{
   warZoom(b.d/a.d);war.pan=[x+(a.x-b.x)/z,y+(a.y-b.y)/z];war.pair=b;return
  }
  if(!d||d.id!==e.pointerId||Math.hypot(X-d.X,Y-d.Y)<6&&!d.dest)return;
- if(d.button===1){const [x,y,z]=war.cam;war.pan=[x+(d.X-X)/z,y+(d.Y-Y)/z];d.X=X;d.Y=Y;return}
+ if(d.button===1){const z=war.cam[2],[x,y]=war.pan||war.cam;war.zoom=z;war.pan=[x+(d.X-X)/z,y+(d.Y-Y)/z];d.X=X;d.Y=Y;return}
  d.dest=warWorld(X,Y)
 };
 function warRelease(e){
@@ -347,7 +385,7 @@ function warRelease(e){
  if(!d||e.type==="pointercancel"||war.over||d.button===1||d.id!==e.pointerId)return;
  const h=d.hit;
  if(h&&!alive(h))return;
- if(h&&!h.side&&d.button===0){war.sel=h;war.pan=null;if(!d.dest)return}
+ if(h&&!h.side&&d.button===0){war.sel=h;if(!d.dest)return}
  const m=sel();
  if(h?.side&&!d.dest&&d.button===0){m.tgt=m.tgt===h?null:h;war.msg=m.tgt?"Ziel · "+h.name:"Ziel aufgehoben";return}
  const p=warWorld(e.offsetX,e.offsetY);

@@ -16,6 +16,35 @@ ok("Sechs Szenen im Vorspann");
  assert.equal(deckSide(x,0)[4],1);assert.equal(deckSide(x,1)[4],0);
  ok("Nachladen aller Waffen und einseitige Deckbelegung");
 }
+{
+ fresh();const o=JSON.parse(JSON.stringify(S)),s=o.ships[0],k=o.kon[HOME];
+ s.hold[3]=4;s.paid[3]=64;
+ for(const row of [...o.stock,s.hold,s.paid,k.hold,k.paid,k.biz,k.mgr,...o.known.flatMap(v=>[v.p,v.b,v.s])])row.length=30;
+ upgrade(o);assert.equal(G.length,37);assert.equal(BULK.length,NG);
+ for(const row of [...S.stock,s.hold,s.paid,k.hold,k.paid,k.biz,k.mgr,...S.known.flatMap(v=>[v.p,v.b,v.s])])assert.equal(row.length,NG);
+ assert.equal(s.hold[3],4);assert.equal(s.paid[3],64);assert(Number.isFinite(worth()));
+ assert.equal(CARM.L58k.go.length,3);
+ ok("Alte Lager, Preise und Schiffe um sieben Waren erweitern");
+ for(const [t,g,inputs] of [[12,31,[30]],[14,32,[31]],[11,34,[33]],[1,36,[35,1]]]){
+  const store=newKontor(t);store.biz[g]=1;assert(canBiz(t,g));assert(plantStatus(store,g).includes("fehlt"));
+  for(const i of inputs)store.hold[i]=10;
+  work(store);assert(store.hold[g]>0);for(const i of inputs)assert(store.hold[i]<10)
+ }
+ const apiary=newKontor(7);apiary.biz[9]=1;for(let i=0;i<10;i++)work(apiary);
+ assert.equal(apiary.hold[33],Math.floor(apiary.hold[9]/10));
+ assert(!canBiz(7,33));assert(shipMat(1).some(([g])=>g===32));assert(matNeed(10,"h",2).some(([g])=>g===36));
+ ok("Leinen, Segeltuch, Kerzen, Glas und Wachs aus Honig");
+ fresh();const coins=S.gold;S.gold-=20;S.gold+=12;assert.equal(S.cash[0].income,12);assert.equal(S.cash[0].expense,20);
+ upgrade(JSON.parse(JSON.stringify(S)));S.t=30;S.gold-=5;assert.equal(S.cash.length,2);assert.equal(S.gold,coins-13);
+ const v=S.ships[0];v.route={source:1};routeEntry(v,42);routeEntry(v,-9);routeArrival(v);assert.equal(v.route.legs[0].net,33);assert.equal(v.route.books[0].net,33);
+ S.t=60;routeEntry(v,-7);assert.equal(v.route.books[0].net,-7);assert.equal(v.route.books.length,2);
+ ok("Monatswechsel, Fahrtengewinn und Kassenbuch nach Laden");
+ fresh();const h={name:"Test",x:T[HOME][1]+300,y:T[HOME][2],id:777};S.pir=[h];
+ assert(!recentReport(h));askLookouts(HOME);assert(recentReport(h));const pos=h.report.x;h.x+=120;assert.equal(h.report.x,pos);S.t+=8;assert(!recentReport(h));
+ const first=S.ships[0],second=newShip(0,HOME);S.ships.push(second);second.work={};
+ fleetOrder([first.id,second.id],13);assert.equal(first.to,13);assert.equal(second.at,HOME);
+ ok("Sichtungen veralten, Sammelbefehl lässt Werftschiffe in Ruhe");
+}
 const dry=w=>{for(let d=0;d<w.len;d+=5){const p=along(w,d);if(isLand(p.x,p.y))return false}return true};
 T.forEach((a,i)=>T.forEach((b,j)=>{if(i!==j)assert(dry(way(i,j)),a[0]+" - "+b[0]+" führt über Land")}));
 ok("alle Hafenwege liegen im Wasser");
@@ -70,7 +99,7 @@ fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
 S.mayor=[HOME];S.gold=1e6;assert(buildTower(HOME)&&!buildTower(HOME));S.t+=TOWERDAYS+1;tick();assert.equal(S.tow[HOME].lv,1);
 ok("Piratenverstecke, Stärke wie der Spieler, Wehrtürme");
-fresh();{const s=S.ships[0];S.gold=1e5;s.hold[16]=200;s.hold[9]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
+fresh();{const s=S.ships[0];S.gold=1e5;s.hold[32]=200;s.hold[33]=200;let ok2=0;for(let i=0;i<10;i++){upgradeShip(s,0,0);assert(s.work&&!order(s,{t:0})&&s.at>=0,"in der Werft fährt keiner los");S.t=s.work.end;yardWork();if(s.up.spd>0)ok2++}assert(ok2>0&&s.spd>KINDS[0][2],"Veredelung macht schneller");assert(plus(s)<=100);
  const n=newShip(1,HOME,100,"cap");assert.equal(n.cap,180);assert(label(n).endsWith(" 200"))}
 {fresh();const s=S.ships[0];S.gold=1e5;assert.equal(slotMax(s),2,"Schnigge hat 1+1 Plätze");s.up={...(s.up||{}),arm:10};assert.equal(arm(s,6,1),4,"jede Waffe braucht genau 1 Platz");arm(s,-4,1);assert(arm(s,5,7)<=2,"Donnerbüchse frisst Laderaum");arm(s,-5,7);s.up.arm=50;assert.equal(slotMax(s),4,"Schnigge höchstens 2+2");assert.equal(slotMax(s,4),22,"Karacke 6+6 plus 5 Stufen");s.up.arm=0;arm(s,-9,1);arm(s,1,2);const r0=room(s);arm(s,-1,2);assert(room(s)>r0,"Waffen kosten Laderaum")}
 ok("Veredelung, Schiffsbonus, Waffenplätze");
@@ -361,7 +390,12 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  function sfx(){}
  fresh();
  const m=unitOf(S.ships[0],0,{me:true}),o=unitOf({k:1},1);
- war={units:[m,o],contacts:new Set(),t:1};
+ war={units:[m,o],contacts:new Set(),t:1,fx:[]};
+ const before=o.hp;hit(o,{side:0,by:m,dmg:8,x:0,y:0});
+ assert(Math.abs(war.fx.find(f=>f.k==="damage").value-(before-o.hp))<.001);
+ m.ref.k=8;m.ref.arms=m.arms=WPN.map((_,i)=>[1,2,4].includes(i)?1:0);m.ref.deck=[1,2,4];
+ assert.equal(warArms(m,0)[4],1);assert.equal(warArms(m,1)[2],1);assert.equal(warArms(m,0)[2],0);
+ war.cam=[1300,1000,1];war.edge=[1,0];edgePan(.05);assert(war.pan[0]>1300);
  function ram(){o.x=m.x+10;o.y=m.y;m.v=30;bump()}
  ram();assert(!war.melee);
  m.armed=true;ram();assert(!war.melee);

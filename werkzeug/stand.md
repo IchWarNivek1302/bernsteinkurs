@@ -2,6 +2,24 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · Handel, Stadt und Gefecht (bk-110)
+
+- Stadtgrafiken beim Leerlauf vorladen, identische Motive teilen, erste Ansicht nach Dekodierung einblenden.
+
+- Je Breitseite getrennte Reichweitenbögen. Gelb gestrichelt lädt nach, grün ist im Schussfeld. Treffer zeigen den tatsächlichen Rumpfverlust in Prozentpunkten.
+
+- Marktfilter inkl. gespeicherter Favoriten. Erweiterte Gewinnkarte als Idee in vorschlaege.md.
+
+- Sieben Waren angehängt, vorhandene Werkstattbilder aus G-NEU1 eingebunden, Kapitel 7 um eine freiwillige Lernaufgabe ergänzt. Grundwerte vorläufig, kein Endbalancing.
+
+- Kamera am Bildschirmrand oder mit gedrücktem Mausrad verschieben, ◎ zurück zur automatischen Übersicht.
+
+- Monatliche Zahlungsströme, Routenbuch, Betriebsdiagnose, Sammelbefehl und Kapitänslogbuch. Piratenberichte gibt es durch Ausguck oder Gespräche, kein automatisches Nachführen im Nebel.
+
+- Kartenebenen, Kurswahl für mehrere Schiffe, Lagerübersicht, Finanzbericht, Routenbuch, Kapitänsprofil, Handbuch und zwei rotierende Wochenstände. Stadtbild folgt Ausbau und Versorgung.
+
+- 63 Prüfungen, Marktfilter und Übersichten bei 360 px sowie Kamera mit Rand und Mitteltaste am PC geprüft. Stadtbilder kommen im installierten Spiel aus dem versionierten Cache. Neue Berichte beginnen ab dem Update.
+
 ## 19.12.2026 · Einstieg und Seegefechte (bk-109)
 - Sechs Szenen mit den passenden vorhandenen Bildern. Weiter, zurück und überspringen bleiben erhalten.
 
@@ -82,7 +100,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Messen, Sundzoll und Schmuggel, Informanten, Werftpause, 20 Quests mit Aushängen, Deck mit Ausbau
 - [x] Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [x] Handelshäuser als Gegenspieler und Hansetag
-- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: drei Warenketten, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
+- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
 - [ ] Stadtgeschichten (je Stadt 3 Aufgaben), weitere Ideen 1–12 in `vorschlaege.md`
 - [ ] Bilder einbauen, sobald sie da sind (Vorgeschichte zuerst)
@@ -126,7 +144,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 
 ## 19.12. Bilder eingebaut (bk-108)
 - Vorgeschichte G01–G20 (`img/geschichte`, `STORYPIC`), alle Quest-Bilder (`img/quests`, `QPICON`), Gesichter der Handelshäuser (`img/karriere/haus0..5`, `HOUSEPIC`), Figuren K1/K2 (`img/karriere/f0..f23`, Zuordnung `CARFK` in career.js), neue Waffen mit Lafette und leere Lafette (`w0..w7`, `leer`, `RAILPIC`).
-- Noch nicht eingebaut, Bögen in `werkzeug/bildbogen/`: K3 Urkunden, F3 Siegel, G-NEU1 Werkstätten, B1 Orte, B2 Seezeichen, C2 (schräg, neu von oben nötig). Offene Prompts: `werkzeug/bilder-offen.md`.
+- Noch nicht eingebaut, Bögen in `werkzeug/bildbogen/`: K3 Urkunden, F3 Siegel, B1 Orte, B2 Seezeichen, C2 (schräg, neu von oben nötig). Offene Prompts: `werkzeug/bilder-offen.md`.
 - Schneiden nach Raster: `werkzeug/ausschneiden_raster.py`.
 
 ## 19.12. Handelshäuser und Hansetag

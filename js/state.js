@@ -10,7 +10,7 @@ const save=()=>{saved=JSON.stringify(S);try{localStorage.setItem("bernsteinkurs"
 // Drei Sicherungsplätze für den Spielstand
 const slotInfo=i=>{try{const x=localStorage.getItem("bernsteinkurs-"+i);if(!x)return"";const o=JSON.parse(x);return`${date(o.t)} ${year(o.t)}, ${Math.round(o.gold).toLocaleString("de-DE")} Taler`}catch{return""}};
 const saveSlot=i=>{try{localStorage.setItem("bernsteinkurs-"+i,JSON.stringify(S));return true}catch{return false}};
-const loadSlot=i=>{try{const o=JSON.parse(localStorage.getItem("bernsteinkurs-"+i));if(!o)return false;upgrade(o);cur=0;part="";enc=[];draft={};save();return true}catch{return false}};
+const loadSlot=i=>{try{const o=JSON.parse(localStorage.getItem("bernsteinkurs-"+i));if(!o)return false;resetDesk();upgrade(o);cur=0;part="";enc=[];draft={};save();return true}catch{return false}};
 // Spielstand-Code: der Stand gepackt als Text, um auf einem anderen Gerät weiterzuspielen (KZ1 = deflate, KZ0 = ungepackt)
 const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 const unb64=t=>Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
@@ -25,3 +25,12 @@ async function unpackState(x){x=String(x||"").trim();let j=x;
 
 // Größe der Schiffe auf der Seekarte (1 = früher)
 const SHIPK=.7;
+
+function weekBackup(){
+ try{
+  const prev=localStorage.getItem("bernsteinkurs-4");
+  if(prev&&JSON.parse(prev).t===S.t)return;
+  if(prev)localStorage.setItem("bernsteinkurs-5",prev);
+  if(!saveSlot(4))throw Error()
+ }catch{toast("Kein Platz für die Wochensicherung. Spielstand als Code sichern.")}
+}

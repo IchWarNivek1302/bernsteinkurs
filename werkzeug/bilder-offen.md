@@ -1,7 +1,7 @@
 # Bilder: was noch offen ist (Stand 19.12.2026 abends)
 
 Fast alles ist fertig und im Spiel: Vorgeschichte G01–G20, alle Quest-Bilder, Gesichter der Handelshäuser (F1), Figuren K1 und K2, Decks und Waffen.
-Schon gemacht, aber noch nicht eingebaut (wartet auf die Funktion): K3 Urkunden, F3 Siegel, G-NEU1 Werkstätten, B1 neue Orte, B2 Seezeichen. Die Bögen liegen in `werkzeug/bildbogen/`.
+Schon gemacht, aber noch nicht eingebaut (wartet auf die Funktion): K3 Urkunden, F3 Siegel, B1 neue Orte, B2 Seezeichen. Die Bögen liegen in `werkzeug/bildbogen/`.
 
 Offen sind nur noch diese, alle **optional**. Reihenfolge nach Nutzen:
 1. **C2** nochmal, streng von oben (für das Seegefecht).

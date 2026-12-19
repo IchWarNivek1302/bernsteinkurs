@@ -2,7 +2,7 @@
 const R=Math.random,pick=a=>a[Math.floor(R()*a.length)];
 // Ware: Name, Grundpreis, übliche Lagermenge bei 4000 Einwohnern. Nur hinten anhängen.
 const G=[["Getreide",12,100],["Holz",9,100],["Fisch",16,85],["Salz",22,75],["Bier",26,68],["Eisen",38,54],["Tuch",52,44],["Bernstein",90,28],["Wolle",18,80],["Honig",30,60],["Ziegel",10,100],["Leder",34,56],["Käse",24,70],["Wein",60,40],["Pelze",78,32],["Werkzeug",64,38],
- ["Hanf",20,70],["Pech",28,50],["Fleisch",32,55],["Gewürze",110,22],["Erz",20,70],["Milch",10,90],["Lehm",5,100],["Salzhering",42,50],["Seile",32,55],["Kleidung",74,36],["Pelzmantel",170,14],["Fässer",28,60],["Schmuck",190,12],["Met",46,40]];
+ ["Hanf",20,70],["Pech",28,50],["Fleisch",32,55],["Gewürze",110,22],["Erz",20,70],["Milch",10,90],["Lehm",5,100],["Salzhering",42,50],["Seile",32,55],["Kleidung",74,36],["Pelzmantel",170,14],["Fässer",28,60],["Schmuck",190,12],["Met",46,40],["Flachs",16,75],["Leinen",37,48],["Segeltuch",69,36],["Wachs",40,34],["Kerzen",58,40],["Sand",6,110],["Glas",48,42]];
 // Stadt: Name, x, y, stellt her, braucht, Einwohner zu Beginn. Nur hinten anhängen.
 const T=[["Talen",668,744,[2,14],[0,29,6,3,8],3600],
 ["Vallsund",1482,488,[1,17,14],[0,3,4,15,24],3000],
@@ -28,6 +28,15 @@ const T=[["Talen",668,744,[2,14],[0,29,6,3,8],3600],
 ["Kölle",779,1953,[13,5,15,19],[20,1,2,23,14],5000],
 ["Donlon",299,1882,[8,6,19,25],[13,7,14,16,28],7000],
 ["Edins' Burg",89,1312,[8,6,2],[13,3,19,15,27],3400]];
+// Zusätzliche Häfen sind nicht nötig. Produzenten und Abnehmer je Ware ab Flachs.
+const CHAINPORTS=[
+ [[6,7],[12,13]],[[12,13],[14,19]],[[14,19],[10,20,22]],
+ [[5,7],[0,11]],[[0,11],[10,19,21,22]],[[8,18],[1,17]],[[1,17],[2,11,19,22]]
+];
+CHAINPORTS.forEach(([make,want],i)=>{
+ for(const t of make)T[t][3].push(30+i);
+ for(const t of want)T[t][4].push(30+i)
+});
 // Eisige Anreise: langsam und mit mehr Schaden, dafür bessere Preise
 const ICY=[0,3,5];
 // Küsten nach echten Küstenlinien (Natural Earth), vereinfacht; Flüsse und Engen freigeschnitten. Seen sind eigene Ringe (gerade/ungerade)

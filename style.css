@@ -401,3 +401,30 @@ body button:not([hidden]){min-height:36px!important}
  #wtrim{grid-column:auto}#wspeed{min-width:0;font-size:11px}
  #wfleet{bottom:60px}
 }
+
+#tsv{transition:opacity .16s ease-out}
+#town.arriving #tsv{opacity:0;transition:none;pointer-events:none}
+#town.arriving{background:linear-gradient(155deg,#103c48,#217789)}
+#town.arriving:after{content:"Im Hafen …";position:absolute;top:45%;left:0;right:0;color:#fff4d8;text-align:center;font:bold 22px Georgia;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#tsv{transition:none}}
+
+.chips.marketfilters{flex-wrap:wrap;gap:4px}.marketfilters button{padding:4px 7px;font-size:13px}
+button[data-fav][aria-pressed=true],button[data-filter][aria-pressed=true]{color:white;background:#154852}
+.mgrid:empty:after{content:"Keine passenden Waren.";grid-column:1/-1;padding:12px}
+details[data-dt=fav] summary{padding:10px 0}
+
+.desk{background:#eff5f3;border:1px solid #c8dcd9;border-radius:10px;padding:0 10px;margin:6px 0;overflow:auto}
+.desk summary{cursor:pointer;min-height:40px;padding:10px 0;font-weight:700;color:#104b54}
+.desk[open]{padding-bottom:10px}.desk .kv{flex-wrap:wrap}
+.squad{display:flex;align-items:center;gap:8px;min-height:42px}
+.squad input{width:20px;height:20px}
+#layerGoods,#guideSearch,#squadPort{display:block;width:100%;margin:8px 0;min-height:42px}
+button[data-layer][aria-pressed=true]{background:#104b54;color:white}
+
+
+@media(max-width:500px){
+ #tabs:has([data-tab="guide"]){display:flex;flex-wrap:wrap}
+ #tabs:has([data-tab="guide"]) button{flex:1 0 19%;font-size:13px;padding:4px 1px}
+ #tabs:has([data-tab="guide"])[hidden]{display:none}
+ .chips.marketfilters button{padding:4px;font-size:12px}
+}

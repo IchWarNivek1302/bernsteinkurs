@@ -78,6 +78,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Orte als Bild unter dem Stadtpunkt
  if(V.z>.32)T.forEach(([,x,y],i)=>{if(on(x,y))picDraw(cx,"karte/orte/"+townImg(i),x,y+12,i===HOME||T[i][5]>=6000?56:46)});
  // Piratenverstecke: gefundene als Totenkopfhütte, gesuchte als Suchgebiet
+ paintTradeLayers(cx);
  const nhunt=new Set([...S.jobs.filter(j=>j.type==="nest").map(j=>j.nid),...(S.tipNest||[])]);
  for(const l of S.loot)if(l.tip&&!lootSeen(l)){cx.fillStyle="#f0b42914";cx.strokeStyle="#f0b429";cx.lineWidth=2.5/V.z;cx.setLineDash([4/V.z,6/V.z]);cx.beginPath();cx.arc(l.tip.x,l.tip.y,170,0,7);cx.fill();cx.stroke();cx.setLineDash([]);cx.font=`700 ${14/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a5a10";cx.lineWidth=4/V.z;cx.strokeText("Treibgut?",l.tip.x,l.tip.y);cx.fillText("Treibgut?",l.tip.x,l.tip.y)}
  S.nests?.forEach(n=>{if(!n.found&&nhunt.has(n.id)&&n.hint){const h=n.hint;cx.fillStyle="#d8382a14";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([4/V.z,6/V.z]);cx.beginPath();cx.arc(h.x,h.y,230,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
@@ -102,7 +103,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   const j=jolly.find(o=>{const q=pos(o);return Math.hypot(q.x-p.x,q.y-p.y)<320});if(j){const n=Math.round(winChance(fleetStr(j),rstr(v))*100);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3/V.z;cx.strokeText(`Sieg ${n} %`,p.x,p.y-48);cx.fillText(`Sieg ${n} %`,p.x,p.y-48)}}}});
  const hunt=new Set(S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid));
  // Gejagte Piraten: Suchgebiet aus den letzten Hinweisen
- S.pir.forEach(p=>{if(!hunt.has(p.id)||!p.hint)return;const h=p.hint;cx.fillStyle="#d8382a1c";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([10/V.z,7/V.z]);cx.beginPath();cx.arc(h.x,h.y,190,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
+ S.pir.forEach(p=>{const h=recentReport(p);if(!h||sighted(p)||(!hunt.has(p.id)&&!S.layers?.danger))return;cx.fillStyle="#d8382a1c";cx.strokeStyle="#d8382a";cx.lineWidth=2.5/V.z;cx.setLineDash([10/V.z,7/V.z]);cx.beginPath();cx.arc(h.x,h.y,190,0,7);cx.fill();cx.stroke();cx.setLineDash([]);
   cx.font=`700 ${15/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#7a1d14";cx.lineWidth=4/V.z;cx.strokeText("Suchgebiet: "+p.name,h.x,h.y);cx.fillText("Suchgebiet: "+p.name,h.x,h.y)});
  S.pir.forEach((p,i)=>{if(!on(p.x,p.y)||!sighted(p))return;if(hunt.has(p.id)){cx.strokeStyle="#d8382a";cx.lineWidth=3/V.z;cx.setLineDash([6/V.z,5/V.z]);cx.beginPath();cx.arc(p.x,p.y-14,40,0,7);cx.stroke();cx.setLineDash([])}aura(p,p,.82);boat(rogue,{x:p.x,y:p.y,ang:p.ang||0},.9,i+30,"pirat");badge(p,p.n||1,.9)});
  // Sichtweiten nach dem Antippen eines Piraten: rot seine, blau die deiner Schiffe
@@ -139,3 +140,33 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   cx.fillStyle=i===sel?"#b92f1dee":"#10272dcc";cx.beginPath();cx.roundRect(a,b,w,19,5);cx.fill();cx.fillStyle="#fff";cx.fillText(n,a+w/2,b+10)}
  // Ring füllt sich beim langen Drücken
  if(hold){const u=Math.min(1,(now-hold.t-90)/(HOLD-90));if(u>0){cx.lineWidth=6;cx.strokeStyle="#0c414c88";cx.beginPath();cx.arc(hold.x,hold.y,36,0,7);cx.stroke();cx.strokeStyle="#f0b429";cx.beginPath();cx.arc(hold.x,hold.y,36,-1.57,-1.57+u*6.283);cx.stroke()}}}
+
+function paintTradeLayers(ctx){
+ const layers=S.layers;if(!layers)return;
+ ctx.save();ctx.lineWidth=2/V.z;
+ if(layers.routes){
+  ctx.strokeStyle="#ffc44b";ctx.setLineDash([6/V.z,4/V.z]);
+  for(const s of S.ships)if(s.route){
+   const stops=s.route.stops;
+   stops.forEach(({t},i)=>{
+    const dest=stops[(i+1)%stops.length].t;if(t===dest)return;
+    const points=way(t,dest).p;ctx.beginPath();
+    points.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()
+   })
+  }
+  ctx.setLineDash([])
+ }
+ T.forEach(([,x,y,make],t)=>{
+  const k=S.kon[t],tags=[];
+  if(layers.stores&&k)tags.push(["K","#0c414c"]);
+  if(layers.plants&&k&&sum(k.biz))tags.push(["B","#915511"]);
+  if(layers.goods>=0&&make.includes(layers.goods))tags.push([G[layers.goods][0],"#186346"]);
+  if(layers.jobs&&S.jobs.some(j=>j.t===t||j.to===t))tags.push(["!","#9d3321"]);
+  tags.forEach(([label,col],i)=>{
+   ctx.save();ctx.translate(x,y);ctx.scale(1/V.z,1/V.z);ctx.translate(0,-62-i*20);
+   ctx.font="bold 12px sans-serif";ctx.textAlign="center";const w=ctx.measureText(label).width+14;
+   ctx.fillStyle=col;ctx.fillRect(-w/2,-13,w,18);ctx.fillStyle="white";ctx.fillText(label,0,0);ctx.restore()
+  })
+ });
+ ctx.restore()
+}

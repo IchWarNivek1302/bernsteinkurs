@@ -435,3 +435,6 @@ row 2: flock of wild geese in a V; swan pair on the water; puffin on a tiny rock
 - Die Eisroute: einen Winter lang Talen, Oulu und Nishni beliefern, ohne ein Schiff zu verlieren.
 - Der Lehrling: einen Kapitän von 1 auf 4 Sterne bringen.
 - Die Schuld der Familie: einen großen Kredit über ein Jahr in Raten tilgen.
+
+## Zurückgestellt · Erweiterte Warenkarte
+Beim Verkauf Einstand, Erlös, Gewinn und Rendite für die gewählte Menge mit den tatsächlichen Einzelpreisen anzeigen. Beim Antippen bekannte Preise anderer Städte samt Alter vergleichen. Keine unbekannten Livepreise. Vorerst nur Filter.
