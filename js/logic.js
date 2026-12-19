@@ -222,7 +222,7 @@ function repWhy(s){if(s.at<0)return"Nur im Hafen.";if(s.hp>=100||repMax(s))retur
 function useRep(s,p){const k=S.kon[s.at];for(const[g,n]of repMat(s,p)){let m=n;for(const x of[s,k].filter(Boolean)){const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}}S.stock[s.at][g]=Math.max(0,S.stock[s.at][g]-m)}}
 function repair(s,pts=100){if(s.at<0)return false;let p=Math.min(Math.ceil(100-s.hp),pts,repMax(s));while(p>0&&repCost(s,p)>S.gold)p--;if(p<1)return false;const own=S.car&&repMat(s,p).every(([g,n])=>s.hold[g]+(S.kon[s.at]?.hold[g]||0)>=n);S.gold-=repCost(s,p);useRep(s,p);s.hp=Math.min(100,s.hp+p);ev("ausbessern",s.at);if(own)ev("eigenholz",s.at);return true}
 function repairOld(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;S.gold-=Math.ceil(p*per);s.hp=Math.min(100,s.hp+p);return true}
-function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.max(0,Math.min(n,s.crew-s.knives,Math.floor(S.gold/KNIFEP),(space(s)+(10-s.knives%10)%10)*1)):Math.max(n,-s.knives);if(!m)return 0;s.knives+=m;S.gold-=m>0?m*KNIFEP:Math.round(m*KNIFEP*.5);return m}
+function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.max(0,Math.min(n,s.crew-s.knives,Math.floor(S.gold/KNIFEP),(space(s)+(10-s.knives%10)%10)*1)):Math.max(n,-s.knives);if(!m)return 0;if(m>0)ev("messer",s.at,null,m);s.knives+=m;S.gold-=m>0?m*KNIFEP:Math.round(m*KNIFEP*.5);return m}
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/HIRE)):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){S.gold-=m*HIRE;S.sail[s.at]-=m;ev("matrosen",s.at,null,m)}else S.sail[s.at]-=m;return m}
 /* Waffenschmiede: Waffen in Auftrag geben, sie landen im Kontor. Eisen und Holz kommen aus dem Kontor, was fehlt, kauft der Schmied auf dem Markt. */
 // Was der Schmied selbst auf dem Markt kauft, kostet 25 % Aufschlag
@@ -233,17 +233,18 @@ const forgeCost=(t,w,n)=>forgeWage(w,n)+Math.round(sum(forgeBuy(t,w,n).map(([g,m
 function forgeWhy(t,w,n){const k=S.kon[t];if(banned(t))return"Hier bist du geächtet.";if(!k)return"Nur mit eigenem Kontor in der Stadt.";if(k.forge)return`Der Schmied arbeitet schon für dich (fertig am ${dstr(k.forge.end)}).`;
  for(const[g,m,o]of forgeBuy(t,w,n))if(o+Math.floor(S.stock[t][g])<m)return`Zu wenig ${G[g][0]}: ${m} nötig, ${o} im Kontor, ${Math.floor(S.stock[t][g])} auf dem Markt.`;
  if(S.gold<forgeCost(t,w,n))return"Zu wenig Geld.";return""}
-function forge(t,w,n){if(forgeWhy(t,w,n))return false;const k=S.kon[t];S.gold-=forgeCost(t,w,n);
+function forge(t,w,n){if(forgeWhy(t,w,n))return false;ev("schmiede",t);const k=S.kon[t];S.gold-=forgeCost(t,w,n);
  for(const[g,m,o]of forgeBuy(t,w,n)){if(o){k.paid[g]-=k.paid[g]/k.hold[g]*o;k.hold[g]-=o}S.stock[t][g]=Math.max(0,S.stock[t][g]-(m-o))}
  const end=Math.floor(S.t)+forgeDays(w,n);k.forge={w,n,b:Math.floor(S.t),end};say(`Die Waffenschmiede in ${T[t][0]} fertigt ${n} × ${WPN[w][0]}. Fertig am ${dstr(end)}, dann liegen sie in deinem Kontor.`);return true}
-function forgeDay(){for(const k of kontors())if(k.forge&&k.forge.end<=S.t){const{w,n}=k.forge;k.arms??=WPN.map(()=>0);k.arms[w]+=n;delete k.forge;finMsg(`Die Waffenschmiede in ${T[k.at][0]} liefert ${n} × ${WPN[w][0]} in dein Kontor. In der Werft kannst du sie auf ein Schiff bringen.`)}}
+function forgeDay(){for(const k of kontors())if(k.forge&&k.forge.end<=S.t){const{w,n}=k.forge;k.arms??=WPN.map(()=>0);k.arms[w]+=n;delete k.forge;ev("schmiedefertig",k.at);finMsg(`Die Waffenschmiede in ${T[k.at][0]} liefert ${n} × ${WPN[w][0]} in dein Kontor. In der Werft kannst du sie auf ein Schiff bringen.`)}}
 // Waffen gibt es nur, wo du ein Kontor hast, und nur so viele, wie die Stadt vorrätig hat (wächst wöchentlich nach)
 const WSTF=[1.4,1,.6,1.6,.6,.7,.6,.25],wMax=(t,w)=>Math.max(w===7?0:1,Math.round((2+S.pop[t]/2500)*WSTF[w]));
 const wHave=(t,w)=>{S.wst??=[];S.wst[t]??=WPN.map((_,i)=>wMax(t,i));return Math.floor(S.wst[t][w]??0)};
 const wRestock=()=>T.forEach((_,t)=>{if(!S.wst?.[t])return;WPN.forEach((_,w)=>{if(S.wst[t][w]<wMax(t,w))S.wst[t][w]=Math.min(wMax(t,w),S.wst[t][w]+Math.max(.34,wMax(t,w)/4))})});
 // Warum keine Waffe mehr dazu kann
 function armWhy(s,w,t=s.at){const W=WPN[w];if(t<0)return"Nur im Hafen";if(!S.kon[t])return"Kein Kontor hier";if(slotsUsed(s)+W[7]>slotMax(s))return"Alle Plätze voll";if(space(s)<W[2])return"Kein Laderaum";if(konArms(S.kon[t],w))return"";if(wHave(t,w)<1)return"Ausverkauft";if(S.gold<W[1])return"Zu wenig Geld";return""}
-function arm(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w],k=S.kon[s.at];let m=0;if(n>0)while(m<n&&!armWhy(s,w)){s.arms[w]++;s.guns++;if(konArms(k,w))k.arms[w]--;else{S.gold-=W[1];S.wst[s.at][w]--;useUp(s.at,[[5,2+W[2]],[1,1]])}m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;S.gold+=Math.round(W[1]*.6);wHave(s.at,w);S.wst[s.at][w]++;m++}return m}
+function arm(s,n,w=1){const r=arm0(s,n,w);if(r>0)ev("waffe",s.at,null,r);return r}
+function arm0(s,n,w=1){if(s.at<0||n>0&&!S.kon[s.at])return 0;const W=WPN[w],k=S.kon[s.at];let m=0;if(n>0)while(m<n&&!armWhy(s,w)){s.arms[w]++;s.guns++;if(konArms(k,w))k.arms[w]--;else{S.gold-=W[1];S.wst[s.at][w]--;useUp(s.at,[[5,2+W[2]],[1,1]])}m++}else while(m<-n&&s.arms[w]>0){s.arms[w]--;s.guns--;S.gold+=Math.round(W[1]*.6);wHave(s.at,w);S.wst[s.at][w]++;m++}return m}
 
 /* Kontore und Betriebe */
 const newKontor=t=>({at:t,kon:1,cap:300,hold:G.map(()=>0),paid:G.map(()=>0),biz:G.map(()=>0),mgr:G.map(()=>[0,0,0]),idle:-1});
@@ -438,7 +439,7 @@ const present=t=>!banned(t)&&(S.ships.some(s=>s.at===t)||!!S.kon[t]);
 function accept(o,sel){if(S.jobs.length>=4)return"Du hast schon vier offene Aufträge.";if(!present(o.t))return`Aufträge holst du persönlich im Rathaus von ${T[o.t][0]} ab: Leg dort mit einem Schiff an oder eröffne ein Kontor.`;
  if(S.rep[o.t]<(o.rep||0))return`Der Rat von ${T[o.t][0]} vertraut dir so einen großen Auftrag noch nicht an. Dein Ansehen dort muss erst wachsen.`;const ship=(o.type==="brief"||o.type==="gast")?(sel&&sel.at===o.t?sel:S.ships.find(s=>s.at===o.t)):null;
  if((o.type==="brief"||o.type==="gast")&&!ship)return"Dafür muss ein Schiff von dir im Hafen liegen.";
- S.offers=S.offers.filter(x=>x!==o);S.jobs.push({...o,ship:ship?.id});ev("annahme",o.t);say(`Auftrag angenommen: ${jobText(o)}.`);return null}
+ S.offers=S.offers.filter(x=>x!==o);S.jobs.push({...o,ship:ship?.id});ev("annahme",o.t);ev("annahme."+o.type,o.t);say(`Auftrag angenommen: ${jobText(o)}.`);return null}
 const dest=j=>j.type==="lief"?j.to??j.t:j.type==="jagd"||j.type==="nest"?-1:j.to;
 const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?`${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
 // Lieferung aus einem Schiff oder Kontor in der Auftragsstadt
@@ -506,14 +507,14 @@ const members=s=>[s,...flock(s)];
 const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round(m.hp-(base+spread*R()*b/(a+b))/tough(m));m.crew=Math.max(0,m.crew-Math.ceil(m.crew*crew*R()));loseArm(m)}};
 // Schwer beschädigt geht ab und zu eine Waffe verloren
 function loseArm(m){if(!(m.guns>0)||m.hp>=35||R()>(35-m.hp)/70)return;const i=pick(m.arms.map((n,i)=>n>0?i:-1).filter(i=>i>=0));m.arms[i]--;m.guns=sum(m.arms);say(`Auf der ${m.name} geht eine ${WPN[i][0]} über Bord.`)}
-function pirateWon(s,p,take){const pz=take?prize(s,p):null;for(const m of members(s))m.hp=Math.max(5,m.hp);S.gold+=p.bounty;S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(space(s),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
+function pirateWon(s,p,take){const pz=take?prize(s,p):null;ev("sieg");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);S.gold+=p.bounty;S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(space(s),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
  learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt, im Geleit der ${s.name}`:take?`Die ${s.name} entert ${p.name}, aber für ein weiteres Schiff fehlt dir der Rang, ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.`;say(r);return r}
 function pirateLost(s,p){p.hp=Math.max(20,(p.hp??70)-10-R()*20);let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
  const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} wurde von ${p.name} gekapert.`);lose(m)});
  const r=gone.includes(s)?`Die ${s.name} wurde von ${p.name} gekapert und ist verloren.`:`Niederlage gegen ${p.name}. Die ${s.name} ist schwer beschädigt${n?`, ${n} Fässer Ladung sind fort`:""}.`;say(r);return r}
 function fight(s,p,k=1){const a=fleetStr(s)*k,b=pstr(p),win=R()<winChance(a,b);S.fights++;
  if(win){hurt(s,a,b,4,26,.12);return pirateWon(s,p,R()<.35)}hurt(s,a,b,25,35,.3);return pirateLost(s,p)}
-function flee(s,p){if(R()<fleeChance(s)){p.cool=S.t+3;const r=`Die ${s.name} entkommt ${p.name}.`;say(r);return r}return"Flucht misslungen. "+fight(s,p,.8)}
+function flee(s,p){if(R()<fleeChance(s)){p.cool=S.t+3;ev("flucht");const r=`Die ${s.name} entkommt ${p.name}.`;say(r);return r}return"Flucht misslungen. "+fight(s,p,.8)}
 function yieldTo(s,p){p.cool=S.t+6;let n=0;for(const m of members(s))n+=loot(m,.5);let r;if(n)r=`${p.name} plündert die ${s.name}: ${n} Fässer Ladung sind weg.`;else{const x=Math.min(800,Math.floor(S.gold*.1));S.gold-=x;r=`${p.name} findet keine Ladung und erpresst ${x} Taler.`}say(r);return r}
 // Versteck ausheben: stärker bewacht als ein Schiff, aber reiche Beute
 function nestWon(s,n){for(const m of members(s))m.hp=Math.max(5,m.hp);S.gold+=n.loot;S.bounty+=n.loot;S.wins++;S.nests=S.nests.filter(o=>o!==n);S.nestCalm=S.t+150;award("für das ausgehobene Versteck");

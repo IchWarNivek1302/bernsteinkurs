@@ -13,7 +13,7 @@ function sailTo(d,fast){const s=ship();const bl=s.at>=0&&!(d.t>=0&&d.t===s.at)&&
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
 // Kleines Fenster für fremde Schiffe: wer, wie stark, wie viel Ladung (nicht welche)
-function foeBox(X,Y,o,pir){const s=ship(),a=fleetStr(s),b=pir?pstr(o):rstr(o),n=pir?o.n||1:1+(o.esc?.length||0),cap=pir?0:KINDS[o.k??1][1],ld=pir?null:o.n||0;
+function foeBox(X,Y,o,pir){carUI("feindinfo");const s=ship(),a=fleetStr(s),b=pir?pstr(o):rstr(o),n=pir?o.n||1:1+(o.esc?.length||0),cap=pir?0:KINDS[o.k??1][1],ld=pir?null:o.n||0;
  const fill=ld==null?"":ld<=0?"leer":ld<cap*.3?"wenig":ld<cap*.7?"halb voll":"voll beladen";
  put($("foe"),`<button class="x" aria-label="Schließen" data-foex>×</button><h4>${pir?"☠ "+o.name:"Kapitän "+rivName(o)}</h4><small>${pir?"Pirat":`${S.houses[o.house]?.n||"Handelshaus"}`}</small>
  <dl><dt>Schiff</dt><dd>${KINDS[o.k??1][0]}${n>1?`, Verband aus ${n} Schiffen`:""}</dd><dt>Mannschaft</dt><dd>${pir?o.crew:o.crew+sum((o.esc||[]).map(e=>e.crew))} Mann · deine: ${sum([s,...flock(s)].map(v=>v.crew))}${s.knives?` (${s.knives} Messer)`:""}</dd>${pir?`<dt>Zustand</dt><dd>${Math.round(o.hp??70)} %${o.mend?", läuft zum Ausbessern":""}</dd><dt>Kopfgeld</dt><dd>${f(o.bounty)} Taler</dd>`:`<dt>Ladung</dt><dd>${fill}${ld>0?` (etwa ${Math.round(ld/10)*10||ld} Fass)`:""}</dd>${o.to>=0&&T[o.to]?`<dt>Ziel</dt><dd>${T[o.to][0]}</dd>`:""}`}</dl>

@@ -133,6 +133,12 @@ ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Abl
 {fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;const g=3,[,p1]=tradeQuote(t,g,1,s),[k10,p10]=tradeQuote(t,g,10,s);assert(k10===10&&p10/10>p1,"10 Stück im Schnitt teurer als 1");
  const n=maxN(t,g,1,s),[kq,pq]=tradeQuote(t,g,n,s),g0=S.gold,[kb,pb]=trade(s,g,n);assert(kb===kq&&pb===pq&&g0-S.gold===pb,"Max zahlt genau den angezeigten Gesamtpreis");assert(pq/kq>p10/10,"Max im Schnitt teurer als 10")
  ok("Durchschnittspreis steigt mit der Menge, Max zahlt den echten Gesamtpreis")}
+// Wegunabhängig: 3×10 kostet wie 30×1 und 1×30, Verkauf ebenso; wenig Lager = teurer kaufen und mehr Geld beim Verkauf
+{fresh();const s=S.ships[0],t=s.at,g=3;S.gold=1e6;s.cap=5000;const keep=JSON.stringify([S.stock[t],s.hold,s.paid,S.gold]);const back=()=>{const[a,b,c,d]=JSON.parse(keep);S.stock[t]=a;s.hold=b;s.paid=c;S.gold=d};
+ const run=(n,k)=>{back();const g0=S.gold;for(let i=0;i<k;i++)trade(s,g,n);return g0-S.gold};const b1=run(1,30),b10=run(10,3),b30=run(30,1);assert(b1===b10&&b10===b30,"Kauf 30×1 = 3×10 = 1×30 ("+b1+"/"+b10+"/"+b30+")");
+ back();trade(s,g,30);const keep2=JSON.stringify([S.stock[t],s.hold,s.paid,S.gold]);const sell=(n,k)=>{const[a,b,c,d]=JSON.parse(keep2);S.stock[t]=a;s.hold=b;s.paid=c;S.gold=d;const g0=S.gold;for(let i=0;i<k;i++)trade(s,g,-n);return S.gold-g0};const v1=sell(1,30),v10=sell(10,3),v30=sell(30,1);assert(v1===v10&&v10===v30,"Verkauf 30×1 = 3×10 = 1×30 ("+v1+"/"+v10+"/"+v30+")");
+ back();const pb=buyP(t,g),ps=sellP(t,g);S.stock[t][g]=Math.max(1,Math.floor(S.stock[t][g]/3));assert(buyP(t,g)>pb&&sellP(t,g)>ps,"wenig Lager: teurer einkaufen, mehr beim Verkauf");
+ ok("Preis hängt nur am Lager: 3×10 = 30×1, wenig Lager = teurer und mehr Erlös")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

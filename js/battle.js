@@ -89,6 +89,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
 function end(res){if(war.over)return;war.over=res;const{kind,s,foe}=war;
  for(const u of war.units)if(u.side===1&&u.ref&&S.pir?.includes(u.ref))u.ref.hp=Math.max(15,Math.round(u.hp));for(const u of war.units)if(u.side===0&&u.ref&&S.ships.includes(u.ref)){u.ref.hp=Math.max(u.dead?0:1,Math.round(u.hp));u.ref.crew=Math.max(0,Math.round(u.crew));u.ref.knives=Math.min(u.ref.knives||0,u.ref.crew)}
  const take=res==="taken";let r;
+if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
  if(kind==="pirat")r=res==="won"||take?pirateWon(s,foe,take):res==="lost"?pirateLost(s,foe):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${s.name} ist entkommen.`);
  if(kind==="nest")r=res==="won"||take?nestWon(s,foe):res==="lost"?nestLost(s,foe):(foe.cool=S.t+3,`Die ${s.name} zieht sich vor ${foe.name} zurück.`);
  if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(s,foe):res==="lost"?townLost(s,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
