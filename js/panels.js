@@ -246,7 +246,7 @@ function wallBox(t){
 }
 function civicBox(t){
  const w=townLabor(t);
- return `<h3>Versorgung und Wohnraum</h3>${bar(supply(t),1)}
+ return `<h3>Versorgung und Wohnraum</h3>${neighborhoodBox(t,w)}${bar(supply(t),1)}
  <p>${Math.round(supply(t)*100)} % versorgt · ${satisfaction(t)} % zufrieden</p>
  <p>${w.jobs} Stellen · Miliz ${w.militia}, Schmiede ${w.smiths}, Fischerei ${w.fish}, übrige Betriebe und Kontor ${w.shops}.</p>
  <p>${w.locals} Ortskräfte und ${w.tenants} Mieter in ${w.beds} Wohnplätzen. ${w.missing?`${w.missing} Arbeitskräfte fehlen. Baue Wohnungen oder senke die Miete.`:"Alle Stellen besetzt."}</p>
@@ -406,7 +406,7 @@ function draw(force){editingOffice=sheet&&mode==="town"&&tab==="kontor"?S.kon[vi
  carDraw();if(!sheet)return;const tabs=mode==="book"&&!S.car?TABS.book.slice(1):TABS[mode];if(!tabs.some(x=>x[0]===tab)||mode==="town"&&cityOn!==view)tab=tabs[0][0];
  $("tabs").hidden=mode==="town";put($("tabs"),tabs.map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}${k==="opt"?' aria-label="Einstellungen" title="Einstellungen"':""}>${n}</button>`).join(""));
  put($("ttl"),mode==="town"?`<h2>${crest(view)}${T[view][0]}${cityOn!==view?`<button class="goin" data-act="town" data-to="${view}" title="In die Stadt gehen" aria-label="In die Stadt gehen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-4 5 4v11zM13 21V7l4-3 4 3v14z" fill="#c0392b"/><path d="M6 21v-5h4v5M16 12h2M16 16h2" stroke="#fff" stroke-width="1.5" fill="none"/></svg><b>›</b></button>`:""}</h2><small>${f(S.pop[view])} Einwohner · Ansehen: ${Math.floor(S.rep[view])} · ${repWord(S.rep[view])}${S.kon[view]?" · Kontor":""}</small>`:mode==="ship"?`<h2>${s.name}</h2><small>${kindOf(s)}, ${status(s)}</small>`:`<h2>Kontorbuch</h2><small>${RANKS[S.rank][0]} aus ${T[HOME][0]}</small>`);
- put($("body"),mode==="town"?taleAt(view,tab)+{markt:t=>vorBox(t)+market(t)+carPosts(t,"markt"),kontor:kontorTab,werft:t=>yardTab(t)+carPosts(t,"werft"),schenke:t=>carPosts(t,"schenke")+traitAsk(t)+tavTab(t),rathaus:t=>deliveryBox(t)+carPosts(t,"rathaus")+giveBox(t)+hallTab(t)+bitHall(t)+carMappe(t),stadt:townTab,pfand:pawnTab,bad:t=>carPosts(t,"bad")+bathTab(t),schmiede:forgeTab}[tab](view):mode==="ship"?(members(convLead(s)).length>1?`<div class="chips">${members(convLead(s)).map(x=>`<button data-member="${x.id}" aria-pressed="${x===s}">${x.name}</button>`).join("")}${s.at>=0?`<button data-harbor="${s.at}">Markt</button>`:""}</div>`:"")+{ladung:shipTab,route:routeTab}[tab](s):{karriere:carTab,lage:()=>`${cashPanel()}${lage()}<h3>Aufträge <small>${S.jobs.length} offen</small></h3>${jobsTab()}${bitList()}`,preise:priceBook,atlas:atlasTab,guide:guideTab,besitz,auftraege:jobsTab,chronik:chronTab,opt:opts}[tab]());carDraw()}
+ put($("body"),mode==="town"?taleAt(view,tab)+{markt:t=>vorBox(t)+market(t)+carPosts(t,"markt"),kontor:kontorTab,werft:t=>yardTab(t)+carPosts(t,"werft"),schenke:t=>carPosts(t,"schenke")+traitAsk(t)+tavTab(t),rathaus:t=>deliveryBox(t)+arcCard(t)+carPosts(t,"rathaus")+giveBox(t)+hallTab(t)+bitHall(t)+carMappe(t),stadt:townTab,pfand:pawnTab,bad:t=>carPosts(t,"bad")+bathTab(t),schmiede:forgeTab}[tab](view):mode==="ship"?(members(convLead(s)).length>1?`<div class="chips">${members(convLead(s)).map(x=>`<button data-member="${x.id}" aria-pressed="${x===s}">${x.name}</button>`).join("")}${s.at>=0?`<button data-harbor="${s.at}">Markt</button>`:""}</div>`:"")+{ladung:shipTab,route:routeTab}[tab](s):{karriere:carTab,lage:()=>`${cashPanel()}${lage()}<h3>Aufträge <small>${S.jobs.length} offen</small></h3>${jobsTab()}${bitList()}${Object.keys(S.arcs||{}).filter(t=>S.arcs[t].i<3).map(t=>`<button data-ko="${t}" data-tab="rathaus">${T[t][0]} · ${CITY_ARCS[t][0]} (${S.arcs[t].i+1}/3)</button>`).join("")}`,preise:priceBook,atlas:atlasTab,guide:guideTab,besitz,auftraege:jobsTab,chronik:chronTab,opt:opts}[tab]());carDraw()}
 
 function foldDesk(id,title,html){
  return `<details class="desk" data-dt="${id}" ${openD.has(id)?"open":""}><summary>${title}</summary>${html}</details>`
@@ -462,3 +462,25 @@ function guideResults(){
 }
 function resetDesk(){tradeFilter="all";fleetChosen.clear();fleetNote=[];fleetDest=0;helpQuery="";openD.clear()}
 function guideTab(){return `<label>Handbuch durchsuchen<input id="guideSearch" value="${helpQuery.replaceAll("&","&amp;").replaceAll('"',"&quot;").replaceAll("<","&lt;")}" type="search" placeholder="Ware, Hafen, Waffe oder Thema"></label><div id="guideList">${guideResults()}</div>`}
+
+function arcCard(t){
+ const {a,i,g,n,goal,started}=cityArc(t);
+ if(i===3)return `<p>✓ ${a[0]} · 3/3 · ${a[1]} dankt dir.</p>`;
+ const action=!started?"Geschichte beginnen":!i?"Ware abgeben":"Fortschritt melden";
+ const goalText=i===1?"Wohnplätze vermieten · Kontor und Häuser bauen":i===2?`${G[g][0]} im eigenen Betrieb vor Ort herstellen`:`${G[g][0]} hier abgeben`;
+ const needs=i===2?NEED[g]?.map(([h])=>G[h][0]).join(", "):"";
+ return `<section class="card"><small>Stadtgeschichte · ${i+1}/3 · ${a[1]}</small><h3>${a[0]}</h3>
+ <p>„${a[i+2]}“</p><p><b>${goalText} · ${Math.min(n,goal)}/${goal}</b></p>
+ ${needs?`<small>Im Kontor bereithalten · ${needs}</small>`:""}
+ ${bar(Math.min(n,goal),goal)}<small>Lohn · ${[250,500,1000][i]} Taler und +${2+i} Ansehen</small>
+ <button class="go" data-arc="${t}" ${!present(t)||started&&i>0&&n<goal?"disabled":""}>${action}</button>
+ ${present(t)?"":"<small>Mit Schiff oder Kontor vor Ort annehmen.</small>"}</section>`
+}
+function neighborhoodBox(t,w){
+ const a=neighborhood(t,w);
+ return `<p><b>${f(Math.round(S.pop[t]))} Einwohner</b> · ${w.tenants} in deinen Häusern</p>
+ ${w.tenants?`<p>Die Mieter brauchen pro Woche zusätzlich</p><div class="needs">${a.use.map(([g,v])=>`<span>${ico(g)} ${G[g][0]} ${(7*v).toFixed(1).replace(".",",")}</span>`).join("")}</div>
+ <p>${a.extra} freie Arbeitskräfte · +${Math.round((a.output-1)*100)} % Beitrag zur örtlichen Produktion</p>
+ ${a.fed<1?"<p class='warn'>Vorräte für weniger als vier Tage. Liefere die knappen Waren an den Markt.</p>":""}`:"<p>Belegte Häuser bringen Arbeitskräfte. Mieter kaufen Lebensmittel, Holz und Kleidung am Markt.</p>"}
+ <p>Eigene Betriebe · ${Math.round(w.rate*100)} % Personaldeckung</p>`
+}

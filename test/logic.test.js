@@ -569,3 +569,20 @@ new Function("assert",src+`
  assert(taleDone("S11"));assert(!taleStart("S11"));
 `)(assert);
 ok("36 Geschichten, Ketten, Teilabgabe, Ereignisse und Laden");
+new Function("assert",src+`
+ fresh();assert.equal(CITY_ARCS.length,T.length);
+ const s=S.ships[0];for(let t=0;t<T.length;t++){
+  s.at=t;const a=CITY_ARCS[t];assert(T[t][4].includes(a[5]),a[0]);assert(canBiz(t,a[6]),a[0]);
+  const k=S.kon[t]=newKontor(t);arcAction(t);s.hold[a[5]]=cityArc(t).goal;
+  arcAction(t);assert.equal(cityArc(t).i,1);
+  S.homes[t]=[0,1,0];S.stock[t]=G.map((_,g)=>baseT(t,g));const before=S.pop[t];
+  settleHomes(t);assert(S.pop[t]>before);assert(neighborhood(t).use[0][1]>0);
+  arcAction(t);assert.equal(cityArc(t).i,2);
+  k.biz[a[6]]=1;for(const [g] of NEED[a[6]]||[])k.hold[g]=50;
+  for(let d=0;d<25&&cityArc(t).n<cityArc(t).goal;d++)work(k);
+  assert(cityArc(t).n>=cityArc(t).goal,a[0]);arcAction(t);assert.equal(cityArc(t).i,3);
+  const gold=S.gold;arcAction(t);assert.equal(S.gold,gold);
+  S.homes[t]=[0,0,0];settleHomes(t);assert.equal(S.pop[t],before)
+ }
+`)(assert);
+ok("Alle 24 Stadtgeschichten mit 72 Etappen, Zuzug und lokaler Produktion");

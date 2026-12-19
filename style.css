@@ -501,3 +501,4 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 #questRows small{color:#d2edeb;font-size:12px;margin-top:3px}
 .tale button{white-space:normal;overflow-wrap:anywhere;width:100%;margin-top:5px}
 .tale p{margin:6px 0}
+.needs{display:flex;flex-wrap:wrap;gap:4px 10px}.needs span{display:inline-flex;align-items:center;gap:3px;font-size:14px}

@@ -285,6 +285,7 @@ function work(k){const t=k.at,staffed=townLabor(t).rate;
    k.honey%=10;
    if(wax){k.hold[33]+=wax;ev("produziert",t,33,wax)}
   }
+  const arc=S.arcs?.[t];if(arc?.i===2&&CITY_ARCS[t][6]===g)arc.n+=out;
   ev("produziert",t,g,out)});
 if(k===editingOffice)return;
  MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300);else if(k.hold[g]>(n2??0))trade(k,g,-Math.min(30,Math.floor(k.hold[g]-(n2??0))),x=>x>=(p2??1e9));return}if(m===1&&k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p);if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}finally{MGR=false}
@@ -364,9 +365,9 @@ function townLabor(t,lv=rentLv(t)){
  const jobs=militia+smiths+fish+shops,beds=sum(S.homes[t].map((n,i)=>n*HOUSE[i][2]));
  const locals=Math.round(S.pop[t]/150),need=Math.max(0,jobs-locals);
  const potential=clamp(.65+.4*supply(t)+RENT[lv][2],0,1);
- const tenants=Math.min(beds,Math.round((need+Math.ceil(S.pop[t]/200))*potential),Math.round(beds*potential));
+ const tenants=Math.min(beds,Math.round(beds*clamp(potential-.12+Math.min(.12,need*.02),0,1)));
  const available=locals+tenants,missing=Math.max(0,jobs-available);
- return{jobs,beds,militia,smiths,fish,shops,tenants,missing,locals,rate:clamp((available-militia-smiths)/Math.max(1,fish+shops),0,1)}
+ return{jobs,beds,available,militia,smiths,fish,shops,tenants,missing,locals,rate:clamp((available-militia-smiths)/Math.max(1,fish+shops),0,1)}
 }
 const satisfaction=t=>Math.round(clamp(10+80*supply(t)+Math.min(10,S.found[t].length*2)-Math.min(20,townLabor(t).missing)+(S.fest[t]>S.t?5:0),0,100));
 const occ=(t,i,lv)=>{const a=townLabor(t,lv);return a.beds?a.tenants/a.beds:0};
@@ -940,7 +941,7 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
  // Städte
  T.forEach((_,t)=>{G.forEach((_,g)=>{const s=S.stock[t][g];S.stock[t][g]=Math.max(0,s+(natural(t,g)-s)*.08+(R()-.5)*.02*baseT(t,g))});
   for(const e of S.ev)if(e.t===t){const ratio=S.stock[t][e.g]/baseT(t,e.g);e.signal=e.k<1?ratio<(e.signal?.55:.5):ratio>(e.signal?1.22:1.3)}
-  const k=S.kon[t];S.pop[t]=clamp(S.pop[t]*(1+.0015*Math.max(has(t,3)?-.08:-1,supply(t)-.55)+(k?sum(k.biz)*.00008:0)+sum(S.homes[t])*.00006+(has(t,0)?.0004:0)),1500,25000);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4));fame(t,S.rep[t]>0?-.004:0)});
+  settleHomes(t);const k=S.kon[t];S.pop[t]=clamp(S.pop[t]*(1+.0015*Math.max(has(t,3)?-.08:-1,supply(t)-.55)+(k?sum(k.biz)*.00008:0)+(has(t,0)?.0004:0)),1500,25000);S.sail[t]=Math.min(30,S.sail[t]+(has(t,1)?.9:.4));fame(t,S.rep[t]>0?-.004:0)});
  for(const k of kontors()){work(k);see(k.at)}for(const t of S.inf)see(t);
  if(day%30===0||S.yard.some(a=>!a.length))T.forEach((_,t)=>{if(day%30===0||!S.yard[t].length)stockYard(t)});
  // Türme: fertig werden, Bürgermeister der anderen Städte bauen im Spätspiel
@@ -1310,4 +1311,74 @@ function deliverTogether(j,t){
   if(!left)break
  }
  S.stock[t][j.g]+=j.n;done(j);return true
+}
+
+// Ein Haushalt entsteht erst mit dem Einzug. Direkte Zu- und Abgänge werden
+// einmalig gegen die vorige Belegung gebucht, unabhängig vom natürlichen Wachstum.
+function neighborhood(t,w=townLabor(t)){
+ const n=w.tenants,food=season()===3?.023:.018;
+ const needs=[[0,food],[2,.012],[1,season()===3?.02:.006],[25,.0025],[T[t][4][0],.006]];
+ const daily=new Map();
+ for(const [g,q] of needs)daily.set(g,(daily.get(g)||0)+n*q);
+ const use=[...daily],fed=use.length?Math.min(1,...use.map(([g,q])=>q?S.stock[t][g]/(q*4):1)):1;
+ const extra=Math.max(0,w.available-w.jobs);
+ return {use,fed,extra,output:1+Math.min(.3,extra/200,n/250)*fed}
+}
+function settleHomes(t){
+ const last=S.residents??=T.map(()=>0);
+ if(!last[t]&&!S.homes[t].some(Boolean))return;
+ const w=townLabor(t),delta=w.tenants-(last[t]||0);
+ S.pop[t]=clamp(S.pop[t]+delta,1500,25000);last[t]=w.tenants;
+ const a=neighborhood(t,w);
+ useUp(t,a.use);
+ if(a.output>1)for(const g of T[t][3]){
+  const made=(a.output-1)*baseT(t,g)*.08*prodS(g)*inputs(t,g);
+  S.stock[t][g]+=Math.min(made,Math.max(0,baseT(t,g)*2.5-S.stock[t][g]))
+ }
+}
+
+// Der erste Teil versorgt die Stadt, der zweite schafft Wohnraum,
+// der dritte braucht tatsächlich erzeugte Ware aus dem lokalen Kontor.
+const CITY_ARCS=[
+ ["Die Netze von Talen","Liva","Die Wintervorräte der Fischer sind verdorben.","Die Netzflicker schlafen noch im Bootshaus.","Die erste Ausfahrt soll den neuen Fischmarkt füllen.",0,2],
+ ["Harz an den Händen","Arne","Die Pechsieder teilen ihren letzten Laib.","Die Waldarbeiter brauchen ein Dach am Fluss.","Wir wollen die Planken für den ersten eigenen Lastkahn sägen.",0,1],
+ ["Der Klang des Erzes","Jorunn","Den Knappen fehlt Holz zum Abstützen der Stollen.","Die Schmelzer wollen ihre Familien nachholen.","Für den Rat gießen wir eine Glocke aus heimischem Eisen.",1,5],
+ ["Licht im Eis","Aino","Das Mehl reicht nur noch bis zum ersten Frost.","Die Fallensteller suchen warme Stuben.","Die erste Pelzauktion soll den Winter überbrücken.",0,14],
+ ["Das gestickte Segel","Eeva","Die Witwen nähen für die Werft. Das Tuch ist aus.","Die Näherinnen ziehen vom Land an den Kai.","Mit dem ersten Fang finanzieren wir ihre Werkstatt.",6,2],
+ ["Der Bienenhof","Olga","Für die Imker fehlen Werkzeuge.","Am Waldrand warten neue Familien auf Wohnraum.","Die erste Honigernte ist für die Kinder des Hafens.",15,9],
+ ["Ein Tau für zwei Ufer","Fiete","Die Zimmerleute am Fährsteg brauchen Werkzeug.","Die Seiler wollen bei der Fähre wohnen.","Ein Hanffeld soll den Nachschub für die Taue sichern.",15,16],
+ ["Das Brot der Bäckerin","Ilze","Die Backstube braucht Salz.","Die Gesellen kehren erst mit eigenen Kammern zurück.","Mahle das erste Korn vom neuen Feld.",3,0],
+ ["Der goldene Strand","Mara","Die Schleifer tauschen ihren letzten Schmuck gegen Käse.","Die Lehrlinge schlafen im Schleifraum.","Für das erste Zunftsiegel fehlt geschliffener Bernstein.",12,7],
+ ["Die Kette der Zunft","Lew","Ohne Eisen stehen die kleinen Bohrer still.","Die Goldschmiede ziehen mit ihren Kindern ein.","Jedes Glied der Amtskette soll aus unserer Stadt kommen.",5,28],
+ ["Das weiße Gold","Gesche","Die Fassmacher warten auf trockenes Holz.","Die Salzsieder wollen den Winter hier bleiben.","Die Saline soll die neue Heringspackerei beliefern.",1,3],
+ ["Der leere Krug","Jens","Die Brauer versprechen Met, doch es fehlt Honig.","Für die Küfer fehlen Wohnungen am Markt.","Zur Eröffnung der Zunftstube brauchen wir heimisches Bier.",9,4],
+ ["Das rote Tor","Tove","Der Baumeister hat keinen Hammer mehr.","Die Maurer wohnen noch in Zelten.","Brenne den ersten Satz Ziegel für das Hafentor.",15,10],
+ ["Der Markt im Hof","Hinnerk","Die Metzger brauchen Salz, bevor die Wärme kommt.","Die Viehtreiber möchten sich niederlassen.","Der neue Markt braucht eine eigene Fleischerei.",3,18],
+ ["Fang vor Morgengrauen","Signe","Das Pökelsalz ist nass geworden.","Die Packer suchen Zimmer am alten Kai.","Die Packerei soll das erste Fass Salzhering schließen.",3,23],
+ ["Die Schafinsel","Nele","Die Hirten brauchen Tuch für den Winter.","Die Scherer wollen bei ihren Herden bleiben.","Die ersten Ballen Wolle gehen an die neue Webstube.",6,8],
+ ["Ein Laib für den Rat","Solveig","Das Salz für die Käserei ist aufgebraucht.","Die Senner brauchen Wohnraum in Hafennähe.","Der Rat will den ersten eigenen Käse kosten.",3,12],
+ ["Die schwarze Naht","Knut","Am Holzsteg fehlt Brot für die Kalfaterer.","Neue Gesellen warten vor den Toren.","Siede Pech für die undichte Hafenfähre.",0,17],
+ ["Der Ofen am Moor","Bran","Die Ziegelei braucht Werkzeug für den Brennofen.","Die Brenner suchen feste Unterkünfte.","Die neue Schule soll ein Dach aus gebrannten Ziegeln tragen.",15,10],
+ ["Das längste Seil","Lene","Den Reepschlägern fehlt Hanf.","Aus Wandergesellen sollen Nachbarn werden.","Die neue Hafenwinde braucht eigene Seile.",16,24],
+ ["Fässer gegen die Flut","Cord","Die Küfer bitten um Holz für die Flutreserve.","Die Deicharbeiter brauchen trockene Zimmer.","Aus den ersten Fässern bauen wir schwimmende Stege.",1,27],
+ ["Der Kelch am Strom","Greta","Die Winzer müssen ihre Pressen mit Holz verstärken.","Die Lesemannschaft will auch im Winter Arbeit.","Der erste Wein vom Hang soll die Ratskeller füllen.",1,13],
+ ["Der Weberaufstand","Ada","Die Weber warten auf Bernstein für eine Festtracht.","Die Familien der Meister ziehen ans Wasser.","Webe Tuch für die Fahnen der freien Werkstätten.",7,6],
+ ["Stoff für die Klippen","Iain","Die Fischer brauchen Salz für den Heimweg.","Die Weberfamilien brauchen Schutz vor dem Wind.","Aus unserem Tuch entstehen Mäntel für die Küstenwache.",3,6]
+];
+function cityArc(t){
+ const a=CITY_ARCS[t],r=S.arcs?.[t]||{i:0,n:0},i=r.i,g=i===0?a[5]:a[6];
+ const goal=i===0?10+(t%4)*5:i===1?4+t%4:Math.max(3,Math.round(bizOut(g)*4));
+ return {a,i,g,goal,n:i===1?townLabor(t).tenants:r.n,started:!!S.arcs?.[t]}
+}
+function arcAction(t){
+ if(!CITY_ARCS[t]||!present(t))return "Du brauchst ein Schiff oder Kontor vor Ort.";
+ const state=S.arcs??={},q=cityArc(t);
+ if(q.i>=3)return "Diese Geschichte ist abgeschlossen.";
+ const r=state[t]??={i:0,n:0};
+ if(!q.started)return "Angenommen · "+q.a[0];
+ if(!q.i)r.n+=taleCargo(t,q.g,q.goal-r.n);
+ if(cityArc(t).n<q.goal)return "Noch offen · "+(q.goal-cityArc(t).n);
+ const amount=[250,500,1000][r.i];postGold("Stadtgeschichten",amount);fame(t,2+r.i);
+ r.i++;r.n=0;ev("stadtgeschichte",t);say(q.a[0]+" · "+r.i+"/3 geschafft.");
+ return "Geschafft · "+amount+" Taler"
 }
