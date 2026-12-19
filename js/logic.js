@@ -48,7 +48,7 @@ const say=x=>{S.log.unshift([Math.floor(S.t),x]);S.log.length=Math.min(S.log.len
 const DONE=[],finMsg=x=>{say(x);DONE.push(x)};
 // Karriere: Zähler für Missionen (nur mit S.car). Schlüssel: name, name@Stadt, name#Ware, name@Stadt#Ware
 let MGR=false;// handelt gerade der Verwalter eines Kontors?
-function ev(k,t,g,n=1){if(!n)return;yrEv(k,t,g,n);const c=S.car?.c;if(!c)return;const a=[k];if(t!=null&&t>=0)a.push(k+"@"+t);if(g!=null&&g>=0){a.push(k+"#"+g);if(t!=null&&t>=0)a.push(k+"@"+t+"#"+g)}for(const x of a)c[x]=(c[x]||0)+n}
+function ev(k,t,g,n=1){if(!n)return;yrEv(k,t,g,n);bitEv(k,t,g,n);const c=S.car?.c;if(!c)return;const a=[k];if(t!=null&&t>=0)a.push(k+"@"+t);if(g!=null&&g>=0){a.push(k+"#"+g);if(t!=null&&t>=0)a.push(k+"@"+t+"#"+g)}for(const x of a)c[x]=(c[x]||0)+n}
 // Kalender: Spielbeginn ist der 1. März
 const month=()=>Math.floor((S.t+60)/30)%12,season=()=>[3,3,0,0,0,1,1,1,2,2,2,3][month()];
 const ICE_Y=380,iceOn=()=>[11,0,1].includes(month()),iceF=y=>y<ICE_Y?(month()===11?.7:month()<2?.45:1):1;
@@ -447,7 +447,7 @@ const dest=j=>j.type==="lief"?j.to??j.t:j.type==="jagd"||j.type==="nest"?-1:j.to
 const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?`${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
 // Lieferung aus einem Schiff oder Kontor in der Auftragsstadt
 function deliver(j,x){if(j.type!=="lief"||x.at!==dest(j)||x.hold[j.g]<j.n)return false;const c=x.paid[j.g]/x.hold[j.g]*j.n;x.hold[j.g]-=j.n;x.paid[j.g]-=c;S.stock[dest(j)][j.g]+=j.n;done(j);return true}
-function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");S.gold+=j.pay;S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
+function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);if(j.t===S.hanse||j.hanse)ev("auftrag.hanse");if(j.car)ev("auftrag."+j.car,j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");S.gold+=j.pay;S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
 function donate(t,x){if(S.gold<x)return false;S.gold-=x;ev("spende",t,null,x);fame(t,x/150);merit(t,x/100);say(`${T[t][0]} dankt für deine Spende von ${x} Taler.`);return true}
 const loanMax=()=>Math.max(0,Math.round((1500+S.rank*4000+Math.max(0,worth())*.25)/100)*100-S.debt);
 // Pfandhaus: Bürger leihen sich Geld bei dir. Zahlen sie nicht, pfändest du ihr Pfand.
@@ -609,7 +609,7 @@ function newMap(){if(S.map===2)return;S.map=2;for(const s of [...S.ships,...S.ri
  for(const s of S.ships)s.lead=null;S.pir=[];S.nests=[];S.loot=[];S.storms=[];S.jobs=S.jobs.filter(j=>j.pid==null&&j.nid==null);S.offers=S.offers.filter(o=>o.pid==null&&o.nid==null)}
 const DIFF=[["kampf","Kämpfe","Wie stark Piraten, Verstecke und Wachen sind"],["pir","Piraten","Wie oft Piraten auftauchen und angreifen"],["kost","Kosten","Heuer, Unterhalt der Schiffe, Kontore und Häuser"]],DLV=[[.7,"Leicht"],[1,"Normal"],[1.35,"Schwer"]];
 const dif=k=>S.diff?.[k]??1;
-function defaults(){S.home??=10;HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);S.skim??={};S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.loot??=[];S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
+function defaults(){S.home??=10;S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);S.skim??={};S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.loot??=[];S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
 
 /* Kapitäne: fünf Werte mit 1 bis 5 Sternen. Ohne Kapitän führt der Maat, dann gilt überall 1 Stern.
    Sie warten in den Schenken (höchstens zwei je Stadt) und ziehen weiter, Piraten sind selten (höchstens zwei). */
@@ -694,7 +694,7 @@ function tick(){const day=Math.floor(S.t);finishWork();shadyDay();jollyDay();sui
  if(day%7===0){S.ph??=T.map(()=>G.map(()=>[]));T.forEach((_,t)=>G.forEach((_,g)=>{const a=S.ph[t][g]||(S.ph[t][g]=[]);a.push(Math.round(price(t,g)));if(a.length>16)a.shift()}))}
  if(day%4===0){for(const p of S.pir)p.hint=hintOf(p);for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
  S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(R()-.5)*.008)));
- S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay()}
+ S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const s of[...S.ships])if(moving(s)&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){learn(s,1,d*.0025);learn(s,0,d*.0015);const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
@@ -785,3 +785,81 @@ const HON=[
  ["h44","Lehrbrief","alle Lernkapitel der Karriere",()=>typeof carBrief==="function"&&carBrief()]];
 // Täglich prüfen, neue Ehren melden (der Text beginnt mit „Ehrentafel“, die Oberfläche blendet das oben ein)
 function honDay(){if(!S.hon)return;const quiet=!S.honOk;S.honOk=1;for(const[id,ti,tx,ok]of HON)if(!S.hon[id]&&ok()){S.hon[id]=Math.floor(S.t)+1;if(!quiet)say(`Ehrentafel: „${ti}“ (${tx}).`)}}
+
+/* Bitten der Städte und Jahreszeit-Aufgaben (ohne Karriere spielbar). S.bit: off {Stadt: Angebot}, act [laufende], nx {Stadt: Tag}, sn Jahreszeit
+   Ziel: {k Zähler oder Liste, ts Städte, gs Waren, x Menge, l Text, c erreicht}; k "hold": Ware im eigenen Kontor der Stadt, k "worth": Vermögen */
+const BITMAX=3,bitN=(b)=>Math.max(5,Math.round(b*(1+S.rank/2)/5)*5);
+const bitG=(k,t,gs,x,l)=>({k,ts:t==null?null:[].concat(t),gs:gs==null?null:[].concat(gs),x,l,c:0});
+const bitV=(t,g,n)=>bitG("verkauf",t,g,n,`${G[g][0]} nach ${T[t][0]} bringen`);
+const bitNeed=t=>pick(T[t][4]),bitFar=t=>pick(T.map((_,i)=>i).filter(i=>i!==t&&Math.hypot(T[i][1]-T[t][1],T[i][2]-T[t][2])>300));
+// Vorlagen: Name, Bittsteller, Text, Ziele und Lohn für Stadt t (Tage, Zusatz-Lohn), Bedingung
+const BIT=[
+ ["Eilige Lieferung","Marktvogt","Morgen ist Markttag, und uns fehlt Ware.",t=>{const g=bitNeed(t);return{go:[bitV(t,g,bitN(30))],d:25}}],
+ ["Nach dem Feuer","Zimmermeister","Die halbe Gasse ist abgebrannt.",t=>{const n=bitN(20);return{go:[bitV(t,1,n),bitV(t,10,n)],d:40,mer:10}},t=>S.ev.some(e=>e.t===t&&e.g===10)],
+ ["Das große Fest","Wirtin","Die Stadt feiert, und meine Fässer sind leer.",t=>{const n=bitN(10);return{go:[bitV(t,4,n),bitV(t,13,n),bitV(t,18,n)],d:20,rep:3}},t=>S.ev.some(e=>e.t===t&&e.g===13)],
+ ["Hungerwinter","Pfarrer","Im Winter frieren die Wege zu, und die Speicher sind leer.",t=>({go:[bitV(t,0,bitN(40))],d:45,mer:10,rep:5}),t=>ICY.includes(t)||season()===3],
+ ["Die neue Kirche","Baumeister","Ein Turm, den man vom Meer aus sieht.",t=>{const n=bitN(15);return{go:[bitV(t,10,n),bitV(t,22,n),bitV(t,1,n)],d:60,mer:8}}],
+ ["Gemeinsam sicher","Kaufmannsgilde","Allein traut sich keiner mehr hinaus. Kommt im Geleit.",t=>{const g=bitNeed(t);return{go:[bitG("konvoi",null,null,1,"Einen Geleitzug bilden"),bitV(t,g,bitN(25))],d:40}}],
+ ["Der Spendenaufruf","Spitalmeisterin","Jeder Taler rettet ein Bett.",t=>{const x=500*(S.rank+1);return{go:[bitG("spende",t,null,x,`${f0(x)} Taler in ${T[t][0]} spenden`)],d:40,mer:8,cash:0}}],
+ ["Geld für die Kleinen","Pfandleiher","Mir fehlt das Kapital. Leih du den Leuten, ich sag dir, wer ehrlich ist.",t=>({go:[bitG("verleihen",t,null,2,`Zwei Kredite im Pfandhaus von ${T[t][0]}`)],d:50,mer:5})],
+ ["Seenot","Hafenmeister","Ein Fischerboot hat Ladung verloren. Die Fässer treiben vor der Stadt.",t=>({go:[bitG("treibgut",null,null,1,"Treibgut vor der Stadt bergen")],d:30,rep:6,on:"loot"})],
+ ["Der Brief","Ratsschreiber","Ein versiegelter Brief muss schnell fort.",t=>({go:[bitG("auftrag.bitte",null,null,1,"Den Brief zustellen")],d:60,rep:4,on:"brief"})],
+ ["Verlorene Ladung","Kaufmannswitwe","Mein Schiff hat vor der Küste Ladung verloren. Was du findest, gehört dir.",t=>({go:[bitG("treibgut",null,null,1,"Treibgut bergen")],d:30,on:"loot"})],
+ ["Der Gesandte","Ratsschreiber","Ein Gesandter muss schnell und sicher reisen.",t=>({go:[bitG("auftrag.bitte",null,null,1,"Den Gesandten hinbringen")],d:60,rep:4,on:"gast"})],
+ ["Piratenplage","Fischerzunft","Seit Wochen lauert einer vor unserer Bucht.",t=>({go:[bitG("sieg",null,null,2,"Gefechte gegen Piraten gewinnen")],d:60,mer:8})],
+ ["Das Nest vor der Tür","Hauptmann der Wache","Wir wissen ungefähr, wo sie hausen.",t=>({go:[bitG("versteck",null,null,1,"Ein Piratenversteck ausheben")],d:90,mer:10,joker:1})],
+ ["Das erste Schiff","Hafenmeister","Wer nach dem Eis zuerst kommt, wird gefeiert.",t=>({go:[bitG("ankunft",t,null,1,`In ${T[t][0]} anlegen`)],d:20,rep:8}),t=>ICY.includes(t)&&season()===0],
+ ["Gewürze!","Apotheker","Mein Pfeffer ist aus, und die Fürstin hat Fieber.",t=>({go:[bitV(t,19,bitN(10))],d:25,x:2})],
+ ["Die Zunft braucht Erz","Schmiedemeister","Ohne Erz und Holz steht die Esse.",t=>{const n=bitN(15);return{go:[bitV(t,20,n),bitV(t,1,n)],d:40}}],
+ ["Hochzeit im Rathaus","Brautvater","Meine Tochter heiratet. Es soll an nichts fehlen.",t=>{const n=bitN(8);return{go:[bitV(t,13,n),bitV(t,6,n),bitV(t,28,Math.max(5,n/2))],d:35,rep:6}}],
+ ["Seile für den Hafen","Hafenmeister","Die Kräne brauchen Seile, die Boote Hanf.",t=>{const n=bitN(15);return{go:[bitV(t,24,n),bitV(t,16,n)],d:40}}],
+ ["Die Seuche","Spitalmeisterin","Das Fieber geht um. Honig, Met und warme Kleidung.",t=>{const n=bitN(10);return{go:[bitV(t,9,n),bitV(t,29,n),bitV(t,25,n)],d:35,mer:10}}],
+ ["Die neue Glocke","Glockengießer","Eine Glocke, die man bis aufs Meer hört.",t=>{const n=bitN(15);return{go:[bitV(t,20,n*2),bitV(t,1,n)],d:50,rep:5}}],
+ ["Neue Siedler","Schultheiß","Bringt Werkzeug und Korn, dann kommen die Leute.",t=>{const n=bitN(12);return{go:[bitV(t,0,n),bitV(t,1,n),bitV(t,15,n)],d:50,rep:5,pop:.03}},t=>T[t][5]<4000],
+ ["Die Schuld der Stadt","Kämmerer","Die Stadt schuldet einem Fürsten Geld.",t=>{const x=2000*(S.rank+1);return{go:[bitG("spende",t,null,x,`${f0(x)} Taler in ${T[t][0]} spenden`)],d:60,mer:15,cash:0}}],
+ ["Vorrat für die Messe","Messevogt","Bald ist Messe. Wer dann Ware im Lager hat, verdient.",t=>{const g=pick(T[t][3]);return{go:[bitG("hold",t,g,bitN(40),`${G[g][0]} im eigenen Kontor in ${T[t][0]} lagern`)],d:30,rep:3}},t=>!!S.kon[t]],
+ ["Leuchtfeuer ohne Pech","Turmwärter","Ohne Pech kein Feuer, ohne Feuer kein Hafen.",t=>{const n=bitN(12);return{go:[bitV(t,17,n),bitV(t,16,n)],d:35,rep:5}}],
+ ["Fisch für die Fastenzeit","Pfarrer","Vierzig Tage ohne Fleisch. Fisch ist jetzt Gold.",t=>({go:[bitG("verkauf",t,[2,23],bitN(40),`Fisch oder Salzhering nach ${T[t][0]} bringen`)],d:30})],
+ ["Schwarze Flagge","Fischerzunft","Ein Pirat plündert unsere Boote. Versenk ihn.",t=>({go:[bitG("sieg",null,null,1,"Ein Gefecht gegen Piraten gewinnen")],d:45,mer:8})],
+ ["Der Tretkran","Bürgermeister","Wir bauen einen Kran. Fehlt nur das Holz.",t=>{const n=bitN(20);return{go:[bitV(t,1,n*2),bitV(t,5,n/2)],d:50,rep:5}}],
+ ["Salz für die Packerei","Heringspacker","Die Schwärme sind da, aber das Salz ist aus.",t=>({go:[bitV(t,3,bitN(40))],d:25})],
+ ["Die Wette in der Schenke","Seebär","Du schaffst es nie in zwölf Tagen hierher zurück!",t=>{const o=bitFar(t);return{go:[bitG("ankunft",o,null,1,`In ${T[o][0]} anlegen`),bitG("ankunft",t,null,1,`Zurück in ${T[t][0]}`)],d:24,x:1.5}}]];
+// Jahreszeit-Aufgaben (jedes Jahr wieder, laufen von selbst): Jahreszeit, Name, Text, Ziele, Grundlohn
+const JZ=[
+ [0,"Saatgetreide","Wer jetzt Korn bringt, sät für den Herbst.",()=>[bitG("verkauf",null,0,80,"Getreide verkaufen")],600],
+ [0,"Fastenzeit","Vierzig Tage ohne Fleisch. Fisch ist jetzt Gold.",()=>[bitG("verkauf",[20,21,22],[2,23],80,"Fisch oder Salzhering in Remen, Kölle oder Donlon")],700],
+ [0,"Eisaufbruch","Das Eis bricht! Wer ist zuerst in Oulu?",()=>[bitG("ankunft",3,null,1,"In Oulu anlegen")],900,20],
+ [1,"Durst","Die Sonne brennt, die Kehlen sind trocken.",()=>[bitG("verkauf",null,4,90,"Bier verkaufen")],600],
+ [1,"Segelwetter","Der Wind ist dein Freund. Nutz ihn.",()=>[bitG("rueckenwind",null,null,8,"Fahrten mit Rückenwind")],500],
+ [1,"Bauzeit","Im Sommer trocknet der Mörtel schnell.",()=>[bitG(["haus","betrieb","stiftung"],null,null,1,"Einen Bau fertigstellen")],800],
+ [2,"Volle Speicher","Der Winter kommt. Wer jetzt einlagert, verdient im Frost.",()=>[bitG("holdall",null,0,150,"Getreide in eigenen Kontoren")],800],
+ [2,"Weinlese","Der neue Wein will nach Norden.",()=>[bitG("verkauf",[0,3,4,5],13,40,"Wein in Talen, Oulu, Kihelsin oder Nishni verkaufen")],1000],
+ [2,"Heringszeit","Die Schwärme sind da, die Packereien laufen.",()=>[bitG("verkauf",null,23,120,"Salzhering verkaufen")],700],
+ [3,"Pelze für die Kälte","Wer jetzt Pelze bringt, wird umarmt.",()=>[bitG("verkauf",null,[14,26],40,"Pelze oder Pelzmäntel verkaufen")],900],
+ [3,"Eisfahrt","Nur die Mutigen fahren jetzt nach Norden.",()=>[bitG("ankunft",ICY,null,1,"In einer eisigen Stadt anlegen")],1200],
+ [3,"Jahresbilanz","Am Jahresende zählt der Kaufmann.",()=>[bitG("worth",null,null,Math.round(worth()*1.2),"Vermögen 20 % höher als zu Winterbeginn")],1500]];
+const bitNew=()=>({off:{},act:[],nx:{},sn:null});
+// Zähler aus ev(): passende Ziele laufender Aufgaben hochzählen
+function bitEv(k,t,g,n){if(!S.bit)return;for(const b of S.bit.act)for(const o of b.go){if(!(o.k===k||Array.isArray(o.k)&&o.k.includes(k)))continue;if(o.ts&&!o.ts.includes(t))continue;if(o.gs&&!o.gs.includes(g))continue;o.c+=n}}
+const bitHave=o=>o.k==="hold"?(S.kon[o.ts[0]]?.hold[o.gs[0]]||0):o.k==="holdall"?sum(kontors().map(k=>k.hold[o.gs[0]])):o.k==="worth"?Math.floor(worth()):o.c;
+const bitMet=b=>b.go.every(o=>bitHave(o)>=o.x);
+const bitPayText=b=>[b.pay?`${f0(b.pay)} Taler`:"",b.mer?`Verdienste +${b.mer}`:"",b.rep?`Ansehen +${b.rep}`:"",b.joker?"ein Meisterbrief":"",b.pop?"die Stadt wächst":""].filter(Boolean).join(", ");
+// Angebot für Stadt t: Lohn nach Warenwert und Rang
+function bitMake(t){const ok=BIT.map((v,i)=>i).filter(i=>!BIT[i][4]||BIT[i][4](t));if(!ok.length)return null;const i=pick(ok),[ti,who,tx,mk]=BIT[i],m=mk(t);
+ const val=sum(m.go.filter(o=>o.k==="verkauf"||o.k==="hold").map(o=>o.x*G[(o.gs||[0])[0]][1]));const pay=m.cash===0?0:Math.round((val*1.4*(m.x||1)+300*(S.rank+1))/10)*10;
+ return{id:S.nid++,n:i,t,ti,who,tx,go:m.go,d:m.d,pay,mer:m.mer||4,rep:m.rep||2,joker:m.joker||0,pop:m.pop||0,on:m.on,end:S.t+30}}
+// Annehmen im Rathaus, persönlich
+function bitTake(t){const b=S.bit?.off[t];if(!b)return"Hier gibt es gerade keine Bitte.";if(!present(t))return`Bitten nimmst du persönlich an: Leg in ${T[t][0]} an oder eröffne ein Kontor.`;if(S.bit.act.filter(x=>!x.jz).length>=BITMAX)return`Du hilfst schon in ${BITMAX} Städten. Erst eine Bitte erfüllen.`;
+ delete S.bit.off[t];b.due=S.t+b.d;S.bit.act.push(b);if(b.on==="loot")bitLoot(t);if(b.on==="brief"||b.on==="gast"){const o=bitFar(t);S.offers.push({id:S.nid++,type:b.on,t,to:o,pay:Math.round(150+Math.hypot(T[o][1]-T[t][1],T[o][2]-T[t][2])/4),due:S.t+b.d,end:S.t+b.d,car:"bitte"})}
+ ev("bitte",t);say(`Bitte angenommen in ${T[t][0]}: ${b.ti}.`);return null}
+function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),end:S.t+40,tip:{x:x+(R()-.5)*50,y:y+(R()-.5)*50}});return}}
+// Jahreszeit beginnt: die drei Aufgaben dieser Jahreszeit laufen bis zu ihrem Ende
+function jzStart(){const sn=season();let left=1;while(left<130&&[3,3,0,0,0,1,1,1,2,2,2,3][Math.floor((S.t+left+60)/30)%12]===sn)left++;
+ S.bit.act=S.bit.act.filter(b=>!b.jz);for(const[s,ti,tx,mk,base,d]of JZ)if(s===sn)S.bit.act.push({id:S.nid++,jz:1,t:-1,ti,who:"Jahreszeit",tx,go:mk(),due:S.t+(d||left),pay:base*(1+S.rank),mer:0,rep:0,joker:ti==="Jahresbilanz"?1:0})}
+// Täglich: erfüllte auszahlen, verpasste streichen, neue Angebote, Jahreszeitwechsel
+function bitDay(){if(!S.bit)return;const B=S.bit;if(B.sn!==season()){B.sn=season();if(S.t>5)jzStart()}
+ for(const b of[...B.act]){if(bitMet(b)){B.act=B.act.filter(x=>x!==b);S.gold+=b.pay;if(b.t>=0){merit(b.t,b.mer);fame(b.t,b.rep);S.jobsDone[b.t]=(S.jobsDone[b.t]||0)+1;if(b.pop)S.pop[b.t]*=1+b.pop}if(b.joker)S.jokers=(S.jokers||0)+b.joker;ev(b.jz?"jahreszeitaufgabe":"bittefertig",b.t);
+   say(`${b.jz?"Aufgabe der Jahreszeit":"Bitte erfüllt"}: ${b.ti}${b.t>=0?` in ${T[b.t][0]}`:""}. ${bitPayText(b)}.`)}
+  else if(b.due<=S.t){B.act=B.act.filter(x=>x!==b);if(!b.jz){fame(b.t,-2);say(`Die Bitte „${b.ti}“ in ${T[b.t][0]} ist verstrichen. Man ist enttäuscht.`)}}}
+ for(const t in B.off)if(B.off[t].end<=S.t)delete B.off[t];
+ if(S.t>20)T.forEach((_,t)=>{if(!B.off[t]&&!B.act.some(b=>b.t===t)&&(B.nx[t]||0)<=S.t&&R()<.05){const b=bitMake(t);if(b)B.off[t]=b;B.nx[t]=S.t+15}})}

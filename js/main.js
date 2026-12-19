@@ -32,6 +32,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="sail")return sailTo({t:+d.to});
  if(d.act==="jumpto"&&!s.route){order(s,{t:+d.to});return jump(s)}
  if(d.act==="town"){shut();return enterTown(+d.to)}
+ if(d.bit!=null){const e=bitTake(+d.bit);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}
  if(d.pt!=null){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen

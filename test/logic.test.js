@@ -221,6 +221,13 @@ fresh();{const s=S.ships[0];s.hold.fill(0);S.gold=1e6;S.stock[s.at][1]=5000;S.st
 fresh(21);assert(HOME===21&&S.home===21&&S.kon[21]&&S.ships[0].at===21&&S.rep[21]===20,"Heimat Kölle");{const o=JSON.stringify(S);fresh(5);S=JSON.parse(o);defaults();assert(HOME===21,"Heimat kommt mit dem Spielstand")}
 freshCareer();assert(HOME===10,"Karriere in Beckelü");S.kon[13]=newKontor(13);assert(CARHAT.konfar()===0,"Stockrost ist zu nah");S.kon[11]=newKontor(11);assert(CARHAT.konfar()===1,"Dansk ist weit genug");
 ok("Heimatstadt wählbar, fernes zweites Kontor")
+// Bitten der Städte und Jahreszeit-Aufgaben
+fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if(b[4]&&!b[4](t))continue;const m=b[3](t);assert(m.go.length&&m.d>0,"Vorlage "+b[0])}
+ S.bit.off[t]={...bitMake(t),n:0,go:[bitV(t,2,20)],pay:500,mer:4,rep:2};const g0=S.gold;assert(bitTake(t)===null&&S.bit.act.length===1,"Bitte angenommen");
+ ev("verkauf",t,2,12);bitDay();assert(S.bit.act.length===1,"noch nicht genug");ev("verkauf",t,2,8);bitDay();assert(!S.bit.act.length&&S.gold===g0+500,"Bitte erfüllt und bezahlt");
+ S.bit.sn=-1;S.t=Math.max(S.t,10);bitDay();const j=S.bit.act.filter(b=>b.jz);assert(j.length===3&&j.every(b=>b.due>S.t),"drei Aufgaben der Jahreszeit");
+ let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
+ok("Bitten der Städte und Jahreszeit-Aufgaben")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");
