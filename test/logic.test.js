@@ -187,6 +187,12 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11&&
 // Preisbuch: Berater findet lohnende Fahrten aus bekannten Preisen
 fresh();{for(let t=0;t<T.length;t++)see(t);const s=S.ships[0],tr=bestTrips(s);assert(tr.length>0&&tr.every(o=>S.known[o.b].p[o.g]>S.known[o.a].b[o.g]&&o.d>=1),"Berater schlägt Fahrten mit Gewinn vor");
  ok("Preisbuch: Handelsberater findet Fahrten")}
+// Zwielichtige Aufträge: Schmuggel abliefern zahlt, Verspätung kostet Ansehen, Versenken zählt Kaperungen des Hauses
+fresh();{const s=S.ships[0],t=s.at;s.cap=500;let o;for(let i=0;i<60&&(o=shadyOffer(t))?.k!=="schmuggel";i++)S.shady.o[t]=null;assert(o.k==="schmuggel","Schmuggelangebot");
+ const g0=S.gold;assert(/rollen/.test(shadyTake(t))&&s.hold[o.g]>=o.n,"Ware an Bord");s.at=o.to;shadyDay();assert(S.gold===g0+o.pay&&!S.shady.j.length,"abgeliefert und bezahlt");
+ S.shady.o[t]=null;for(let i=0;i<60&&(o=shadyOffer(t))?.k!=="versenken";i++)S.shady.o[t]=null;s.at=t;shadyTake(t);const g1=S.gold;S.shady.k[o.h]=(S.shady.k[o.h]||0)+1;shadyDay();assert(S.gold===g1+o.pay,"Versenken bezahlt");
+ S.shady.o[t]=null;for(let i=0;i<60&&(o=shadyOffer(t))?.k!=="versenken";i++)S.shady.o[t]=null;shadyTake(t);const r0=S.rep[t];S.t+=60;shadyDay();assert(S.rep[t]<r0&&!S.shady.j.length,"verpasst: Ansehen sinkt");
+ ok("Zwielichtige Aufträge: Schmuggel, Versenken, Verspätung")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
