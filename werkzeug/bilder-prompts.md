@@ -6,7 +6,7 @@ Alle Prompts sind vollständig, einfach den Block ganz kopieren. Dateiname egal,
 1. **Sofort nutzbar: Vorgeschichte G01–G20** (quer 3:2). Der Code ist fertig: Bilder nach `img/geschichte/g01.webp` … `g20.webp`, dann in `js/carui.js` `STORYPIC=true` setzen und den Ordner in `sw.js` eintragen.
 2. **Figuren der Karriere K1, K2** (Raster 4×3, grüner Hintergrund, quadratisch 2048²). Bisher nutzen die Aufgaben vorhandene Kapitänsgesichter, mit K1/K2 bekommen Alheyd, Brakel, Mette, Holt usw. eigene Gesichter. Zerschneiden mit `werkzeug/ausschneiden.py`, Ablage `img/karriere/`.
 3. **K3 Urkunden und Zeichen** (Lehrbrief, Kapitelzeichen). Der Lehrbrief ist im Spiel schon da, bisher nur gezeichnet.
-4. **Quest-Bilder Q-SUND bis Q-KOENIG** (Abschnitt 5, neu): eins pro Quest, Code ist fertig. Dazu **D-DECK**: Deckbilder mit 1+1 bis 15+15 Kanonen.
+4. **Quest-Bilder Q-SUND bis Q-KOENIG** (Abschnitt 5, neu): eins pro Quest, Code ist fertig. Dazu **D-WAFFEN, D-DECK-A, D-DECK-B**: Waffen einzeln und Decks ohne Kanonen, das Spiel setzt die Waffen drauf.
 5. **Für die freigegebenen Neuerungen**, erst wenn sie gebaut werden: C2 und Q1 (Seeschlacht mit mehreren Schiffen), F3 (Ehrentafel), F1 (Handelshäuser), G-NEU1 (neue Warenketten), B1 und B2 (neue Orte und Häfen).
 6. Optional später: G-NEU2 bis G-NEU4, GW-NEU, F2, T-KARTE (stehen in `vorschlaege.md`, Abschnitt Z).
 
@@ -413,25 +413,69 @@ Hand-painted digital illustration for a medieval Hanseatic trading game, norther
 A royal fleet of ten big war ships with red and gold banners (no letters) sailing out of a large capital harbour with brick towers and a crowd waving from the walls. A royal official on the quay in a velvet robe holds a sealed charter. Festive morning light.
 ```
 
-### D-DECK – Schiffsdecks von oben mit Kanonenplätzen (gleicher Stil wie die bisherigen Deckbilder)
-Die Plätze im Spiel: 1+1, 2+2, 3+3, 6+6, 10+10, 13+13, 15+15 (höchstens 30). Es muss nicht jeder Platz besetzt werden, das Spiel legt die Waffen-Knöpfe über die gemalten Kanonen.
-**Ein Bild pro Deck** (bei vielen Kanonen zählen die Generatoren sonst falsch), quer, etwa 3:1. Nach dem Erstellen nachzählen. Ablage `img/schiffe/deck/deck<Plätze>.webp` (also deck2, deck4, deck6, deck12, deck20, deck26, deck30), dann in `js/panels.js` die Liste `DECKS` anpassen.
-Vorlage als Stilbeispiel mit hochladen: eins der alten Deckbilder (z. B. `img/schiffe/deck/deck24.webp`).
+### Deck und Waffen: so passt es zusammen
+Das Spiel setzt die Waffen selbst aufs Deck. Darum braucht es:
+- **ein Deckbild je Schiffsart, ganz ohne Kanonen** (D-DECK-A, D-DECK-B);
+- **ein Bild je Waffe** plus eine **leere Lafette** (D-WAFFEN).
+Die Zahl der Plätze wächst mit dem Ausbau (Geschützdeck). Darum malt man keine Plätze aufs Deck, das Spiel verteilt sie gleichmäßig an der Bordwand.
 
-Grundtext (immer zuerst):
-```
-Top-down view, seen exactly from straight above, of the wooden deck of a late medieval ship, in the same style as the reference image: hand-painted 2D game art, warm light-brown oak planks with fine dark ink outlines, a slightly darker raised rail around the hull, deck hatches with grates, a round capstan, small ladders to the raised castles, a bowsprit pointing to the right. Soft light from the upper left, crisp, sharp, no blur.
-The ship lies horizontally, bow on the right, stern on the left, centered, with empty space around it.
-Short dark iron cannons stick out over the rail on both long sides, all exactly the same size, evenly spaced in one straight row on each side, the same number on the top side and the bottom side, top and bottom cannons exactly opposite each other.
-Plain flat dark navy background (#1b2a33), no water, no sails, no people, no text, no numbers, no frame.
-```
-Dann eine Zeile dazu:
-- **deck2** (Ewer, Hulk): `A small open boat with a short deck: exactly 1 cannon on the top side and exactly 1 cannon on the bottom side, in the middle of the boat.`
-- **deck4** (Schnigge): `A small fast ship: exactly 2 cannons on the top side and exactly 2 cannons on the bottom side.`
-- **deck6** (Kogge): `A cog with a small aft castle: exactly 3 cannons on the top side and exactly 3 cannons on the bottom side.`
-- **deck12** (Holk, Kaperjolle, Windläufer): `A larger ship with fore and aft castle: exactly 6 cannons on the top side and exactly 6 cannons on the bottom side.`
-- **deck20** (Kraweel): `A long, big ship with fore and aft castle: exactly 10 cannons on the top side and exactly 10 cannons on the bottom side, close together in the middle part.`
-- **deck26** (Karacke, Orlogkogge): `A very long, wide war carrack with high castles: exactly 13 cannons on the top side and exactly 13 cannons on the bottom side, close together along almost the whole length.`
-- **deck30** (Kriegsholk): `The biggest and longest war ship, very long and wide, heavy reinforced rail: exactly 15 cannons on the top side and exactly 15 cannons on the bottom side, close together along almost the whole length.`
+| Schiff | Anfang je Seite | höchstens je Seite |
+|---|---|---|
+| Ewer | 0 | 1 |
+| Hulk | 0 | 4 |
+| Schnigge | 1 | 2 |
+| Kogge | 0 | 6 |
+| Kaperjolle | 3 | 5 |
+| Windläufer | 2 | 6 |
+| Orlogkogge | 6 | 8 |
+| Holk | 2 | 10 |
+| Kraweel | 4 | 12 |
+| Karacke | 6 | 15 |
+| Kriegsholk | 10 | 15 |
 
-Tipp: Wenn die Zahl nicht stimmt, einfach nachschieben: „Count again: exactly N cannons on each side, not more, not less.“
+Je 10 Punkte Geschützdeck gibt es einen Platz mehr auf jeder Seite.
+
+**D-WAFFEN – alle Waffen auf einem Bogen** (quadratisch, 3 × 3)
+```
+Sprite sheet for a 2D top-down medieval trading game (northern Europe, around 1400).
+Hand-painted 2D game art in the style of the reference image: warm wood, dark iron, fine dark ink outlines, rich but soft colours, crisp and sharp, no blur.
+Seen exactly from straight above (top-down). Every weapon stands on a small low wooden ship gun carriage of the SAME width, and every weapon points straight UP (the firing end at the top), so it can be placed at the rail of a ship deck.
+All 9 objects are the same scale, each complete, alone and centered in its own grid cell, with wide empty space around it, nothing touches the cell borders, nothing overlaps.
+Plain flat pure green background (#00FF00), nothing green on the objects, no shadows on the background, no text, no labels, no grid lines, no frame.
+Grid of 3 columns and 3 rows:
+row 1: a small stone sling (a short wooden throwing arm with a round stone in a leather pouch); a bronze cannon of medium length; a short, very fat iron bombard with a wide mouth;
+row 2: three heavy crossbows side by side on one wooden frame, all aiming up; a very long thin iron cannon (culverin); a sling arm with two iron balls joined by a chain;
+row 3: a small trebuchet arm holding a clay pot with a small flame; a huge dark iron cannon with thick reinforcing rings, the biggest weapon; an EMPTY wooden gun carriage with iron fittings and no weapon on it.
+```
+Stilvorlage mitschicken: ein altes Deckbild (z. B. `img/schiffe/deck/deck24.webp`).
+
+**D-DECK-A – kleine und mittlere Schiffe** (quadratisch, 2 × 3)
+```
+Sprite sheet for a 2D top-down medieval trading game (northern Europe, around 1400), in the same style as the reference image: hand-painted 2D game art, warm light-brown oak planks with fine dark ink outlines, a darker raised rail around the hull, hatches with grates, a round capstan, small ladders to raised castles, a bowsprit. Soft light from the upper left, crisp and sharp, no blur.
+Every ship deck is seen exactly from straight above, lies horizontally, bow on the RIGHT, stern on the left.
+IMPORTANT: no cannons, no guns, no weapons, no gunports anywhere. Along both long sides keep a clear, flat, empty strip of deck right inside the rail, nothing placed there, because weapons will be added later.
+No sails, no masts shown (only round mast stumps), no people, no water.
+Each deck is complete, alone and centered in its own grid cell, with wide empty space around it, nothing touches the cell borders, nothing overlaps.
+Plain flat pure green background (#00FF00), nothing green on the ships, no text, no labels, no grid lines, no frame.
+Grid of 2 columns and 3 rows, the decks get longer from top to bottom:
+row 1: a small flat river barge with an open cargo well (short); a big round-bellied cargo hulk, wide and clumsy, with large cargo hatches;
+row 2: a small fast slim trader; a sturdy cog with a small aft castle;
+row 3: a slim fast raider ship, low and narrow; a warship cog with fore and aft castle and reinforced rail.
+```
+
+**D-DECK-B – große Schiffe** (quadratisch, 2 × 3, das letzte Feld bleibt leer)
+```
+(gleicher Text wie D-DECK-A bis „no text, no labels, no grid lines, no frame.“, dann:)
+Grid of 2 columns and 3 rows, the decks get longer from top to bottom, the last cell (row 3, right) stays empty:
+row 1: a large merchant holk with fore and aft castle; a long slim fast ship with a sleek pointed bow;
+row 2: a long big caravel-like ship with fore and aft castle; a very long and wide carrack with high castles;
+row 3: the biggest and longest war ship, very long and wide, heavy reinforced rail, with a long clear strip along both sides for 15 weapons each.
+```
+
+**Ausschneiden** (mache ich, wenn du mir die Bilder schickst):
+```
+python3 werkzeug/ausschneiden_decks.py deckA.png k5,k7,k0,k1,k6,k8 640
+python3 werkzeug/ausschneiden_decks.py deckB.png k2,k9,k3,k4,k10 640
+python3 werkzeug/ausschneiden_decks.py waffen.png w0,w1,w2,w3,w4,w5,w6,w7,leer 128
+```
+Danach in `js/panels.js` `DECKK=true` und `RAILPIC=true` setzen.

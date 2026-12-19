@@ -80,7 +80,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-99 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-100 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -110,6 +110,13 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
 - Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
 - bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
+
+## 19.12. Waffenplätze mit Ausbau, Waffen auf dem Deck, Spitznamen (bk-100)
+- Plätze je Seite (Anfang bis höchstens): Ewer 0–1, Hulk 0–4, Schnigge 1–2, Kogge 0–5, Kaperjolle 3–5, Windläufer 2–6, Orlogkogge 6–8, Holk 2–10, Kraweel 4–12, Karacke 6–15, Kriegsholk 10–15 (`SLOTX`). Geschützdeck: je 10 Punkte +1 je Seite.
+- Deck: Waffen sitzen direkt an der Bordwand, folgen der Rumpflinie (`DECKPROF`), keine Kringel mehr. Leere Plätze als silberne Schiene. Die alten Deckbilder haben noch gemalte Kanonen; neue Decks ohne Kanonen kommen (Prompts D-DECK-A/B, D-WAFFEN), dann `DECKK=true`, `RAILPIC=true`, `deckprofil.py` laufen lassen.
+- Schiffe umbenennen: ✎ neben dem Namen im Schiffsblatt.
+- Bilder: `werkzeug/bilder-anleitung.md` (Schritte, kostenlose Dienste), `werkzeug/chatgpt-uebergabe.md` (Text für den Chat-Anfang), Schneiden mit `werkzeug/ausschneiden_decks.py`.
+- Alte Spielstände sind während der Entwicklung egal (Wunsch), neu anfangen ist in Ordnung.
 
 ## 19.12. Waffenplätze neu, alte Deckbilder, Quest-Bilder vorbereitet (bk-99)
 - Waffenplätze je Seite: Ewer/Hulk 1+1, Schnigge 2+2, Kogge 3+3, Holk/Kaperjolle/Windläufer 6+6, Kraweel 10+10, Karacke/Orlogkogge 13+13, Kriegsholk 15+15. Höchstens 30 (SLOTCAP), auch mit Ausbau. Alte Spielstände: zu viele Waffen werden abgebaut und erstattet (slotFix).
