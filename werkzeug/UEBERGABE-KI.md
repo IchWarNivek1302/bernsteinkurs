@@ -1,4 +1,11 @@
-# Übergabe an eine andere KI (Stand 19.12.2026, nachmittags)
+# Übergabe an eine andere KI (Stand 19.12.2026, abends)
+
+## Jetzt als Nächstes
+1. **Drei Warenketten** (freigegeben, Top-10 Punkt 5): Glas, Kerzen, Flachs/Leinen. Plan in `werkzeug/vorschlaege.md` (A1 bis A3, A16). Bilder der Werkstätten liegen schon als Bogen in `werkzeug/bildbogen/G-NEU1-werkstaetten.jpg` (schneiden mit `werkzeug/ausschneiden_raster.py`). Dazu eine Lernaufgabe in der Karriere.
+2. Danach: Story-Missionen S01–S32 und E1–E4 (`werkzeug/story-missionen.md`), Stadtgeschichten.
+3. Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Mehrspieler erst, wenn das Spiel fertig ist (`werkzeug/mehrspieler.md`).
+Was zuletzt gebaut wurde und was offen ist, steht oben in `werkzeug/stand.md`.
+
 
 Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies zuerst `CLAUDE.md` (Aufbau und Regeln im Code), dann diese Datei, dann `werkzeug/stand.md`. Den Plan für die Karriere findest du in `werkzeug/karriere-entwurf.md`.
 
@@ -6,9 +13,9 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 - Antworten auf Deutsch, locker und kurz. Einfache Dinge selbst entscheiden. Große Umbauten erst kurz beschreiben und fragen.
 - Keine Build-Schritte, keine Pakete. Klassische Skripte mit gemeinsamem globalem Scope, die Reihenfolge steht in `index.html`.
 - `js/world.js`, `js/logic.js` und `js/career.js` bleiben **ohne DOM**, denn der Test lädt sie in Node. In `career.js` deshalb kein `f()`, `$()`, `toast()` und kein `matchMedia`.
-- Vor jedem Commit `npm test` ausführen (zurzeit 26 Prüfungen). Der Test prüft auch, dass keine zwei Skripte denselben globalen Namen haben.
+- Vor jedem Commit `npm test` ausführen (zurzeit 56 Prüfungen). Der Test prüft auch, dass keine zwei Skripte denselben globalen Namen haben.
 - Veröffentlichen heißt: auf `main` pushen. Ein GitHub-Workflow testet dann und stellt auf GitHub Pages. Jede Stufe einzeln committen und pushen.
-- Neue Dateien auch in `sw.js` (Liste `FILES`/`PIC`) eintragen und dort `VERSION` erhöhen (jetzt `bk-69`).
+- Neue Dateien auch in `sw.js` (Liste `FILES`/`PIC`) eintragen und dort `VERSION` erhöhen (jetzt `bk-108`).
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen.
 - Texte, die für Handy und PC verschieden sind: `{{Handy-Text|PC-Text}}`. Das löst `dv()` in `state.js` auf (`TOUCH` erkennt Fingerbedienung).
 - Spieler neutral ansprechen (nicht „Junge“). Die Spielfigur ist nie von vorn zu sehen.
@@ -16,7 +23,7 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 - Nach jedem Schritt `werkzeug/stand.md` aktualisieren und committen.
 
 ## So funktioniert die Karriere (Technik)
-- Daten in `js/career.js`: `CARF` (Figuren mit Gesicht `img/kapitaene/pNN`, mit `1` dahinter `xNN`), `CARKAP` (Kapitelnamen), `CARLEARN` (Zusammenfassung je Kapitel), `CARSTORY` (Vorgeschichte), `CAR` (Missionen), `CARON` (Vorbereitung beim Start einer Mission), `CARHAT` (Zustandsprüfungen).
+- Daten in `js/career.js`: `CARF` (Figuren mit Gesicht `img/kapitaene/pNN`, mit `1` dahinter `xNN`; eigene Gesichter `img/karriere/fNN` über `CARFK`), `CARKAP` (Kapitelnamen), `CARLEARN` (Zusammenfassung je Kapitel), `CARSTORY` (Vorgeschichte), `CAR` (Missionen), `CARON` (Vorbereitung beim Start einer Mission), `CARHAT` (Zustandsprüfungen).
 - Eine Mission sieht so aus:
   `{id:"L49",kap:6,who:"grote",ti:"Titel",tx:"Text der Figur",go:[Ziele],hi:"Tipp",pay:{g:Taler,r:[Stadt,Ansehen],ship:Typ},opt:1?,fix:1?,sel:"CSS-Selektor"?,town:Stadt?,on:"cap"?,pre:()=>…?,need:()=>…?}`
   - Ziele: `cN(zähler,stadt,ware,menge,"Text")` zählt ab Missionsbeginn. `cU("bedienname","Text")` zählt Bedienhandlungen, die mit `carUI(name)` gemeldet werden. `cH(hatName,menge,"Text")` prüft den Zustand über `CARHAT`.
