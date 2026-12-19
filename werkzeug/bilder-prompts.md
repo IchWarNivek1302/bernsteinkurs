@@ -2,12 +2,13 @@
 
 Alle Prompts sind vollständig, einfach den Block ganz kopieren. Dateiname egal, nur die Kennung (z. B. G07, K1, C2) dazuschreiben. Format steht jeweils dabei.
 
-## Reihenfolge
-1. **Sofort nutzbar: Vorgeschichte G01–G20** (quer 3:2). Der Code ist fertig: Bilder nach `img/geschichte/g01.webp` … `g20.webp`, dann in `js/carui.js` `STORYPIC=true` setzen und den Ordner in `sw.js` eintragen.
-2. **Figuren der Karriere K1, K2** (Raster 4×3, grüner Hintergrund, quadratisch 2048²). Bisher nutzen die Aufgaben vorhandene Kapitänsgesichter, mit K1/K2 bekommen Alheyd, Brakel, Mette, Holt usw. eigene Gesichter. Zerschneiden mit `werkzeug/ausschneiden.py`, Ablage `img/karriere/`.
-3. **K3 Urkunden und Zeichen** (Lehrbrief, Kapitelzeichen). Der Lehrbrief ist im Spiel schon da, bisher nur gezeichnet.
-4. **Quest-Bilder Q-SUND bis Q-KOENIG** (Abschnitt 5, neu): eins pro Quest, Code ist fertig. Dazu **D-WAFFEN, D-DECK-A, D-DECK-B**: Waffen einzeln und Decks ohne Kanonen, das Spiel setzt die Waffen drauf.
-5. **Für die freigegebenen Neuerungen**, erst wenn sie gebaut werden: C2 und Q1 (Seeschlacht mit mehreren Schiffen), F3 (Ehrentafel), F1 (Handelshäuser), G-NEU1 (neue Warenketten), B1 und B2 (neue Orte und Häfen).
+## Reihenfolge (Stand 19.12. abends)
+Fertig: D-DECK-A und D-DECK-B (Decks ohne Kanonen, sind im Spiel).
+1. **F1 Gesichter der Handelshäuser** (Raster 3×2, grün). Die Häuser sind jetzt im Spiel (Kontorbuch, Reiter Lage), zeigen aber nur einen Buchstaben.
+2. **Quest-Bilder** (Abschnitt 5 und Q-VORSTOSS, Q-HAUS, Q-HANSETAG in Abschnitt 4), quer 3:2. Code ist fertig, eins pro Quest.
+3. **D-WAFFEN** (3×3, grün): eigene Bilder je Waffe. Bisher sind es die alten Waffenbilder.
+4. **Vorgeschichte G01–G20** (quer 3:2), dann **K1, K2** (Figuren 4×3) und **K3** (Urkunden).
+5. **C2** (Seegefecht-Teile 4×2): schön, aber nicht nötig. **F3** (Siegel), **G-NEU1** (Warenketten), **B1, B2** (neue Häfen): erst wenn das gebaut ist.
 6. Optional später: G-NEU2 bis G-NEU4, GW-NEU, F2, T-KARTE (stehen in `vorschlaege.md`, Abschnitt Z).
 
 ---
@@ -216,11 +217,25 @@ In this order, row by row, left to right:
 
 ## 4. Für die freigegebenen Neuerungen
 
-### Q1 – „Der Vorstoß“ (Quest, Seeschlacht mit mehreren Schiffen)
+### Q-VORSTOSS – „Der Vorstoß“ (Aufgabe F45v, im Spiel)
 Quer 3:2 (1536 × 1024), fertiges Bild mit Hintergrund.
 ```
 Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
 Late medieval Baltic Sea at golden evening light: a small fast cog with a blue sail races far ahead of two heavier hulks, firing a small cannon at a group of three dark pirate ships with black sails. Smoke, spray, splintered wood, one pirate ship already damaged and listing. Clear composition, the fast ship in the foreground left, the pirates on the right, the heavy hulks following in the background.
+```
+
+### Q-HAUS – Freund und Feind (Aufgabe F21h, im Spiel)
+Quer 3:2 (1536 × 1024), fertiges Bild mit Hintergrund.
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A wood-panelled merchant's counting room at evening: a proud old merchant with a grey forked beard and a gold chain sits behind a heavy oak table and receives a gift, a small chest with a silver cup and a bale of fine red cloth. The visitor is seen only from behind, in a dark travel cloak. On the wall a painted sea chart, on the table a ledger, wax seals and a candle. Mood: polite, but a little tense.
+```
+
+### Q-HANSETAG – Der Hansetag (Aufgabe F51h, im Spiel)
+Quer 3:2 (1536 × 1024), fertiges Bild mit Hintergrund.
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A great medieval council hall with a high wooden ceiling and tall gothic windows: merchants and mayors from many harbour towns in fur-trimmed robes sit on long benches, some raise their hands to vote, an elder in a red robe stands at a lectern, coloured town banners (plain colours, no writing) hang from the beams. Warm light falls through the windows.
 ```
 
 ### C2 – Seegefecht mit mehreren Schiffen (für Top 5)
@@ -245,7 +260,8 @@ Plain flat pure green background (#00FF00), nothing green on the seals, no text,
 Red, gold and dark blue wax, each seal with a different embossed symbol: a cog ship, a coin stack, an anchor, a crossed sword and key, a fish, a barrel, a crown, a tower, a compass rose, a skull with crossbones, a snowflake, a bell.
 ```
 
-### F1 – Gesichter der Handelshäuser (für Top 1, D1)
+### F1 – Gesichter der Handelshäuser (im Spiel, wartet auf Bilder)
+Reihenfolge = Häuser im Spiel: Haus Vandersee, Familie Grotkop, Witwe Ahlers, Gebrüder Tamm, Haus Brodersen, Familie Quandt. Ablage `img/karriere/haus0` … `haus5.webp`, dann `HOUSEPIC=true` in `js/panels.js`.
 ```
 Portrait sheet for a medieval Hanseatic trading game (northern Europe, around 1400).
 Hand-painted digital art, rich but soft colours, crisp clean outlines, high detail, sharp, no blur, no noise.
@@ -447,9 +463,9 @@ row 1: a small stone sling (a short wooden throwing arm with a round stone in a 
 row 2: three heavy crossbows side by side on one wooden frame, all aiming up; a very long thin iron cannon (culverin); a sling arm with two iron balls joined by a chain;
 row 3: a small trebuchet arm holding a clay pot with a small flame; a huge dark iron cannon with thick reinforcing rings, the biggest weapon; an EMPTY small wooden gun frame like a short ladder: two upright oak side bars with rounded ends and three oak rungs, running straight up, no weapon on it.
 ```
-Stilvorlage mitschicken: ein altes Deckbild (z. B. `img/schiffe/deck/deck24.webp`).
+Stilvorlagen mitschicken: `deck-neu.png` und `waffen-alt.png` aus dem Paket.
 
-**D-DECK-A – kleine und mittlere Schiffe** (quadratisch, 2 × 3)
+**D-DECK-A – kleine und mittlere Schiffe** (erledigt) (quadratisch, 2 × 3)
 ```
 Sprite sheet for a 2D top-down medieval trading game (northern Europe, around 1400), in the same style as the reference image: hand-painted 2D game art, warm light-brown oak planks with fine dark ink outlines, a darker raised rail around the hull, hatches with grates, a round capstan, small ladders to raised castles, a bowsprit. Soft light from the upper left, crisp and sharp, no blur.
 Every ship deck is seen exactly from straight above, lies horizontally, bow on the RIGHT, stern on the left.
@@ -463,7 +479,7 @@ row 2: a small fast slim trader; a sturdy cog with a small aft castle;
 row 3: a slim fast raider ship, low and narrow; a warship cog with fore and aft castle and reinforced rail.
 ```
 
-**D-DECK-B – große Schiffe** (quadratisch, 2 × 3, das letzte Feld bleibt leer)
+**D-DECK-B – große Schiffe** (erledigt) (quadratisch, 2 × 3, das letzte Feld bleibt leer)
 ```
 (gleicher Text wie D-DECK-A bis „no text, no labels, no grid lines, no frame.“, dann:)
 Grid of 2 columns and 3 rows, the decks get longer from top to bottom, the last cell (row 3, right) stays empty:
@@ -484,7 +500,7 @@ Grid of 2 columns and 2 rows.
 
 **Ausschneiden** (mache ich, wenn du mir die Bilder schickst):
 ```
-python3 werkzeug/ausschneiden_decks.py deckA.png k5,k7,k0,k1,k6,k8 440
+python3 werkzeug/ausschneiden_decks.py deckA.png k5,k7,k0,k1,k6,k8 440   (erledigt 19.12.)
 python3 werkzeug/ausschneiden_decks.py deckB.png k2,k9,k3,k4,k10 440   (erledigt 19.12.)
 python3 werkzeug/ausschneiden_decks.py waffen.png w0,w1,w2,w3,w4,w5,w6,w7,leer 128
 ```
