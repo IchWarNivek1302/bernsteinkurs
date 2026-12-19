@@ -551,3 +551,21 @@ new Function("assert",src+`
  assert.equal(s.hold[3]+k.hold[3],0);carStep();assert(S.car.kap[2]&&S.car.offer.includes("L25"));
 `)(assert);
 ok("Kurzstart und gemeinsame Lieferung im Zielhafen");
+new Function("assert",src+`
+ freshCareer();assert.equal(Object.keys(TALES).length,36);
+ for(const [id,m] of Object.entries(TALES)){
+  assert(TALE_TEXT[id][0]&&TALE_TEXT[id][1]&&m.steps.length);
+  for(const q of m.steps){if(q.t!=null)assert(T[q.t]);for(const [g,n] of q.cargo||[])assert(G[g]&&n>0)}
+  if(m.point)assert(isFree(talePoint(id)))
+ }
+ assert(!taleStart("S01"));S.rank=2;assert(taleStart("S01"));assert(!taleStart("S02"));
+ const s=S.ships[0],g=S.gold;for(const [i,t] of [0,14,13,10].entries()){s.at=t;taleAct("S01",i)}
+ assert.equal(S.gold,g-500);assert(taleDone("S01")&&taleStart("S02"));
+ s.at=17;taleAct("S02",0);s.at=10;taleAct("S02",1);assert(taleDone("S02"));
+ assert(taleStart("S11"));s.at=6;s.hold[13]=5;taleAct("S11",0);assert.equal(taleBook().runs.S11.paid[13],5);
+ s.hold[13]=35;s.hold[9]=30;taleAct("S11",0);assert(taleDone("S11"));
+ S.gold=1100000;taleDay();assert(taleBook().runs.E1&&taleBook().runs.E2);const after=S.gold;
+ upgrade(JSON.parse(JSON.stringify(S)));taleDay();assert.equal(S.gold,after);
+ assert(taleDone("S11"));assert(!taleStart("S11"));
+`)(assert);
+ok("36 Geschichten, Ketten, Teilabgabe, Ereignisse und Laden");

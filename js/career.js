@@ -521,3 +521,332 @@ function quickVoyage(){
  c.kap[1]=carDay();carBegin("L22");c.tracked=["L22"];
  return true
 }
+
+// Familiengeschichten. Die Spielstände enthalten nur Fortschritt und Entscheidungen.
+const TALE_TEXT={
+ "S01": [
+  "Der Ring im Netz",
+  "Ein Fischer aus Talen zieht einen Siegelring mit Falken aus dem Netz. Es ist der Zweitring deines Vaters, den er nie abgelegt hat. Wie kam er ins Meer, so weit weg vom Ort der Schlacht?"
+ ],
+ "S02": [
+  "Was wirklich geschah",
+  "Ein Matrose des Seeadlers lebt noch, versteckt in Oslouw. Er erzählt: Jemand hat den Kurs des Geleitzugs an die Piraten verkauft."
+ ],
+ "S03": [
+  "Der Verräter im Rat",
+  "Die Spur führt ins Rathaus von Beckelü: Ein Ratsherr hat damals Geld von Haus Vandersee bekommen. Beweise liegen in einem Kontorbuch in Stockrost."
+ ],
+ "S04": [
+  "Das Eis gibt nichts zurück",
+  "Ein Schiff steckt im Eis vor Oulu fest, die Mannschaft hungert. Nur ein Schiff mit hoher Güte kommt durch die Eisfelder."
+ ],
+ "S05": [
+  "Die Glocke von Kölle",
+  "Die neue Kirchenglocke von Kölle ist zu schwer für jede Kogge. Wer sie heil über den Fluss bringt, dessen Name wird eingraviert."
+ ],
+ "S06": [
+  "Pest im Hafen",
+  "In Remen bricht eine Seuche aus. Die Stadt braucht Salz, Essig (Wein) und Tuch, sonst stirbt sie leer. Wer hinfährt, riskiert seine Mannschaft."
+ ],
+ "S07": [
+  "Feuer im Speicherviertel",
+  "Nachts brennt das Speicherviertel von Beckelü. Dein Kontor ist in Gefahr, und das von Haus Tamm direkt daneben."
+ ],
+ "S08": [
+  "Die Braut aus Nishni",
+  "Okkes Tochter soll nach Donlon heiraten. Die Mitgift: Pelzmäntel, Schmuck und Bernstein. Ihr Bruder ist dagegen und hat Piraten bezahlt."
+ ],
+ "S09": [
+  "Das Wrack der Seeadler",
+  "Taucher haben ein Wrack gefunden: der Seeadler. In der Kajüte liegt vielleicht das Logbuch deines Vaters."
+ ],
+ "S10": [
+  "Der Sundwächter",
+  "Am Sund verlangt ein falscher Zöllner mit drei Kriegsschiffen Gebühren von allen. Die Hanse will ihn weghaben, ohne Krieg mit dem König."
+ ],
+ "S11": [
+  "Die Mönche von Wolkenrode",
+  "Ein Kloster an der Küste braucht Wachs und Wein für das große Fest. Dafür bieten die Mönche ihr Geheimrezept für Kräuterlikör."
+ ],
+ "S12": [
+  "Der Schuldner",
+  "Die Witwe Ahlers schuldet halb Remen Geld. Sie bittet dich um einen Kredit, sonst nimmt man ihr das Haus und das letzte Schiff."
+ ],
+ "S13": [
+  "Das Rennen um den Hering",
+  "Der Heringszug ist da. Wer als Erster mit Salz bei den Fischern ist, kauft den ganzen Fang."
+ ],
+ "S14": [
+  "Der verschwundene Kapitän",
+  "Tidekes Bruder ist mit seinem Schiff verschwunden. Zuletzt gesehen nahe einer Nebelbank."
+ ],
+ "S15": [
+  "Die Hansetagsrede",
+  "Auf dem Hansetag sollst du für deine Stadt sprechen. Vorher brauchst du Verbündete: drei Bürgermeister müssen dir ihre Stimme versprechen."
+ ],
+ "S16": [
+  "Bernsteinräuber",
+  "Jemand plündert nachts die Bernsteinstrände. Alheyd vermutet die Grotkops, doch es sind Leute aus Linigarad selbst, die hungern."
+ ],
+ "S17": [
+  "Der Maler aus Brugge",
+  "Ein berühmter Maler will dein Porträt für das Rathaus malen. Er braucht seltene Farben: Lapis aus dem Süden, Bernstein, Honig."
+ ],
+ "S18": [
+  "Der falsche Erbe",
+  "Ein Fremder taucht auf und behauptet, der ältere Sohn von Hinrich Valk zu sein. Er will das halbe Vermögen."
+ ],
+ "S19": [
+  "Das Geisterschiff",
+  "Fischer sehen nachts ein Schiff ohne Mannschaft treiben, mit brennender Laterne. Wer es birgt, darf behalten, was an Bord ist."
+ ],
+ "S20": [
+  "Die Gesandtschaft",
+  "Ein Fürst aus dem Osten schickt Gesandte. Sie müssen sicher, schnell und standesgemäß von Nishni nach Holmstock reisen."
+ ],
+ "S21": [
+  "Meuterei",
+  "Auf einem deiner Schiffe meutert die Mannschaft: zu wenig Heuer, zu lange auf See. Der Maat stellt Forderungen."
+ ],
+ "S22": [
+  "Der Turm von Edins' Burg",
+  "Edins' Burg will einen Leuchtturm, aber die Stadt ist pleite. Der Baumeister bietet: Du zahlst, die Stadt nennt ihn nach dir."
+ ],
+ "S23": [
+  "Spione der Krone",
+  "Ein König will die Hanse ausspionieren und bezahlt gut für Kopien der Kontorbücher. Mette kennt den Mittelsmann."
+ ],
+ "S24": [
+  "Die Schatzkarte des Abts",
+  "Der begnadigte Abt erzählt von einer Beute, die er vor Jahren auf einer Schäre vergraben hat. Seine Karte ist in drei Teile gerissen."
+ ],
+ "S25": [
+  "Die große Flut",
+  "Eine Sturmflut zerstört Deiche bei Remen und Edins' Burg. Felder stehen unter Wasser, Getreide wird knapp."
+ ],
+ "S26": [
+  "Der Bernsteinthron",
+  "Ein Fürst bestellt einen Thron mit Bernsteineinlagen. Alheyd braucht dafür Bernstein, Schmuck und die besten Tischler aus Kölle."
+ ],
+ "S27": [
+  "Kaperbrief",
+  "Die Hanse stellt dir einen Kaperbrief gegen einen fremden Fürsten aus: Kapern ist jetzt erlaubt, gegen seine Schiffe."
+ ],
+ "S28": [
+  "Der letzte Lotse",
+  "Ohm Wessel ist alt. Er will ein letztes Mal hinaus, zu der Stelle, an der der Seeadler sank."
+ ],
+ "S29": [
+  "Die eigene Kogge",
+  "Claus will vor dem Ruhestand ein Meisterschiff bauen, das deinen Familiennamen trägt: die Neue Seeadler."
+ ],
+ "S30": [
+  "Bundesvogt",
+  "Westphal tritt ab. Die Hanse sucht einen Bundesvogt, der alle Städte zusammenhält. Drei Prüfungen: Geld, Schutz, Gerechtigkeit."
+ ],
+ "S31": [
+  "Der Kopfgeldjäger",
+  "Die Hanse hat einen Kopfgeldjäger auf dich angesetzt: Jarre Hollenbek mit einem schnellen Kriegsschiff. Er taucht immer wieder auf."
+ ],
+ "S32": [
+  "Kinder des Hafens",
+  "Im Hafen von Beckelü leben Waisenkinder von Seeleuten, die nicht zurückkamen. Wie du einst."
+ ],
+ "E1": [
+  "Entführt",
+  "Ohm Wessel (oder, wenn er nicht mehr lebt, die Wirtin Ilsabe) verschwindet über Nacht. Ein Brief mit einem Falkensiegel fordert 50.000 Taler. Doch wer zahlt, sieht niemanden wieder. Die einzige Spur: ein Kartenausschnitt im Brief, unscharf, nur Küstenlinie."
+ ],
+ "E2": [
+  "Tod im Kontor",
+  "Dein treuester Verwalter wird tot im Kontor gefunden. Gift. Die Bücher sind manipuliert, es fehlen 80.000 Taler."
+ ],
+ "E3": [
+  "Die Hanse zerbricht",
+  "Drei Städte wollen die Hanse verlassen und sich einem König anschließen. Ohne sie fehlt halber Handel."
+ ],
+ "E4": [
+  "Der schwarze Winter",
+  "Ein Jahrhundertwinter friert die ganze Ostsee zu. Städte hungern, Preise steigen ins Unermessliche. Wer Vorräte hat, kann reich werden oder Leben retten."
+ ]
+};
+const TALES=(()=>{
+ const visit=(t,txt,place="rathaus",fee=0)=>({t,txt,place,fee}),
+ goods=(t,...cargo)=>({...visit(t,"Waren übergeben"),cargo}),
+ pay=(t,fee,txt)=>visit(t,txt,"rathaus",fee),
+ talk=(t,txt="Zeugen befragen",fee=0)=>visit(t,txt,"schenke",fee),
+ ask=(...towns)=>towns.map(t=>talk(t)),
+ choice=(...options)=>({txt:"Entscheide dich",options}),
+ count=(key,n,txt)=>({key,n,txt}),wait=n=>({wait:n,txt:n+" Tage warten"}),
+ test=(txt,ok)=>({txt,ok}),board=(t,txt,check=()=>true)=>({...visit(t,txt),board:check}),
+ land=(t,txt,damage=100)=>({...visit(t,txt),land:damage}),
+ sea=(txt,n=1,ships=1)=>({txt,sea:n,ships}),
+ nest=count("versteck",1,"Ein Piratenversteck ausheben"),fight=count("sieg",1,"Ein Piratengefecht gewinnen"),
+ roll=t=>({...talk(t,"Würfeln · ab 4 gewinnst du"),dice:true}),
+ plan=(rank,reward,steps,extra={})=>({rank,reward,steps,...extra});
+ return {
+ S01:plan(2,0,[talk(0,"Ring beim Fischer auslösen",500),...ask(14,13,10)],{rep:[10,5]}),
+ S02:plan(0,800,[board(17,"Matrosen aufnehmen"),land(10,"Matrosen zum Rat begleiten")],{after:"S01",limit:35}),
+ S03:plan(0,0,[choice(["In Stockrost einbrechen",0,0,-5,13],["Im Badehaus bestechen",1200,0,0,13]),choice(["Öffentlich anklagen",0,0,5,10],["Ratsherrn erpressen",0,5000,-3,10])],{after:"S02",when:()=>S.mayor.length>0}),
+ S04:plan(4,4000,[goods(3,[0,40],[2,40])],{season:3,limit:20}),
+ S05:plan(5,6000,[board(20,"Glocke laden · ab Holk, 200 Platz frei",s=>KINDS[s.k][1]>=KINDS[2][1]&&space(s)>=200),land(21,"Glocke abladen · höchstens 10 Punkte Schaden",10)],{rep:[21,15]}),
+ S06:plan(0,0,[goods(20,[3,100],[13,50],[6,50])],{wealth:100000,limit:30,all:3,random:true}),
+ S07:plan(0,0,[choice(["Eigenen Speicher retten"],["Tamm helfen",0,0,2]),goods(10,[10,80],[1,80])],{when:()=>!!S.kon[10],random:true,rep:[10,8]}),
+ S08:plan(4,5000,[board(5,"Braut an Bord nehmen"),land(22,"Braut an Land begleiten"),goods(22,[26,20],[28,10],[7,30])]),
+ S09:plan(0,0,[talk(0,"Taucher anheuern",600),sea("Drei Tage beim Wrack ankern",3),visit(10,"Logbuch entziffern lassen")],{after:"S02",point:"wreck"}),
+ S10:plan(5,8000,[sea("Sieben Tage mit drei Schiffen am Sund ankern",7,3),choice(["Angreifen"],["Verhandeln · 70 Ansehen",0,0,0,14])],{point:"sund"}),
+ S11:plan(2,2400,[goods(6,[13,40],[9,30])],{limit:25,rep:[6,5]}),
+ S12:plan(3,0,[choice(["Darlehen vergeben",10000,0,4,20],["Holk übernehmen",Math.round(KINDS[2][3]/2),0,0,20])]),
+ S13:plan(0,3000,[goods(14,[3,100])],{season:2,limit:18,rep:[14,8]}),
+ S14:plan(3,0,[...ask(19,20,23),sea("Im Nebel beim Suchkreis ankern"),fight],{point:"fog"}),
+ S15:plan(5,0,[goods(0,[0,40]),pay(1,1500,"Für den Rat spenden"),pay(2,3000,"Hafenkredit finanzieren")],{all:5}),
+ S16:plan(4,0,[talk(9),talk(8),choice(["Räuber melden",0,4000],["Arbeit in eigener Bernsteindreherei anbieten"])]),
+ S17:plan(5,0,[goods(10,[19,20],[7,20],[9,20]),wait(30)],{rep:[10,10]}),
+ S18:plan(0,0,[visit(10,"Taufbuch anfordern"),test("Logbuch aus S09 vorlegen",()=>taleDone("S09")),...ask(0,17),visit(10,"Erbrecht vor dem Rat verteidigen")],{wealth:300000,rep:[10,10]}),
+ S19:plan(0,0,[sea("Bei Nacht im Suchkreis ankern"),choice(["Ladung bergen · Ansteckungsgefahr",0,6000],["Ladung versiegeln",0,0,3])],{season:2,point:"ghost",random:true}),
+ S20:plan(6,10000,[board(5,"Bewaffnetes Schiff mit Güte über 130 bereitstellen",s=>grade(s)>130&&s.guns>0),land(2,"Gesandte absetzen · höchstens 20 Punkte Schaden",20)]),
+ S21:plan(0,0,[choice(["Zusatzheuer zahlen",0,0,2],["Rädelsführer absetzen",0,0,-2],["Zweites Schiff zum Einholen schicken"])],{when:()=>S.ships.length>=8,random:true}),
+ S22:plan(5,0,[test("Leuchtturm in Edins’ Burg stiften",()=>has(23,2)),goods(23,[10,100])],{rep:[23,15]}),
+ S23:plan(0,0,[choice(["Bücher verkaufen",0,10000,-5],["Spion entlarven",0,0,5],["Falsche Bücher liefern",0,5000,2])],{when:()=>S.car.dark===1}),
+ S24:plan(0,20000,[roll(17),talk(0,"Kartenteil kaufen",1500),goods(8,[2,30]),sea("An der Schäre ankern")],{when:()=>S.car.done.F39b>0,point:"abbot"}),
+ S25:plan(0,0,[goods(20,[0,150],[1,50]),goods(23,[0,150],[1,50])],{season:3,limit:30,random:true,rep:[20,10]}),
+ S26:plan(6,20000,[goods(9,[7,100],[28,30],[1,50]),board(9,"Thron laden · Güte über 140",s=>grade(s)>140),land(5,"Thron übergeben")]),
+ S27:plan(0,8000,[count("prise",5,"Fünf Piratenschiffe als Prise nehmen")],{when:()=>S.car.done.F28a>0}),
+ S28:plan(6,0,[board(10,"Wessel an Bord nehmen"),sea("Mit Wessel am Wrack ankern und den Kranz ablegen"),land(10,"Wessel heimbringen")],{after:"S09",point:"wreck",beforeWinter:true}),
+ S29:plan(5,0,[goods(10,[1,200],[5,80],[17,60],[6,40]),wait(90),test("Flottenplatz für die Neue Seeadler freihalten",()=>!fleetFull())]),
+ S30:plan(6,0,[pay(10,100000,"Bundeskasse füllen"),count("versteck",10,"Zehn Verstecke ausheben"),test("In fünf Städten Bürgermeister sein",()=>S.mayor.length>=5)],{after:"E3",all:10}),
+ S31:plan(0,0,[choice(["Jarre im Kampf stellen"],["Dreimal entkommen"],["Freikaufen · 40 Ansehen",5000,0,0,2])],{when:()=>(S.car.c.kapern||0)>=10}),
+ S32:plan(3,0,[test("Ein Bürgerhaus in Beckelü bereitstellen",()=>S.homes[10][1]>0),goods(10,[0,50],[6,30])],{rep:[10,15]}),
+ E1:plan(0,0,[roll(17),fight,talk(8,"Gerücht kaufen",500),goods(8,[2,20]),visit(2,"Bademeister bestechen","bad",1200),sea("An der Schäre ankern"),nest],{wealth:600000,point:"rescue",all:10}),
+ E2:plan(0,0,[... [10,13,20].map(t=>visit(t,"Bücher vergleichen","kontor")),talk(13,"Wer hatte Zugang? Der Schreiber trug den einzigen Schlüssel."),talk(20,"Die Wache bestätigt das Alibi des Verwalters."),choice(["Schreiber beschuldigen",0,80000,5],["Verwalter beschuldigen",0,0,-8])],{wealth:1000000}),
+ E3:plan(6,0,[goods(0,[0,120]),pay(2,15000,"Bündnis finanzieren"),nest],{all:5}),
+ E4:plan(0,0,[choice(["Wucherpreise verlangen",0,30000,-15],["Zu normalen Preisen verteilen",0,0,15]),...[0,3,5,20].map(t=>goods(t,[0,125]))],{season:3,random:true})
+ }
+})();
+const taleDone=id=>!!S.car?.tales?.done[id];
+function taleBook(){
+ return S.car.tales??={runs:{},done:{},ready:{},past:[]}
+}
+function taleAllowed(id){
+ const m=TALES[id],c=S.car,b=c?.tales;
+ return !!(c&&m&&!b?.runs[id]&&!b?.done[id]&&S.rank>=m.rank&&(!m.after||taleDone(m.after))&&(!m.wealth||S.gold>=m.wealth)&&(!m.when||m.when())&&
+ (m.season==null||season()===m.season)&&(!m.beforeWinter||season()!==3)&&(!m.random||b?.ready[id]))
+}
+function taleStep(id,r){
+ if(r.extra)return r.extra;
+ return TALES[id].steps[r.i]
+}
+function taleStart(id){
+ if(!taleAllowed(id))return false;
+ const b=taleBook(),m=TALES[id];
+ b.runs[id]={i:0,start:S.t,since:S.t,log:[],paid:{},base:{...S.car.c},days:0};
+ if(id==="E2")postGold("Ereignis",-80000);
+ say("Neue Geschichte: "+TALE_TEXT[id][0]);return true
+}
+function talePoint(id){
+ const point=TALES[id].point;
+ return xy(nearFree(({wreck:[1550,1230],fog:[530,1110],sund:SUND,abbot:[1450,810],rescue:[1630,980],ghost:[730,1200]})[point]))
+}
+function taleCircle(id,r){
+ const [x,y]=talePoint(id),z=taleStep(id,r).sea?65:Math.max(85,600/2**r.i);
+ return [x+z*.28,y-z*.24,z]
+}
+function taleFinish(id,r){
+ const m=TALES[id],b=taleBook();
+ if(m.reward)postGold("Geschichten",m.reward);
+ if(m.rep)fame(...m.rep);
+ if(m.all)T.forEach((_,t)=>fame(t,m.all));
+ if(id==="S04"||id==="S14"){
+  const c=newCap(id==="S04"?3:23,false);c.name=id==="S04"?"Reimar":"Tidekes Bruder";c.sk[1]=5;delete c.until;S.caps.push(c)
+ }
+ if(id==="S06"&&!has(20,3)&&!building(20,"f",3))S.found[20].push(3);
+ if(id==="S25")fame(23,10);
+ if(id==="S24")S.jokers=(S.jokers||0)+1;
+ if(id==="S29"){const s=newShip(10,10,60);s.name="Neue Seeadler";S.ships.push(s)}
+ if(id==="E1")S.houses[0].w=0;
+ if(id==="S30")say("Die Siegel der Städte liegen vor dir. Als Bundesvogt führst du den Bund. Deine Reise geht weiter.");
+ b.done[id]={day:S.t,log:r.log,choice:r.choice};delete b.runs[id];
+ say("Geschafft: "+TALE_TEXT[id][0]+(m.reward?" · "+m.reward+" Taler":""))
+}
+function taleAdvance(id,r){
+ r.i++;r.paid={};r.since=S.t;r.days=0;delete r.extra;
+ if(!TALES[id].steps[r.i])taleFinish(id,r)
+}
+function taleFail(id,reason){
+ const b=taleBook();delete b.runs[id];b.past.unshift(id+" · "+reason);
+ say(TALE_TEXT[id][0]+": "+reason+". Neuer Versuch im Geschichtenbuch möglich.")
+}
+function taleDay(){
+ if(!S.car)return;
+ const b=taleBook();
+ for(const [id,m] of Object.entries(TALES)){
+  if(m.random&&!b.done[id]&&!b.ready[id]&&S.t>30&&(m.season==null||season()===m.season)&&R()<.025)b.ready[id]=true;
+  if(id[0]==="E"&&taleAllowed(id))taleStart(id)
+ }
+ if(b.due&&S.t>=b.due){delete b.due;const v=R()<.85?11500:0;if(v)postGold("Geschichten",v);say(v?"Ahlers zahlt 11.500 Taler zurück.":"Die Witwe ist zahlungsunfähig.")}
+ if(b.annual&&S.t>=b.annual){b.annual+=360;postGold("Geschichten",5000)}
+ for(const [id,r] of Object.entries(b.runs)){
+  const m=TALES[id],q=taleStep(id,r);
+  if((m.limit&&S.t>r.start+m.limit)||(m.beforeWinter&&season()===3)){taleFail(id,"Frist verpasst");continue}
+  if(r.ship&&!shipOfId(r.ship)){taleFail(id,"Schiff verloren");continue}
+  if(q.sea){
+   const [x,y,z]=taleCircle(id,r);
+   const nearby=S.ships.filter(s=>s.at<0&&s.anchor&&Math.hypot(s.anchor[0]-x,s.anchor[1]-y)<=z);
+   r.days=nearby.length>=q.ships&&(!r.ship||nearby.some(s=>s.id===r.ship))?r.days+1:0
+  }
+  if(q.wait&&S.t>=r.since+q.wait||q.key&&taleCount(r,q)>=q.n||q.sea&&r.days>=q.sea)taleAdvance(id,r)
+ }
+}
+const taleCount=(r,q)=>(S.car.c[q.key]||0)-(r.base[q.key]||0);
+function taleCargo(t,g,n){
+ let left=n;
+ for(const x of deliverySources(t)){
+  const have=x.hold[g],take=Math.min(left,have);if(!take)continue;
+  x.paid[g]*=(have-take)/have;x.hold[g]-=take;left-=take;S.stock[t][g]+=take;
+  if(!left)break
+ }
+ return n-left
+}
+function taleAct(id,i,opt=0){
+ const b=S.car?.tales,r=b?.runs[id];if(!r||i!==r.i)return "Dieser Schritt ist bereits vorbei.";
+ const q=taleStep(id,r),o=q.options?.[opt],t=o?.[4]??q.t;
+ if(q.options&&!o)return "Wähle einen Weg.";
+ if(t!=null&&!atTown(t))return "Ein Schiff oder Kontor in "+T[t][0]+" fehlt.";
+ if(q.ok&&!q.ok()||q.sea||q.key||q.wait)return "Das Ziel ist noch offen.";
+ if(q.cargo){
+  for(const [g,n] of q.cargo){const a=r.paid[g]||0;r.paid[g]=a+taleCargo(t,g,n-a)}
+  if(q.cargo.some(([g,n])=>r.paid[g]<n))return "Noch offen: "+q.cargo.filter(([g,n])=>r.paid[g]<n).map(([g,n])=>(n-r.paid[g])+" "+G[g][0]).join(", ")
+ }
+ if(q.dice){const roll=1+Math.floor(R()*6);if(roll<4)return "Du würfelst "+roll+". Versuch es noch einmal."}
+ if(q.board){
+  const s=S.ships.find(s=>s.at===t&&q.board(s));
+  if(!s)return "Ein passendes Schiff muss hier anlegen.";
+  r.ship=s.id;r.hp=s.hp
+ }
+ if(q.land){
+  const s=shipOfId(r.ship);
+  if(!s||s.at!==t)return (s?.name||"Das Schiff")+" muss hier anlegen.";
+  if(r.hp-s.hp>q.land){taleFail(id,"Zu großer Rumpfschaden");return "Zu viel Schaden. Starte die Fahrt erneut."}
+  delete r.ship
+ }
+ let cost=o?.[1]||q.fee||0;
+ if(id==="S21"&&opt===0)cost=Math.ceil(sum(S.ships.map(s=>s.crew))*WAGE*30);
+ if(cost>S.gold)return "Dir fehlen "+Math.ceil(cost-S.gold)+" Taler.";
+ if(o){
+  if(id==="S10"&&opt===1&&S.rep[14]<70||id==="S31"&&opt===2&&S.rep[2]<40)return "Zu wenig Ansehen vor Ort.";
+  if(id==="S12"&&opt===1&&fleetFull())return "Halte einen Flottenplatz frei.";
+  if(id==="S16"&&opt===1&&!kontors().some(k=>k.biz[7]))return "Baue zuerst eine Bernsteindreherei.";
+  r.log.push(o[0]);r.choice=opt;
+  if(o[2])postGold("Geschichten",o[2]);if(o[3])T.forEach((_,j)=>fame(j,o[3]));
+  if(id==="S03"&&i===1){if(opt)b.annual=S.t+360;else S.houses[0].w*=.7}
+  if(id==="S07"&&opt){S.houses[3].feud=false;S.houses[3].mood=60}
+  if(id==="S12"){if(opt)S.ships.push(newShip(2,20));else b.due=S.t+360}
+  if(id==="S19"&&!opt&&R()<.35)S.ships[0].pest=S.t+10;
+  if(id==="S10"&&!opt||id==="S31"&&opt!==2||id==="S21"&&opt===2){
+   r.extra=id==="S21"?{key:"seekonvoi",n:1,txt:"Mit einem Geleitzug in See stechen"}:opt?{key:"entkommen",n:3,txt:"Dreimal entkommen"}:{key:"sieg",n:1,txt:"Pirat besiegen"};
+   r.base={...S.car.c};return "Neuer Schritt: "+r.extra.txt
+  }
+ }
+ if(cost)postGold("Geschichten",-cost);
+ taleAdvance(id,r);
+ return taleDone(id)?"Geschafft: "+TALE_TEXT[id][0]:"Etappe geschafft."
+}

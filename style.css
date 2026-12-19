@@ -499,3 +499,5 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 #ask:has(.hullAlert){border:2px solid #d79137;max-height:85dvh;overflow:auto}
 #ask:has(.hullAlert) .row{flex-wrap:wrap}
 #questRows small{color:#d2edeb;font-size:12px;margin-top:3px}
+.tale button{white-space:normal;overflow-wrap:anywhere;width:100%;margin-top:5px}
+.tale p{margin:6px 0}

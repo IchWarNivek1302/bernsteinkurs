@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+n## 19.12.2026 · bk-123
+
+- 32 Geschichten und E1–E4 unter Karriere → Geschichten. Etappen, Entscheidungen, Fristen, Teillieferungen, Passagiere, Suchkreise und Ereignisse. Erste spielbare Fassung mit vorhandenen Mechaniken: Standardgefechte und Zähler statt benannter Gegner, Zeitlimit statt sichtbarem Rennschiff, vereinfachte Sonderbelohnungen. Neue Storybilder und Expedition bleiben offen.
+
 n## 19.12.2026 · bk-122
 
 - Optionaler Kurzstart im ersten Auftragsfenster ersetzt Kapitel 1 und 2 durch eine Salzlieferung. Lernhinweise im Tracker, Lieferungen mit Zielring, Abgabe in Lage oder Rathaus auch gemeinsam aus Schiffen und Kontor.
