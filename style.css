@@ -449,3 +449,29 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 .mc.want .wt{border-color:#ffe8b0;background:conic-gradient(#ffe8b0 var(--w),transparent 0)}
 .mh .wt{margin-left:0}
 .mc.want button:disabled{background:#4b2226;color:#e3c9c7;opacity:1}
+
+.stop select,.stop input,.mgr label input{width:100%;min-height:36px}.stop label{display:block}.mgr label small{display:block}button[data-sh]{min-height:36px;padding:4px 8px}
+
+#purse #netWeek{display:block;color:#ffdf92;font-size:12px}details[data-dt^=ledger] summary{min-height:36px;padding:8px 0;cursor:pointer}
+
+#trow #trep{display:block;font-size:12px}.citytools{display:flex;gap:4px}.citytools button{background:#0c414cee;color:white;padding:3px 7px;font-size:13px;min-height:36px}
+#tleave{width:84px;height:76px;color:#ffe9ad;font-weight:bold;border:2px solid #e8ba5c;box-shadow:0 2px 8px #0007;padding:4px}
+#tleave svg{width:40px;height:40px}
+@media(max-width:799px){.sheeton #tbar,.sheeton #tleave{display:none}}
+
+#tleave{bottom:calc(80px + env(safe-area-inset-bottom))}
+#fleet button:has(.cf){padding-right:23px}
+.partners{flex-wrap:wrap;gap:4px}.partners button{padding:4px 7px;min-height:36px}
+.urg{min-height:32px;line-height:24px}.urg.stable{color:var(--soft);background:var(--pane);font-size:13px;font-weight:500}
+.stop select{line-height:normal;padding:4px}.mgr span{overflow-wrap:anywhere}
+@media(max-width:420px){#purse{padding:3px 6px}#purse b{font-size:16px}#purse #day,#purse #netWeek{font-size:11px}}
+
+
+#body .top.transfers{flex-wrap:wrap}.transfers .q{margin-left:auto}.transfers button{min-width:40px}
+.halfStar{background:linear-gradient(90deg,#f0b429 50%,#8886 50%);background-clip:text;color:transparent}
+@media(max-width:420px){.mgr{grid-template-columns:1fr 91px 56px 58px;gap:6px 3px}.mgr select{padding:1px;font-size:13px}.mgr .ic{width:15px;margin-right:2px}.mgr input{padding:2px}.mgr label{font-size:13px}}
+.stop select,.mgr select,.fixbox select,.mgr input,.stop input{height:40px;line-height:normal;font-family:system-ui,sans-serif}
+.choiceBox{position:relative;display:flex;align-items:center;min-height:40px;padding:4px 15px 4px 5px;background:var(--pane);border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.choiceBox::after{content:"▾";position:absolute;right:4px;pointer-events:none}
+.choiceBox:focus-within{outline:2px solid #e8ab21}.choiceBox select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.mgr .choiceBox{font-size:13px}

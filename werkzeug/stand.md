@@ -2,6 +2,30 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · bk-115
+
+- Konvoi als ein Eintrag mit Schiffsauswahl. Umladen nutzt alle anwesenden Mitglieder mit Einstandspreis. Trennung per Rückfrage. Kontorhandel pausiert im Kontor, Lager bis 5100.
+
+- Routen arbeiten über den Verband. Ins Kontor entlädt alles, lädt nur aus Bestand mit Stücklimits und anteiligem Laderaum. Bei Überlauf hält die Route an, Rest bleibt an Bord.
+
+- Finanzbericht unter Lage mit Monatsaufschlüsselung aus tatsächlichen Buchungen. Alte Summen bleiben erhalten. Wochenprognose ohne Handel am Geldbeutel.
+
+- Steilere Preiskurve, Auftragsvergütung bei Annahme fest, höhere Pfandrisiken, Herkunft und Wahlfortschritt. Musik einmalig einen Schritt höher. Crew 0,1 Fass, Reparatur mit Wartezeit, weniger Verschleiß. Erfahrung pro Ankunft statt Handelsmenge.
+
+- Städte: Bedarf an Arbeitskräften inkl. Schmiede und Miliz, Fischerei in jedem Hafen, Wohnplätze 5/12/28, Hausausbau am gleichen Platz, Abriss ohne Erstattung, 14 Tage Abstimmung ab 65 % Zufriedenheit. Hausunterhalt wöchentlich.
+
+- Kontor am Kai mit Direktzugriff, eigene Bauplätze ausblendbar, kleine Wimpel, Seekarte und Ansehen. Wasservögel unterhalb der Schiffe, Bäume mit Abstand zu Nutzflächen. Kürzere Gehwege auf Pflaster mit mittiger Tiefensortierung.
+
+- Stabilere Grenzen für Bedarf und Überangebot, konstanter Platz für Meldungen. Test bei 360 px mit Begleitschiff und Verwalter, danach Seekarte über die Flottenleiste gesetzt.
+
+- Halbe Sterne sichtbar, Handelsbonus bis 6 %. Zusätzliche Buchungskategorien für Werft, Waffen, Bau, Kredite, Beute, Wahlen und Sonstiges.
+
+- Auswahlfelder der Routen und Verwalter mit umbrechender Beschriftung. Vergütung der Stadtbitten bei Annahme eingefroren.
+
+- Kontrolle mit 23 Salz und 28 Spieltagen Finanzbericht. Lager, Konvoiroute, Überlauf, Wohnraum, Ablehnung der Erweiterung und 500/1000 normale Ankünfte als Regressionstests. Neue Kostenprognose ist keine Zusage über künftige Auslastung.
+
+- Vergütung einer angenommenen Stadtbitte im Test auch nach Vermögensänderung fest. Hinweis für F04 an Bürgerentscheid angepasst.
+
 ## Für die abschließende Balancing-Runde
 - Schwere Waren müssen sich trotz ihres hohen Platzbedarfs stärker lohnen. Gewinn pro belegtem Laderaum mit leichten Waren auf vergleichbaren Strecken prüfen und die Handelsspanne entsprechend erhöhen. Noch offen.
 

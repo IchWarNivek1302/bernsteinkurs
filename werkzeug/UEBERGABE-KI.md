@@ -2,7 +2,7 @@
 
 ## Jetzt als Nächstes
 Rückblick und technische Hinweise zu bk-109 und bk-110 stehen in `werkzeug/UEBERGABE-bk-110.md`.
-Die Änderungen für bk-111 bis bk-114 stehen oben in `werkzeug/stand.md`.
+Die Änderungen für bk-111 bis bk-115 stehen oben in `werkzeug/stand.md`.
 1. Die drei Warenketten sind eingebaut (bk-110). Für die ausführliche Warenkarte liegt nur ein Vorschlag vor. Keine taktische Pause oder Auftragsprognosen.
 2. Danach: Story-Missionen S01–S32 und E1–E4 (`werkzeug/story-missionen.md`), Stadtgeschichten.
 3. Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Mehrspieler erst, wenn das Spiel fertig ist (`werkzeug/mehrspieler.md`).
@@ -15,9 +15,9 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 - Antworten auf Deutsch, locker und kurz. Einfache Dinge selbst entscheiden. Große Umbauten erst kurz beschreiben und fragen.
 - Keine Build-Schritte, keine Pakete. Klassische Skripte mit gemeinsamem globalem Scope, die Reihenfolge steht in `index.html`.
 - `js/world.js`, `js/logic.js` und `js/career.js` bleiben **ohne DOM**, denn der Test lädt sie in Node. In `career.js` deshalb kein `f()`, `$()`, `toast()` und kein `matchMedia`.
-- Vor jedem Commit `npm test` ausführen (zurzeit 65 Prüfungen). Der Test prüft auch, dass keine zwei Skripte denselben globalen Namen haben.
+- Vor jedem Commit `npm test` ausführen (zurzeit 69 Prüfungen). Der Test prüft auch, dass keine zwei Skripte denselben globalen Namen haben.
 - Veröffentlichen heißt: auf `main` pushen. Ein GitHub-Workflow testet dann und stellt auf GitHub Pages. Jede Stufe einzeln committen und pushen.
-- Neue Dateien auch in `sw.js` (Liste `FILES`/`PIC`) eintragen und dort `VERSION` erhöhen (jetzt `bk-114`).
+- Neue Dateien auch in `sw.js` (Liste `FILES`/`PIC`) eintragen und dort `VERSION` erhöhen (jetzt `bk-115`).
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen.
 - Texte, die für Handy und PC verschieden sind: `{{Handy-Text|PC-Text}}`. Das löst `dv()` in `state.js` auf (`TOUCH` erkennt Fingerbedienung).
 - Spieler neutral ansprechen (nicht „Junge“). Die Spielfigur ist nie von vorn zu sehen.

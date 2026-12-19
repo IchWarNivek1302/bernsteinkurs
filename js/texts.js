@@ -3,7 +3,7 @@
 const pr=(a,b)=>`aria-pressed="${a===b}"`,tage=n=>`${n} ${n===1?"Tag":"Tage"}`;
 const blow=(w,s,d=0)=>{const k=(w.len-d)/(SPEED*s.spd)/(sailT(w,s.spd,d)||1);return k>1.1?"Rückenwind":k<.9?"Gegenwind":"Seitenwind"};
 const trip=(w,s,d=0)=>`${tage(etaW(w,eff(s),d))}, ${blow(w,s,d)}`;
-const flag=t=>{const u=urgent(t);return u?`<span class="urg ${u.d>0?"want":""}">${ico(u.g)}${u.d>0?"Dringend gesucht: ":"Überschuss: "}${G[u.g][0]}</span>`:""};
+const flag=t=>{const u=urgent(t);return u?`<span class="urg ${u.d>0?"want":""}">${ico(u.g)}${u.d>0?"Dringend gesucht: ":"Überschuss: "}${G[u.g][0]}</span>`:'<span class="urg stable">Kein dringender Bedarf oder Überschuss</span>'};
 const rows=(a,p)=>a.map(g=>`<div class="pl"><span>${ico(g)}${G[g][0]}</span><b>${p[g]}</b></div>`).join("");
 const bar=(v,max=100,cls="")=>`<span class="bar ${cls}" role="img" aria-label="${Math.round(v/max*100)} Prozent"><i style="width:${clamp(v/max*100,0,100)}%"></i></span>`;
 const repWord=r=>r<5?"unbekannt":r<15?"bekannt":r<30?"geachtet":r<50?"angesehen":r<70?"geschätzt":r<85?"verehrt":"gefeiert";
@@ -23,6 +23,10 @@ try{
   localStorage.setItem("kz-mus-111","1")
  }
 }catch{}
+try{if(!localStorage.getItem("kz-mus-115")){
+ VOL.mus=Math.min(1,VOL.mus+.01);
+ localStorage.setItem("kz-vol2",JSON.stringify(VOL));localStorage.setItem("kz-mus-115","1")
+}}catch{}
 const volSave=()=>{try{localStorage.setItem("kz-vol2",JSON.stringify(VOL))}catch{}audioScene(true)};
 const sndUrl=n=>`snd/t${n}_${1+Math.floor(Math.random()*(SNDN[n]||1))}.mp3`,sndLast={};
 // Signale (Glocke bei Ankunft, Ablegen, Klicks) haben einen eigenen, leisen Regler

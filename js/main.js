@@ -17,25 +17,28 @@ $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
  g.onpointermove=e=>{if(y0!==null)$("sheet").style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`};
  const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition=$("sheet").style.transform="";if(d>70)shut()};g.onpointerup=end;g.onpointercancel=end}
-$("fleet").onclick=e=>{if(e.target.closest("[data-fl]"))return sheet&&mode==="book"&&tab==="besitz"?shut():book("besitz");const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
+$("fleet").onclick=e=>{if(e.target.closest("[data-fl]"))return sheet&&mode==="book"&&tab==="besitz"?shut():book("besitz");const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(flock(ship()).length)open(-1);else if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 // Deck: Waffenplatz antippen wählt, zweiter Platz tauscht
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-slot]");if(!b)return;const[id,k]=b.dataset.slot.split(":"),s=byId(id),q=+k;if(!s)return;
  if(deckSel&&deckSel.id===s.id){if(deckSel.k!==q&&deckSwap(s,deckSel.k,q)){sfx("page",.4);save()}deckSel=null}else if(s.deck?.[q]!=null)deckSel={id:s.id,k:q};draw(true)});
 $("acts").onclick=e=>{const j=e.target.closest("[data-jn]");if(j){const s=ship(),L=byId(j.dataset.jn);if(L&&convWhy(L)){toast(convWhy(L));return}if(L&&joinConv(s,L)){toast(`Die ${s.name} gehört jetzt zum Konvoi der ${L.name}.`);sfx("bell",.4);cur=S.ships.indexOf(L);save()}draw(true);return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
- if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
+ if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="";return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
  if(a==="stop"&&moving(s)){halt(s);carUI("anhalten");save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
 $("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();carUI("einstellung");if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt"||el.id==="guideSearch")return;
  if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="deftempo"){last=v;carUI("einstellung");try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(d.rfixt){const x=byId(d.rfixt);if(x){x.fixT=v;save();draw(true)}return}
  if(d.rfix){const x=byId(d.rfix);if(x){x.fixAt=v;save();draw(true)}return}
+ if(D&&d.limit){const [i,g]=d.limit.split(":"),limits=D[i].limits??={};if(el.value==="")delete limits[g];else limits[g]=Math.max(0,Math.floor(v||0))}
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[d.mm][1]*.85);m[2]=70;m[3]=Math.round(G[d.mm][1]*1.15);m[4]=50}}if(k&&d.mq!=null)k.mgr[d.mq][3]=Math.max(0,v||0);if(k&&d.mo!=null)k.mgr[d.mo][4]=Math.max(0,v||0);
  if(k&&d.mp!=null)k.mgr[d.mp][1]=Math.max(0,v||0);if(k&&d.mn!=null)k.mgr[d.mn][2]=Math.max(0,v||0);
  el.blur();save();draw(true)});
 $("ttl").onclick=e=>{const b=e.target.closest(".goin");if(b){shut();enterTown(+b.dataset.to)}};
 $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const d=b.dataset,s=ship(),D=draft[s.id],t=view;
+ if(d.member){cur=S.ships.indexOf(byId(d.member));part="";return open(-1)}
+ if(d.harbor!=null){part="";return open(+d.harbor,"markt")}
  if(d.act==="sail")return sailTo({t:+d.to});
- if(d.act==="jumpto"&&!s.route){order(s,{t:+d.to});return jump(s)}
+ if(d.act==="jumpto"&&s.lead)return sailTo({t:+d.to},true);if(d.act==="jumpto"&&!s.route){order(s,{t:+d.to});return jump(s)}
  if(d.act==="town"){shut();return enterTown(+d.to)}
  if(d.lookout){toast(askLookouts(t));(S.layers??={}).danger=true}
  if(d.layer){const a=S.layers??={};a[d.layer]=!a[d.layer]}
@@ -48,19 +51,23 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.filter)tradeFilter=d.filter;
  if(d.fav!=null){const g=+d.fav;S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g]}
  if(d.bit!=null){const e=bitTake(+d.bit);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}
- if(d.pt!=null){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
+ if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";return open(t,"markt")}
+ if(d.pt!=null&&!d.rp){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
  if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
  if(d.run!=null){if(runFor(+d.run))sfx("coin")}if(d.buyv!=null){const r=buyVotes(+d.buyv);if(r==="caught")sfx("boom");else if(r)sfx("coin")}if(d.skim!=null){const r=skim(+d.skim);if(r==="caught")sfx("boom");else if(r)sfx("coin")}
  if(d.g!=null){if(mTrade(t,+d.g,q>=999?d.d*Math.max(1,maxN(t,+d.g,+d.d,deal(t)?.x||{})):d.d*q))sfx(d.d>0?"sell":"coin")}if(d.refund!=null){if(mUndo(t,+d.refund,q))sfx("coin")}
- if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")shift(x.x,x.k,+d.sh,d.d*q)}
+ if(d.sh!=null){const x=deal(t);if(x&&x.m==="x")shift(x.x,x.k,+d.sh,d.d*(q>=999?Infinity:q))}
  if(d.act==="kontor"&&buildKontor(t))sfx("ach");if(d.act==="store")storeUp(t);if(d.act==="mgr")mgrOpen=!mgrOpen;
  if(d.bz!=null){const up=+d.d>0;if((up?buildBiz:sellBiz)(t,+d.bz)){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.")}
  const own=byId(d.rp??d.cr??d.gn??d.sl);
- if(d.rp&&own&&!repair(own,+(d.pt||100)))toast("Dafür fehlt das Geld.");if(d.bribe!=null){if(bribe(+d.bribe)){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")}if(d.rumor!=null){const r0=S.rep[t];if(rumor(+d.rumor)){sfx("coin");toast(`Die Geschichten über dich machen die Runde: Ansehen in ${T[t][0]} +${Math.round(S.rep[t]-r0)}.`)}else toast("Dafür fehlt das Geld.")}if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
+ if(d.rp&&own&&!repair(own,+(d.pt||100)))toast(repWhy(own)||"Dafür fehlt das Geld.");if(d.bribe!=null){if(bribe(+d.bribe)){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")}if(d.rumor!=null){const r0=S.rep[t];if(rumor(+d.rumor)){sfx("coin");toast(`Die Geschichten über dich machen die Runde: Ansehen in ${T[t][0]} +${Math.round(S.rep[t]-r0)}.`)}else toast("Dafür fehlt das Geld.")}if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
  if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}}
- if(d.hs!=null)(+d.d>0?buildHouse:sellHouse)(t,+d.hs);if(d.fd!=null&&found(t,+d.fd))sfx("ach");
- if(d.tw&&buildTower(t))sfx("build");if(d.wd&&widen(t))sfx("ach");if(d.fs&&feast(t))sfx("ach");
+ if(d.houseSale!=null)sellHouse(t,+d.houseSale);
+ if(d.improve!=null&&!improveHouse(t,+d.improve))toast("Baurecht, Rang oder Geld fehlt.");
+ if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)tearDown(t,lot);save();draw(true)},"Abbrechen","Abreißen")}
+ if(d.fd!=null&&found(t,+d.fd))sfx("ach");
+ if(d.tw&&buildTower(t))sfx("build");if(d.wd&&requestWall(t))sfx("ach");if(d.fs&&feast(t))sfx("ach");
  if(d.rk!=null)fit.r=+d.rk;
  if(d.ys){const ds=docked(t);if(ds.length){const i=ds.indexOf(ship()),n=ds[((i<0?0:i)+ +d.ys+ds.length)%ds.length];cur=S.ships.indexOf(n);part="s"+n.id}}
  if(d.fn)forgeN=+d.fn;if(d.fg!=null){if(forge(t,+d.fg,forgeN)){sfx("build");toast(S.log[0][1])}else toast(forgeWhy(t,+d.fg,forgeN)||"Das geht gerade nicht.")}
@@ -71,7 +78,13 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.bl){const[w,i]=d.bl.split(":"),L=+d.lot>=0?+d.lot:undefined,ok=w==="h"?buildHouse(t,+i,L??freeLot(t)):w==="b"?buildBiz(t,+i,L??freeLot(t)):found(t,+i,L);
   if(ok){sfx("build");buildAt=-1;save();if(cityOn===t){shut();cityRefresh(true);return}}else toast(whyNot(t,w,+i,L)||"Das geht gerade nicht.")}
  if(d.ug){const x=byId(d.ug),r=x&&upgradeShip(x,fit.i,fit.r,fit.j);if(r?.text){fit.j=false;toast(r.text);sfx("build")}}
- if(d.jn){const L=byId(d.jn);if(L&&convWhy(L)){toast(convWhy(L));return}if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv){const x=byId(d.lv);if(x){x.lead=null;ev("trennen");toast(`Die ${x.name} fährt wieder allein.`)}}if(d.dis){const L=byId(d.dis);if(L){const n=dissolve(L);toast(`Konvoi aufgelöst: ${n+1} Schiffe fahren wieder einzeln.`)}}
+ if(d.jn){const L=byId(d.jn);if(L&&convWhy(L)){toast(convWhy(L));return}if(L&&joinConv(s,L))toast(`Die ${s.name} folgt jetzt der ${L.name}.`)}if(d.lv||d.dis){
+  const x=byId(d.lv||d.dis);if(!x)return;
+  return askBox(d.lv?`${x.name} wirklich aus dem Konvoi lösen?`:`Konvoi der ${x.name} wirklich auflösen?`,()=>{
+   if(d.lv){x.lead=null;ev("trennen")}else dissolve(x);
+   save();draw(true)
+  },"Abbrechen",d.lv?"Ausgliedern":"Auflösen")
+ }
  if(d.dr!=null){const why=drinkWhy(t,+d.dr);if(drink(t,+d.dr)){sfx("coin");toast(["Prost! Das Bier ist kühl.","Der Wein ist gut. Man grüßt dich freundlich.","Die ganze Schenke jubelt dir zu!"][+d.dr]);save();draw(true)}else toast(why||"Das geht gerade nicht.")}
  if(d.tip!=null){const r=buyTip(t,+d.tip);if(/^Ein /.test(r)){sfx("coin");say(r)}toast(r);save();dirty=true}
  if(d.el){if(runElder())sfx("coin");else toast("Das geht noch nicht.")}
@@ -83,7 +96,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="sailsel")return sailTo({t:sailPick});
  if(d.act==="schenke"){open(+d.to,"schenke");return}
  if(d.act==="resume"&&s.oldRoute&&routeWhy(s)){toast(routeWhy(s));return}
- if(d.act==="resume"&&s.oldRoute){s.route=s.oldRoute;delete s.oldRoute;const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});toast(`Die ${s.name} fährt wieder ihre Route.`);save();shut();if(!speed)setSpeed(last);return}
+ if(d.act==="resume"&&s.oldRoute){s.route=s.oldRoute;delete s.oldRoute;const nx=s.route.stops[s.route.i].t;if(s.at===nx)doStop(s);else order(s,{t:nx});if(s.route)toast(`Die ${s.name} fährt wieder ihre Route.`);save();shut();if(!speed)setSpeed(last);return}
  if(d.act==="forget")delete s.oldRoute;
  if(d.inf!=null){const r=hireInf(+d.inf);toast(r==="ok"?`Dein Informant in ${T[+d.inf][0]} meldet ab jetzt jeden Tag.`:r==="fire"?"Der Informant ist entlassen.":r);save();draw(true);return}
  if(d.smug){const x=byId(d.smug);if(x){x.smug=!x.smug;for(const m of flock(x))m.smug=x.smug;toast(x.smug?"Am Sund bleibt die Laterne aus.":"Am Sund wird wieder ehrlich gezahlt.");save();draw(true)}return}
@@ -101,7 +114,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(D){if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);if(d.act==="add")D.push({t:T.findIndex((_,i)=>!D.some(x=>x.t===i)),load:[],mode:"sell"})}
  if(d.act==="end"){s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`)}
  if(d.act==="go"&&D&&routeWhy(s)){toast(routeWhy(s));return}
- if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
+ if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
  if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new")return pickGame(false);

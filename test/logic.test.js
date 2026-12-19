@@ -3,6 +3,48 @@ const fs=require("fs"),path=require("path"),assert=require("assert");
 const src=["world.js","logic.js","career.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 const run=new Function("assert","ok",src+`
+{
+ fresh();const s=S.ships[0],t=s.at,k=S.kon[t],v=newShip(1,t);S.ships.push(v);assert(joinConv(v,s));
+ const fleet={conv:[s,v]};s.hold[3]=3;s.paid[3]=30;v.hold[3]=7;v.paid[3]=84;
+ assert.equal(shift(fleet,k,3,Infinity),10);assert.equal(k.paid[3],114);
+ assert.equal(shift(fleet,k,3,-5),5);assert.equal(k.paid[3],57);
+ k.hold[1]=27;k.paid[1]=270;const money=S.gold;
+ startRoute(s,[{t,mode:"kontor",load:[1,5],limits:{1:12}},{t:14,load:[]}]);
+ assert.equal(k.hold[3],10);assert.equal(k.hold[1],15);assert.equal(s.hold[1]+v.hold[1],12);
+ assert.equal(S.gold,money);assert.equal(s.at,-1);assert.equal(v.lead,s.id);
+ s.at=t;s.route.i=0;k.cap=load(k);doStop(s);
+ assert(!s.route&&s.oldRoute&&s.hold[1]+v.hold[1]===12);assert.equal(S.gold,money);
+ ok("Konvoi lädt samt Einstand um, respektiert Stücklimit und hält bei vollem Lager")
+}
+{
+ fresh();const t=HOME,k=S.kon[t];S.ev=[];S.gold=50000;S.stock[t][3]=23;
+ const small=tradeQuote(t,3,5,k),large=tradeQuote(t,3,10,k);
+ assert(large[1]/10>small[1]/5);
+ k.mgr[3]=[2,10000,10];editingOffice=k;work(k);assert.equal(k.hold[3],0);
+ editingOffice=null;work(k);assert.equal(k.hold[3],10);assert.equal(k.paid[3],large[1]);
+ k.mgr[3]=[1,0,4];work(k);assert.equal(k.hold[3],4);
+ const row=S.cash[0],book=row.parts["Verwalter · "+T[t][0]];assert(book[0]>0&&book[1]===large[1]);
+ assert.equal(row.income,sum(Object.values(row.parts).map(x=>x[0])));assert.equal(row.expense,sum(Object.values(row.parts).map(x=>x[1])));
+ ok("Verwalter wartet, behält die Reserve und bucht nachvollziehbar")
+}
+{
+ fresh();const t=HOME,s=S.ships[0];s.crew=0;s.arms[1]=3;assert.equal(strength(s),0);
+ const before=room(s);s.crew=10;assert.equal(room(s),before-1);
+ S.rank=4;S.gold=1e5;const lot=freeLot(t);assert(buildHouse(t,0,lot));S.t+=10;finishWork();
+ assert.equal(townLabor(t).beds,5);assert(improveHouse(t,lot));S.t+=18;finishWork();assert.equal(townLabor(t).beds,12);
+ const gold=S.gold;assert(tearDown(t,lot));assert.equal(S.gold,gold);assert(lotOk(t,lot));
+ for(const g of T[t][4])S.stock[t][g]=0;
+ assert(requestWall(t));for(let i=0;i<14;i++){S.t++;wallDay()}assert(!S.wide[t]);
+ assert(canBiz(t,2));ok("Leere Schiffe, Wohnraum, Abriss und abgelehnte Mauererweiterung")
+}
+{
+ fresh();const s=S.ships[0],c=capOf(s);c.sk[3]=2;c.age=25;c.tr=0;
+ for(let i=0;i<500;i++)arriveCaptain(s,HOME);
+ assert.equal(dealStars(s),2.5);
+ for(let i=0;i<500;i++)arriveCaptain(s,HOME);
+ assert.equal(stars(c,3),3);assert.equal(dealStars(s),3);
+ ok("Handelserfahrung erreicht exakt nach 500 und 1000 normalen Ankünften die nächste Stufe")
+}
 assert.equal(CARSTORY.length,6);
 for(const [,,id] of CARSTORY)assert(id>=1&&id<=20);
 ok("Sechs Szenen im Vorspann");
@@ -93,7 +135,7 @@ S.rank=2;assert(found(t0,2)&&!found(t0,2),"Stiftung nur einmal");S.t+=40;tick();
  S.rep[o]=20;const st=S.stock[o][10];assert(buildHouse(o,1),"mit Kontor, Schiff und Ansehen geht es");assert(S.stock[o][10]<st,"Ziegel vom Markt verbaut");S.ships[0].at=HOME}const[x0,y0]=[T[t0][1],T[t0][2]];assert(safe(x0+50,y0));
 ok("Wohnhäuser bringen "+S.led.rent+" Taler Miete am Tag, Leuchtturm schützt");
 fresh();{const o={id:999,type:"lief",t:0,to:5,g:13,n:10,pay:800,rep:0,due:S.t+50,end:S.t+20};S.offers.push(o);assert(typeof accept(o)==="string","Annehmen nur vor Ort");
-const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=10;assert(!deliver(S.jobs[0],s),"Abliefern nur in der Zielstadt");s.at=5;const g2=S.gold;assert(deliver(S.jobs[0],s)&&S.gold===g2+800)}
+const s=S.ships[0];s.at=s.from=s.to=0;assert.equal(accept(o,s),null);s.hold[13]=10;assert(!deliver(S.jobs[0],s),"Abliefern nur in der Zielstadt");s.at=5;const g2=S.gold,reward=S.jobs[0].pay;assert(reward>800&&deliver(S.jobs[0],s)&&S.gold===g2+reward)}
 ok("Aufträge: persönlich abholen, in der Zielstadt abliefern");
 fresh();S.rank=1;S.t=100;assert(newNest());const sh=S.ships[0];sh.arms=[0,2,0,0,0,0,0,0];sh.guns=2;sh.crew=14;const pp=spawnPirate();assert(pp&&S.pir.length===1);const nn=S.nests[0];
 const top=armPow(sh)+sh.crew;assert(pstr(pp)>=top*.3&&pstr(pp)<=top*1.6,"Piraten sind etwas schwächer als du (Güte eingerechnet)");sh.arms=[0,4,12,0,0,0,0,0];sh.guns=16;sh.crew=80;sh.k=4;let won=false;for(let i=0;i<20&&S.nests.length;i++){S.ships=[sh];sh.hp=100;raid(sh,nn)}assert(!S.nests.length,"Versteck lässt sich ausheben");
@@ -123,7 +165,7 @@ fresh();{const t=S.ships[0].at;S.gold=1e5;const o=pawnOffers(t)[0];assert(lend(t
  const h=S.kon[t].hold[l.g];assert(seize(l.id)&&S.kon[t].hold[l.g]>h&&!S.loans.length,"Pfand landet im Kontor");
  S.gold=0;S.debt=0;S.t=Math.ceil(S.t/7+1)*7;tick();assert(S.debt===0&&S.unpaid>0,"leere Kasse macht keine Schulden von selbst");assert(borrow(700)&&S.debt===700,"Kredit gezielt aufnehmen")}
 ok("Pfandhaus: Kredite vergeben, pfänden, gezielt leihen");
-{fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;s.hold[1]=10;s.hold[5]=5;const c=fixCost(s);assert(repair(s,25)&&s.hold[1]<10&&s.hp===65&&S.gold>100000-c,"Teilweise ausbessern");S.gold=1;assert(!repair(s),"ohne Geld kein Ausbessern");S.gold=1e5;s.hold[1]=0;S.stock[t][1]=0;assert(!repair(s)&&/Holz/.test(repWhy(s)),"ohne Holz kein Ausbessern");
+{fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;s.hold[1]=10;s.hold[5]=5;const c=fixCost(s);assert(repair(s,25)&&s.hold[1]<10&&s.hp===40&&S.gold>100000-c&&s.work.end===S.t+3,"Reparatur braucht Zeit");S.t=s.work.end;yardWork();assert(s.hp===65&&!s.work,"Teilweise ausbessern");S.gold=1;assert(!repair(s),"ohne Geld kein Ausbessern");S.gold=1e5;s.hold[1]=0;S.stock[t][1]=0;assert(!repair(s)&&/Holz/.test(repWhy(s)),"ohne Holz kein Ausbessern");
 S.gold=100000;S.ban[t]=S.t+50;assert(banned(t)&&bribe(t)&&!banned(t),"Im Badehaus Ächtung wegschmieren");const r0=S.rep[t];assert(rumor(t)&&S.rep[t]>r0,"Gerüchte bringen Ansehen")}
 ok("Ausbessern in Teilen, Badehaus");
 {fresh();const t=HOME,s=S.ships[0];S.gold=1e6;assert(!runFor(t),"ohne Verdienste keine Wahl");S.merit[t]=200;S.rep[t]=80;S.jobsDone[t]=3;S.rank=3;assert(runFor(t)&&S.vote[t],"Kandidatur");
@@ -216,7 +258,8 @@ freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<8)c.done[m.id]=1;c.act=
 // Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser zählen
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;carFill();assert(c.offer[0]==="F01","Kapitel 11 beginnt mit der Wahl");
  c.offer=[];for(const id of["F01","F03","F04","F05"])carBegin(id);S.mayor.push(HOME);S.gold=1e5;S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;assert(carMet("F01"),"Gewählt zählt");
- assert(feast(HOME)&&carMet("F03"),"Fest zählt");assert(widen(HOME)&&carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
+ assert(feast(HOME)&&carMet("F03"),"Fest zählt");for(const g of T[HOME][4])S.stock[HOME][g]=baseT(HOME,g);
+ assert(requestWall(HOME));for(let n=0;n<14;n++){S.t++;wallDay()}assert(carMet("F04"),"Erweitern zählt");ev("haus",HOME,1);ev("haus",HOME,1);assert(carMet("F05"),"Zwei Bürgerhäuser zählen");
  ok("Karriere Kapitel 11: Bürgermeister, Fest, Erweitern, Bürgerhäuser")}
 // Kapitel 12: Bernstein kaufen zählt, Treibgut vor Melem erscheint
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;const l0=S.loot.length;carFill();assert(c.offer[0]==="F11","Kapitel 12 beginnt mit Bernstein");
@@ -281,8 +324,8 @@ freshCareer();assert(HOME===10,"Karriere in Beckelü");S.kon[13]=newKontor(13);a
 ok("Heimatstadt wählbar, fernes zweites Kontor")
 // Bitten der Städte und Jahreszeit-Aufgaben
 fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if(b[4]&&!b[4](t))continue;const m=b[3](t);assert(m.go.length&&m.d>0,"Vorlage "+b[0])}
- S.bit.off[t]={...bitMake(t),n:0,go:[bitV(t,2,20)],pay:500,mer:4,rep:2};const g0=S.gold;assert(bitTake(t)===null&&S.bit.act.length===1,"Bitte angenommen");
- ev("verkauf",t,2,12);bitDay();assert(S.bit.act.length===1,"noch nicht genug");ev("verkauf",t,2,8);bitDay();assert(!S.bit.act.length&&S.gold===g0+500,"Bitte erfüllt und bezahlt");
+ S.bit.off[t]={...bitMake(t),n:0,go:[bitV(t,2,20)],pay:500,mer:4,rep:2};const promised=scaledReward(500);assert(bitTake(t)===null&&S.bit.act.length===1,"Bitte angenommen");assert.equal(S.bit.act[0].pay,promised);S.gold=2000;const g0=S.gold;
+ ev("verkauf",t,2,12);bitDay();assert(S.bit.act.length===1,"noch nicht genug");ev("verkauf",t,2,8);bitDay();assert(!S.bit.act.length&&S.gold===g0+promised,"Auch nach Vermögensänderung gilt der vereinbarte Lohn");
  S.bit.sn=-1;S.t=Math.max(S.t,10);bitDay();const j=S.bit.act.filter(b=>b.jz);assert(j.length===3&&j.every(b=>b.due>S.t),"drei Aufgaben der Jahreszeit");
  let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
 ok("Bitten der Städte und Jahreszeit-Aufgaben")

@@ -4,7 +4,7 @@ let war=null;
 // Große See: wer fliehen will, muss weit segeln
 const AW=3200,AH=2200,BALL=300;
 // Einheit im Gefecht aus einem Schiff, Piraten, Händler oder einer Batterie
-function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,side,ref:x,k,name:x.name||K[0],hp:x.hp??100,tough:tough(x),pool:60+K[1]*.3+K[7]*5,arms:WPN.map((_,i)=>x.arms?.[i]??(i===1?x.guns||0:0)),crew:x.crew||10,knives:x.knives??(x.pir||side===1&&S.pir?.includes(x)?Math.round((x.crew||10)*.5):0),min:K[5],
+function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,side,ref:x,k,name:x.name||K[0],hp:x.hp??100,tough:tough(x),pool:60+K[1]*.3+K[7]*5,arms:WPN.map((_,i)=>x.arms?.[i]??(i===1?x.guns||0:0)),crew:x.crew??10,knives:x.knives??(x.pir||side===1&&S.pir?.includes(x)?Math.round((x.crew||10)*.5):0),min:K[5],
  spd:(x.spd||K[2])*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:plus(x),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
@@ -62,7 +62,7 @@ function steerGo(u){const g=u.go,d=Math.hypot(g.x-u.x,g.y-u.y);if(d<u.len*1.3){u
 const sel=()=>war.sel&&alive(war.sel)?war.sel:me();
 // Breitseite: alle bereiten Waffen einer Seite; dist begrenzt die KI auf passende Reichweite
 function warArms(u,sd){return u.still?u.arms:u.ref&&S.ships.includes(u.ref)?deckSide(u.ref,sd).map((c,i)=>Math.min(c,u.arms[i])):u.arms.map(c=>sd?Math.floor(c/2):Math.ceil(c/2));}
-function fire(u,sd,dist=0){let n=0;
+function fire(u,sd,dist=0){if(u.crew===0)return 0;let n=0;
  // Jede Breitseite feuert nur die Waffen ihrer Seite: eigene Schiffe nach Deck, alle anderen halb und halb (Türme drehen und feuern alles)
  const A=warArms(u,sd);
  A.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
