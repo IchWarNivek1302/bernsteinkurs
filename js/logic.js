@@ -623,7 +623,10 @@ function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe
  if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-(st?1.4*(1.15-.15*sk(s,1)):.05)*d-(z?dd*5/z[2]:0))}
  // Eisberg gestreift: kostet Rumpf
  if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
- if(s.dist<w.len)return false;if(s.to>=0){s.at=s.from=s.to;ev("ankunft",s.to)}else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
+ if(s.dist<w.len)return false;if(s.to>=0&&s.jolly&&S.ships.includes(s)){intruder(s,s.to);s.anchor=w.p[Math.max(0,w.p.length-3)];s.from=s.to;s.to=-1}else if(s.to>=0){s.at=s.from=s.to;ev("ankunft",s.to)}else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
+// Unter Piratenflagge lässt kein Hafen ein Schiff herein: die Wache erkennt es, die Türme feuern, es bleibt draußen liegen
+function intruder(s,t){const tw=towerStr(t),dmg=Math.round(4+tw/10+R()*6);for(const m of members(s))if(m.hp!=null)m.hp=Math.max(5,m.hp-dmg);fame(t,-3);ev("eindringling",t);
+ const x=`Die Hafenwache von ${T[t][0]} erkennt die schwarze Flagge der ${s.name}! ${tw?"Die Türme feuern":"Die Wache schießt von der Mole"}: ${dmg} % Schaden. Das Schiff bleibt vor dem Hafen liegen. Hol erst die Flagge ein, dann darfst du einlaufen.`;say(x);return x}
 function tick(){const day=Math.floor(S.t);finishWork();jollyDay();suitsDue();wrecks();shortCrew();forgeDay();if(day%7===0)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();S.loot=S.loot.filter(l=>l.end>S.t);taverns();capDay();if(S.loot.filter(l=>!l.rich).length<5&&R()<.3)drift();if(S.loot.length<5&&!S.loot.some(l=>l.rich)&&R()<.012)drift(true);S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Tuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);

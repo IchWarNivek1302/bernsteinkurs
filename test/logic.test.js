@@ -173,6 +173,10 @@ fresh();{const s=S.ships[0],t=s.at;S.gold=1000;const r0=S.rep[t];assert(drink(t,
  S.ships[0].at=-1;S.kon=S.kon.map(()=>null);assert(/Schiff/.test(drinkWhy(t,0)),"ohne Schiff oder Kontor: Grund");
  freshCareer();S.ships[0].at=HOME;carBegin("L57");const r1=S.rep[HOME];drink(HOME,0);assert(Math.abs(S.rep[HOME]-r1-.3)<1e-9,"Baurecht: Bier gibt 0,3");
  ok("Tresen: wenig Ansehen, Grund bei Ablehnung, Ausnahme Baurecht")}
+// Piratenflagge: kein Einlaufen, Türme feuern, Schiff bleibt draußen
+fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;s.jollyEnd=S.t+99;const h0=s.hp,r0=S.rep[to];let n=0;while(moving(s)&&n++<5000)move(s,.05);
+ assert(s.at<0&&s.anchor&&s.hp<h0&&S.rep[to]<r0,"unter Piratenflagge kein Einlaufen, Schaden, Ansehen sinkt");s.jolly=false;order(s,{t:to});n=0;while(moving(s)&&n++<5000)move(s,.05);assert(s.at===to,"ohne Flagge läuft es ein");
+ ok("Piratenflagge: Hafen bleibt zu, Türme feuern")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

@@ -167,6 +167,10 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
 const ownFlag=(x,y)=>`<path d="M${x} ${y}v-30" stroke="#3b2418" stroke-width="3"/><path d="M${x} ${y-30}h22l-6 7 6 7h-22z" fill="#f0b429"/>`;
 
 /* Bedienung: Kamera ziehen und zoomen, Gebäude antippen */
+// Klick oder Tippen in der Stadt: Lage im Raster (j ab P.WT ist Hafenwasser)
+function cityXY(e){const P=cityPlan(cityOn),b=tsv.getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,a=(ax-P.n*TW/2)/(TW/2),c=(ay-TOP)/(TH/2);return{P,ax,ay,j:(c-a)/2}}
+// Ins Hafenwasser tippen holt das unten gewählte Schiff her, wenn es nicht schon hier liegt
+function cityCall(e){if(cityOn<0)return false;const{P,j}=cityXY(e),s=ship();if(!s||j<P.WT+.3||s.at===cityOn)return false;if(s.lead)return toast(`Die ${s.name} fährt im Konvoi. Wähle das Führungsschiff.`),true;sailTo({t:cityOn});return true}
 let cityOn=-1,citySig="",buildAt=-1,CSHIP={};
 const CV={x:0,y:0,z:1,w:1,h:1,base:1,keys:{},drag:0};
 const tsv=$("tsv");
@@ -205,10 +209,10 @@ function hover(cx,cy){const h=cx==null?null:pickHit(cx,cy);if(h===hovEl&&h?.isCo
  tsv.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mouse")hover(e.clientX,e.clientY);return}const n=[e.clientX,e.clientY],k=CV.base*CV.z;
   if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();camClamp()}}
   else{const m=[...pts].find(p=>p[0]!==e.pointerId)[1];cityZoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)});
- tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(sheet)shut()});
+ tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(cityCall(e))return;if(sheet)shut()});
  tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
  // Rechtsklick ins Hafenwasser: das gewählte Schiff verholt sich dorthin (nur fürs Auge)
- tsv.addEventListener("contextmenu",e=>{e.preventDefault();const P=cityPlan(cityOn),b=tsv.getBoundingClientRect(),k=CV.base*CV.z,ax=CV.x+(e.clientX-b.left)/k,ay=CV.y+(e.clientY-b.top)/k,a=(ax-P.n*TW/2)/(TW/2),c=(ay-TOP)/(TH/2),j=(c-a)/2;
+ tsv.addEventListener("contextmenu",e=>{e.preventDefault();if(cityCall(e))return;const{P,ax,ay,j}=cityXY(e);
   const s=ship(),g=s.at===cityOn?tsv.querySelector(`[data-cs="${s.id}"]`):null;if(!g)return toast("Wähle unten ein Schiff, das hier im Hafen liegt.");if(j<P.WT+.3)return toast("Das Schiff bleibt im Wasser. Klick rechts aufs Hafenbecken.");
   const h=g.querySelector("[data-fx]"),dx=ax-+h.dataset.fx,dy=ay-+h.dataset.fy;CSHIP[s.id]={dx,dy};g.style.transition="transform 3.5s ease-in-out";g.style.transform=`translate(${dx}px,${dy}px)`;sfx("sail",.5)});tsv.addEventListener("pointerleave",()=>hover());
  tsv.addEventListener("wheel",e=>{e.preventDefault();cityZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
