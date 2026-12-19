@@ -106,13 +106,29 @@ ok("Waffenschmiede liefert ins Kontor");
 fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;rivalWon(s,r,false);assert.equal(S.suits.length,1,"Hafenwache sieht das Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
  rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
-freshCareer();{assert(S.car&&S.gold===2000&&!S.kon[HOME],"Karriere startet klein, ohne Kontor");assert.deepEqual(carIds(),["L01","L02","L03"],"drei Aufgaben gleichzeitig");carUI("ziehen");assert.deepEqual(carStep(),["L01"]);
- assert(S.car.done.L01&&S.gold===2020&&carIds().join()==="L02,L03,L04","L01 fertig, Lohn gezahlt, nächste Aufgabe rückt nach");
- const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carIds(),["L13","L14","L15"]);assert.equal(carStep().length,0,"Kauf vor Aufgabenbeginn zählt nicht");trade(s,3,10);assert(carStep().includes("L13"),"zehn Salz gekauft");
- const a=carIds()[0];assert(!carShelve("L01")&&carShelve(a)&&S.car.shelf.includes(a)&&!S.car.act[a]&&carIds().length===3,"Später legt in die Mappe, die nächste rückt nach");
- const last=carIds().pop();assert(carTake(a)===null&&S.car.act[a]&&!S.car.act[last]&&carIds().length===3,"Mappe gibt die Aufgabe zurück, die neueste wartet");
+freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Karriere startet klein, ohne Kontor, mit Vorgeschichte");
+ assert.deepEqual(c.offer,["L01","L02","L05"],"drei Pflichtaufgaben werden angeboten");assert.equal(carMain().length,0,"angenommen wird erst auf Antippen");
+ assert(carSide().includes("L03")&&carSide().includes("L12"),"Vertiefungen von Kapitel 1 laufen nebenbei");
+ carAcceptAll();assert.deepEqual(carMain(),["L01","L02","L05"]);assert.equal(c.offer.length,0);
+ carUI("ziehen");assert.deepEqual(carStep(),["L01"]);assert(c.done.L01&&S.gold===2020&&c.news.length===1,"L01 fertig, Lohn gezahlt, Meldung für das !");
+ assert.deepEqual(c.offer,["L06"],"die nächste Pflichtaufgabe wird nur angeboten");assert.deepEqual(carMain(),["L02","L05"]);
+ carUI("weltkarte");assert(carStep().includes("L04")&&carMain().length===2&&c.offer.length===1,"Vertiefung zählt nebenbei, ohne Platz");
+ const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carMain(),["L13"]);assert.deepEqual(c.offer,["L15","L17"]);carAcceptAll();
+ assert.equal(carStep().length,0,"Kauf vor Aufgabenbeginn zählt nicht");trade(s,3,10);assert(carStep().includes("L13"),"zehn Salz in Beckelü erfüllen L13");
+ assert(!carShelve("L01")&&!carShelve("L05"),"Fertiges und Feste lassen sich nicht ablegen");
+ const a=carMain()[0];assert(carShelve(a)&&c.shelf.includes(a)&&!c.act[a]&&carMain().length+c.offer.length===3,"Später legt in die Mappe, der Platz wird neu angeboten");
+ carAcceptAll();assert(carMain().length===3&&/schon 3/.test(carTake(a)),"Wieder aufnehmen braucht einen freien Platz");
+ const b=carMain()[2];carShelve(b);assert(carTake(a)===null&&c.act[a]&&c.shelf.includes(b)&&carMain().length===3,"Mappe gibt die Aufgabe zurück");
+ assert(carDrop(b)&&!c.shelf.includes(b)&&c.done[b]<0&&!c.offer.includes(b),"Ablehnen streicht für immer");
+ const n0=S.ships.length;for(let k=0;k<12;k++)S.ships.push(newShip(0,HOME));assert(fleetFull());carPay({pay:{ship:0}});
+ assert(S.ships.length===n0+13&&S.ships[S.ships.length-1].at===HOME,"Lohn-Schiff kommt auch bei voller Flotte, im Heimathafen");S.ships.length=n0;
+ S.t=200;S.rank=3;S.pir=[];for(let k=0;k<600;k++)advance(.5);assert(!S.car.pir&&S.pir.length===0&&S.nests.length===0,"in der Karriere keine Piraten vor Kapitel 6");
+ CARON.pir();assert(S.car.pir>=200);S.rank=3;for(let k=0;k<1200&&!S.pir.length;k++)advance(.5);assert(S.pir.length>0,"ab der Übungsaufgabe kommen Piraten");
+ S.car={v:1,act:{L01:{b:{},t:0}},done:{},shelf:[],c:{},pop:[{start:1,add:["L01"]}],kap:{}};defaults();assert(S.car.v===2&&S.car.intro&&!S.car.pop&&Array.isArray(S.car.offer)&&Array.isArray(S.car.news),"alter Karriere-Stand wird angepasst");
+ fresh();S.t=400;S.rank=2;const g0=S.gold,r0=S.rep[10];assert(carJoin()>=24&&S.car.done.L01<0&&S.car.done.L24<0&&S.car.kap[1]&&S.car.kap[2],"zuschalten hakt Kapitel 1 und 2 ab");
+ assert(S.gold===g0&&S.rep[10]===r0+1&&S.car.pir===90,"abgehakt ohne Taler, mit halbem Ansehen, Piraten bleiben");
  fresh();assert.equal(S.car,null,"freies Spiel ohne Karriere");trade(S.ships[0],3,5)}
-ok("Karriere: drei Aufgaben gleichzeitig, Zähler ab Aufgabenbeginn, Lohn, Mappe im Rathaus");
+ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Ablehnen, Zuschalten, Lohn-Schiff, Piraten erst ab Kapitel 6");
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

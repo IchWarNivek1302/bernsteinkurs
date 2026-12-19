@@ -19,6 +19,8 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Später (nicht jetzt): Expeditionen in andere Welten, eigene Städte bauen.
 - Spielstand zwischen Handy und PC: **kein Online-Speicher vorerst**, der kopierbare Spielstand-Code reicht (eingebaut).
 - Mehrspieler zu zweit (gleiche oder verschiedene Familie, „nur gemeinsam“ oder „auch allein“): Gedanken und Technik in `werkzeug/mehrspieler.md`, noch nichts gebaut.
+- Neu (19.12. früh): Aufgaben nicht aufdrängen, sondern „!“ zum Annehmen; Aufgaben von verschiedenen Leuten; Handy/PC erkennen und Steuerung passend erklären, Grundsteuerung in den Einstellungen (alles eingebaut).
+- Für spätere Nebenmissionen: In den Schenken sitzen zwielichtige Gestalten mit schmutzigen Aufträgen: viel Geld, hohes Risiko für das Ansehen, nie Pflicht.
 - Am Ende, wenn alles fertig ist: Liste mit mindestens 30 neuen, anspruchsvollen Story-Missionen mit Bild-Prompts, dazu unvorhersehbare Pflicht-Ereignisse (z. B. ab 600.000 Talern: Entführung oder Todesfall, Schnitzeljagd mit Kartenstücken, die man sich in mehreren Schenken erarbeitet).
 
 ## Fertig
@@ -35,11 +37,11 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Antworten auf die 10 Fragen in den Entwurf eingearbeitet (Teil 13)
 - [x] Spielstand-Code veröffentlicht: Einstellungen → „Handy und PC“: Code holen (kopieren, teilen, als Datei), Code einfügen (oder Datei wählen). Test prüft jetzt auch doppelte Namen über alle Skripte.
 - [x] `werkzeug/mehrspieler.md`: Spielarten, Technik, Fahrplan, Entscheidungen
+- [x] 3a+ Karriere Stufe 1b veröffentlicht: Aufgaben kommen nicht mehr ungefragt, nur ein „!“ am Banner, dort annehmen oder „Später“; Auftraggeber verschieden (Wessel, Marktfrau Gesche Wiebe, Stadtschreiber Jost Kerkhoff, Kontorschreiberin Grete Lüders, mit Gesichtern); Pflicht (6 je Kapitel) und Vertiefungen nebenbei ohne Platz; Mappe mit „Ablehnen“; Karriere im laufenden Spiel zuschalten (Einstellungen); Piraten in der Karriere erst ab Kapitel 6; Lohn-Schiffe im Heimathafen; Vorgeschichte (20 Seiten Text, Bilder später); Startgeld-Wahl 2.000/10.000/25.000; Steuerung je Gerät (Handy/PC erkannt) in Tipps und in den Einstellungen
 - [x] `werkzeug/vorgeschichte.md`: Vorgeschichte „Der letzte Geleitzug“, 20 Seiten Text, 20 Bild-Prompts G01–G20
 - [x] 2 `werkzeug/karriere-entwurf.md`: 22 Kapitel, 84 Lernmissionen, 115 fortgeschrittene, 30 Bitten, 12 Jahreszeit-, 16 Ehrenaufgaben, Mappe im Rathaus, Anzeige, Technik, Bild-Prompts K1–K3, 10 offene Fragen
 
 ## Offen (der Reihe nach)
-- [ ] 3a+ Karriere Stufe 1b: Startgeld-Wahl im freien Spiel, Gesichter, Vorgeschichte (Text jetzt, Bilder G01–G20 später), Mappe mit „Ablehnen“, Karriere im laufenden Spiel zuschalten, Piraten erst ab Kapitel 6, Lohn-Schiffe im Heimathafen, Pflicht/Vertiefung (Vertiefungen nebenbei)
 - [ ] 3b Karriere Stufe 2: Kapitel 3–5 (L25–L48, Kontor, Flotte, Wind und Wetter), weniger reine Lieferungen
 - [ ] 3c Karriere Stufe 3: Kapitel 6–8 (Kanonen, Bürger, Werftkunst)
 - [ ] 3d Karriere Stufe 4: Kapitel 9 (freiwillig, mit Frage „dunkle Seite“) und 10, Lehrbrief, Überspringen

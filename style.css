@@ -285,3 +285,25 @@ button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;colo
 
 /* Spielstand-Code */
 textarea.code{width:100%;box-sizing:border-box;font:11px/1.35 ui-monospace,Menlo,monospace;word-break:break-all;background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;resize:vertical;max-height:40vh}
+/* Karriere: „!“ bei Neuem, Vertiefungen, Geschafft-Liste, Vorgeschichte, Spielwahl */
+#car .bang{display:grid;place-items:center;width:26px;height:26px;flex:none;border-radius:50%;background:#f0b429;color:#10272d;font-size:18px;font-weight:800;line-height:1}
+#car.news{animation:carn 1.6s ease-in-out infinite}
+@keyframes carn{50%{box-shadow:0 0 0 5px #f0b42970}}
+.carside summary{cursor:pointer;font-weight:700;margin:10px 0 4px;min-height:36px;display:flex;align-items:center}
+.carcard.side{opacity:.92}
+.cardone{list-style:none;padding:0;margin:6px 0}
+.cardone li{margin:6px 0;display:grid}
+.cardone small{color:var(--soft)}
+.story{display:grid;gap:8px;align-content:start;padding:4px 0 8px;border-bottom:1px solid var(--line)}
+.story.pic{min-height:min(52vh,420px)}
+.story img{width:100%;height:auto;border-radius:10px;aspect-ratio:3/2;object-fit:cover;background:var(--pane)}
+.story h2{font-size:24px;margin:2px 0}
+.story p{font-size:17px;line-height:1.55;margin:0}
+.story small{color:var(--soft);letter-spacing:.04em}
+#dlg .pick p{margin:10px 0 0}
+#dlg .pick small{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){#car.news{animation:none}}
+.carcard p.carwho{margin:0;font-size:13px;color:var(--soft)}
+.carcard p.carwho b{color:var(--ink)}
+details.ctrl summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}
+details.ctrl summary h3{margin:0}

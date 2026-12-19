@@ -84,7 +84,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
  if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
- if(d.act==="new"){$("dlg").showModal();return}
+ if(d.act==="new")return pickGame(false);
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();
  save();draw(true)};
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
@@ -105,8 +105,12 @@ function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen<
  $("xno").onclick=()=>g.close();
  $("xload").onclick=()=>unpackState(ta.value).then(o=>{if(!o)return err("Dieser Code passt nicht. Bitte ganz kopieren, er beginnt mit KZ1.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")})}
 function useState(o){upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
-function newGame(car){$("dlg").close();if(cityOn>=0)leaveTown();car?freshCareer():fresh();cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))}
-$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>newGame(false);$("yescar").onclick=()=>newGame(true);
+function newGame(car,gold){$("dlg").close();if(cityOn>=0)leaveTown();if(car)freshCareer();else{fresh();if(gold)S.gold=gold}cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))}
+$("no").onclick=()=>$("dlg").close();$("yescar").onclick=()=>newGame(true);
+$("dlg").addEventListener("click",e=>{const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free)});
+// Beim ersten Start ohne Abbrechen (Esc schließt dann nicht)
+$("dlg").addEventListener("cancel",e=>{if($("no").hidden)e.preventDefault()});
+function pickGame(first){$("dlgh").textContent=first?"Willkommen in Kenilzia!":"Neu anfangen?";$("dlgw").textContent=first?"Wie willst du spielen? Beides lässt sich später neu beginnen.":"Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?";$("no").hidden=first;$("dlg").showModal()}
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;
@@ -145,9 +149,9 @@ try{last=+localStorage.getItem("bk-tempo")||1}catch{}
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
  let reset=false;try{if(o?.v===3&&o.world===2){S=o;upgrade(o)}else{reset=!!o;fresh()}}catch(err){console.error(err);fresh()}
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
- if(!o)setTimeout(()=>askBox("<b>Willkommen in Kenilzia!</b><br><br>Willst du als Karriere beginnen? Du fängst klein an, und ein alter Lotse zeigt dir mit Aufgaben alles Schritt für Schritt. Im freien Spiel startest du gleich mit 50.000 Talern.",()=>newGame(true),"Freies Spiel","Karriere starten"),600);
+ if(!o)setTimeout(()=>pickGame(true),600);
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
- let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadtbild antippen betritt die Stadt. Roten Punkt antippen segelt hin, lange drücken oder Rechtsklick segelt im Zeitraffer.");requestAnimationFrame(frame)};
+ let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("Stadtbild {{antippen|anklicken}} betritt die Stadt. Roten Punkt {{antippen|anklicken}} segelt hin, {{lange drücken|Rechtsklick}} segelt im Zeitraffer."));requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Als App installierbar: Offline-Speicher anmelden
