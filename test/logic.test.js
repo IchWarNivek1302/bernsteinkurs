@@ -148,6 +148,9 @@ ok("Waffenschmiede liefert ins Kontor");
 fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;rivalWon(s,r,false);assert.equal(S.suits.length,1,"Hafenwache sieht das Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
  rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
+CARAUTO=true;freshCareer();carGo("L09");carUI("stadtrein");carStep();carUI("gebaeude");carStep();
+upgrade(JSON.parse(JSON.stringify(S)));assert.deepEqual(carProg("L09").map(row=>row[0]),[1,1,0]);
+carUI("stadtraus");assert(carStep().includes("L09"));assert(S.car.done.L09>0);ok("Teilziele der Stadtmission bleiben beim Laden erhalten");
 CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Karriere startet klein, ohne Kontor, mit Vorgeschichte");
  assert.deepEqual(c.offer,["L01","L02","L05"],"drei Pflichtaufgaben werden angeboten");assert.equal(carMain().length,0,"angenommen wird erst auf Antippen");
  assert(carSide().includes("L03")&&carSide().includes("L12"),"Vertiefungen von Kapitel 1 laufen nebenbei");

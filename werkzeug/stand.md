@@ -2,6 +2,11 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · Aufgaben und Tempo (bk-112)
+- Teilziele aller aktiven Karriereaufgaben mit Checkliste, Zähler und Sofortmeldung. Auch Stadtgebäude mit Infotext zählen. Erreichte Handlungsschritte sofort speichern. Bestandsziele beziehen sich weiter auf den aktuellen Bestand.
+- Goldene Schriftrolle unter der Minikarte mit Haken und rotem Ausrufezeichen bei neuen Meldungen, 57 px.
+- 50× ersetzt 20× in Spieltempo, Zeitraffer, Tasten, Standardtempo und Hilfetexten. Bisherige Einstellung 20× wird als 50× gelesen.
+
 ## 19.12.2026 · Markt und Musik (bk-111)
 - Marktfelder bleiben beim Handeln gleich groß. Rückgabe und Rückkauf unter der Warenliste, getrennt vom Werftbefehl. Hinweis für L16 angepasst.
 - Musik einmalig auf maximal 1 von 100 setzen. Stumm bleibt stumm. Anschließend frei in Einerschritten regelbar.

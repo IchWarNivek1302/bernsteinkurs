@@ -21,7 +21,7 @@ const PIC={"kapitaene":"p0 p1 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p2 p20 p21
  "stadt/winter2":"blau creme eck fischer kate ocker rot schmal",
  "stadt/boden":"eis gras kai kai_stein pflaster pflaster_w planken sand schnee wasser weg",
  "stadt/winter":"w_gras w_gras_r w_haus_back w_haus_blau w_haus_creme w_haus_fach w_haus_ocker w_haus_rot w_kate w_kirche w_kontor w_patrizier w_pflaster w_pflaster_r w_rathaus w_schenke w_tanne w_wasser w_wasser_r"};
-const VERSION="bk-111",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="bk-112",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","logic","career","state","icons","art","mapview","texts","controls","city","deckprof","panels","battle","carui","main"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

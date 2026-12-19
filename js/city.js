@@ -204,7 +204,7 @@ function leaveTown(){cityTicket++;$("town").classList.remove("arriving");if(city
 // Die eigene Figur gibt es nicht mehr: Pfeiltasten verschieben die Ansicht
 function cityStep(dt){if(cityOn<0)return;const kx=(CV.keys.r?1:0)-(CV.keys.l?1:0),ky=(CV.keys.d?1:0)-(CV.keys.u?1:0);if(kx||ky){CV.x+=kx*700*dt;CV.y+=ky*700*dt;camClamp()}}
 function cityAct(el){const go=el.dataset.go,t=cityOn;
- if(go==="info"){toast(el.dataset.say);return}
+ if(go==="info"){carUI("gebaeude");toast(el.dataset.say);return}
  if(go==="lot"){buildAt=+el.dataset.lot;open(t,"stadt");return}
  if(go==="ship"){const v=byId(el.dataset.id);if(v){cur=S.ships.indexOf(v);part="s"+v.id}open(-1,"ladung");return}
  if(go==="stadt")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
