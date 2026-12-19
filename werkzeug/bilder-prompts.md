@@ -3,13 +3,9 @@
 Alle Prompts sind vollständig, einfach den Block ganz kopieren. Dateiname egal, nur die Kennung (z. B. G07, K1, C2) dazuschreiben. Format steht jeweils dabei.
 
 ## Reihenfolge (Stand 19.12. abends)
-Fertig: D-DECK-A und D-DECK-B (Decks ohne Kanonen, sind im Spiel).
-1. **F1 Gesichter der Handelshäuser** (Raster 3×2, grün). Die Häuser sind jetzt im Spiel (Kontorbuch, Reiter Lage), zeigen aber nur einen Buchstaben.
-2. **Quest-Bilder** (Abschnitt 5 und Q-VORSTOSS, Q-HAUS, Q-HANSETAG in Abschnitt 4), quer 3:2. Code ist fertig, eins pro Quest.
-3. **D-WAFFEN** (3×3, grün): eigene Bilder je Waffe. Bisher sind es die alten Waffenbilder.
-4. **Vorgeschichte G01–G20** (quer 3:2), dann **K1, K2** (Figuren 4×3) und **K3** (Urkunden).
-5. **C2** (Seegefecht-Teile 4×2): schön, aber nicht nötig. **F3** (Siegel), **G-NEU1** (Warenketten), **B1, B2** (neue Häfen): erst wenn das gebaut ist.
-6. Optional später: G-NEU2 bis G-NEU4, GW-NEU, F2, T-KARTE (stehen in `vorschlaege.md`, Abschnitt Z).
+**Fertig und im Spiel:** G01–G20, alle Q-Bilder, F1, K1, K2, D-DECK-A/B, D-WAFFEN (leere Lafette aus dem Waffenbogen).
+**Fertig, wartet auf Einbau:** K3, F3, G-NEU1, B1, B2 (Bögen in `werkzeug/bildbogen/`).
+**Noch offen (optional):** siehe `bilder-offen.md` (C2 neu von oben, G-NEU2 bis 4, GW-NEU, F2, T-KARTE).
 
 ---
 

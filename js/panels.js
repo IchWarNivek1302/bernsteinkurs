@@ -149,7 +149,7 @@ function forgeTab(t){const k=S.kon[t];
 let deckSel=null;// gewählter Waffenplatz {id,k}
 // Alte Deckbilder (Zahl = gemalte Kanonen). Sobald die neuen Decks ohne Kanonen da sind (img/schiffe/deck/k<Schiffsart>.webp), DECKK auf true.
 // RAILPIC auf true, sobald img/schiffe/deck/leer.webp (leere Lafette) da ist, sonst wird die Schiene gezeichnet.
-const DECKS=[4,6,8,12,16,20,24,30],DECKK=true,RAILPIC=false;
+const DECKS=[4,6,8,12,16,20,24,30],DECKK=true,RAILPIC=true;
 function armBox(s,t){const n=slotMax(s),sl=slotsUsed(s),st=strength(s),tryArm=(i,d)=>{s.arms[i]+=d;s.guns+=d;const v=strength(s);s.arms[i]-=d;s.guns-=d;return Math.round(v-st)};
  // Deck von oben: Platz k auf Seite k%2 (oben Backbord, unten Steuerbord). Antippen wählt, zweites Antippen tauscht.
  const dk=DECKS.find(x=>x>=n)||DECKS.at(-1),pic=DECKK?"k"+s.k:"deck"+dk,P=DECKPROF[pic],half=Math.max(1,Math.ceil(n/2)),xa=Math.min(P?.xa??18,half>8?12:20),xb=Math.max(P?.xb??74,half>8?84:72),sw0=(xb-xa)/half,sw=Math.min(9,sw0*.94,20/(P?.a||3));
@@ -268,7 +268,7 @@ const spark=()=>{const h=S.hist;if(h.length<2)return"";const v=h.map(x=>x[1]),lo
  return`<svg class="spark" viewBox="0 0 300 60" preserveAspectRatio="none" role="img" aria-label="Vermögen in den letzten ${v.length} Tagen, zuletzt ${f(v[v.length-1])} Taler"><polyline points="${pts}" fill="none" stroke="#f0b429" stroke-width="2.500" vector-effect="non-scaling-stroke"/></svg>`};
 function fairList(){return`<ul class="fairs">${FAIRS.map((f,i)=>[f,i,fairStart(i)]).sort((a,b)=>a[2]-b[2]).map(([f,i,a])=>{const live=fairLive(i);return`<li${live?' class="on"':""}><b>${f[3]}</b> in ${T[f[0]][0]}<small>${f[2].map(g=>G[g][0]).join(", ")} · ${live?`läuft noch ${tage(Math.ceil(a+FAIRDAYS-S.t))}`:`ab ${dstr(a)}, in ${tage(Math.ceil(a-S.t))}`}</small></li>`}).join("")}</ul>${S.zollSum?`<p class="ph">Sundzoll bisher: ${f(S.zollSum)} Taler</p>`:""}`}
 // Handelshäuser: Gesicht (später Bild), Heimat, Lieblingswaren, Haltung, Geschenk, Bündnis, Sühne
-const HOUSEPIC=false;
+const HOUSEPIC=true;
 function houseCards(){return`<h3>Handelshäuser <small>Freund oder Feind</small></h3><div class="houses">${S.houses.map((h,i)=>{const X=HOUSEX[i],m=Math.round(h.mood||0),gw=giftWhy(i),aw=allyWhy(i);
  return`<div class="house ${h.ally?"ally":h.feud?"feud":""}">${HOUSEPIC?`<img src="img/karriere/haus${i}.webp" alt="">`:`<span class="hface">${h.n.split(" ").pop()[0]}</span>`}<div><b>${h.n}</b><small>${T[h.t][0]} · ${X[2]}</small><small>Lieblingswaren: ${X[1].map(g=>ico(g)+G[g][0]).join(", ")}</small>
  <div class="mood" title="Sympathie ${m}"><i style="left:${(m+100)/2}%"></i></div><small><b>${moodWord(h)}</b> · Sympathie ${m}</small>

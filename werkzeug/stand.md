@@ -83,7 +83,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-107 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-108 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -113,6 +113,11 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
 - Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
 - bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
+
+## 19.12. Bilder eingebaut (bk-108)
+- Vorgeschichte G01–G20 (`img/geschichte`, `STORYPIC`), alle Quest-Bilder (`img/quests`, `QPICON`), Gesichter der Handelshäuser (`img/karriere/haus0..5`, `HOUSEPIC`), Figuren K1/K2 (`img/karriere/f0..f23`, Zuordnung `CARFK` in career.js), neue Waffen mit Lafette und leere Lafette (`w0..w7`, `leer`, `RAILPIC`).
+- Noch nicht eingebaut, Bögen in `werkzeug/bildbogen/`: K3 Urkunden, F3 Siegel, G-NEU1 Werkstätten, B1 Orte, B2 Seezeichen, C2 (schräg, neu von oben nötig). Offene Prompts: `werkzeug/bilder-offen.md`.
+- Schneiden nach Raster: `werkzeug/ausschneiden_raster.py`.
 
 ## 19.12. Handelshäuser und Hansetag
 - Sechs Handelshäuser (`HOUSEX`) mit Heimatstadt und Lieblingswaren, Sympathie -100 bis 100 (`S.houses`). Wer ihre Lieblingswaren in ihrer Heimat billig aufkauft oder ihre Schiffe kapert, macht sie sauer. Geschenk (500, alle 30 Tage), Bündnis ab 60 (höchstens 2, ±5 % Preise in ihrer Heimat), Fehde ab -60 (±8 %, Kaperfahrer, Sabotage am Kontor, Sühne 3000).

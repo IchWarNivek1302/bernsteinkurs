@@ -10,6 +10,9 @@ const CARF={
  grote:["Ortwin Grote","Hauptmann der Wache",31],okke:["Okke Vosswinkel","Pelzhändler aus Nishni",8],holt:["Gesa Holt","Meisterin der Werft in Kobenhavn",12],
  ahlers:["Witwe Ahlers","Reederin",6],reimar:["Reimar Flintwater","Eisfahrer aus Oulu",14],westphal:["Hinrik Westphal","Eldermann der Hanse",10],
  abt:["Der Graue Abt","Pirat",28,1],mette:["Mette Swarte","Schmugglerin",35,1]};
+// Eigene Gesichter aus img/karriere/f0…f23 (Bögen K1, K2); ohne Eintrag bleibt das Kapitänsgesicht
+const CARFK={wessel:0,brakel:1,alheyd:2,tamm:3,grote:4,abt:5,okke:6,holt:7,ahlers:8,reimar:9,westphal:10,mette:11,tideke:12,jost:13,ilsabe:15,claus:21};
+for(const k in CARFK)CARF[k][4]=CARFK[k];
 // Kapitel 1 bis 22 (Namen) und was man darin gelernt hat (Handbuch, Kapitelende)
 const CARKAP=["","Leinen los","Der erste Gewinn","Ein eigenes Haus","Eine kleine Flotte","Wind und Wetter","Kanonen und Klingen","Bürger der Stadt","Werftkunst","Schatten im Hafen","Rat und Würde",
  "Bürgermeister von Beckelü","Die Bernsteinküste","Haus gegen Haus","Der Graue Abt","Pelze aus dem Osten","Meisterin Holt","Die Witwe Ahlers","Ratsherr","Eis und Gold","Der Eldermann","Bundesvogt","Mettes Netz"];

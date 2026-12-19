@@ -2,15 +2,15 @@
 // Fenster mit Geschafftem und neuen Angeboten (nur auf Antippen), Vorgeschichte, goldene Hinweise.
 // Texte dürfen {{Handy|PC}} enthalten, dv() wählt den passenden Teil.
 const CARLINE=["Gut gemacht.","So ist's recht.","Dein Vater wäre stolz.","Nicht schlecht für den Anfang.","Siehst du? Gar nicht schwer.","Das merkst du dir.","Ha! Wie ein alter Hase.","Weiter so."];
-const STORYPIC=false;// true, sobald img/geschichte/g01…g20.webp da sind (dann auch in sw.js eintragen)
+const STORYPIC=true;// true, sobald img/geschichte/g01…g20.webp da sind (dann auch in sw.js eintragen)
 const carWho=m=>CARF[m.who]||CARF.wessel;
-const carFace=w=>`<img class="carface" src="${capFace({id:w[2],pir:w[3]})}" alt="" width="52" height="52">`;
+const carSrc=w=>w[4]!=null?`img/karriere/f${w[4]}.webp`:capFace({id:w[2],pir:w[3]}),carFace=w=>`<img class="carface" src="${carSrc(w)}" alt="" width="52" height="52">`;
 const carGoals=id=>S.car.act[id]?carProg(id).map(([a,n,l])=>{const ok=a>=n;return`<li class="${ok?"ok":""}">${ok?"✓":"○"} ${l}${n>1?` <b>${f(Math.min(a,n))}/${f(n)}</b><i style="--p:${Math.max(0,Math.min(1,a/n)).toFixed(2)}"></i>`:""}</li>`}).join("")
  :CARM[id].go.map(g=>`<li>○ ${g.l}${(g.x||1)>1?` <b>${f(g.x)}</b>`:""}</li>`).join("");
 // Karte einer Aufgabe. how: act (läuft), offer (angeboten, im Blatt), pop (angeboten, im Fenster), side (Vertiefung)
 // Bilder zu Quests: img/quests/<Kennung>.webp. Kennung hier eintragen, sobald das Bild da ist (mehrere Aufgaben können eins teilen)
 // Quest-Bilder: sobald img/quests/*.webp da sind, QPICON auf true setzen.
-const QPICON=false,QPIC={F45v:"q-vorstoss",F21h:"q-haus",F51h:"q-hansetag",L48b:"q-sund",L48c:"q-messe",F48t:"q-messe",L45b:"q-werft",F99a:"q-runde",F99b:"q-runde",F40r:"q-raub",F70g:"q-geleit",F99c:"q-armada",L30i:"q-informant",F30w:"q-wette",F30m:"q-monopol",F48s:"q-spekulant",F86w:"q-schiffbruch",F95b:"q-blockade",F20e:"q-erbe",F55h:"q-hunger",F60v:"q-verrat",F67p:"q-pest",F99k:"q-koenig"},qpic=id=>{const f=QPICON&&QPIC[id];return f?`<img class="qpic" src="img/quests/${f}.webp" alt="" width="1536" height="1024" loading="lazy">`:""};
+const QPICON=true,QPIC={F45v:"q-vorstoss",F21h:"q-haus",F51h:"q-hansetag",L48b:"q-sund",L48c:"q-messe",F48t:"q-messe",L45b:"q-werft",F99a:"q-runde",F99b:"q-runde",F40r:"q-raub",F70g:"q-geleit",F99c:"q-armada",L30i:"q-informant",F30w:"q-wette",F30m:"q-monopol",F48s:"q-spekulant",F86w:"q-schiffbruch",F95b:"q-blockade",F20e:"q-erbe",F55h:"q-hunger",F60v:"q-verrat",F67p:"q-pest",F99k:"q-koenig"},qpic=id=>{const f=QPICON&&QPIC[id];return f?`<img class="qpic" src="img/quests/${f}.webp" alt="" width="1200" height="800" loading="lazy">`:""};
 function carCard(id,how){const m=CARM[id],w=carWho(m),c=S.car,run=c.act[id];
  const btn=how==="act"&&m.choice?m.choice.map(([l],k)=>`<button class="${k?"":"go"}" data-carch="${id}:${k}">${l}</button>`).join(""):how==="act"?`${m.sel||m.town!=null?`<button data-carshow="${id}">Zeig mir</button>`:""}${m.fix?"":`<button data-carx="${id}">Später</button>`}`
   :how==="offer"?`<button class="go" data-carok="${id}">Annehmen</button>${m.fix?"":`<button data-carx="${id}">Später</button>`}`
@@ -19,7 +19,7 @@ function carCard(id,how){const m=CARM[id],w=carWho(m),c=S.car,run=c.act[id];
 // Kurzform im Kontorbuch: Titel und nächstes Ziel, antippen klappt die ganze Karte auf (gemerkt in carOpenId)
 let carOpenId=null;
 function carMini(id,how){const m=CARM[id],w=carWho(m),p=carProg(id),g=p.find(x=>x[0]<x[1])||p[p.length-1]||[0,1,"Entscheide dich"];
- return dv(`<details class="carmini" data-id="${id}" ${carOpenId===id?"open":""}><summary><img class="carface" src="${capFace({id:w[2],pir:w[3]})}" alt="" width="34" height="34"><span><b>${m.ti}</b><small>${g[2]}${g[1]>1?` ${f(Math.min(g[0],g[1]))}/${f(g[1])}`:""}</small></span><i>${m.kap}</i></summary>${carCard(id,how)}</details>`)}
+ return dv(`<details class="carmini" data-id="${id}" ${carOpenId===id?"open":""}><summary><img class="carface" src="${carSrc(w)}" alt="" width="34" height="34"><span><b>${m.ti}</b><small>${g[2]}${g[1]>1?` ${f(Math.min(g[0],g[1]))}/${f(g[1])}`:""}</small></span><i>${m.kap}</i></summary>${carCard(id,how)}</details>`)}
 addEventListener("toggle",e=>{const d=e.target;if(d.classList?.contains("carmini"))carOpenId=d.open?d.dataset.id:carOpenId===d.dataset.id?null:carOpenId},true);
 // Reiter „Karriere“ im Kontorbuch
 // Kapitel 9 freiwillig: Mette fragt
@@ -71,7 +71,7 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  $("carok").onclick=()=>{carAcceptAll();d.close();save()};if($("cartab"))$("cartab").onclick=()=>{d.close();save();book("karriere")};$("carok").focus()}
 // Vorgeschichte als Bilderbuch (ohne Bilder nur Text), überspringbar
 function carStory(i=0,then){const d=$("fin"),n=CARSTORY.length,[ti,tx]=CARSTORY[i];
- d.innerHTML=`<div class="story${STORYPIC?" pic":""}">${STORYPIC?`<img src="img/geschichte/g${String(i+1).padStart(2,"0")}.webp" alt="" width="1536" height="1024">`:""}<small>Der letzte Geleitzug · ${i+1} von ${n}</small><h2>${ti}</h2><p>${tx}</p></div><div class="row"><button id="sskip">Überspringen</button>${i?`<button id="sback">Zurück</button>`:""}<button class="go" id="snext">${i<n-1?"Weiter":"Leinen los"}</button></div>`;
+ d.innerHTML=`<div class="story${STORYPIC?" pic":""}">${STORYPIC?`<img src="img/geschichte/g${String(i+1).padStart(2,"0")}.webp" alt="" width="1200" height="800">`:""}<small>Der letzte Geleitzug · ${i+1} von ${n}</small><h2>${ti}</h2><p>${tx}</p></div><div class="row"><button id="sskip">Überspringen</button>${i?`<button id="sback">Zurück</button>`:""}<button class="go" id="snext">${i<n-1?"Weiter":"Leinen los"}</button></div>`;
  if(!d.open)d.showModal();const end=()=>{d.close();then?.()};
  $("snext").onclick=()=>i<n-1?carStory(i+1,then):end();$("sskip").onclick=end;if($("sback"))$("sback").onclick=()=>carStory(i-1,then);$("snext").focus()}
 // Im Spieltakt: prüfen, kurz melden (kein Fenster), beim Start einmal Vorgeschichte und erste Angebote

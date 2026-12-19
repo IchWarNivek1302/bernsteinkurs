@@ -1,6 +1,6 @@
 # Übergabe an ChatGPT (oder Gemini): Bilder für Kenilzia
 
-> So benutzt du diese Datei: Neuen Chat öffnen (am besten ein eigenes **Projekt** „Kenilzia Bilder“, dann gilt das für alle Chats darin). Den Text ab „Kopieren ab hier“ als erste Nachricht einfügen, dazu die Stilvorlagen aus dem Paket hochladen. Danach immer **einen** Prompt aus `bilder-prompts.md` schicken, mit Kennung davor (z. B. „Q-SUND:“ und dann der Block).
+> So benutzt du diese Datei: Neuen Chat öffnen (am besten ein eigenes **Projekt** „Kenilzia Bilder“, dann gilt das für alle Chats darin). Den Text ab „Kopieren ab hier“ als erste Nachricht einfügen, dazu die Stilvorlagen aus dem Paket hochladen. Danach immer **einen** Prompt aus `bilder-offen.md` schicken, mit Kennung davor (z. B. „Q-SUND:“ und dann der Block).
 
 ---- Kopieren ab hier ----
 
