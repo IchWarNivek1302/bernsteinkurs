@@ -105,12 +105,12 @@ function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen<
  $("xno").onclick=()=>g.close();
  $("xload").onclick=()=>unpackState(ta.value).then(o=>{if(!o)return err("Dieser Code passt nicht. Bitte ganz kopieren, er beginnt mit KZ1.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")})}
 function useState(o){upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
-function newGame(car,gold){$("dlg").close();if(cityOn>=0)leaveTown();if(car)freshCareer();else{fresh();if(gold)S.gold=gold}cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))}
+function newGame(car,gold,home){$("dlg").close();if(cityOn>=0)leaveTown();if(car)freshCareer();else{fresh(home);if(gold)S.gold=gold}sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))}
 $("no").onclick=()=>$("dlg").close();$("yescar").onclick=()=>newGame(true);
-$("dlg").addEventListener("click",e=>{const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free)});
+$("dlg").addEventListener("click",e=>{const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free,+$("homesel").value)});
 // Beim ersten Start ohne Abbrechen (Esc schließt dann nicht)
 $("dlg").addEventListener("cancel",e=>{if($("no").hidden)e.preventDefault()});
-function pickGame(first){$("dlgh").textContent=first?"Willkommen in Kenilzia!":"Neu anfangen?";$("dlgw").textContent=first?"Wie willst du spielen? Beides lässt sich später neu beginnen.":"Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?";$("no").hidden=first;$("dlg").showModal()}
+function pickGame(first){$("dlgh").textContent=first?"Willkommen in Kenilzia!":"Neu anfangen?";$("dlgw").textContent=first?"Wie willst du spielen? Beides lässt sich später neu beginnen.":"Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?";$("no").hidden=first;put($("homesel"),T.map(([n],i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"de")).map(([n,i])=>`<option value="${i}" ${i===10?"selected":""}>${n}${ICY.includes(i)?" (eisig)":""}</option>`).join(""));$("dlg").showModal()}
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;

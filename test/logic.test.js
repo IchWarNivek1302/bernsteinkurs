@@ -217,6 +217,10 @@ fresh();{const s=S.ships[0];s.hold.fill(0);S.gold=1e6;S.stock[s.at][1]=5000;S.st
  assert(fits(s,1)===Math.floor(free/2),"Holz passt halb so oft");const k=trade(s,1,9999)[0];assert(k===Math.floor(free/2)&&load(s)===k*2,"Holz füllt den Laderaum doppelt");
  assert(fits(s,19)===0||space(s)<1,"voll ist voll");s.hold[1]=0;assert(fits(s,19)===Math.floor(free/.2),"Gewürze passen fünfmal so oft");
  ok("Sperrige Ware: Laderaum nach Gewicht")}
+// Heimatstadt wählbar; Karriere immer in Beckelü; zweites Kontor zählt nur weit weg
+fresh(21);assert(HOME===21&&S.home===21&&S.kon[21]&&S.ships[0].at===21&&S.rep[21]===20,"Heimat Kölle");{const o=JSON.stringify(S);fresh(5);S=JSON.parse(o);defaults();assert(HOME===21,"Heimat kommt mit dem Spielstand")}
+freshCareer();assert(HOME===10,"Karriere in Beckelü");S.kon[13]=newKontor(13);assert(CARHAT.konfar()===0,"Stockrost ist zu nah");S.kon[11]=newKontor(11);assert(CARHAT.konfar()===1,"Dansk ist weit genug");
+ok("Heimatstadt wählbar, fernes zweites Kontor")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");

@@ -65,6 +65,9 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [ ] **Ganz am Ende: Belohnungen ausbalancieren** (Wunsch 19.12.): Spiel simulieren (Node-Skript, viele Jahre), dann Lohn an Vermögen/Gewinn koppeln, damit Missionen sich auch mit 500.000 Talern lohnen. Auch Lohn ohne Geld (Ansehen, Rechte, Schiffe, Meisterbriefe).
 - [x] Ehrentafel (44 Ehren) und Jahreschronik mit Rückblick zum Jahreswechsel (Kontorbuch → Chronik)
 - [x] Karriere Kapitel 15–21 und Kette 22 „Mettes Netz“ (F41–F115), die Karriere ist damit komplett
+- [x] Wünsche 19.12. vormittags: weniger Reiter im Kontorbuch (Aufträge jetzt unter Lage, Einstellungen als ⚙), Tempo nur Pause/1×/5×/20× (neues 1× = altes 0,1×), Karriere-Zeichen („!“ oder Schriftrolle) neben dem Windpfeil ohne Text, Schiffe auf der Karte 30 % kleiner (`SHIPK`), Tipps der Aufgaben zum Aufklappen, Aufgaben im Kontorbuch als Kurzform (antippen für Details), „Zum Hafen hinaus“ nur noch als Kartensymbol unten rechts, Stadt-Knopf neben dem Stadtnamen im Markt, kein Popup bei Feuer, rotes „!“ an der Bedarfsblase bei dringendem Bedarf
+- [x] Waren unterschiedlich sperrig (`BULK`, `fits`): Holz, Eisen, Erz, Ziegel, Lehm ×2; Tuch, Pelze, Honig, Leder, Käse, Kleidung, Pelzmantel ×0,5; Bernstein, Gewürze ×0,2; Schmuck ×0,1
+- [x] Heimatstadt im freien Spiel wählbar (`S.home`, `fresh(home)`), Karriere immer Beckelü; zweites Kontor in der Karriere (L81) nur in einer fernen Stadt (`KONFAR`)
 - [ ] Bitten der Städte, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
 - [ ] Freigegebene Neuerungen, je mit Lernaufgabe: Messen, drei Warenketten, Sundzoll und Schmuggel, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
@@ -77,4 +80,4 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-87 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-88 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).

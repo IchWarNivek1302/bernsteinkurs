@@ -336,3 +336,4 @@ details.ctrl summary h3{margin:0}
 .carmini .carcard>.carface,.carmini .carcard h4{display:none}.carmini .carcard{display:block;padding:6px 10px 10px}
 #tbar{left:8px;right:auto;z-index:3}
 .mh .bk{font-size:11px;font-weight:700;color:#6b5a3a;background:#efe4c8;border-radius:6px;padding:0 4px;margin-left:3px}
+.homepick{display:flex;align-items:center;gap:8px;margin:4px 0 8px}.homepick select{flex:1;min-height:40px}
