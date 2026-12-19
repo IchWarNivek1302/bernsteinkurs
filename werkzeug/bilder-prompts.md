@@ -6,8 +6,9 @@ Alle Prompts sind vollständig, einfach den Block ganz kopieren. Dateiname egal,
 1. **Sofort nutzbar: Vorgeschichte G01–G20** (quer 3:2). Der Code ist fertig: Bilder nach `img/geschichte/g01.webp` … `g20.webp`, dann in `js/carui.js` `STORYPIC=true` setzen und den Ordner in `sw.js` eintragen.
 2. **Figuren der Karriere K1, K2** (Raster 4×3, grüner Hintergrund, quadratisch 2048²). Bisher nutzen die Aufgaben vorhandene Kapitänsgesichter, mit K1/K2 bekommen Alheyd, Brakel, Mette, Holt usw. eigene Gesichter. Zerschneiden mit `werkzeug/ausschneiden.py`, Ablage `img/karriere/`.
 3. **K3 Urkunden und Zeichen** (Lehrbrief, Kapitelzeichen). Der Lehrbrief ist im Spiel schon da, bisher nur gezeichnet.
-4. **Für die freigegebenen Neuerungen**, erst wenn sie gebaut werden: C2 und Q1 (Seeschlacht mit mehreren Schiffen), F3 (Ehrentafel), F1 (Handelshäuser), G-NEU1 (neue Warenketten), B1 und B2 (neue Orte und Häfen).
-5. Optional später: G-NEU2 bis G-NEU4, GW-NEU, F2, T-KARTE (stehen in `vorschlaege.md`, Abschnitt Z).
+4. **Quest-Bilder Q-SUND bis Q-KOENIG** (Abschnitt 5, neu): eins pro Quest, Code ist fertig. Dazu **D-DECK**: Deckbilder mit 1+1 bis 15+15 Kanonen.
+5. **Für die freigegebenen Neuerungen**, erst wenn sie gebaut werden: C2 und Q1 (Seeschlacht mit mehreren Schiffen), F3 (Ehrentafel), F1 (Handelshäuser), G-NEU1 (neue Warenketten), B1 und B2 (neue Orte und Häfen).
+6. Optional später: G-NEU2 bis G-NEU4, GW-NEU, F2, T-KARTE (stehen in `vorschlaege.md`, Abschnitt Z).
 
 ---
 
@@ -297,3 +298,140 @@ Grid of 4 columns and 2 rows, 8 objects:
 row 1: stranded whale on a sandbank; drifting ghost ship with torn sails and no crew; wooden beacon tower with a fire on top; floating barrel with a red flag (sea mark);
 row 2: small rocky island with nesting sea birds; group of three seals on a rock; whale tail diving into the sea; small rowing boat with two rowers pulling a rope (tug).
 ```
+
+---
+
+## 5. Quest-Bilder (Q-Reihe, neu 19.12.)
+Quer 3:2 (1536 × 1024), fertige Bilder mit Hintergrund, kein Grün. Erscheinen oben in der Aufgabenkarte. Ablage `img/quests/<Kennung klein>.webp` (z. B. `img/quests/q-sund.webp`), dann in `js/carui.js` `QPICON=true` setzen (die Zuordnung steht schon drin).
+Wichtig: die eigene Spielfigur nie von vorne zeigen.
+
+**Q-SUND – Der Sund** (Aufgabe L48b)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A narrow strait between two green coasts at dusk. On the shore a small stone toll tower with a burning lantern and a chain boom floating on barrels across part of the water. A rowing boat with two toll officers in red cloaks approaches a merchant cog with a blue sail. In the distance a second cog slips past in the shadow of the cliffs without any light.
+```
+
+**Q-MESSE – Messezeit** (Aufgabe L48c, F48t)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A crowded medieval trade fair on a market square in front of red brick gabled houses: colourful striped stalls with amber, cloth bales, fur pelts, wine barrels and herring casks, merchants from many lands in different clothing haggling, banners on poles (plain colours, no writing), a juggler, autumn sunlight.
+```
+
+**Q-WERFT – Werftpause** (Aufgabe L45b)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A medieval shipyard on a river bank: a merchant cog pulled up on a slipway, carpenters replacing planks on the hull, a pot of hot pitch steaming, coils of rope, fresh timber stacked, a master shipwright in a leather apron checking the hull with a mallet. Overcast morning light.
+```
+
+**Q-RUNDE – Die große Runde** (Aufgabe F99a, F99b)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+An old sea chart of the Baltic and North Sea spread on a wooden table, painted in medieval style, with a long red thread pinned from harbour to harbour forming a big loop, small brass ship figures standing on it, a compass, dividers, a coin purse and an hourglass. Warm candle light, seen slightly from above.
+```
+
+**Q-RAUB – Nach dem Raubzug** (Aufgabe F40r)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A small Baltic harbour town the morning after a pirate raid: a burnt-out storehouse still smoking, broken barrels and empty sacks on the quay, townspeople in simple clothes standing in a sad group, a woman holding an empty basket. A merchant cog with a blue sail is just arriving at the quay, bringing hope. Cold grey light with a gap of sunlight.
+```
+
+**Q-GELEIT – Geleitschutz** (Aufgabe F70g)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A convoy at sea seen from a low angle: two big heavy merchant hulks in the middle, flanked by two armed war cogs with red and white pennants and cannons visible at the gunports. Fresh wind, white crests, gulls, bright day.
+```
+
+**Q-ARMADA – Die Armada** (Aufgabe F99c)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+Ten medieval ships sailing in formation across the Baltic Sea in morning light, a grand fleet with many sails in blue and white, viewed from a cliff with grass in the foreground, the leading ship slightly ahead.
+```
+
+**Q-INFORMANT – Augen und Ohren** (Aufgabe L30i)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A harbour boy about 12 sitting on a crate at a quay, writing numbers on a wax tablet with a stylus while watching merchants unload barrels. Cheeky smile, cap, patched clothes. Afternoon light, ships in the background.
+```
+
+**Q-WETTE – Die Wettfahrt** (Aufgabe F30w)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+Two merchant cogs racing side by side under full sail on a choppy sea, spray flying, one with a blue sail, the other with a green sail. Their bows almost level, crews pulling ropes. Dramatic sky with breaking sunlight.
+```
+
+**Q-MONOPOL – Das Monopol** (Aufgabe F30m)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A huge medieval wine cellar under a merchant house, rows of large oak wine barrels stacked to the ceiling, a rich merchant's ledger and a key ring on a barrel, a lantern. Through a small barred window at street level, angry townspeople look in and shake their fists.
+```
+
+**Q-SPEKULANT – Der Spekulant** (Aufgabe F48s)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A warehouse in winter: piles of valuable fur pelts (fox, marten, beaver) stacked on wooden shelves, frost on the small window, snow outside, a merchant's hand counting silver coins on a table in the foreground. Cold blue light mixed with warm lantern light.
+```
+
+**Q-SCHIFFBRUCH – Schiffbrüchige im Eis** (Aufgabe F86w)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A tiny rocky skerry in an icy northern sea, broken ship timbers and a broken mast in the ice, a small group of shipwrecked whalers in fur coats huddled around a weak fire waving a piece of cloth. In the distance a rescue cog with a blue sail appears through drifting snow.
+```
+
+**Q-BLOCKADE – Blockade brechen** (Aufgabe F95b)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+Three dark pirate ships with black sails anchored in a line in front of a harbour entrance, blocking it, cannons out. On the harbour wall townspeople watch. From the right a group of armed merchant war cogs approaches with full sails, smoke from the first shots. Stormy sky.
+```
+
+**Q-ERBE – Das Erbe** (Aufgabe F20e)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A dusty, dim old merchant's counting house, unopened for years: cobwebs, closed chests with iron fittings, covered barrels, an old ledger with a wax seal and a big rusty key on the desk, a beam of light through a shutter illuminating floating dust. Mysterious, promising.
+```
+
+**Q-HUNGER – Hungerwinter** (Aufgabe F55h)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A snowy medieval town square in winter, hungry townspeople wrapped in cloaks queue at a cart full of grain sacks, a monk and a councillor hand out bread. Frozen harbour in the background with a cog stuck in the ice. Cold light, hopeful mood.
+```
+
+**Q-VERRAT – Der Verräter** (Aufgabe F60v)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A dark smoky harbour tavern at night: in a shadowy corner a ship's captain in a fine coat secretly hands a folded paper to a pirate with an eye patch and a black bandana, both leaning close. Other guests drink and laugh, unaware. Candle light, dramatic shadows.
+```
+
+**Q-PEST – Die Pest im Hafen** (Aufgabe F67p)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A quiet harbour town under quarantine: a yellow flag on a pole at the quay, a closed chain across the harbour entrance, a plague doctor in a long dark coat and beak mask standing at the quay with a smoking censer, a ship anchored outside waiting. Grey fog, muted colours, no corpses, no gore.
+```
+
+**Q-KOENIG – Die Flotte des Königs** (Aufgabe F99k)
+```
+Hand-painted digital illustration for a medieval Hanseatic trading game, northern Europe around 1400, rich but soft colours, painterly, cinematic lighting, high detail, no text, no letters, no watermark, landscape format 3:2.
+A royal fleet of ten big war ships with red and gold banners (no letters) sailing out of a large capital harbour with brick towers and a crowd waving from the walls. A royal official on the quay in a velvet robe holds a sealed charter. Festive morning light.
+```
+
+### D-DECK – Schiffsdecks von oben mit Kanonenplätzen (gleicher Stil wie die bisherigen Deckbilder)
+Die Plätze im Spiel: 1+1, 2+2, 3+3, 6+6, 10+10, 13+13, 15+15 (höchstens 30). Es muss nicht jeder Platz besetzt werden, das Spiel legt die Waffen-Knöpfe über die gemalten Kanonen.
+**Ein Bild pro Deck** (bei vielen Kanonen zählen die Generatoren sonst falsch), quer, etwa 3:1. Nach dem Erstellen nachzählen. Ablage `img/schiffe/deck/deck<Plätze>.webp` (also deck2, deck4, deck6, deck12, deck20, deck26, deck30), dann in `js/panels.js` die Liste `DECKS` anpassen.
+Vorlage als Stilbeispiel mit hochladen: eins der alten Deckbilder (z. B. `img/schiffe/deck/deck24.webp`).
+
+Grundtext (immer zuerst):
+```
+Top-down view, seen exactly from straight above, of the wooden deck of a late medieval ship, in the same style as the reference image: hand-painted 2D game art, warm light-brown oak planks with fine dark ink outlines, a slightly darker raised rail around the hull, deck hatches with grates, a round capstan, small ladders to the raised castles, a bowsprit pointing to the right. Soft light from the upper left, crisp, sharp, no blur.
+The ship lies horizontally, bow on the right, stern on the left, centered, with empty space around it.
+Short dark iron cannons stick out over the rail on both long sides, all exactly the same size, evenly spaced in one straight row on each side, the same number on the top side and the bottom side, top and bottom cannons exactly opposite each other.
+Plain flat dark navy background (#1b2a33), no water, no sails, no people, no text, no numbers, no frame.
+```
+Dann eine Zeile dazu:
+- **deck2** (Ewer, Hulk): `A small open boat with a short deck: exactly 1 cannon on the top side and exactly 1 cannon on the bottom side, in the middle of the boat.`
+- **deck4** (Schnigge): `A small fast ship: exactly 2 cannons on the top side and exactly 2 cannons on the bottom side.`
+- **deck6** (Kogge): `A cog with a small aft castle: exactly 3 cannons on the top side and exactly 3 cannons on the bottom side.`
+- **deck12** (Holk, Kaperjolle, Windläufer): `A larger ship with fore and aft castle: exactly 6 cannons on the top side and exactly 6 cannons on the bottom side.`
+- **deck20** (Kraweel): `A long, big ship with fore and aft castle: exactly 10 cannons on the top side and exactly 10 cannons on the bottom side, close together in the middle part.`
+- **deck26** (Karacke, Orlogkogge): `A very long, wide war carrack with high castles: exactly 13 cannons on the top side and exactly 13 cannons on the bottom side, close together along almost the whole length.`
+- **deck30** (Kriegsholk): `The biggest and longest war ship, very long and wide, heavy reinforced rail: exactly 15 cannons on the top side and exactly 15 cannons on the bottom side, close together along almost the whole length.`
+
+Tipp: Wenn die Zahl nicht stimmt, einfach nachschieben: „Count again: exactly N cannons on each side, not more, not less.“

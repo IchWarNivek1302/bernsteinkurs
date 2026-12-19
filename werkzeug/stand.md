@@ -80,7 +80,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-98 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-99 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -110,6 +110,11 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
 - Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
 - bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
+
+## 19.12. Waffenplätze neu, alte Deckbilder, Quest-Bilder vorbereitet (bk-99)
+- Waffenplätze je Seite: Ewer/Hulk 1+1, Schnigge 2+2, Kogge 3+3, Holk/Kaperjolle/Windläufer 6+6, Kraweel 10+10, Karacke/Orlogkogge 13+13, Kriegsholk 15+15. Höchstens 30 (SLOTCAP), auch mit Ausbau. Alte Spielstände: zu viele Waffen werden abgebaut und erstattet (slotFix).
+- Deck zeigt wieder die alten gemalten Deckbilder (Wunsch), Liste DECKS in panels.js. Neue Deckbilder deck2…deck30: Prompts in bilder-prompts.md (D-DECK).
+- Quest-Bilder: Zuordnung QPIC in carui.js, an mit QPICON=true. Prompts Q-SUND … Q-KOENIG in bilder-prompts.md Abschnitt 5.
 
 ## 19.12. Aushänge, fünf Quests, Deck mit Seiten (bk-98)
 - Aushänge (Wunsch Kev): Vertiefungen ab Kapitel 2 starten nicht mehr von selbst. Höchstens 3 laufen (`CARSIDE`, Übungen aus Kap 1 zählen nicht), höchstens 3 Aushänge (`CARPOST`) in `S.car.post`. Ort je Person (`WHOT`, `PLACE`, eigene `post`/`place`), Meldung über Informant. Abholen im Gebäude (`carPosts`, `carPick`), Liste im Kontorbuch, 📜 auf der Karte. Tests: `CARAUTO=true` startet wie früher.
