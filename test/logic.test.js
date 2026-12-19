@@ -464,3 +464,20 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  `)(assert);
  ok("Entern erst beim neuen Rammstoß und nur einmal");
 }
+{
+ const map=fs.readFileSync(path.join(__dirname,"../js/mapview.js"),"utf8");
+ const bubbles=new Function("setTimeout",map.slice(map.indexOf("const marketSignals="))+"\nreturn stableMarketBubbles")(()=>{});
+ const remen=[],stockrost=[],a=[1,1],b=[5,1],c=[11,-1];
+ const show=(stock,list,time)=>bubbles(stock,list,list,time);
+ assert.deepStrictEqual(show(remen,[a,c],0),[a,c]);
+ assert.deepStrictEqual(show(stockrost,[],0),[]);
+ assert.deepStrictEqual(show(remen,[b,a,c],100),[a,c]);
+ assert.deepStrictEqual(show(stockrost,[b],100),[]);
+ assert.deepStrictEqual(show(remen,[c,a],350),[a,c]);
+ assert.deepStrictEqual(show(stockrost,[],350),[]);
+ assert.deepStrictEqual(show(remen,[b,a,c],950),[a,c]);
+ assert.deepStrictEqual(show(remen,[a,b,c],1750),[a,c,b]);
+ assert.deepStrictEqual(show(remen,[],1800),[a,c,b]);
+ assert.deepStrictEqual(show(remen,[],2600),[]);
+ ok("Warenblasen bleiben bei kurzen Spitzen und Rangwechseln stabil");
+}

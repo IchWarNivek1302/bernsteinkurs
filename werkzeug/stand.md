@@ -2,6 +2,10 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · bk-116
+
+- Seekarte: Änderungen der Warenblasen müssen 800 ms bestehen. Kurze Ausschläge wie in Remen und Stockrost verschieben die Reihe nicht mehr. Bestehende Waren behalten ihre Reihenfolge. Nur Anzeige, keine Änderungen an Preisen oder Spielständen. Regressionstest für Flackern, Reihenfolge und dauerhafte Änderungen.
+
 ## 19.12.2026 · bk-115
 
 - Konvoi als ein Eintrag mit Schiffsauswahl. Umladen nutzt alle anwesenden Mitglieder mit Einstandspreis. Trennung per Rückfrage. Kontorhandel pausiert im Kontor, Lager bis 5100.
