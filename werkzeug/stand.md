@@ -63,8 +63,11 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Zwielichtige Aufträge in Schenken (Schmuggel, Verleumden, Versenken)
 - [x] Kapitel 14 „Der Graue Abt“ (F31–F40)
 - [ ] **Ganz am Ende: Belohnungen ausbalancieren** (Wunsch 19.12.): Spiel simulieren (Node-Skript, viele Jahre), dann Lohn an Vermögen/Gewinn koppeln, damit Missionen sich auch mit 500.000 Talern lohnen. Auch Lohn ohne Geld (Ansehen, Rechte, Schiffe, Meisterbriefe).
-- [ ] 3e Karriere Stufen 5–9: Kapitel 11–22, Bitten, Jahreszeit, Ehrenaufgaben (jeweils neue Aufgabenarten statt A nach B)
-- [ ] 4 Freigegebene Neuerungen, je einzeln: Preisbuch und Handelsberater (10), Ehrentafel und Jahreschronik (9), Messen (3), Warenketten (2), Sundzoll/Schmuggel (4), Handelshäuser als Gegenspieler (1), Hansetag (6), neue Häfen mit Zeitplan (7, Bilder B1/B2 nötig), Seeschlacht mit mehreren Schiffen (5). Jede neue Funktion bekommt eine Lernaufgabe in der Karriere.
+- [ ] Karriere Kapitel 15–22 und Mettes Netz; Bitten, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
+- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: Ehrentafel und Jahreschronik, Messen, drei Warenketten, Sundzoll und Schmuggel, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
+- [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
+- [ ] Stadtgeschichten (je Stadt 3 Aufgaben), weitere Ideen 1–12 in `vorschlaege.md`
+- [ ] Bilder einbauen, sobald sie da sind (Vorgeschichte zuerst)
 
 - [x] 5 Liste mit 32 Story-Missionen und 4 Pflicht-Ereignissen samt Bild-Prompts (`werkzeug/story-missionen.md`), noch nicht eingebaut
 
