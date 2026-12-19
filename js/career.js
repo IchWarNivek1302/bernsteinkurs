@@ -380,7 +380,7 @@ const carOpen=id=>{const c=S.car;return!c.done[id]&&!c.shelf.includes(id)&&!c.ac
 const carDay=()=>Math.floor(S.t)+1;
 function carUI(n){ev("ui."+n)}
 // Aufgabe beginnen: Zählerstand merken, damit nur zählt, was ab jetzt passiert
-function carBegin(id){const m=CARM[id],c=S.car;if(!m||!c)return;const b={};for(const g of m.go)if(!g.h){const k=carKey(g);b[k]=c.c[k]||0}if(m.fail)b[m.fail]=c.c[m.fail]||0;c.act[id]={b,t:S.t,origin:m.town};if(m.pay?.g>0)(c.rewards??={})[id]=scaledReward(m.pay.g);c.offer=c.offer.filter(x=>x!==id);if(m.on)CARON[m.on]?.()}
+function carBegin(id){const m=CARM[id],c=S.car;if(!m||!c)return;const b={};for(const g of m.go)if(!g.h){const k=carKey(g);b[k]=c.c[k]||0}if(m.fail)b[m.fail]=c.c[m.fail]||0;carTracked();c.act[id]={b,t:S.t,origin:m.town};if(c.tracked.length<3&&!c.tracked.includes(id))c.tracked.push(id);if(m.pay?.g>0)(c.rewards??={})[id]=scaledReward(m.pay.g);c.offer=c.offer.filter(x=>x!==id);if(m.on)CARON[m.on]?.()}
 // Angebote auffüllen (der Reihe nach, bis alle Plätze vergeben sind), gibt die neuen zurück.
 // Vertiefungen eines Kapitels starten still, sobald dort eine Pflichtaufgabe angeboten oder begonnen ist.
 function carFill(){const c=S.car,add=[];if(!c)return add;
@@ -450,20 +450,30 @@ function carJoin(){if(S.car)return 0;S.car=carNew();const c=S.car,old=S.t>120||S
  for(const m of CAR)if(!c.kap[m.kap]&&carKapDone(m.kap))c.kap[m.kap]=carDay();
  if(S.t>90&&S.rank>=1)c.pir=90;c.news.push({join:n});carFill();say(`Die Karriere ist zugeschaltet. ${n} Aufgaben sind schon abgehakt.`);return n}
 
-// Anheftungen gehören zum laufenden Auftrag und verschwinden mit ihm.
-// Bei gleichem Spieltag entscheidet die Reihenfolge der Annahme.
+// Alte Spielstände einmalig mit den ältesten Aufgaben belegen.
+// null hält einen frei gewordenen Platz für die manuelle Wahl offen.
 function carTracked(){
- const act=S.car?.act||{};
- return Object.keys(act).filter(id=>CARM[id]).reverse()
-  .sort((a,b)=>(act[b].pin||0)-(act[a].pin||0)||act[b].t-act[a].t).slice(0,3)
+ const c=S.car;
+ if(!c)return [];
+ if(!c.tracked){
+  const act=c.act;
+  c.tracked=Object.keys(act).filter(id=>CARM[id])
+   .sort((a,b)=>(act[b].pin||0)-(act[a].pin||0)||act[a].t-act[b].t).slice(0,3)
+ }
+ const slots=c.tracked;
+ slots.forEach((id,i)=>{if(id&&!c.act[id])slots[i]=null});
+ return slots.filter(Boolean)
 }
 function carPin(id){
- const act=S.car?.act;
- if(!act?.[id]||!CARM[id])return;
- if(act[id].pin){delete act[id].pin;return}
- const pinned=carTracked().filter(k=>act[k].pin);
- if(pinned.length===3)delete act[pinned.pop()].pin;
- act[id].pin=(act[pinned[0]]?.pin||0)+1
+ const c=S.car;
+ if(!c?.act[id]||!CARM[id])return false;
+ carTracked();
+ const slots=c.tracked,i=slots.indexOf(id),free=slots.indexOf(null);
+ if(i>=0)slots[i]=null;
+ else if(free>=0)slots[free]=id;
+ else if(slots.length<3)slots.push(id);
+ else return false;
+ return true
 }
 function carNext(id){
  const goals=carProg(id),i=goals.findIndex(([v,n])=>v<n);

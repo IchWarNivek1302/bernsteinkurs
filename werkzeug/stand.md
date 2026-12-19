@@ -2,6 +2,10 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · bk-118
+
+- Korrektur der Aufgabenübersicht: zuerst die drei ältesten laufenden Aufgaben, bereits manuell angeheftete Aufgaben bleiben erhalten. Nach Abschluss oder Entfernen kein automatisches Nachrücken. Über „Aufgabe auswählen“ und die Karrierekarte frei gewordene Plätze selbst belegen. Entfernen beendet keine Aufgabe.
+
 ## 19.12.2026 · bk-117
 
 - Auf See und in der Stadt zeigt die einklappbare Übersicht links oben bis zu drei aktive Karriereaufgaben samt nächstem offenen Ziel und Fortschritt. Antippen öffnet die Aufgabe. Unter Karriere lassen sich auch Vertiefungen anheften und lösen. Freie Plätze zeigen die neuesten Aufgaben, die vierte Anheftung ersetzt die älteste. Optionale Markierung am laufenden Auftrag, alte Spielstände bleiben lesbar.
