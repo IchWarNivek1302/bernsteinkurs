@@ -366,3 +366,12 @@ details.ctrl summary h3{margin:0}
 #wfleet .wo small{color:#fff;text-shadow:0 1px 2px #000}
 .carmini.vor .tip{font-style:italic;color:light-dark(#7a5a10,#f0d35a)}
 @media (min-width:760px){#wfleet{left:auto;right:8px;width:560px}}
+
+/* Handelshäuser und Hansetag */
+.houses{display:grid;gap:8px}.house{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px;border-radius:12px;background:var(--pane);border:1px solid #8884}
+.house.ally{border-color:#3aa35c}.house.feud{border-color:#c0392b;background:light-dark(#fbeaea,#3a1d1d)}
+.house img,.hface{width:52px;height:52px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#6b4a2a;color:#f4ead2;font-size:24px;font-weight:700}
+.house small{display:block}.house .row{margin-top:6px;gap:6px}.house .row button{min-height:36px;padding:4px 10px;font-size:13px}
+.mood{position:relative;height:8px;border-radius:4px;margin:6px 0 2px;background:linear-gradient(90deg,#c0392b,#b5b0a4 50%,#3aa35c)}.mood i{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.laws{display:grid;gap:8px}.law{padding:10px;border-radius:12px;background:var(--pane);border:1px solid #8884}.law small{display:block}.law .chips{margin-top:6px}
+button.mini{min-height:30px;padding:2px 8px;font-size:12px;margin:2px}

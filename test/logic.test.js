@@ -316,6 +316,19 @@ ok("Ehrentafel und Jahreschronik")
  const p=vorFoe(s);assert(p.n===3&&p.vor,"drei Seewölfe");const g=S.gold;let r=vorWon(s,p,1,true);assert(S.vor&&/verloren/.test(r)&&S.gold===g+p.bounty,"mit Verlust nicht erfüllt");
  r=vorWon(s,p,0,true);assert(!S.vor&&S.gold===g+2*p.bounty+VORBONUS,"ohne Verlust erfüllt, Bonus fürs schnelle Schiff");}
 ok("Der Vorstoß")
+// Handelshäuser: Haltung, Geschenk, Bündnis, Fehde; Hansetag mit Stimmen und Gesetzen
+{fresh();houseInit();const h=S.houses[3],[ht,fav]=HOUSEX[3];assert(h.t===ht&&h.mood===0,"Haus hat Heimat");S.gold=1e6;
+ const s=S.ships[0];s.at=ht;S.stock[ht][fav[0]]=400;trade(s,fav[0],100);assert(h.mood<0,"Lieblingsware wegkaufen ärgert "+h.mood);
+ h.mood=0;assert(/Geschenk/.test(gift(3))&&h.mood===10,"Geschenk hilft");assert(giftWhy(3)!=="","nur alle 30 Tage");
+ h.mood=70;const bp=buyP(ht,0);assert(/Bündnis/.test(allyHouse(3))&&h.ally&&buyP(ht,0)<bp,"Bündnis macht billiger");assert(myVotes().includes(ht),"Verbündete stimmen mit");
+ mood(3,-200);assert(h.feud&&!h.ally&&buyP(ht,0)>bp,"Fehde macht teurer");const c=suehne(3);const g=S.gold;makePeace(3);assert(!h.feud&&S.gold===g-c,"Sühne beendet die Fehde");
+ S.htag=null;htagDay();const H=S.htag;assert(H&&H.ag.length===3&&H.d>S.t,"Hansetag angesetzt");assert(/Tagesordnung/.test(htagWhy()),"vorher keine Abstimmung");
+ S.t=H.d-HTAGSOON+.5;htagDay();assert(H.said,"angekündigt");S.mayor=T.map((_,i)=>i);const k=H.ag[0];assert(vote(k,1)==="","abgestimmt");assert(tally(k)[0]===T.length,"alle Städte folgen dir");
+ S.t=H.d+.2;htagDay();assert(H.done&&lawOn(k),"Gesetz gilt");if(k==="flotte"){tick();assert(S.led.htag===FLOTTEPAY*S.ships.length,"Flottenabgabe")}
+ S.laws={zoll:{until:S.t+10}};assert(zollF()===.5*(S.mayor.includes(SUNDT)||S.elder?.me?.5:1),"halber Zoll");
+ S.laws={korn:{until:S.t+10}};S.stock[2][0]=0;assert(buyP(2,0)<=Math.ceil(G[0][1]*KORNMAX),"Höchstpreis Getreide");
+ S.laws={embargo:{until:S.t+10,t:5}};assert(lawP(5,1)===.75&&lawP(6,1)===1,"Embargo nur gegen eine Stadt");S.laws={}}
+ok("Handelshäuser und Hansetag")
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

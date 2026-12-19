@@ -71,6 +71,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Bitten der Städte, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
 - [x] Messen, Sundzoll und Schmuggel, Informanten, Werftpause, 20 Quests mit Aushängen, Deck mit Ausbau
 - [x] Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
+- [x] Handelshäuser als Gegenspieler und Hansetag
 - [ ] Freigegebene Neuerungen, je mit Lernaufgabe: drei Warenketten, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
 - [ ] Stadtgeschichten (je Stadt 3 Aufgaben), weitere Ideen 1–12 in `vorschlaege.md`
@@ -112,6 +113,12 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
 - Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
 - bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
+
+## 19.12. Handelshäuser und Hansetag
+- Sechs Handelshäuser (`HOUSEX`) mit Heimatstadt und Lieblingswaren, Sympathie -100 bis 100 (`S.houses`). Wer ihre Lieblingswaren in ihrer Heimat billig aufkauft oder ihre Schiffe kapert, macht sie sauer. Geschenk (500, alle 30 Tage), Bündnis ab 60 (höchstens 2, ±5 % Preise in ihrer Heimat), Fehde ab -60 (±8 %, Kaperfahrer, Sabotage am Kontor, Sühne 3000).
+- Hansetag alle zwei Jahre in Donlon: drei Gesetze stehen zur Wahl (halber Sundzoll, gemeinsame Flotte, Embargo, Kornpreis-Deckel). Stimmen: eigene Bürgermeisterstädte, Heimat verbündeter Häuser, Städte mit Ansehen ab 70. Eldermann darf einmal einen Punkt tauschen. Gesetze gelten zwei Jahre.
+- Kontorbuch, Reiter Lage: Karten der Häuser und Kasten Hansetag. Gesichter der Häuser fehlen noch (Bilder F1, `HOUSEPIC`).
+- Lernaufgaben F21h „Freund und Feind“ (Kap. 13) und F51h „Der Hansetag“ (Kap. 16).
 
 ## 19.12. Seeschlacht mit mehreren Schiffen und „Der Vorstoß“ (bk-107)
 - Im Gefecht unten eine Schiffsleiste: eigene Schiffe antippen wählt sie (Zustand als Balken), Händler der Hanse werden mit angezeigt. Befehle für alle Begleiter: Folgen, Angriff, Schutz, Abdrehen.
