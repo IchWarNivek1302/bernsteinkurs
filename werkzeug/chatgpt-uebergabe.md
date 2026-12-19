@@ -27,7 +27,7 @@ Hallo! Du hilfst mir, Bilder für mein eigenes Browserspiel „Kenilzia“ zu ma
    - Schiffsdecks und Waffen streng **von oben** (Draufsicht). Schiffe liegen waagerecht, Bug rechts. Waffen zeigen nach oben.
 
 **Stilvorlagen**
-Ich lade dir Vorlagen hoch: ein Schiffsdeck von oben (deck-neu.png), die alten Waffen (waffen-alt.png), eine Stadt aus dem Spiel (stadt-szene.png) und Kapitänsgesichter aus dem Spiel (kapitaene.png). Neue Bilder sollen dazu passen: gleiche Farben, gleiche feine dunkle Umrisse. Waffen und Decks streng von oben, Gesichter wie bei den Kapitänen.
+Ich lade dir Vorlagen hoch: ein Schiffsdeck von oben (deck-neu.png), die alten Waffen (waffen-alt.png), eine Stadt aus dem Spiel (stadt-szene.png) und Stadtgebäude aus dem Spiel (gebaeude.png). Neue Bilder sollen dazu passen: gleiche Farben, gleiche feine dunkle Umrisse. Waffen, Decks und Seegefecht-Teile streng von oben, Gebäude schräg von oben wie in der Stadt.
 
 **So arbeiten wir**
 - Ich schicke dir pro Nachricht einen Prompt mit Kennung (z. B. „Q-SUND“ oder „D-WAFFEN“). Mach daraus genau **ein** Bild.

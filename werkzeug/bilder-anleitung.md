@@ -4,7 +4,7 @@
 - `bilder-offen.md`: die Prompts, die noch fehlen (nur diese brauchst du jetzt)
 - `bilder-prompts.md`: alle alten Prompts zum Nachschlagen
 - `chatgpt-uebergabe.md`: Text für den Anfang eines Chats, damit der Bildgenerator die Regeln kennt
-- Stilvorlagen: `deck-neu.png` (neues Deck ohne Kanonen), `waffen-alt.png` (alte Waffen), `stadt-szene.png` (Stadt im Spiel), `kapitaene.png` (Gesichter im Spiel)
+- Stilvorlagen: `deck-neu.png` (neues Deck ohne Kanonen), `waffen-alt.png` (alte Waffen), `stadt-szene.png` (Stadt im Spiel), `gebaeude.png` (Stadtgebäude)
 
 ## Schritte
 1. In ChatGPT ein **Projekt** „Kenilzia Bilder“ anlegen (oder einfach einen neuen Chat).
