@@ -80,7 +80,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-101 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-102 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
