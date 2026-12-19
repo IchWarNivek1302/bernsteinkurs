@@ -68,8 +68,9 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Wünsche 19.12. vormittags: weniger Reiter im Kontorbuch (Aufträge jetzt unter Lage, Einstellungen als ⚙), Tempo nur Pause/1×/5×/20× (neues 1× = altes 0,1×), Karriere-Zeichen („!“ oder Schriftrolle) neben dem Windpfeil ohne Text, Schiffe auf der Karte 30 % kleiner (`SHIPK`), Tipps der Aufgaben zum Aufklappen, Aufgaben im Kontorbuch als Kurzform (antippen für Details), „Zum Hafen hinaus“ nur noch als Kartensymbol unten rechts, Stadt-Knopf neben dem Stadtnamen im Markt, kein Popup bei Feuer, rotes „!“ an der Bedarfsblase bei dringendem Bedarf
 - [x] Waren mit Gewicht (`BULK`, `fits`), feiner abgestuft (Schmuck 0,1 bis Eisen/Erz 2, Holz 1,6, Salz 1,2, Tuch 0,4), Gewichtskreis an jeder Ware, Füllstandsbalken an Schiff, Kontor und Flottenleiste (Waffen grau)
 - [x] Heimatstadt im freien Spiel wählbar (`S.home`, `fresh(home)`), Karriere immer Beckelü; zweites Kontor in der Karriere (L81) nur in einer fernen Stadt (`KONFAR`)
-- [ ] Bitten der Städte, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
-- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: Messen, drei Warenketten, Sundzoll und Schmuggel, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
+- [x] Bitten der Städte, Jahreszeit- und Ehrenaufgaben aus dem Entwurf
+- [x] Messen, Sundzoll und Schmuggel, Informanten, Werftpause, 20 Quests mit Aushängen, Deck mit Ausbau
+- [ ] Freigegebene Neuerungen, je mit Lernaufgabe: drei Warenketten, Handelshäuser als Gegenspieler, Hansetag, neue Häfen nach Zeitplan (vorher fragen), Seeschlacht mit mehreren Schiffen samt Quest „Der Vorstoß“
 - [ ] Story-Missionen S01–S32 und Ereignisse E1–E4 einbauen (Schnitzeljagd braucht `S.hunt`)
 - [ ] Stadtgeschichten (je Stadt 3 Aufgaben), weitere Ideen 1–12 in `vorschlaege.md`
 - [ ] Bilder einbauen, sobald sie da sind (Vorgeschichte zuerst)
