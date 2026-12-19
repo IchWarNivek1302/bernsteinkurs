@@ -515,7 +515,7 @@ ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
  assert(carNext("L22")[0].includes(T[t][0]));assert(deliveryBox(HOME).includes("Zum Rathaus"));
  assert(deliveryBox(t).includes("Kein eigenes Schiff"));
  s.at=t;s.hold[3]=6;assert(deliveryBox(t).includes("fehlen noch 4"));
- const k=S.kon[t]=newKontor(t);k.hold[3]=4;assert(deliveryBox(t).includes("Lade die gesamte Menge"));
+ const k=S.kon[t]=newKontor(t);k.hold[3]=4;assert(deliveryBox(t).includes("Gemeinsam abliefern"));
  s.hold[3]=10;assert(deliveryBox(t).includes(s.name+" (10/10)"));
  assert(deliver(S.jobs[0],s));assert.equal(carProg("L22")[0][0],1);
  assert(!deliveryBox(t).includes("data-dl="));
@@ -543,3 +543,11 @@ new Function("assert",src+`
  assert(deliver(S.jobs[0],a));assert.equal(carProg("L22")[0][0],1);
 `)(assert);
 ok("Verschleiß, einmalige Rumpfwarnung und geladener Lieferauftrag");
+new Function("assert",src+`
+ freshCareer();assert(quickVoyage());assert(!quickVoyage());
+ const j=S.jobs[0],s=S.ships[0],k=S.kon[13]=newKontor(13);
+ s.hold[3]=6;k.hold[3]=4;assert(!deliverTogether(j,13));assert.equal(k.hold[3],4);
+ s.at=13;assert(deliverTogether(j,13));assert(!deliverTogether(j,13));
+ assert.equal(s.hold[3]+k.hold[3],0);carStep();assert(S.car.kap[2]&&S.car.offer.includes("L25"));
+`)(assert);
+ok("Kurzstart und gemeinsame Lieferung im Zielhafen");

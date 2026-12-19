@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+n## 19.12.2026 · bk-122
+
+- Optionaler Kurzstart im ersten Auftragsfenster ersetzt Kapitel 1 und 2 durch eine Salzlieferung. Lernhinweise im Tracker, Lieferungen mit Zielring, Abgabe in Lage oder Rathaus auch gemeinsam aus Schiffen und Kontor.
+
 
 ## 19.12.2026 · bk-121
 

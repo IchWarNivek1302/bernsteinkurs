@@ -53,13 +53,13 @@ function carDraw(){questDraw();const el=$("car");if(!el)return;for(const x of do
  el.title=bang?"Aufgaben · Neuigkeiten":"Aufgaben";el.setAttribute("aria-label",el.title);
  put(el,h);for(const x of ids){const s=CARM[x].sel;if(s)for(const e of document.querySelectorAll(s))e.classList.add("carhint")}}
 // Goldener Ring um Städte, in die eine angenommene Aufgabe führt (nach paint)
-function carRing(now){if(!S.car||cityOn>=0)return;const ts=[...new Set(carMain().map(x=>CARM[x].town).filter(t=>t!=null))];if(!ts.length)return;
+function carRing(now){if(cityOn>=0)return;const targets=S.jobs.filter(j=>j.type==="lief").map(dest);const ts=[...new Set([...targets,...carMain().map(x=>CARM[x].town).filter(t=>t!=null)])];if(!ts.length)return;
  const ctx=cv.getContext("2d"),r=cv.width/V.w,k=calm.matches?0:(now||0)/350;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.strokeStyle="#f0b429";ctx.lineWidth=3*r;ctx.globalAlpha=.6+.3*Math.sin(k);
- for(const t of ts){ctx.beginPath();ctx.arc((T[t][1]-V.x)*V.z*r,(T[t][2]-V.y)*V.z*r,(19+3*Math.sin(k))*r,0,6.283);ctx.stroke()}ctx.restore()}
+ for(const t of ts){ctx.strokeStyle=targets.includes(t)?"#54ffdf":"#f0b429";ctx.beginPath();ctx.arc((T[t][1]-V.x)*V.z*r,(T[t][2]-V.y)*V.z*r,(19+3*Math.sin(k))*r,0,6.283);ctx.stroke()}ctx.restore()}
 const carDlgFree=()=>!war&&!enc.length&&!DONE.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open&&!$("ask").open;
 // Fenster auf Antippen des Banners (oder beim Start): Geschafftes, gelernte Kapitel, neue Angebote
 function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c.news.splice(0);let h="";
- if(start)h+=`<h2>${CARF.wessel[0]} wartet am Kai</h2><div class="carcard">${carFace(CARF.wessel)}<p>„Dein Vater hätte gewollt, dass du weitermachst. Ich zeig dir, wie es geht. Immer nur drei Dinge auf einmal, mehr behält keiner. Die anderen im Hafen helfen auch, du wirst sehen.“</p></div>`;
+ if(start)h+=`<button class="go" id="quickStart">Kurzstart · 10 Salz nach Stockrost</button><p>Eine Handelsfahrt ersetzt Kapitel 1 und 2. Für den ausführlichen Einstieg unten „Los geht’s“ wählen.</p><h2>${CARF.wessel[0]} wartet am Kai</h2><div class="carcard">${carFace(CARF.wessel)}<p>„Dein Vater hätte gewollt, dass du weitermachst. Ich zeig dir, wie es geht. Immer nur drei Dinge auf einmal, mehr behält keiner. Die anderen im Hafen helfen auch, du wirst sehen.“</p></div>`;
  for(const e of ne)if(e.join!=null)h+=`<h2>Karriere zugeschaltet</h2><p>${e.join} Aufgaben sind schon abgehakt, weil du das längst kannst. Dafür gibt es halbes Ansehen, aber keine Taler.</p>`;
  const dn=ne.filter(e=>e.done&&CARM[e.done]);
  if(dn.length)h+=`<h2>Geschafft!</h2><ul class="cardone">${dn.map(e=>{const m=CARM[e.done],w=carWho(m);return`<li><b>✓ ${m.ti}${m.opt?" (Vertiefung)":""}</b><ul class="cargoal">${carGoals(m.id)}</ul><small>${w[0]}: „${CARLINE[(parseInt(m.id.slice(1))||0)%CARLINE.length]}“ Lohn: ${carPayText(m)}</small></li>`}).join("")}</ul>`;
@@ -73,6 +73,7 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  d.onclick=e=>{const q=e.target.closest("[data-cardark]");if(q){e.stopPropagation();carDark(q.dataset.cardark==="1");$("cardq").innerHTML=`<p>${S.car.dark?"Mette nickt: „Gut. Wir sehen uns in der Schenke.“":"Mette zuckt mit den Schultern: „Dann eben nicht. Du weißt, wo du mich findest.“"}</p>`;$("caroff").innerHTML=offers();lab();save();return}const b=e.target.closest("[data-carx]");if(b&&carShelve(b.dataset.carx)){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}};
  // Ein verspätetes „close“ vom vorigen Inhalt (z. B. der Geschichte) nicht mitzählen: nur wenn wirklich zu und noch dieses Fenster
  const gen=d._g=(d._g||0)+1;d.addEventListener("close",function h(){if(d._g!==gen||d.open)return;d.removeEventListener("close",h);d.onclick=null;draw(true)});
+ if($("quickStart"))$("quickStart").onclick=()=>{if(quickVoyage()){d.close();save();draw(true);open(10,"markt")}else toast("Kurzstart nur mit freiem Auftrag in Beckelü.")};
  $("carok").onclick=()=>{carAcceptAll();d.close();save()};if($("cartab"))$("cartab").onclick=()=>{d.close();save();book("karriere")};$("carok").focus()}
 // Vorgeschichte als Bilderbuch (ohne Bilder nur Text), überspringbar
 function carStory(i=0,then){const d=$("fin"),n=CARSTORY.length,[ti,tx]=CARSTORY[i];
@@ -84,8 +85,8 @@ function carStory(i=0,then){const d=$("fin"),n=CARSTORY.length,[ti,tx]=CARSTORY[
 const carChecked=new WeakMap();
 let questLast=0;
 function carTick(){
- const c=S.car;if(!c)return;
  const now=performance.now();if(now-questLast>350){questLast=now;questDraw()}
+ const c=S.car;if(!c)return;
  const updates=[];
  const out=carStep((id,goals)=>{
   const task=c.act[id],before=carChecked.get(task)||0;
@@ -136,15 +137,21 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[da
 
 // Offene Schritte auf See und in der Stadt, unabhängig von der Schriftrolle.
 function questDraw(){
- const ids=carTracked(),box=$("quests");
+ const jobs=S.jobs.filter(j=>j.type==="lief"&&!j.hiddenQuest),box=$("quests");
+ const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
  const repairs=S.ships.filter(s=>s.trackHull&&s.hp<=40&&s.work?.w!=="repair").slice(0,3);
  const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und ausbessern"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
- box.hidden=!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ const deliveries=jobs.slice(0,3-repairs.length).map(j=>{
+  const t=dest(j),local=sum(deliverySources(t).map(x=>x.hold[j.g])),have=sum(S.ships.map(x=>x.hold[j.g]))+(S.kon[t]?.hold[j.g]||0);
+  const step=local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
+  return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
+ }).join("");
+ box.hidden=!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  if(box.hidden)return;
- put($("questRows"),tasks+ids.slice(0,3-repairs.length).map(id=>{
+ put($("questRows"),tasks+deliveries+ids.slice(0,Math.max(0,3-repairs.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
-  return dv(`<div class="questRow"><button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button><button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
- }).join("")+(ids.length+repairs.length<3&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
+  return dv(`<div class="questRow"><button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${CARM[id].kap<=10&&!CARSTEPS[id]&&id!=="L22"?`<small>${CARM[id].hi}</small>`:""}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button><button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
+ }).join("")+(ids.length+repairs.length+jobs.length<3&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
 }
 $("questToggle").onclick=()=>{
  const rows=$("questRows");
@@ -152,6 +159,16 @@ $("questToggle").onclick=()=>{
  $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
 };
 $("questRows").onclick=e=>{
+ const order=e.target.closest("[data-delivery],[data-hidejob]")?.dataset;
+ if(order){
+  const j=S.jobs.find(o=>o.id===+(order.delivery??order.hidejob));if(!j)return;
+  if(order.hidejob!=null){j.hiddenQuest=true;save();questDraw();return}
+  const t=dest(j);
+  if(deliverySources(t).length){if(cityOn!==t)enterTown(t);open(t,"rathaus")}
+  else if(ship().at>=0&&ship().hold[j.g]<j.n)open(ship().at,"markt");
+  else{if(cityOn>=0)leaveTown();shut();centre({x:T[t][1],y:T[t][2]});toast("Zum Segeln den roten Punkt von "+T[t][0]+" wählen.")}
+  return
+ }
  const action=e.target.closest("[data-yardship],[data-hideyard]")?.dataset;
  if(action){
   const s=byId(action.yardship??action.hideyard);if(!s)return;

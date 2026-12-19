@@ -1296,3 +1296,18 @@ function costPlan(){
  for(const k in L)L[k]=Math.round(L[k]);for(const k of["crew","hulls","kon","homes","caps"])L[k]=Math.round(L[k]*dif("kost"));return L
 }
 function weeklyNet(){const L=costPlan();return (L.rent+L.pay)*7-fixedSum(L)-Math.round(S.debt*(1.0012**7-1))}
+
+// Ein gemeinsamer Auftrag darf nur Ware aus dem Zielhafen verbrauchen.
+function deliverySources(t){return [...S.ships.filter(s=>s.at===t),S.kon[t]].filter(Boolean)}
+function deliverTogether(j,t){
+ if(!S.jobs.includes(j)||j.type!=="lief"||dest(j)!==t)return false;
+ const sources=deliverySources(t);
+ if(sum(sources.map(x=>x.hold[j.g]))<j.n)return false;
+ let left=j.n;
+ for(const x of sources){
+  const have=x.hold[j.g],take=Math.min(left,have);if(!take)continue;
+  x.paid[j.g]*=(have-take)/have;x.hold[j.g]-=take;left-=take;
+  if(!left)break
+ }
+ S.stock[t][j.g]+=j.n;done(j);return true
+}

@@ -181,17 +181,17 @@ function refitBox(s){const F=REFIT[fit.i],Rk=RISK[fit.r],ok=stuff(s,F[2])&&S.gol
 
 const where=p=>{const h=S.pir.includes(p)?recentReport(p):p?.hint;return h?`zuletzt gesehen bei ${T[h.t][0]} (${date(h.d)})`:"Keine aktuelle Sichtung. Frag in der Schenke."};
 const offerText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?(dest(o)===o.t?`Liefere ${o.n} ${G[o.g][0]} hierher`:`${T[dest(o)][0]} sucht ${o.n} ${G[o.g][0]}. Bring sie hin`):o.type==="jagd"?`Versenke ${o.name}`:o.type==="brief"?`Bring einen Brief nach ${T[o.to][0]}`:`Bring Reisende nach ${T[o.to][0]}`;
-function deliveryBox(t){
- const orders=S.jobs.filter(j=>j.type==="lief");
+function deliveryBox(t,only){
+ const orders=only?[only]:S.jobs.filter(j=>j.type==="lief");
  if(!orders.length)return S.car?.act.L22?`<div class="card"><b>Geliefert wie bestellt</b><p>Nimm zuerst einen Lieferauftrag bei den Aushängen im Rathaus an. Die Karriereaufgabe allein ist kein Lieferauftrag.</p></div>`:"";
  const local=orders.filter(j=>dest(j)===t),sources=[...docked(t),S.kon[t]].filter(Boolean);
  const rows=local.map(j=>{
   const total=sources.reduce((sum,x)=>sum+x.hold[j.g],0);
   const ready=sources.some(x=>x.hold[j.g]>=j.n);
-  const hint=ready?"":!sources.length?"Kein eigenes Schiff oder Kontor hier. Lege mit der Ware im Hafen an.":total>=j.n?"Lade die gesamte Menge auf ein Schiff oder ins Kontor um.":`Hier fehlen noch ${j.n-total} ${G[j.g][0]}. Bring die Ware ins Rathaus, ohne sie zu verkaufen.`;
+  const hint=ready?"":!sources.length?"Kein eigenes Schiff oder Kontor hier. Lege mit der Ware im Hafen an.":total>=j.n?"Die Ware ist verteilt. Du kannst sie gemeinsam abliefern.":`Hier fehlen noch ${j.n-total} ${G[j.g][0]}. Bring die Ware ins Rathaus, ohne sie zu verkaufen.`;
   return `<div class="card delivery"><b>${ico(j.g)} ${jobText(j)}</b><small>${due(j.due)} · ${f(j.pay)} Taler</small>
   ${sources.map(x=>`<button class="go" data-dl="${j.id}" data-src="${x.kon?"k":x.id}" ${x.hold[j.g]>=j.n?"":"disabled"}>Abliefern · ${x.kon?"Kontor":x.name} (${x.hold[j.g]}/${j.n})</button>`).join("")}
-  ${hint?`<p>${hint}</p>`:""}</div>`
+  ${hint?`<p>${hint}</p>`:""}${!ready&&total>=j.n?`<button class="go" data-dl="${j.id}" data-src="all">Gemeinsam abliefern · ${j.n}</button>`:""}</div>`
  }).join("");
  const away=orders.filter(j=>dest(j)!==t).map(j=>`<button data-ko="${dest(j)}" data-tab="rathaus">Zum Rathaus · ${jobText(j)}</button>`).join("");
  return (rows?"<h3>Abliefern</h3>"+rows:"")+(away?`<div class="delivery"><b>Lieferungen für andere Städte</b>${away}</div>`:"")
@@ -337,7 +337,9 @@ function besitz(){return`${fleetDesk()}${storesDesk()}${plTable()}<h3>Flotte <sm
  <p class="ph">Meisterbriefe: ${S.jokers}</p><h3>Kontore <small>${kontors().length} von ${maxKontor()}</small></h3>${kontors().map(k=>`<button class="line" data-ko="${k.at}"><span></span><span><b>${T[k.at][0]}</b><small>Lager ${f(load(k))}/${k.cap}, ${sum(k.biz)} Betriebe, ${f(kontorCost(k))} Taler am Tag</small></span></button>`).join("")||"<p>Noch keine.</p>"}`}
 function jobsTab(){return S.jobs.length?S.jobs.map(j=>{const p=j.type==="jagd"&&S.pir.find(x=>x.id===j.pid),n=j.type==="nest"&&S.nests.find(x=>x.id===j.nid),hunt=j.type==="jagd"||j.type==="nest";
  const info=j.type==="jagd"?(p?`${armList(p)}, ${p.crew} Mann, ${where(p)}${recentReport(p)?". Suchgebiet rot markiert":""}`:"Verschollen"):j.type==="nest"?(n?(n.found?"Gefunden, auf der Karte mit Totenkopf markiert":`${where(n)}. Irgendwo an der Küste im roten Kreis, nah heransegeln`):"Ausgehoben"):j.type==="lief"?"Im Rathaus von "+T[dest(j)][0]+" abliefern":"Mit der "+(byId(j.ship)?.name||"?")+", ab "+T[j.t][0];
- return`<div class="job"><div><b>${j.type==="lief"?ico(j.g):hunt?"☠ ":""}${jobText(j)}</b><small>Angenommen in ${T[j.t][0]}${dest(j)>=0?" · Ziel "+T[dest(j)][0]:""}</small><small>${info}, ${due(j.due)}, Lohn ${f(j.pay)}</small></div>${hunt?`<button data-hunt="${j.id}">Karte</button>`:`<button data-ko="${dest(j)}" data-tab="rathaus">Zielort</button>`}</div>`}).join(""):"<p>Keine offenen Aufträge. Die Räte vergeben Aufträge im Rathaus, abholen musst du sie persönlich.</p>"}
+ const show=j.type==="lief"&&j.hiddenQuest?`<button data-trackjob="${j.id}">Lieferung einblenden</button>`:"";
+ if(j.type==="lief"&&deliverySources(dest(j)).length)return deliveryBox(dest(j),j)+show;
+ return`<div class="job"><div><b>${j.type==="lief"?ico(j.g):hunt?"☠ ":""}${jobText(j)}</b><small>Angenommen in ${T[j.t][0]}${dest(j)>=0?" · Ziel "+T[dest(j)][0]:""}</small><small>${info}, ${due(j.due)}, Lohn ${f(j.pay)}</small></div>${hunt?`<button data-hunt="${j.id}">Karte</button>`:`<button data-ko="${dest(j)}" data-tab="rathaus">Zielort</button>`}</div>`+show}).join(""):"<p>Keine offenen Aufträge. Die Räte vergeben Aufträge im Rathaus, abholen musst du sie persönlich.</p>"}
 // Bitten der Städte (im Rathaus) und laufende Bitten und Jahreszeit-Aufgaben (unter Lage)
 const bitGoals=b=>`<ul class="cargoal">${b.go.map(o=>{const h=Math.min(bitHave(o),o.x),ok=h>=o.x;return`<li class="${ok?"ok":""}">${ok?"✓":"○"} ${o.l} <b>${f(h)}/${f(o.x)}</b><i style="--p:${(h/o.x).toFixed(2)}"></i></li>`}).join("")}</ul>`;
 const bitCard=(b,btn)=>`<div class="bit${b.jz?" jz":""}"><small>${b.jz?"Jahreszeit":`${b.who} in ${T[b.t][0]}`}</small><b>${b.ti}</b><p>„${b.tx}“</p>${bitGoals(b)}<small>Lohn: ${bitPayText(b)} · ${b.due?`bis ${dstr(b.due)}`:`${b.d} Tage Zeit`}</small>${btn||""}</div>`;

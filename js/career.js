@@ -383,7 +383,7 @@ function carUI(n){ev("ui."+n)}
 function carBegin(id){const m=CARM[id],c=S.car;if(!m||!c)return;const b={};for(const g of m.go)if(!g.h){const k=carKey(g);b[k]=c.c[k]||0}if(m.fail)b[m.fail]=c.c[m.fail]||0;c.act[id]={b,t:S.t,origin:m.town};if(m.pay?.g>0)(c.rewards??={})[id]=scaledReward(m.pay.g);c.offer=c.offer.filter(x=>x!==id);if(m.on)CARON[m.on]?.()}
 // Angebote auffüllen (der Reihe nach, bis alle Plätze vergeben sind), gibt die neuen zurück.
 // Vertiefungen eines Kapitels starten still, sobald dort eine Pflichtaufgabe angeboten oder begonnen ist.
-function carFill(){const c=S.car,add=[];if(!c)return add;
+function carFill(){const c=S.car,add=[];if(!c||c.quick&&c.act.L22)return add;
  if(c.kap[8]&&c.dark==null&&!c.askd){c.askd=1;c.news.push({dark:1})}
  for(const m of CAR){if(m.opt||m.branch||!carOpen(m.id)||m.dark&&c.dark!==1)continue;if(carMain().length+c.offer.length>=CARSLOTS||m.need&&!m.need())break;c.offer.push(m.id);add.push(m.id)}
  const on=new Set(CAR.filter(m=>!m.opt&&(c.act[m.id]||c.done[m.id]||c.offer.includes(m.id))).map(m=>m.kap));if(c.dark===1&&c.kap[9])on.add(22);
@@ -504,3 +504,20 @@ const CARSTEPS={
  L13:["Kaufe im Markt von Beckelü 10 Salz."],
  L15:["Wähle im Markt die Menge 10.","Wähle im Markt Max.","Kaufe 10 Waren."]
 };
+
+// Kurze Einführung: eine echte Lieferung statt der ersten zwei Lernkapitel.
+function quickVoyage(){
+ const c=S.car;
+ if(!c||c.quick||c.kap[2]||S.jobs.length>=4||!present(10)||c.done.L22)return false;
+ const o={id:S.nid++,type:"lief",t:10,to:13,g:3,n:10,pay:600,rep:0,due:S.t+120,end:S.t+120,lesson:true};
+ if(accept(o))return false;
+ c.quick=true;
+ for(const m of CAR)if(m.kap<=2){
+  const id=m.id;
+  delete c.act[id];delete c.post[id];
+  c.offer=c.offer.filter(x=>x!==id);c.shelf=c.shelf.filter(x=>x!==id);
+  if(id!=="L22")c.done[id]??=-carDay()
+ }
+ c.kap[1]=carDay();carBegin("L22");c.tracked=["L22"];
+ return true
+}
