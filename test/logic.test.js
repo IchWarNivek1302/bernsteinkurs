@@ -522,3 +522,24 @@ ok("Älteste Aufgaben rücken nach, ausgeblendete bleiben aktiv und verborgen");
  `)(assert);
  ok("L22 und Rathaus: Auftrag, Ziel, Fehlmenge, verteilte Ware und Abgabe");
 }
+new Function("assert",src+`
+ fresh();const s=S.ships[0];
+ assert.equal(hullWear(s,100,false,0),1);
+ assert(Math.abs(hullWear(s,1,true,0)-.7*(1.15-.15*sk(s,1)))<1e-8);
+ assert.equal(hullWear(s,0,false,1),2.5);
+ s.hp=40.1;assert.equal(hullAlerts().length,0);
+ s.hp=40;assert.equal(hullAlerts()[0],s);
+ s.hullWarned=s.trackHull=true;
+ upgrade(JSON.parse(JSON.stringify(S)));
+ const v=S.ships[0];assert(!hullAlerts().length&&v.trackHull);
+ v.hp=65;assert(!hullAlerts().length&&!v.trackHull);
+ v.hp=30;v.work={w:"repair"};assert(!hullAlerts().length);
+ delete v.work;assert.equal(hullAlerts()[0],v);
+ freshCareer();carBegin("L22");
+ const o={id:995,type:"lief",t:HOME,to:5,g:3,n:10,pay:500,due:S.t+20};
+ S.offers.push(o);assert.equal(accept(o,S.ships[0]),null);
+ upgrade(JSON.parse(JSON.stringify(S)));
+ const a=S.ships[0];a.at=5;a.hold[3]=10;
+ assert(deliver(S.jobs[0],a));assert.equal(carProg("L22")[0][0],1);
+`)(assert);
+ok("Verschleiß, einmalige Rumpfwarnung und geladener Lieferauftrag");

@@ -876,10 +876,23 @@ function capDay(){for(const c of[...S.caps]){if(c.train&&c.train.end<=S.t){const
 function rival(r){const a=r.at;if(r.n)S.stock[a][r.g]+=r.n;let best=0,to=(a+1)%T.length;r.n=0;
  T.forEach((_,b)=>{if(b===a)return;const far=Math.hypot(T[a][1]-T[b][1],T[a][2]-T[b][2])+300;G.forEach((_,g)=>{const m=(price(b,g)-price(a,g))*R()/far;if(m>best&&S.stock[a][g]>15){best=m;to=b;r.g=g}})});
  if(best){r.n=Math.min(25,Math.floor(S.stock[a][r.g]/2));S.stock[a][r.g]-=r.n}depart(r,to)}
+// Prozentpunkte pro Reisetag. Sturm ersetzt den normalen Verschleiß.
+const SEA_WEAR=.01;
+function hullWear(s,d,storm,iceDistance){
+ return (storm ? .7*(1.15-.15*sk(s,1)):SEA_WEAR)*d+iceDistance*2.5
+}
+function hullAlerts(){
+ const pending=[];
+ for(const s of S.ships){
+  if(s.hp>40&&s.hullWarned){delete s.hullWarned;delete s.trackHull}
+  else if(s.hp<=40&&!s.hullWarned&&s.work?.w!=="repair")pending.push(s)
+ }
+ return pending.sort((a,b)=>a.hp-b.hp)
+}
 function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe(a.x,a.y),z=iceZone(a.x,a.y),dd=SPEED*eff(s)*windF(a.ang)*iceF(a.y)*(st?.55:1)*(z?.5:1)*d;s.dist+=dd;
  if(!s.lead&&S.ships.includes(s)){const sd=Math.hypot(a.x-SUND[0],a.y-SUND[1])<SUND[2];if(sd&&!s.sund){s.sund=1;sund(s)}}
  if(S.car&&s.hp!=null&&S.ships.includes(s)){if(st&&!s.inSt)ev("sturm");if(z&&!s.inIce)ev("eis");s.inSt=st?1:0;s.inIce=z?1:0}
- if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-(st?1.4*(1.15-.15*sk(s,1)):.03)*d-(z?dd*5/z[2]:0))}
+ if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-hullWear(s,d,st,z?dd/z[2]:0))}
  // Eisberg gestreift: kostet Rumpf
  if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
  if(s.dist<w.len)return false;if(s.to>=0&&s.jolly&&S.ships.includes(s)){intruder(s,s.to);s.anchor=w.p[Math.max(0,w.p.length-3)];s.from=s.to;s.to=-1}else if(s.to>=0){s.at=s.from=s.to;s.sund=0;beenAt(s.to);if(S.pest&&s.to===S.pest.t){for(const m of members(s)){m.pest=S.t+10;m.crew=Math.max(1,m.crew-Math.ceil(m.crew*.1))}say(`In ${T[s.to][0]} wütet die Pest. Die ${s.name} verliert Leute. Zehn Tage darf sie in keinen anderen Hafen.`)}else if(s.pest>S.t){for(const m of members(s))m.pest=0;ev("pestbruch",s.to);fame(s.to,-8);say(`Die ${s.name} läuft trotz Quarantäne in ${T[s.to][0]} ein! Die Leute fürchten die Pest, dein Ansehen leidet.`)}
@@ -956,7 +969,7 @@ function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
   for(const v of members(s))arriveCaptain(v,s.at);
   if(s.route&&s.route.stops[s.route.i].t===s.at)doStop(s);else if(s.route)depart(s,s.route.stops[s.route.i].t);else{say(`Die ${s.name} ist in ${T[s.at][0]} angekommen.`);out.push({s})}}
  // Geleitzug: Folgeschiffe übernehmen Lage und Kurs des Führungsschiffs
- for(const f of S.ships)if(f.lead){const L=S.ships.find(x=>x.id===f.lead);if(!L){f.lead=null;continue}if(moving(L))f.hp=Math.max(1,f.hp-.03*d);Object.assign(f,{at:L.at,from:L.from,to:L.to,w:L.w,anchor:L.anchor,dist:L.dist})}
+ for(const f of S.ships)if(f.lead){const L=S.ships.find(x=>x.id===f.lead);if(!L){f.lead=null;continue}if(moving(L))f.hp=Math.max(1,f.hp-SEA_WEAR*d);Object.assign(f,{at:L.at,from:L.from,to:L.to,w:L.w,anchor:L.anchor,dist:L.dist})}
  for(const r of S.riv)if(r.at>=0||move(r,d*.6))rival(r);
  for(const o of S.storms){o.x+=Math.cos(S.wind)*25*d;o.y+=Math.sin(S.wind)*25*d}
  for(const p of[...S.pir]){pirMove(p,d);if(p.cool>S.t)continue;

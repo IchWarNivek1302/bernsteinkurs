@@ -137,12 +137,14 @@ $("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[da
 // Offene Schritte auf See und in der Stadt, unabhängig von der Schriftrolle.
 function questDraw(){
  const ids=carTracked(),box=$("quests");
- box.hidden=!S.car||!Object.keys(S.car.act).length;
+ const repairs=S.ships.filter(s=>s.trackHull&&s.hp<=40&&s.work?.w!=="repair").slice(0,3);
+ const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und ausbessern"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
+ box.hidden=!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  if(box.hidden)return;
- put($("questRows"),ids.map(id=>{
+ put($("questRows"),tasks+ids.slice(0,3-repairs.length).map(id=>{
   const [step,v,n]=carNext(id);
   return dv(`<div class="questRow"><button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button><button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
- }).join("")+(ids.length<3&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
+ }).join("")+(ids.length+repairs.length<3&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
 }
 $("questToggle").onclick=()=>{
  const rows=$("questRows");
@@ -150,6 +152,15 @@ $("questToggle").onclick=()=>{
  $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
 };
 $("questRows").onclick=e=>{
+ const action=e.target.closest("[data-yardship],[data-hideyard]")?.dataset;
+ if(action){
+  const s=byId(action.yardship??action.hideyard);if(!s)return;
+  if(action.hideyard!=null){delete s.trackHull;save();questDraw();return}
+  cur=S.ships.indexOf(s);
+  if(s.at>=0&&!s.route){if(cityOn!==s.at)enterTown(s.at);open(s.at,"werft")}
+  else{if(cityOn>=0)leaveTown();centre(pos(s));open(-1,s.route?"route":"ladung")}
+  return
+ }
  const hide=e.target.closest("[data-quest-hide]")?.dataset.questHide;
  if(hide){
   if(carTracked().includes(hide)){carPin(hide);save();draw(true)}
@@ -191,3 +202,18 @@ const questLayout=new ResizeObserver(()=>{
  box.style.maxHeight=Math.max(96,end-parseFloat(box.style.top)-6)+"px"
 });
 for(const id of ["minibox","tbar","dock","quests","cv"])questLayout.observe($(id));
+
+// Eine Meldung pro Schadensphase, auch für alte Spielstände und freie Partien.
+function warnHull(){
+ if(!carDlgFree()||S.car?.intro)return;
+ const ships=hullAlerts();
+ if(!ships.length||document.querySelector("dialog[open]"))return;
+ const list=ships.map(s=>`<b>${s.name} · ${Math.round(s.hp)} %</b>`).join("<br>");
+ askBox(`<span class="hullAlert">Zeit für die Werft</span>${list}<br><br>Im Hafen die Werft öffnen und den Rumpf ausbessern. Unter ${NOSAIL} % kann das Schiff nicht mehr auslaufen.${ships.some(s=>s.route)?" Für eine manuelle Reparatur zuerst die Route beenden.":""}`,()=>{
+  for(const s of ships)s.trackHull=true;
+  $("questRows").hidden=false;$("questToggle").setAttribute("aria-expanded","true");
+  save();questDraw()
+ },"Später","Reparatur verfolgen");
+ for(const s of ships)s.hullWarned=true;
+ save()
+}

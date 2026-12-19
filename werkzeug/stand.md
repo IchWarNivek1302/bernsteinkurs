@@ -2,6 +2,10 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · bk-121
+
+- Verschleiß auf See inklusive Begleitschiffen 0,01 statt 0,03 Punkte pro Tag. Sturm und Eisflächen halbiert, Kollisionen und Kämpfe unverändert. Große Warnung bei höchstens 40 Prozent, einmal je Schadensphase, auch beim Laden. Optionale Reparaturaufgabe in der Übersicht, öffnet Schiff bzw. Werft, endet über 40 Prozent. Laufende Karriereaufgaben bleiben erhalten. Test für geladene Lieferaufträge.
+
 ## 19.12.2026 · bk-120
 
 - „Geliefert wie bestellt“ zeigt Annahme oder Ware, Menge und Ziel. Zielort öffnet das Rathaus direkt. Lieferungen stehen oben mit Beständen je Schiff und Kontor, Hinweisen bei fehlender oder verteilter Ware und Verweisen auf andere Zielstädte. Abgaberegeln und Spielstände unverändert.
