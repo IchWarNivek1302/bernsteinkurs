@@ -307,7 +307,7 @@ function elderDay(){const e=S.elder;if(e.vote&&e.vote<=S.t){delete e.vote;if(R()
  if(e.me&&Math.floor(S.t)%30===0)T.forEach((_,t)=>{S.rep[t]=Math.min(100,S.rep[t]+.5)})}
 /* Gerüchte in der Schenke: billig, ungenau */
 const TIPCOST=[60,120];
-function buyTip(t,k){if(!atTown(t)||S.gold<TIPCOST[k]||(S.tipT[t]||0)>S.t)return"Heute weiß hier keiner mehr etwas. Komm in ein paar Tagen wieder.";
+function buyTip(t,k){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit einem Schiff im Hafen oder einem Kontor in der Stadt.";if(S.gold<TIPCOST[k])return"Dafür fehlt das Geld.";if((S.tipT[t]||0)>S.t)return`Hier weiß gerade keiner etwas Neues. Frag ab dem ${dstr(S.tipT[t])} wieder.`;
  if(k===0){let l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l));if(!l){drift();l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l))}if(!l)return"Keiner hat etwas treiben sehen.";
   S.gold-=TIPCOST[0];S.tipT[t]=S.t+7;l.tip={x:l.x+(R()-.5)*160,y:l.y+(R()-.5)*160};return`Ein alter Fischer flüstert: „Bei ${T[nearest([l.x,l.y])][0]} treibt etwas in der Nähe der Küste.“ Auf der Karte ist die Gegend markiert.`}
  const n=S.nests.find(n=>!n.found&&!S.tipNest.includes(n.id));if(!n)return"Von Verstecken weiß hier keiner etwas Neues.";
@@ -340,7 +340,7 @@ function gossip(t){const day=Math.floor(S.t),a=[];
  for(const e of S.ev)if(e.t!==t)a.push(e.k<1?`In ${T[e.t][0]} soll ${G[e.g][0]} knapp sein.`:`In ${T[e.t][0]} gibt es ${G[e.g][0]} angeblich spottbillig.`);
  for(const p of S.pir){const n=nearest([p.x,p.y]);a.push(`Fischer haben ${p.name} vor ${T[n][0]} gesehen.`)}
  const u=urgent(t);if(u)a.push(u.d>0?`Wer bringt uns endlich ${G[u.g][0]}?`:`Wir ersticken in ${G[u.g][0]}!`);
- if(supply(t)<.4)a.push("Die Leute murren, es fehlt an allem.");if(S.rep[t]>50)a.push(`Da kommt ${RANKS[S.rank][0].toLowerCase()==="bürgermeister"?"der Bürgermeister":"der ehrbare Kaufmann"} aus ${T[HOME][0]}!`);
+ if(supply(t)<.4)a.push("Die Leute murren, es fehlt an allem.");if(S.rep[t]>50)a.push(mayor(t)?"Da kommt unser Bürgermeister!":`Da kommt der ehrbare Kaufmann aus ${T[HOME][0]}!`);
  if(iceOn()&&T[t][2]<ICE_Y+80)a.push("Das Eis im Hafen knarzt die ganze Nacht.");
  a.push(pick(["Der Hering zieht dieses Jahr spät.","Der Wind dreht, sagt der alte Lotse.","Im Hafen wird wieder gebaut.","Man sagt, Bernstein bringt Glück auf See."]));
  return a[(day*7+t)%a.length]}
