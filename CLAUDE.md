@@ -65,7 +65,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Geleitzug: Folgeschiffe haben `lead` und bewegen sich nicht selbst, `eff(s)` ist das Tempo des langsamsten. Auf der Karte sieht man nur das Führungsschiff mit kleiner Zahl (`badge` in `mapview.js`). Piraten fahren im Verband `p.n` (1 bis 3, Stärke steckt schon in `arms`/`crew`, im Gefecht aufgeteilt), Händler haben Begleitschiffe `r.esc` (zählen in `rstr`).
 
 - Messen `FAIRS`/`fairOn` (Verkaufspreis ×`FAIRSELL`), Sundzoll `SUND`/`sund(s)` in `move`, Schmuggel `s.smug`. Informanten `S.inf` (nur in besuchten Städten `S.been`), Namensschild auf der Karte (`labHits`) öffnet den Markt ohne Hinfahren.
-- Routen: bis 16 Häfen, Werftpause `routeFix` nach `s.fixAt` (Werfthafen `fixPorts`, wartet als `s.work` w:"f"), Runden `lapStep`, beste Runde `lapBest(n)`.
+- Routen: bis 16 Häfen, Werftpause `routeFix` nach `s.fixAt` (Werfthafen `fixPorts`, wartet als `s.work` w:"f"), Runden `lapStep`, beste Runde `lapBest(n)`. Route nur mit Kapitän ab 2 Sternen Handel (`routeWhy`), Geleitzug nur mit Kapitän vorne (`convWhy`).
 
 ## Stellschrauben
 - Schwierigkeit im Kontorbuch, Reiter Einstellungen: `S.diff` (`kampf`, `pir`, `kost`, je 0,7 / 1 / 1,35), abgefragt mit `dif(k)`; Liste `DIFF`, Stufen `DLV`

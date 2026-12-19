@@ -255,6 +255,13 @@ ok("Informanten")
  s.fixAt=60;s.at=13;s.hp=20;s.route.i=1;doStop(s);assert(s.work,"unter 25 % in jedem Hafen");
  assert(s.route.laps>=1&&S.lapBy[2]!=null,"Runden werden gezählt");S.lapBy[15]=30000;assert(lapBest(10)===30000&&lapBest(16)===0,"beste Runde je Größe")}
 ok("Werftpause auf Routen, Runden")
+// Kapitäns-Regel für Route und Geleitzug, Aufgaben Raubzug, Geleitschutz, Armada
+{fresh();S.car=null;S.gold=99999;const s=S.ships[0],c=capOf(s);assert(c&&stars(c,3)>=2,"Startkapitän kann Routen");c.sk[3]=1.5;assert(/mindestens 2 Sterne Handel/.test(routeWhy(s))&&startRoute(s,[{t:10,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}])===false&&!s.route,"1 Stern: keine Route");
+ c.sk[3]=2.5;startRoute(s,[{t:10,load:[],mode:"sell"},{t:13,load:[],mode:"sell"}]);assert(s.route,"2 Sterne: Route");c.ship=null;let n=0;while(!move(s,.2)&&n++<5000);doStop(s);assert(!s.route&&s.oldRoute,"Kapitän weg: Route hält an");
+ const b=newShip(1,"Zweite");b.at=s.at;S.ships.push(b);assert(!joinConv(b,s)&&convWhy(s),"Geleit ohne Kapitän vorne geht nicht");c.ship=s.id;assert(joinConv(b,s)&&b.lead===s.id,"mit Kapitän geht es");
+ freshCareer();CARON.raub();assert(RAUBG.every(g=>S.stock[12][g]===0),"Tinstett geplündert");
+ for(const id of["F40r","F70g","F99c"])assert(CARM[id],"Aufgabe "+id);}
+ok("Kapitäns-Regel, Raubzug, Geleitschutz, Armada")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");
