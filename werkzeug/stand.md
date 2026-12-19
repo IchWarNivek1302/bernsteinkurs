@@ -36,13 +36,15 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] 3a Karriere Stufe 1 veröffentlicht: Grundgerüst (career.js ohne DOM, carui.js), drei Aufgaben gleichzeitig, Banner, Reiter Karriere, Mappe im Rathaus Beckelü, goldene Hinweise, Ring um Zielstädte, Kapitel 1 und 2 (L01–L24), Test dazu (25/25), Browser-Check 360 px ohne Fehler
 - [x] Antworten auf die 10 Fragen in den Entwurf eingearbeitet (Teil 13)
 - [x] Spielstand-Code veröffentlicht: Einstellungen → „Handy und PC“: Code holen (kopieren, teilen, als Datei), Code einfügen (oder Datei wählen). Test prüft jetzt auch doppelte Namen über alle Skripte.
+- [x] 3b Karriere Stufe 2 veröffentlicht: Kapitel 3–5 (L25–L48), neue Zähler, Wirtin, Schiffbaumeister, Kapitänin in der Schenke
+- [x] `werkzeug/UEBERGABE-KI.md`: Übergabe mit Technik und TODO-Paketen
 - [x] `werkzeug/mehrspieler.md`: Spielarten, Technik, Fahrplan, Entscheidungen
 - [x] 3a+ Karriere Stufe 1b veröffentlicht: Aufgaben kommen nicht mehr ungefragt, nur ein „!“ am Banner, dort annehmen oder „Später“; Auftraggeber verschieden (Wessel, Marktfrau Gesche Wiebe, Stadtschreiber Jost Kerkhoff, Kontorschreiberin Grete Lüders, mit Gesichtern); Pflicht (6 je Kapitel) und Vertiefungen nebenbei ohne Platz; Mappe mit „Ablehnen“; Karriere im laufenden Spiel zuschalten (Einstellungen); Piraten in der Karriere erst ab Kapitel 6; Lohn-Schiffe im Heimathafen; Vorgeschichte (20 Seiten Text, Bilder später); Startgeld-Wahl 2.000/10.000/25.000; Steuerung je Gerät (Handy/PC erkannt) in Tipps und in den Einstellungen
 - [x] `werkzeug/vorgeschichte.md`: Vorgeschichte „Der letzte Geleitzug“, 20 Seiten Text, 20 Bild-Prompts G01–G20
 - [x] 2 `werkzeug/karriere-entwurf.md`: 22 Kapitel, 84 Lernmissionen, 115 fortgeschrittene, 30 Bitten, 12 Jahreszeit-, 16 Ehrenaufgaben, Mappe im Rathaus, Anzeige, Technik, Bild-Prompts K1–K3, 10 offene Fragen
 
 ## Offen (der Reihe nach)
-- [ ] 3b Karriere Stufe 2: Kapitel 3–5 (L25–L48, Kontor, Flotte, Wind und Wetter), weniger reine Lieferungen
+**Genaue Reihenfolge mit Paketen: `werkzeug/UEBERGABE-KI.md` (auch für andere KIs).**
 - [ ] 3c Karriere Stufe 3: Kapitel 6–8 (Kanonen, Bürger, Werftkunst)
 - [ ] 3d Karriere Stufe 4: Kapitel 9 (freiwillig, mit Frage „dunkle Seite“) und 10, Lehrbrief, Überspringen
 - [ ] 3e Karriere Stufen 5–9: Kapitel 11–22, Bitten, Jahreszeit, Ehrenaufgaben (jeweils neue Aufgabenarten statt A nach B)
