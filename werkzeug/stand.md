@@ -56,6 +56,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] Kapitel 12 „Die Bernsteinküste“ veröffentlicht (F11–F20, F18 fehlt: braucht Entscheidung)
 - [x] Quest-Idee Q1 „Der Vorstoß“ (mehrere Schiffe, schnelles Schiff vorschicken) in `vorschlaege.md`
 - [ ] Schiff aus der Stadtansicht herschicken (Schiff unten wählen, ins Hafenwasser tippen); Schiffe unter Piratenflagge dürfen nicht einlaufen, Türme greifen an (Details in UEBERGABE-KI.md)
+- [ ] Tresen: Ausgeben geht nicht (prüfen); Ansehen fürs Trinken winzig machen (Getränk ~0,01, Runde ~0,05 auf der Skala 0–100)
 - [ ] **Ganz am Ende: Belohnungen ausbalancieren** (Wunsch 19.12.): Spiel simulieren (Node-Skript, viele Jahre), dann Lohn an Vermögen/Gewinn koppeln, damit Missionen sich auch mit 500.000 Talern lohnen. Auch Lohn ohne Geld (Ansehen, Rechte, Schiffe, Meisterbriefe).
 - [ ] 3e Karriere Stufen 5–9: Kapitel 11–22, Bitten, Jahreszeit, Ehrenaufgaben (jeweils neue Aufgabenarten statt A nach B)
 - [ ] 4 Freigegebene Neuerungen, je einzeln: Preisbuch und Handelsberater (10), Ehrentafel und Jahreschronik (9), Messen (3), Warenketten (2), Sundzoll/Schmuggel (4), Handelshäuser als Gegenspieler (1), Hansetag (6), neue Häfen mit Zeitplan (7, Bilder B1/B2 nötig), Seeschlacht mit mehreren Schiffen (5). Jede neue Funktion bekommt eine Lernaufgabe in der Karriere.
