@@ -39,7 +39,7 @@ const HOUSES=["Haus Vandersee","Familie Grotkop","Witwe Ahlers","Gebrüder Tamm"
 
 let S;
 // Sperrigkeit: so viel Laderaum braucht ein Fass der Ware (1 = normal). Holz, Eisen, Erz, Ziegel, Lehm sind schwer und sperrig, Tuch, Pelze, Gewürze, Schmuck klein und leicht
-const BULK=[1,2,1,1,1,2,.5,.2,1,.5,2,.5,.5,1,.5,1,1,1,1,.2,2,1,2,1,1,.5,.5,1,.1,1];
+const BULK=[1,1.6,1,1.2,1.2,2,.4,.2,.8,.6,1.8,.6,.6,1.2,.4,1.2,.8,1.2,1,.2,2,1,1.8,1,.8,.4,.4,1,.1,1.2];
 const sum=a=>a.reduce((x,y)=>x+y,0),load=s=>Math.round(sum(s.hold.map((n,g)=>n*BULK[g]))*10)/10,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 // Datum als TT.MM.JJJJ, Spielbeginn im Jahr 1400
 const p2=n=>String(n).padStart(2,"0"),year=t=>1400+Math.floor((Math.floor(t)+60)/360),dstr=t=>{const d=Math.floor(t)+60;return`${p2(d%30+1)}.${p2((d/30|0)%12+1)}.${year(t)}`};

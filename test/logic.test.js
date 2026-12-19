@@ -214,7 +214,7 @@ freshCareer();{const c=S.car;c.dark=1;c.askd=1;for(const m of CAR)if(m.kap<=14)c
  ok("Karriere Kapitel 15 bis 22")}
 // Sperrige Ware: Holz braucht doppelt Platz, Gewürze kaum welchen
 fresh();{const s=S.ships[0];s.hold.fill(0);S.gold=1e6;S.stock[s.at][1]=5000;S.stock[s.at][19]=5000;const free=space(s);
- assert(fits(s,1)===Math.floor(free/2),"Holz passt halb so oft");const k=trade(s,1,9999)[0];assert(k===Math.floor(free/2)&&load(s)===k*2,"Holz füllt den Laderaum doppelt");
+ assert(fits(s,1)===Math.floor(free/BULK[1]),"Holz passt seltener");const k=trade(s,1,9999)[0];assert(k===Math.floor(free/BULK[1])&&Math.abs(load(s)-k*BULK[1])<.01,"Holz füllt den Laderaum nach Gewicht");
  assert(fits(s,19)===0||space(s)<1,"voll ist voll");s.hold[1]=0;assert(fits(s,19)===Math.floor(free/.2),"Gewürze passen fünfmal so oft");
  ok("Sperrige Ware: Laderaum nach Gewicht")}
 // Heimatstadt wählbar; Karriere immer in Beckelü; zweites Kontor zählt nur weit weg
