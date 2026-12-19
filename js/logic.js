@@ -262,7 +262,7 @@ function work(k){const t=k.at;
   const out=Math.max(0,Math.min(Math.floor(full+R()),space(k),...need.map(([i,q])=>Math.floor(k.hold[i]/q))));
   if(out<full*.5){if(k.idle!==g){k.idle=g;const miss=need.find(([i,q])=>k.hold[i]<full*q);say(`Betriebe in ${T[t][0]} stocken: ${miss?"es fehlt "+G[miss[0]][0]:"das Lager ist voll"}.`)}}else if(k.idle===g)k.idle=-1;
   if(!out)return;for(const[i,q]of need){const u=Math.min(k.hold[i],Math.floor(out*q+R())),c=k.hold[i]?k.paid[i]/k.hold[i]*u:0;k.hold[i]-=u;k.paid[i]-=c;k.paid[g]+=c}
-  k.paid[g]+=n*BIZWAGE*Math.min(1,out/full);k.hold[g]+=out});
+  k.paid[g]+=n*BIZWAGE*Math.min(1,out/full);k.hold[g]+=out;ev("produziert",t,g,out)});
 MGR=true;try{k.mgr.forEach(([m,p,n,p2,n2],g)=>{if(m===3){if(k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300);else if(k.hold[g]>(n2??0))trade(k,g,-Math.min(30,Math.floor(k.hold[g]-(n2??0))),x=>x>=(p2??1e9));return}if(m===1&&k.hold[g]>n)trade(k,g,-Math.min(30,Math.floor(k.hold[g]-n)),x=>x>=p);if(m===2&&k.hold[g]<n)trade(k,g,Math.min(30,Math.ceil(n-k.hold[g])),x=>x<=p&&S.gold-x>=300)})}finally{MGR=false}}
 
 /* Wohnhäuser und Stiftungen: Name, Preis, Miete am Tag, ab Rang */
@@ -291,10 +291,10 @@ const bizName=g=>BIZN[g]||G[g][0];
 function startWork(t,w,i,lot,cost){S.gold-=cost+matCost(t,w,i);useMat(t,w,i);const end=Math.floor(S.t)+bplan(w,i)[0];
  if(lot>=0)S.lots[t][lot]={w,i,end,b:Math.floor(S.t)};else S.fwork[t].push({i,end,b:Math.floor(S.t)});say(`Baubeginn in ${T[t][0]}: ${whatName(w,i)}. Fertig am ${dstr(end)}.`);return true}
 function finishWork(){T.forEach((_,t)=>{const a=S.lots[t];a.forEach(l=>{if(!l||!l.end||l.end>S.t)return;delete l.end;delete l.b;
-  if(l.w==="h"){S.homes[t][l.i]++;fame(t,1+l.i);merit(t,3+l.i);finMsg(`${HOUSE[l.i][0]} in ${T[t][0]} ist fertig. Die ersten Mieter ziehen ein.`)}
-  else if(l.w==="b"){if(S.kon[t])S.kon[t].biz[l.i]++;fame(t,2);merit(t,6);finMsg(`${bizName(l.i)} in ${T[t][0]} ist fertig und arbeitet für ${G[l.i][0]}.`)}
-  else{S.found[t].push(l.i);fame(t,FOUND[l.i][1]/800);merit(t,FOUND[l.i][1]/400);finMsg(`${T[t][0]} feiert deine Stiftung: ${FOUND[l.i][0]}.`)}});
- S.fwork[t]=S.fwork[t].filter(f=>{if(f.end>S.t)return true;S.found[t].push(f.i);fame(t,FOUND[f.i][1]/800);merit(t,FOUND[f.i][1]/400);if(t===HOME)fame(t,FOUND[f.i][1]/1600);finMsg(`${T[t][0]} feiert deine Stiftung: ${FOUND[f.i][0]}.`);return false})})}
+  if(l.w==="h"){S.homes[t][l.i]++;ev("haus",t,l.i);fame(t,1+l.i);merit(t,3+l.i);finMsg(`${HOUSE[l.i][0]} in ${T[t][0]} ist fertig. Die ersten Mieter ziehen ein.`)}
+  else if(l.w==="b"){if(S.kon[t])S.kon[t].biz[l.i]++;ev("betrieb",t,l.i);fame(t,2);merit(t,6);finMsg(`${bizName(l.i)} in ${T[t][0]} ist fertig und arbeitet für ${G[l.i][0]}.`)}
+  else{S.found[t].push(l.i);ev("stiftung",t,l.i);fame(t,FOUND[l.i][1]/800);merit(t,FOUND[l.i][1]/400);finMsg(`${T[t][0]} feiert deine Stiftung: ${FOUND[l.i][0]}.`)}});
+ S.fwork[t]=S.fwork[t].filter(f=>{if(f.end>S.t)return true;S.found[t].push(f.i);ev("stiftung",t,f.i);fame(t,FOUND[f.i][1]/800);merit(t,FOUND[f.i][1]/400);if(t===HOME)fame(t,FOUND[f.i][1]/1600);finMsg(`${T[t][0]} feiert deine Stiftung: ${FOUND[f.i][0]}.`);return false})})}
 const has=(t,i)=>S.found[t].includes(i),mayor=t=>!!S.mayor?.includes(t);
 // Bürgermeister: Verdienste für die Stadt, erledigte Aufträge, Wahl. Stimmen kaufen geht, kann aber auffliegen.
 const MERIT=60,VOTEREP=40,VOTEJOBS=2,VOTERANK=3,CAMPAIGN=500,VOTEDAYS=30;
@@ -337,7 +337,7 @@ const houseRent=(t,i,lv=rentLv(t))=>HOUSE[i][2]*RENT[lv][1]*occAt(t,i,lv),houseU
 const rentOf=t=>sum(S.homes[t].map((n,i)=>n*houseRent(t,i))),homeCost=t=>sum(S.homes[t].map((n,i)=>n*houseUp(i)));
 // Spanne je Haus: geringste und höchste Miete am Tag (je nach Stufe und Belegung), Unterhalt
 const rentSpan=i=>[HOUSE[i][2]*RENT[0][1]*.6,HOUSE[i][2]*RENT[4][1]];
-function rentMood(){T.forEach((_,t)=>{const n=sum(S.homes[t]);if(n)fame(t,RENT[rentLv(t)][3]*Math.min(1.5,.5+n*.25))})}
+function rentMood(){T.forEach((_,t)=>{const n=sum(S.homes[t]);if(!n)return;const lv=rentLv(t),m=Math.round(rentOf(t));fame(t,RENT[lv][3]*Math.min(1.5,.5+n*.25));ev("miete",t,null,m);if(lv>=3)ev("hochmiete",t,null,m);if(lv<=1)ev("niedrigtag",t)})}
 const foundCost=(t,i)=>Math.round(FOUND[i][1]*(mayor(t)?.5:1));
 const safe=(x,y)=>S.found.some((a,t)=>a.includes(2)&&Math.hypot(T[t][1]-x,T[t][2]-y)<SAFE);
 const lotOk=(t,lot)=>lot>=0&&lot<plots(t)&&!S.lots[t][lot];
@@ -414,7 +414,7 @@ const atTown=t=>S.ships.some(s=>s.at===t)||!!S.kon[t];
 const bribeCost=t=>banned(t)?Math.round(((S.ban[t]-S.t)*S.pop[t]/80+500)/100)*100:0;
 function bribe(t){const c=bribeCost(t);if(!c||!atTown(t)||S.gold<c)return false;S.gold-=c;S.ban[t]=S.t;S.rep[t]=Math.max(S.rep[t],5);say(`Ein paar Beutel Taler im Badehaus von ${T[t][0]}: Die Ratsherren haben plötzlich alles vergessen.`);return true}
 const rumorCost=t=>Math.round((200+S.pop[t]/20)*(1+S.rep[t]/25)/50)*50;
-function rumor(t){const c=rumorCost(t);if(banned(t)||!atTown(t)||S.gold<c)return false;S.gold-=c;fame(t,3+Math.round(R()*3));return true}
+function rumor(t){const c=rumorCost(t);if(banned(t)||!atTown(t)||S.gold<c)return false;S.gold-=c;fame(t,3+Math.round(R()*3));ev("geruecht",t);return true}
 function townWon(s,t){const ms=members(s);let n=0;for(const m of ms){m.hp=Math.max(5,m.hp);const goods=G.map((_,g)=>g).sort((a,b)=>G[b][1]-G[a][1]);for(const g of goods){const k=Math.min(Math.floor(S.stock[t][g]*.6),space(m));if(k>0){m.hold[g]+=k;S.stock[t][g]-=k;n+=k}}}
  const gold=Math.round(Math.min(12000,S.pop[t]*.6)*(.6+R()*.4));S.gold+=gold;S.rep[t]=0;T.forEach((_,i)=>fame(i,-8));S.ban[t]=S.t+180;S.pop[t]*=.95;S.raids=(S.raids||0)+1;
  const r=`Die ${s.name} plündert ${T[t][0]}: ${f0(gold)} Taler und ${n} Fässer Waren. Die Stadt ächtet dich für ein halbes Jahr, überall spricht man schlecht über dich.`;say(r);return r}
@@ -445,7 +445,7 @@ const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lie
 // Lieferung aus einem Schiff oder Kontor in der Auftragsstadt
 function deliver(j,x){if(j.type!=="lief"||x.at!==dest(j)||x.hold[j.g]<j.n)return false;const c=x.paid[j.g]/x.hold[j.g]*j.n;x.hold[j.g]-=j.n;x.paid[j.g]-=c;S.stock[dest(j)][j.g]+=j.n;done(j);return true}
 function done(j){S.jobs=S.jobs.filter(x=>x!==j);ev("auftrag",j.t);ev("auftrag."+j.type,j.t);if(j.type==="brief"||j.type==="gast")ev("auftrag.post",j.t);if(j.type==="nest"||j.type==="jagd"||j.eil||j.pay>=2000)award("für einen schweren Auftrag");S.gold+=j.pay;S.turn+=j.pay;fame(j.t,6);merit(j.t,5);S.jobsDone[j.t]=(S.jobsDone[j.t]||0)+1;if(dest(j)>=0&&dest(j)!==j.t)fame(dest(j),4);say(`Auftrag erfüllt: ${jobText(j)}. Lohn ${j.pay} Taler.`)}
-function donate(t,x){if(S.gold<x)return false;S.gold-=x;fame(t,x/150);merit(t,x/100);say(`${T[t][0]} dankt für deine Spende von ${x} Taler.`);return true}
+function donate(t,x){if(S.gold<x)return false;S.gold-=x;ev("spende",t,null,x);fame(t,x/150);merit(t,x/100);say(`${T[t][0]} dankt für deine Spende von ${x} Taler.`);return true}
 const loanMax=()=>Math.max(0,Math.round((1500+S.rank*4000+Math.max(0,worth())*.25)/100)*100-S.debt);
 // Pfandhaus: Bürger leihen sich Geld bei dir. Zahlen sie nicht, pfändest du ihr Pfand.
 const BORROW=["Schuster Hinrik","Witwe Gesa","Fischer Ole","Böttcher Jasper","Krämerin Telse","Schmied Albrecht","Bäcker Wilm","Seiler Marten","Färber Detlev","Gerberin Elsbe","Zimmermann Tönnies","Brauer Hartwig"];
@@ -453,15 +453,15 @@ const RISKW=[[.05,"grundsolide"],[.12,"zuverlässig"],[.25,"wackelig"],[.4,"wind
 function newPawn(t){const[risk,word]=pick(RISKW),amount=Math.round((300+R()*(700+S.rank*1400))/50)*50,days=pick([30,60,90]),rate=.03+risk*.6+days/2000,g=pick([...T[t][3],...T[t][4]]),n=Math.max(1,Math.round(amount*(1.15-risk*.8)/G[g][1]));
  return{id:S.nid++,name:pick(BORROW),amount,days,back:Math.round(amount*(1+rate)/10)*10,risk,word,g,n}}
 function pawnOffers(t){const p=S.pawn[t];if(!p||p.day<=S.t-30)S.pawn[t]={day:Math.floor(S.t),o:Array.from({length:3},()=>newPawn(t))};return S.pawn[t].o}
-function lend(t,id){const a=pawnOffers(t),o=a.find(x=>x.id===id);if(!o||!present(t)||S.gold<o.amount)return false;S.gold-=o.amount;a.splice(a.indexOf(o),1);S.loans.push({...o,t,due:Math.floor(S.t)+o.days,late:false});say(`${o.name} in ${T[t][0]} leiht sich ${o.amount} Taler und gibt ${o.n} ${G[o.g][0]} als Pfand.`);return true}
-function loansDue(){for(const l of[...S.loans]){if(l.late||l.due>S.t)continue;if(R()>l.risk){S.gold+=l.back;S.loans.splice(S.loans.indexOf(l),1);say(`${l.name} aus ${T[l.t][0]} zahlt pünktlich zurück: ${l.back} Taler.`)}else{l.late=true;say(`${l.name} aus ${T[l.t][0]} kann nicht zahlen! Im Pfandhaus kannst du das Pfand holen oder stunden.`)}}}
+function lend(t,id){const a=pawnOffers(t),o=a.find(x=>x.id===id);if(!o||!present(t)||S.gold<o.amount)return false;S.gold-=o.amount;a.splice(a.indexOf(o),1);S.loans.push({...o,t,due:Math.floor(S.t)+o.days,late:false});ev("verleihen",t);say(`${o.name} in ${T[t][0]} leiht sich ${o.amount} Taler und gibt ${o.n} ${G[o.g][0]} als Pfand.`);return true}
+function loansDue(){for(const l of[...S.loans]){if(l.late||l.due>S.t)continue;if(R()>l.risk){S.gold+=l.back;S.loans.splice(S.loans.indexOf(l),1);ev("kreditende",l.t);say(`${l.name} aus ${T[l.t][0]} zahlt pünktlich zurück: ${l.back} Taler.`)}else{l.late=true;say(`${l.name} aus ${T[l.t][0]} kann nicht zahlen! Im Pfandhaus kannst du das Pfand holen oder stunden.`)}}}
 // Pfänden: Ware ins Kontor oder aufs Schiff im Hafen, sonst verkauft der Pfandmeister sie für dich
 function seize(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late||!present(l.t))return null;let n=l.n;const to=[S.kon[l.t],...S.ships.filter(s=>s.at===l.t)].filter(Boolean);
  for(const x of to){const m=Math.min(n,space(x));x.hold[l.g]+=m;n-=m}let r=`Du pfändest ${l.n-n} ${G[l.g][0]} von ${l.name}.`;if(n>0){const v=Math.round(n*price(l.t,l.g)*.7);S.gold+=v;r+=` Den Rest verkauft der Pfandmeister für ${v} Taler.`}
- S.loans.splice(S.loans.indexOf(l),1);fame(l.t,-1);say(r);return r}
-function defer(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late)return false;l.late=false;l.due=Math.floor(S.t)+30;l.back=Math.round(l.back*1.1/10)*10;l.risk=Math.min(.8,l.risk+.1);fame(l.t,1);say(`Du stundest ${l.name} die Schuld um 30 Tage, gegen ${Math.round(l.back/11)} Taler Aufschlag.`);return true}
-function borrow(x){x=Math.min(x,loanMax());if(x<=0)return false;S.debt+=x;S.gold+=x;return true}
-function repay(x){x=Math.min(x,S.debt,S.gold);if(x<=0)return false;S.debt-=x;S.gold-=x;if(S.debt<1)S.debt=0;return true}
+ S.loans.splice(S.loans.indexOf(l),1);fame(l.t,-1);ev("kreditende",l.t);say(r);return r}
+function defer(id){const l=S.loans.find(x=>x.id===id);if(!l||!l.late)return false;l.late=false;l.due=Math.floor(S.t)+30;l.back=Math.round(l.back*1.1/10)*10;l.risk=Math.min(.8,l.risk+.1);fame(l.t,1);ev("kreditende",l.t);say(`Du stundest ${l.name} die Schuld um 30 Tage, gegen ${Math.round(l.back/11)} Taler Aufschlag.`);return true}
+function borrow(x){x=Math.min(x,loanMax());if(x<=0)return false;S.debt+=x;S.gold+=x;ev("leihen");return true}
+function repay(x){x=Math.min(x,S.debt,S.gold);if(x<=0)return false;S.debt-=x;S.gold-=x;if(S.debt<1){S.debt=0;ev("schuldenfrei")}return true}
 
 /* Piraten */
 const strength=s=>(armPow(s)+s.crew)*(.5+.5*s.hp/100)*Math.sqrt(tough(s)),fleetStr=s=>(strength(s)+sum(flock(s).map(strength)))*capFight(s),pstr=p=>(armPow(p)+p.crew)*(.5+.5*(p.hp??70)/100);

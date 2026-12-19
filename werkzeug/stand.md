@@ -7,7 +7,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 2. Karrieremodus nach `werkzeug/karriere-prompt.md` entwerfen → `werkzeug/karriere-entwurf.md`, Kapitel und erste Lernmissionen zeigen.
 3. Erst nach OK einbauen: zuerst Lernmissionen, dann fortgeschrittene, jede Stufe einzeln veröffentlichen.
 - Einfache Sachen selbst entscheiden und einbauen, nur große Umbauten auflisten.
-- Wiederkehrende Aufgabe „weiter“ alle 3 Stunden (id `trig_01FD1XZsRVnTDnMbGZkfeFPa`) und einmal um 2:22 Uhr (id `trig_01TQmaTN1gJw3zXx46LarBpL`). Wenn alles fertig ist: wiederkehrende Aufgabe löschen.
+- Die wiederkehrende Aufgabe „weiter“ ist gelöscht. Weiter geht es nur, wenn du es sagst.
 
 ## Entscheidungen von dir (19.12.2026, nachts)
 - Top 10 aus `vorschlaege.md`: **Ja** zu 1 Handelshäuser als Gegenspieler, 2 drei neue Warenketten, 3 Messen, 4 Sundzoll/Schmuggel, 5 Seeschlacht mit mehreren Schiffen, 6 Hansetag, 9 Ehrentafel und Jahreschronik.
@@ -40,21 +40,24 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] `werkzeug/UEBERGABE-KI.md`: Übergabe mit Technik und TODO-Paketen
 - [x] `werkzeug/mehrspieler.md`: Spielarten, Technik, Fahrplan, Entscheidungen
 - [x] 3a+ Karriere Stufe 1b veröffentlicht: Aufgaben kommen nicht mehr ungefragt, nur ein „!“ am Banner, dort annehmen oder „Später“; Auftraggeber verschieden (Wessel, Marktfrau Gesche Wiebe, Stadtschreiber Jost Kerkhoff, Kontorschreiberin Grete Lüders, mit Gesichtern); Pflicht (6 je Kapitel) und Vertiefungen nebenbei ohne Platz; Mappe mit „Ablehnen“; Karriere im laufenden Spiel zuschalten (Einstellungen); Piraten in der Karriere erst ab Kapitel 6; Lohn-Schiffe im Heimathafen; Vorgeschichte (20 Seiten Text, Bilder später); Startgeld-Wahl 2.000/10.000/25.000; Steuerung je Gerät (Handy/PC erkannt) in Tipps und in den Einstellungen
+- [x] Fix veröffentlicht: Karriere-Banner in der Stadt war unter der Übersichtskarte
+- [x] Markt „Max“ ohne Deckel, echter Gesamtpreis, Stückzahl auf dem Knopf; Test: 3×10 kostet wie 30×1, wenig Lager = teurer einkaufen und mehr Erlös
+- [x] 3c Kapitel 6 „Kanonen und Klingen“ (L49–L56, Übungspiraten) und Kapitel 7 „Bürger der Stadt“ (L57–L67) veröffentlicht
+- [x] Wiederkehrende Aufgabe „weiter“ gelöscht (Wunsch: manuell)
 - [x] `werkzeug/vorgeschichte.md`: Vorgeschichte „Der letzte Geleitzug“, 20 Seiten Text, 20 Bild-Prompts G01–G20
 - [x] 2 `werkzeug/karriere-entwurf.md`: 22 Kapitel, 84 Lernmissionen, 115 fortgeschrittene, 30 Bitten, 12 Jahreszeit-, 16 Ehrenaufgaben, Mappe im Rathaus, Anzeige, Technik, Bild-Prompts K1–K3, 10 offene Fragen
 
 ## Offen (der Reihe nach)
 **Genaue Reihenfolge mit Paketen: `werkzeug/UEBERGABE-KI.md` (auch für andere KIs).**
-- [ ] 3c Karriere Stufe 3: Kapitel 6–8 (Kanonen, Bürger, Werftkunst)
+- [ ] 3c Rest: Kapitel 8 Werftkunst (L68–L72)
 - [ ] 3d Karriere Stufe 4: Kapitel 9 (freiwillig, mit Frage „dunkle Seite“) und 10, Lehrbrief, Überspringen
 - [ ] 3e Karriere Stufen 5–9: Kapitel 11–22, Bitten, Jahreszeit, Ehrenaufgaben (jeweils neue Aufgabenarten statt A nach B)
 - [ ] 4 Freigegebene Neuerungen, je einzeln: Preisbuch und Handelsberater (10), Ehrentafel und Jahreschronik (9), Messen (3), Warenketten (2), Sundzoll/Schmuggel (4), Handelshäuser als Gegenspieler (1), Hansetag (6), neue Häfen mit Zeitplan (7, Bilder B1/B2 nötig), Seeschlacht mit mehreren Schiffen (5). Jede neue Funktion bekommt eine Lernaufgabe in der Karriere.
 
 - [ ] 5 Zum Schluss: Liste mit 30+ Story-Missionen und Bild-Prompts, unvorhersehbare Pflicht-Ereignisse mit Schnitzeljagd (`werkzeug/story-missionen.md`)
-- [ ] Danach: wiederkehrende Aufgabe löschen
 
 ## Notizen
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-69 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-71 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).

@@ -1,4 +1,4 @@
-# Übergabe an eine andere KI (Stand 19.12.2026, vormittags)
+# Übergabe an eine andere KI (Stand 19.12.2026, mittags)
 
 Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies zuerst `CLAUDE.md` (Aufbau und Regeln im Code), dann diese Datei, dann `werkzeug/stand.md`. Den Plan für die Karriere findest du in `werkzeug/karriere-entwurf.md`.
 
@@ -28,14 +28,15 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 - Der Test in `test/logic.test.js`, Block „Karriere: …“, ist eine gute Vorlage für neue Prüfungen.
 
 ## Was fertig und veröffentlicht ist
-- Karriere Kapitel 1 bis 5 (L01 bis L48), drei Plätze, Vertiefungen, Mappe mit Ablehnen, Zuschalten, Vorgeschichte (nur Text), verschiedene Auftraggeber.
+- Karriere Kapitel 1 bis 7 (L01 bis L67; Kapitel 6 = L49–L56, Kapitel 7 = L57–L67, ab hier passt die Nummer zum Entwurf), drei Plätze, Vertiefungen, Mappe mit Ablehnen, Zuschalten, Vorgeschichte (nur Text), verschiedene Auftraggeber.
 - Spielstand-Code (Handy und PC), Startgeld-Wahl im freien Spiel, Steuerung je Gerät in den Einstellungen.
+- Pakete 1–3 sind erledigt: Banner in der Stadt antippbar, Kapitel 6 (mit Übungspiraten Lütte Lorenz, Kalle Klabaster, Hein Hammerhai über `CARON`), Kapitel 7 (Zähler `betrieb`, `haus`, `stiftung#i`, `produziert`, `miete`, `hochmiete`, `niedrigtag`, `leihen`, `schuldenfrei`, `verleihen`, `kreditende`, `geruecht`, `spende`).
+- Markt „Max“: kauft so viel, wie Geld, Laderaum und Lager hergeben, ohne Preisdeckel. Jedes Stück kostet nach dem Lager in dem Moment, deshalb kostet 3×10 genau so viel wie 30×1 (Test „Preis hängt nur am Lager“). Die Knöpfe zeigen Stückzahl und echten Gesamtpreis.
+- Die wiederkehrende Aufgabe „weiter“ ist gelöscht, der Nutzer startet selbst.
 
 ## TODO in dieser Reihenfolge (je Paket einzeln veröffentlichen)
-1. **Kleiner Fehler:** In der Stadtansicht auf dem Handy liegt die Übersichtskarte (`#minibox`) über dem Karriere-Banner (`#car`), sodass man nicht darauf tippen kann. Das Banner muss antippbar sein.
-2. **Kapitel 6 „Kanonen und Klingen“** (L49 bis L58 im Entwurf): Waffen kaufen, Seegefecht, Übungspiraten (`on:"pir"`), Jagd-Auftrag, Versteck. Pflicht sind die ersten 5, der Rest ist Vertiefung. Auftraggeber: `grote` (Hauptmann), `tideke`.
-3. **Kapitel 7 „Bürger der Stadt“** (L59 bis L66): Wohnhäuser, Spenden, Betriebe, Bauplätze, Feste, Wahl. Auftraggeber: `brakel`, `jost`.
-4. **Kapitel 8 „Werftkunst“** (L67 bis L72): Umbau, Meisterwerk, Geschützdeck. Auftraggeber: `claus`, `holt`.
+1.–3. erledigt (siehe oben).
+4. **Kapitel 8 „Werftkunst“** (L68 bis L72 wie im Entwurf): Güte lesen (`carUI("werftangebot")`), Umbau (`ev("umbau")` in `umbau`), Meisterwerk (`ev("meisterwerk")`), Meisterbrief, Geschützdeck. Auftraggeber: `claus`, `holt`. Zähler fehlen noch in logic.js, Muster wie bei Kapitel 7.
 5. **Kapitel 9 „Schatten im Hafen“** (L73 bis L79), **freiwillig**: Zu Beginn fragt Mette: „Willst du auch die dunkle Seite lernen?“ Bei Ja startet es, bei Nein geht es weiter mit Kapitel 10, und im Reiter Karriere gibt es später den Knopf „Dunkle Seite lernen“. Dazu Kapitel 10 „Rat und Würde“ (L80 bis L84), der Lehrbrief (Abschluss aller Lernkapitel) und „Überspringen“ (Lernteil auf einmal abhaken).
 6. **Preisbuch und Handelsberater** (freigegeben): ein Preisbuch mit den zuletzt gesehenen Preisen aller Städte als Tabelle, dazu ein Berater, der lohnende Fahrten vorschlägt. Mit einer Lernmission.
 7. **Kapitel 11 bis 15** (fortgeschritten, F01 bis F50 im Entwurf, Teil B).

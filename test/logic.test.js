@@ -130,15 +130,21 @@ freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Kar
  fresh();assert.equal(S.car,null,"freies Spiel ohne Karriere");trade(S.ships[0],3,5)}
 ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Ablehnen, Zuschalten, Lohn-Schiff, Piraten erst ab Kapitel 6");
 // Durchschnitt: 10 Stück kosten im Schnitt mehr als 1, Max kauft alles, was Geld und Platz hergeben, zum echten Gesamtpreis
-{fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;const g=3,[,p1]=tradeQuote(t,g,1,s),[k10,p10]=tradeQuote(t,g,10,s);assert(k10===10&&p10/10>p1,"10 Stück im Schnitt teurer als 1");
+{fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;S.stock[t][3]=Math.round(baseT(t,3));const g=3,[,p1]=tradeQuote(t,g,1,s),[k10,p10]=tradeQuote(t,g,10,s);assert(k10===10&&p10/10>p1,"10 Stück im Schnitt teurer als 1");
  const n=maxN(t,g,1,s),[kq,pq]=tradeQuote(t,g,n,s),g0=S.gold,[kb,pb]=trade(s,g,n);assert(kb===kq&&pb===pq&&g0-S.gold===pb,"Max zahlt genau den angezeigten Gesamtpreis");assert(pq/kq>p10/10,"Max im Schnitt teurer als 10")
  ok("Durchschnittspreis steigt mit der Menge, Max zahlt den echten Gesamtpreis")}
 // Wegunabhängig: 3×10 kostet wie 30×1 und 1×30, Verkauf ebenso; wenig Lager = teurer kaufen und mehr Geld beim Verkauf
-{fresh();const s=S.ships[0],t=s.at,g=3;S.gold=1e6;s.cap=5000;const keep=JSON.stringify([S.stock[t],s.hold,s.paid,S.gold]);const back=()=>{const[a,b,c,d]=JSON.parse(keep);S.stock[t]=a;s.hold=b;s.paid=c;S.gold=d};
+{fresh();const s=S.ships[0],t=s.at,g=3;S.gold=1e6;s.cap=5000;S.stock[t][g]=Math.round(baseT(t,g));const keep=JSON.stringify([S.stock[t],s.hold,s.paid,S.gold]);const back=()=>{const[a,b,c,d]=JSON.parse(keep);S.stock[t]=a;s.hold=b;s.paid=c;S.gold=d};
  const run=(n,k)=>{back();const g0=S.gold;for(let i=0;i<k;i++)trade(s,g,n);return g0-S.gold};const b1=run(1,30),b10=run(10,3),b30=run(30,1);assert(b1===b10&&b10===b30,"Kauf 30×1 = 3×10 = 1×30 ("+b1+"/"+b10+"/"+b30+")");
  back();trade(s,g,30);const keep2=JSON.stringify([S.stock[t],s.hold,s.paid,S.gold]);const sell=(n,k)=>{const[a,b,c,d]=JSON.parse(keep2);S.stock[t]=a;s.hold=b;s.paid=c;S.gold=d;const g0=S.gold;for(let i=0;i<k;i++)trade(s,g,-n);return S.gold-g0};const v1=sell(1,30),v10=sell(10,3),v30=sell(30,1);assert(v1===v10&&v10===v30,"Verkauf 30×1 = 3×10 = 1×30 ("+v1+"/"+v10+"/"+v30+")");
  back();const pb=buyP(t,g),ps=sellP(t,g);S.stock[t][g]=Math.max(1,Math.floor(S.stock[t][g]/3));assert(buyP(t,g)>pb&&sellP(t,g)>ps,"wenig Lager: teurer einkaufen, mehr beim Verkauf");
  ok("Preis hängt nur am Lager: 3×10 = 30×1, wenig Lager = teurer und mehr Erlös")}
+// Kapitel 7: Pfandhaus, Badehaus, Miete zählen, Schuldenfrei erst nach Leihen
+freshCareer();{const c=S.car;for(const m of CAR)if(m.kap<7)c.done[m.id]=1;c.act={};c.offer=[];carFill();assert(c.offer[0]==="L57","Kapitel 7 beginnt mit Baurecht");
+ const L=["L64","L65","L67"];c.offer=[];for(const id of L)carBegin(id);S.gold=5000;borrow(1000);assert(carMet("L64"),"Leihen zählt");repay(1000);assert(S.debt===0&&carMet("L65"),"Schuldenfrei zählt");
+ S.kon[HOME]=S.kon[HOME]||newKontor(HOME);S.ships[0].at=HOME;rumor(HOME);assert(carMet("L67"),"Gerücht zählt");
+ carBegin("L61");S.homes[HOME][0]=1;S.rentLv[HOME]=1;for(let d=0;d<7;d++)rentMood();assert(carMet("L61"),"Sieben Tage niedrige Miete");
+ ok("Karriere Kapitel 7: Pfandhaus, Badehaus und Miete zählen")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
