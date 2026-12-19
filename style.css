@@ -307,3 +307,5 @@ textarea.code{width:100%;box-sizing:border-box;font:11px/1.35 ui-monospace,Menlo
 .carcard p.carwho b{color:var(--ink)}
 details.ctrl summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:6px}
 details.ctrl summary h3{margin:0}
+.mb button small.qn{display:block;font-size:10px;opacity:.8;line-height:1}
+.intown:has(#car:not([hidden])) #minibox{bottom:136px}

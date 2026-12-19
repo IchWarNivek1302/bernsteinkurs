@@ -129,6 +129,10 @@ freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Kar
  assert(S.gold===g0&&S.rep[10]>r0&&S.car.done.L25<0&&S.car.pir===90,"abgehakt ohne Taler, mit halbem Ansehen, Piraten bleiben");
  fresh();assert.equal(S.car,null,"freies Spiel ohne Karriere");trade(S.ships[0],3,5)}
 ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Ablehnen, Zuschalten, Lohn-Schiff, Piraten erst ab Kapitel 6");
+// Max kauft nur, solange das nächste Stück höchstens 1,5-mal so viel kostet wie das erste
+{fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;const g=3,p0=buyP(t,g),n=maxN(t,g,1,s);assert(n>0&&n<S.stock[t][g],"Max kauft nicht den ganzen Markt leer");
+ trade(s,g,n);assert(buyP(t,g)<=p0*1.5*1.1,"nach Max ist das nächste Stück nicht absurd teuer");const m=maxN(t,g,-1,s);assert(m>0&&m<=s.hold[g],"Max verkauft nur, was da ist")
+ ok("Max kauft und verkauft nur, solange es sich lohnt")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
@@ -137,3 +141,4 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  assert(order.length>10,"Skriptliste in index.html gefunden");
  try{new Function(order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n;\n"))}catch(e){assert.fail("Skripte zusammen: "+e.message)}
  ok("alle Skripte zusammen ohne doppelte Namen ("+order.length+" Dateien)")}
+

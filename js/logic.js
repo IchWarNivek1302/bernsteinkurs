@@ -135,6 +135,11 @@ const shipPL=x=>{const m=Math.floor(S.t/30);return!x.pm?[0,0]:x.pm[0]===m?[x.pm[
 // Vorschau: was n Stück kosten oder bringen. Jedes Stück verschiebt den Preis, weil sich das Lager der Stadt ändert.
 function tradeQuote(t,g,n,x){const s0=S.stock[t][g];let k=0,tot=0;try{if(n>0){const room=x.conv?sum(x.conv.map(space)):space(x);while(k<n&&k<room&&S.stock[t][g]>=1&&tot+buyP(t,g)<=S.gold){tot+=Math.round(buyP(t,g)*capDeal(x));S.stock[t][g]--;k++}}
  else while(k<-n&&k<x.hold[g]){tot+=Math.round(sellP(t,g)*(2-capDeal(x)));S.stock[t][g]++;k++}}finally{S.stock[t][g]=s0}return[k,tot]}
+// „Max“: so viele Stück, wie sich lohnen. Jedes Stück verschiebt den Kurs; Schluss, wenn das nächste Stück
+// mehr als 1,5-mal so viel kostet wie das erste (kaufen) oder weniger als 0,6-mal so viel bringt (verkaufen). Gibt die Stückzahl zurück.
+function maxN(t,g,dir,x){if(!(t>=0)||!S.stock[t])return 0;const s0=S.stock[t][g],room=x.conv?sum(x.conv.map(space)):space(x),have=x.conv?sum(x.conv.map(v=>v.hold[g])):x.hold[g];let k=0,tot=0;
+ try{if(dir>0){const p0=buyP(t,g);while(k<room&&S.stock[t][g]>=1&&buyP(t,g)<=p0*1.5){const p=Math.round(buyP(t,g)*capDeal(x));if(tot+p>S.gold)break;tot+=p;S.stock[t][g]--;k++}}
+  else{const p0=sellP(t,g);while(k<have&&sellP(t,g)>=p0*.6){S.stock[t][g]++;k++}}}finally{S.stock[t][g]=s0}return k}
 function trade(x,g,n,ok=()=>true){const t=x.at;if(!(t>=0)||!S.stock[t]||banned(t))return[0,0];let k=0,tot=0;const cheap=n>0&&price(t,g)/G[g][1]<.8;
  if(n>0)while(k<n&&space(x)>0&&S.stock[t][g]>=1&&S.gold>=buyP(t,g)&&ok(buyP(t,g))){const p=Math.round(buyP(t,g)*capDeal(x));S.gold-=p;x.paid[g]+=p;S.stock[t][g]--;x.hold[g]++;k++;tot+=p;if(!x.kon)flow(x,-p)}
  else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=Math.round(sellP(t,g)*(2-capDeal(x))),c=x.paid[g]/x.hold[g];if(S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}S.gold+=p;S.turn+=p;if(!x.kon)flow(x,p);x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c}
