@@ -164,6 +164,10 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=10)c
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;const l0=S.loot.length;carFill();assert(c.offer[0]==="F11","Kapitel 12 beginnt mit Bernstein");
  assert(c.act.F17&&S.loot.length===l0+1&&S.loot.at(-1).g===7,"Bernstein-Treibgut vor Melem");carBegin("F11");const s=S.ships[0];s.at=9;S.gold=1e5;S.stock[9][7]=200;trade(s,7,30);assert(carMet("F11"),"30 Bernstein in Linigarad");
  ok("Karriere Kapitel 12: Bernsteinküste")}
+// Kapitel 13: Haus gegen Haus
+freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=12)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.houses[3].w=1e9;carFill();assert(c.offer[0]==="F21","Kapitel 13 beginnt mit der Herausforderung");
+ assert(!carMet("F21"),"noch ärmer als die Tamms");S.houses[3].w=10;assert(carMet("F21"),"reicher als die Tamms");
+ ok("Karriere Kapitel 13: Haus gegen Haus")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
