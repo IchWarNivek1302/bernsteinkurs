@@ -71,7 +71,7 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  $("carok").onclick=()=>{carAcceptAll();d.close();save()};if($("cartab"))$("cartab").onclick=()=>{d.close();save();book("karriere")};$("carok").focus()}
 // Vorgeschichte als Bilderbuch (ohne Bilder nur Text), überspringbar
 function carStory(i=0,then){const d=$("fin"),n=CARSTORY.length,[ti,tx]=CARSTORY[i];
- d.innerHTML=`<div class="story${STORYPIC?" pic":""}">${STORYPIC?`<img src="img/geschichte/g${String(i+1).padStart(2,"0")}.webp" alt="" width="1200" height="800">`:""}<small>Der letzte Geleitzug · ${i+1} von ${n}</small><h2>${ti}</h2><p>${tx}</p></div><div class="row"><button id="sskip">Überspringen</button>${i?`<button id="sback">Zurück</button>`:""}<button class="go" id="snext">${i<n-1?"Weiter":"Leinen los"}</button></div>`;
+ d.innerHTML=`<div class="story${STORYPIC?" pic":""}">${STORYPIC?`<img src="img/geschichte/g${String(CARSTORY[i][2]).padStart(2,"0")}.webp" alt="" width="1200" height="800">`:""}<small>Der letzte Geleitzug · ${i+1} von ${n}</small><h2>${ti}</h2><p>${tx}</p></div><div class="row"><button id="sskip">Überspringen</button>${i?`<button id="sback">Zurück</button>`:""}<button class="go" id="snext">${i<n-1?"Weiter":"Leinen los"}</button></div>`;
  if(!d.open)d.showModal();const end=()=>{d.close();then?.()};
  $("snext").onclick=()=>i<n-1?carStory(i+1,then):end();$("sskip").onclick=end;if($("sback"))$("sback").onclick=()=>carStory(i-1,then);$("snext").focus()}
 // Im Spieltakt: prüfen, kurz melden (kein Fenster), beim Start einmal Vorgeschichte und erste Angebote

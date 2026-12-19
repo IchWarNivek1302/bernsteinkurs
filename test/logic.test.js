@@ -3,6 +3,19 @@ const fs=require("fs"),path=require("path"),assert=require("assert");
 const src=["world.js","logic.js","career.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 const run=new Function("assert","ok",src+`
+assert.equal(CARSTORY.length,6);
+for(const [,,id] of CARSTORY)assert(id>=1&&id<=20);
+ok("Sechs Szenen im Vorspann");
+{
+ const rows=[WPN.map(w=>w[5]),WPN.map(w=>w[5])];
+ coolGuns(rows,.5);
+ for(const row of rows)assert.deepEqual(row,WPN.map(w=>w[5]-.5));
+ coolGuns(rows,20);
+ for(const row of rows)assert.deepEqual(row,NOARMS());
+ fresh();const x=S.ships[0];x.arms=NOARMS();x.arms[4]=1;x.deck=[4,null];
+ assert.equal(deckSide(x,0)[4],1);assert.equal(deckSide(x,1)[4],0);
+ ok("Nachladen aller Waffen und einseitige Deckbelegung");
+}
 const dry=w=>{for(let d=0;d<w.len;d+=5){const p=along(w,d);if(isLand(p.x,p.y))return false}return true};
 T.forEach((a,i)=>T.forEach((b,j)=>{if(i!==j)assert(dry(way(i,j)),a[0]+" - "+b[0]+" führt über Land")}));
 ok("alle Hafenwege liegen im Wasser");
@@ -339,3 +352,22 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  {const all=order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n"),seen={},dup=[];for(const m of all.matchAll(/^function (\w+)\(/gm)){if(seen[m[1]])dup.push(m[1]);seen[m[1]]=1}assert(!dup.length,"doppelte Funktionen: "+dup.join(", "))}
  ok("alle Skripte zusammen ohne doppelte Namen ("+order.length+" Dateien)")}
 
+// Der Kollisionscode läuft mit Platzhaltern für die Browser-Ereignisse.
+{
+ const battle=fs.readFileSync(path.join(__dirname,"../js/battle.js"),"utf8");
+ new Function("assert",src+"\n"+battle+`
+ function $(){return {addEventListener(){},getContext(){}}}
+ function addEventListener(){}
+ function sfx(){}
+ fresh();
+ const m=unitOf(S.ships[0],0,{me:true}),o=unitOf({k:1},1);
+ war={units:[m,o],contacts:new Set(),t:1};
+ function ram(){o.x=m.x+10;o.y=m.y;m.v=30;bump()}
+ ram();assert(!war.melee);
+ m.armed=true;ram();assert(!war.melee);
+ o.x+=400;bump();ram();
+ assert(war.melee&&war.melee.m===m&&war.melee.o===o);
+ assert.equal(m.armed,false);
+ `)(assert);
+ ok("Entern erst beim neuen Rammstoß und nur einmal");
+}

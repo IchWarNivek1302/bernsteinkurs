@@ -26,7 +26,14 @@
 <div id="war" hidden role="dialog" aria-label="Seegefecht"><canvas id="wcv"></canvas>
 <div id="wartop"><h2 id="warname">Seegefecht</h2><svg id="warwind" viewBox="-14 -14 28 28" width="34" height="34" aria-label="Windrichtung"><path d="M-10 -4H4V-9L12 0 4 9V4H-10Z" fill="#cfe9ea"/></svg></div>
 <div id="warhud"></div><p id="warmsg" aria-live="polite"></p><div id="wfleet"></div>
-<div id="warpad"><button hidden id="wl" aria-label="Nach links steuern">⟲</button><button id="wfl" class="fire" aria-label="Breitseite links">Feuer ◀</button><button id="wbd" hidden>Entern</button><button id="wsail">Volle Segel</button><button id="wauto" aria-pressed="false">Auto</button><button id="wfr" class="fire" aria-label="Breitseite rechts">▶ Feuer</button><button hidden id="wr" aria-label="Nach rechts steuern">⟳</button></div>
+<div id="warpad">
+ <label id="wtrim"><span id="wspeed">Segel 100 %</span><input type="range" min="0" max="100" step="1" value="100" id="wsail" aria-label="Segel in Prozent"></label>
+ <button id="whome" aria-label="Kamera zurücksetzen" title="Kamera zurücksetzen">◎</button>
+ <button id="wfl" class="fire" aria-label="Backbord feuern"></button>
+ <button id="wfr" class="fire" aria-label="Steuerbord feuern"></button>
+ <button id="wbd" aria-pressed="false" title="Beim nächsten Rammen entern (F)">Entern</button>
+ <button id="wauto" aria-pressed="false" title="Zwischen Auto und Manuell wechseln">Manuell</button>
+</div>
 <div id="warend" hidden></div></div>
 <dialog id="dlg"><h2 id="dlgh">Neu anfangen?</h2><p id="dlgw" style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?</p><div class="pick"><p><b>Karriere</b><br><small>Mit 2.000 Talern, einer Geschichte und Leuten aus Beckelü, die dir Schritt für Schritt alles zeigen.</small></p><div class="row"><button class="go" id="yescar">Karriere starten</button></div><p><b>Freies Spiel</b><br><small>Ohne Aufgaben, mit dem Kontor deines Vaters. Wo liegt deine Heimat, und wie viel Startgeld?</small></p><label class="homepick">Heimatstadt <select id="homesel" aria-label="Heimatstadt"></select></label><div class="row"><button data-free="2000">2.000 (empfohlen)</button><button data-free="10000">10.000</button><button data-free="25000">25.000</button></div></div><div class="row"><button id="no">Abbrechen</button></div></dialog>
 <dialog id="enc" aria-label="Piraten"></dialog>

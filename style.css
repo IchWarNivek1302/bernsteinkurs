@@ -375,3 +375,29 @@ details.ctrl summary h3{margin:0}
 .mood{position:relative;height:8px;border-radius:4px;margin:6px 0 2px;background:linear-gradient(90deg,#c0392b,#b5b0a4 50%,#3aa35c)}.mood i{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--ink)}
 .laws{display:grid;gap:8px}.law{padding:10px;border-radius:12px;background:var(--pane);border:1px solid #8884}.law small{display:block}.law .chips{margin-top:6px}
 button.mini{min-height:30px;padding:2px 8px;font-size:12px;margin:2px}
+/* Gefecht */
+body button:not([hidden]){min-height:36px!important}
+#mzoom button{width:36px}
+#warpad{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#warpad button{order:0;min-height:46px!important;font-size:14px;border-radius:10px}
+#wtrim{grid-column:1/4;display:flex;align-items:center;background:#082f39ed;border-radius:10px;padding:0 10px;gap:6px;font-size:14px;font-weight:700}
+#wspeed{min-width:84px}
+#wsail{min-width:0;width:100%;margin:0;accent-color:#ffc447;touch-action:none}
+#warpad #whome{font-size:24px}
+#warpad #wbd{animation:none;background:#0c414cee!important}
+#warpad #wbd[aria-pressed=true],#warpad #wauto[aria-pressed=true]{background:#ffc447!important;color:#10272d}
+#warpad button:disabled{opacity:.84}
+#warpad .fire:disabled{color:white}
+#wfleet{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 103px)}
+#warmsg{top:auto;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 107px);margin:0;width:max-content;background:#092e39e8;padding:6px 12px;border-radius:10px;font-size:14px}
+#warmsg:empty{display:none}
+#war:has(#wfleet:not(:empty)) #warmsg{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 184px)}
+#warhud .wb{min-width:0;font-size:12px}
+#wartop h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:18px}
+@media(max-height:500px){
+ #warhud{top:4px;right:50px}#wartop h2,#warmsg{display:none}
+ #warwind{margin-left:auto}
+ #warpad{width:auto;left:8px;grid-template-columns:2fr 40px repeat(4,1fr)}
+ #wtrim{grid-column:auto}#wspeed{min-width:0;font-size:11px}
+ #wfleet{bottom:60px}
+}

@@ -2,6 +2,16 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · Einstieg und Seegefechte (bk-109)
+- Sechs Szenen mit den passenden vorhandenen Bildern. Weiter, zurück und überspringen bleiben erhalten.
+
+- Nachladen für sämtliche Waffentypen und beide Seiten geprüft. Deckbelegung entscheidet über Feuerbereitschaft.
+
+- Manuell und Auto getrennt. „Entern“ oder F merkt pro Schiff genau einen Enterversuch beim nächsten Rammstoß vor. Keine taktische Pause.
+
+- Kursvorschau beim Ziehen, Zielmarkierung, Schussfelder, Kamera mit Zweifingergeste und Mausrad, Segelregler und größere Bedienflächen. Hilfe aktualisiert.
+- Browser geprüft bei 360 × 740 und 1366 × 768. Regler, Zielwahl, Kurs, Nachladen und Enterbereitschaft getestet. Punkt 6 (Markt) noch offen.
+
 ## Auftrag (vom 19.12.2026, 0:26 Uhr)
 1. Spiel ansehen (Code + kurz Browser). Kleine Fehler und klare Verbesserungen direkt einbauen, jede einzeln veröffentlichen. Große Vorschläge (sehr viele, mit fertigen Bild-Prompts) in `werkzeug/vorschlaege.md`, die besten 10 zeigen.
 2. Karrieremodus nach `werkzeug/karriere-prompt.md` entwerfen → `werkzeug/karriere-entwurf.md`, Kapitel und erste Lernmissionen zeigen.

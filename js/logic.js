@@ -1039,5 +1039,8 @@ function deckOf(s){const n=slotMax(s);let d=(s.deck||[]).slice();
  WPN.forEach((_,i)=>{let have=d.filter(x=>x===i).length;for(let k=d.length-1;k>=0&&have>(s.arms[i]||0);k--)if(d[k]===i){d[k]=null;have--}});
  const over=d.slice(n).filter(x=>x!=null);d=d.slice(0,n);while(d.length<n)d.push(null);for(const x of over){const j=d.indexOf(null);if(j>=0)d[j]=x}
  WPN.forEach((_,i)=>{let have=d.filter(x=>x===i).length;while(have<(s.arms[i]||0)){const j=d.indexOf(null);if(j<0)break;d[j]=i;have++}});return s.deck=d}
+function coolGuns(rows,dt){
+ for(const row of rows)for(let i=0;i<row.length;i++)row[i]=Math.max(0,row[i]-dt)
+}
 const deckSide=(s,sd)=>{const a=WPN.map(()=>0);deckOf(s).forEach((x,k)=>{if(x!=null&&k%2===sd)a[x]++});return a};
 function deckSwap(s,a,b){const d=deckOf(s);if(a===b||a<0||b<0||a>=d.length||b>=d.length)return false;[d[a],d[b]]=[d[b],d[a]];return true}

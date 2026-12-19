@@ -41,26 +41,12 @@ const CARLEARN={
  2:["Kauf, wo eine Ware hergestellt wird, verkauf, wo sie gebraucht wird.","Günstige Waren sind im Markt hervorgehoben. Jedes Fass verschiebt den Preis ein wenig.","Über dem Markt wählst du die Menge: 1, 5, 10 oder alles. Gekauftes gibst du zum selben Preis zurück, solange das Schiff dort liegt.","Warenketten: Städte brauchen Zutaten, sonst wird ihre Ware knapp und teuer.","Aufträge nimmst du persönlich im Rathaus an und lieferst pünktlich. Briefe und Reisende bringen Geld nebenbei.","Im Kontorbuch unter Flotte steht der Gewinn jedes Schiffs."]};
 // Vorgeschichte „Der letzte Geleitzug“ (werkzeug/vorgeschichte.md), Bilder img/geschichte/g01…g20.webp, sobald sie da sind
 const CARSTORY=[
- ["Beckelü, Frühjahr 1399","Über den Salzspeichern kreischen die Möwen. Am Kai liegt der Seeadler, das Schiff deines Vaters Hinrich Valk."],
- ["Knoten und Geschichten","Als Kind sitzt du am Kai. Ohm Wessel, der alte Lotse, zeigt dir Knoten und erzählt von Stürmen, die keiner außer ihm überlebt hat."],
- ["Das Kontor der Valks","Waagen, Bücher, ein Stück Bernstein auf dem Tisch. „Ein Kaufmann rechnet“, sagt dein Vater, „aber er hält auch Wort.“"],
- ["Ein Auftrag der Hanse","Im Herbst hungert der Norden. Eldermann Hinrik Westphal bittet deinen Vater, einen Geleitzug mit Getreide nach Talen zu führen."],
- ["Der Abschied","Fünf Schiffe laufen im Novembernebel aus, der Seeadler vorneweg. Du stehst am Kai und winkst, bis das letzte Segel verschwindet."],
- ["Die offene See","Drei Tage Sturm. Die Koggen stampfen durch graue Wellen, aber keine bleibt zurück."],
- ["Nebel bei den Schären","In der vierten Nacht liegt Nebel auf dem Wasser. Nur die Laternen der Schiffe halten den Geleitzug zusammen."],
- ["Graue Segel","Aus dem Nebel tauchen fremde Schiffe auf, ihre Segel grau wie Asche. Am Bug des ersten steht ein Mann in Mönchskutte und hebt eine Laterne."],
- ["Die Schlacht","Dein Vater wendet den Seeadler und stellt sich zwischen die Piraten und die Getreideschiffe. Kanonen donnern, Pulverdampf frisst den Nebel."],
- ["An der Reling","Die Piraten entern. Hinrich Valk hält die Reling, bis die Getreideschiffe im Dunkel verschwunden sind."],
- ["Der Seeadler brennt","Das Feuer leuchtet über das Wasser. Die vier Getreideschiffe entkommen."],
- ["Der Graue Abt","Auf seinem Deck sieht der Mann in der Kutte dem Feuer zu. Er betet, sagen die Überlebenden. Für wen, weiß keiner."],
- ["Der Morgen danach","Auf dem grauen Wasser treiben Planken, ein gebrochener Mast und ein Filzhut."],
- ["Brot für Talen","Die Getreideschiffe erreichen Talen. Auf dem vereisten Kai jubeln die Leute und weinen zugleich."],
- ["Die Nachricht","Ohm Wessel kommt nach Beckelü zurück. In seiner Hand liegt der Siegelring mit dem Falken."],
- ["Kerzen in der Kirche","In der Kirche von Beckelü hängt ein kleines Schiff unter der Decke. Für jeden Seemann, der nicht heimkehrt, brennt eine Kerze."],
- ["Die Gläubiger","Der Seeadler war nicht versichert. Männer mit Schuldscheinen kommen ins Kontor und tragen Fass um Fass hinaus."],
- ["Das leere Kontor","Der Stadtschreiber nimmt die Schlüssel. Das Kontor der Valks ist verkauft."],
- ["Was bleibt","Am Kai liegt die kleine Schnigge Möwe. Dazu ein Beutel Taler und der Kompass deines Vaters."],
- ["Leinen los","Im Morgengrauen wartet Ohm Wessel an der Möwe. „Dein Vater hätte gewollt, dass du weitermachst. Ich zeig dir, wie es geht.“"]];
+ ["Beckelü, Frühjahr 1399","Am Kai liegt der Seeadler, das Schiff deines Vaters Hinrich Valk. Im Kontor bringt er dir das Rechnen bei. „Und was du versprichst, das hältst du.“",1],
+ ["Der letzte Geleitzug","Im Herbst hungert Talen. Dein Vater verspricht der Hanse, vier Getreideschiffe sicher dorthin zu bringen. Im November siehst du die fünf Segel im Nebel verschwinden.",5],
+ ["Graue Segel","In der vierten Nacht hebt ein Mann in Mönchskutte eine Laterne. Auf sein Zeichen greifen die Piraten an. Die Seeleute nennen ihn den Grauen Abt.",8],
+ ["Der Seeadler brennt","Dein Vater stellt sich den Piraten in den Weg. Als sein Schiff in Flammen aufgeht, sind die vier anderen schon außer Sicht. Das Getreide erreicht Talen.",11],
+ ["Der Ring mit dem Falken","Ohm Wessel bringt dir den Siegelring deines Vaters zurück. Der Seeadler war nicht versichert. Um die Schulden zu bezahlen, musst du das Kontor verkaufen.",15],
+ ["Leinen los","Dir bleiben die kleine Schnigge Möwe, 2.000 Taler und der Kompass deines Vaters. Am Kai wartet Ohm Wessel. „Komm, ich zeig dir, wie man hier sein Glück macht.“",20]];
 // Ziele: U Bedienhandlung, N Zähler seit Missionsbeginn (Ort t, Ware g), H Zustand jetzt
 const cU=(u,l)=>({u,x:1,l}),cN=(k,t,g,x,l)=>({k,t,g,x,l}),cH=(h,x,l)=>({h,x,l});
 // Zustand jetzt (für Ziele cH und für pre beim Zuschalten)
@@ -150,7 +136,7 @@ const CAR=[
  {id:"L52",kap:6,who:"tideke",ti:"Gefahr lesen",tx:"{{Tipp|Klick}} ein fremdes Schiff an. Die Bomben zeigen, wie gefährlich es für dich wäre: eine halbe ist harmlos, fünf sind Selbstmord.",go:[cU("feindinfo","Ein fremdes Schiff {{antippen|anklicken}}")],hi:"Einen Händler oder Piraten auf der Karte {{antippen|anklicken}}.",pay:{g:40},pre:()=>S.t>300},
  {id:"L53",kap:6,who:"grote",ti:"Lütte Lorenz",tx:"Ein kleiner Pirat treibt sich vor unseren Küsten herum, Lütte Lorenz. Der Rat von Beckelü zahlt Kopfgeld. Nimm den Auftrag und zeig ihm die Breitseite. Steuer selbst, so lernst du es.",go:[cN("annahme.jagd",null,null,1,"Kopfgeld-Auftrag annehmen"),cN("selbstsieg",null,null,1,"Einen Piraten im selbst gesteuerten Gefecht besiegen")],hi:"Im Rathaus von Beckelü das Kopfgeld annehmen, das Suchgebiet ist rot auf der Karte. Im Gefecht: Feuer links und rechts, Segel, Wind beachten.",town:10,on:"lorenz",pay:{g:500},pre:()=>S.wins>0},
  {id:"L54",kap:6,who:"tideke",opt:1,ti:"Schnell oder weg",tx:"Nicht jedes Gefecht musst du steuern. „Kämpfen“ rechnet es aus, „Fliehen“ klappt mit schnellen Schiffen, „Aufgeben“ kostet Ladung. Kalle Klabaster wartet schon.",go:[cN("sieg",null,null,1,"Ein Gefecht gewinnen")],hi:"Im Fenster der Begegnung „Kämpfen“ wählen.",on:"kalle",pay:{g:400}},
- {id:"L55",kap:6,who:"grote",ti:"Entern statt versenken",tx:"Ein versenktes Schiff bringt Kopfgeld. Ein geentertes gehört dir. Ramm ihn, dann zählen Leute und Messer. Hein Hammerhai hat ein schönes Schiff.",go:[cN("prise",null,null,1,"Ein Piratenschiff entern")],hi:"Im Gefecht dicht heran, dann „Entern“. Viele Leute und Entermesser helfen.",on:"prise",pay:{g:600}},
+ {id:"L55",kap:6,who:"grote",ti:"Entern statt versenken",tx:"Ein versenktes Schiff bringt Kopfgeld. Ein geentertes gehört dir. Wähle „Entern“ und ramm ihn. Dann zählen Leute und Messer. Hein Hammerhai hat ein schönes Schiff.",go:[cN("prise",null,null,1,"Ein Piratenschiff entern")],hi:"„Entern“ vor dem Rammen einschalten. Viele Leute und Entermesser helfen.",on:"prise",pay:{g:600}},
  {id:"L56",kap:6,who:"tideke",opt:1,ti:"Die Beine in die Hand",tx:"Manchmal ist Weglaufen das Klügste. Ein schnelles Schiff entkommt fast immer.",go:[cN("flucht",null,null,1,"Erfolgreich fliehen")],hi:"Im Fenster der Begegnung „Fliehen“.",pay:{g:150}},
  {id:"L57",kap:7,who:"brakel",ti:"Baurecht",tx:"Bauen darfst du nur mit Kontor, mit einem Schiff vor Ort und wenn der Rat dich kennt. Ansehen kommt von Spenden, einem Bier am Tresen und von Ware, die die Stadt dringend braucht.",go:[cH("rephome",15,"Ansehen in Beckelü")],hi:"Rathaus → Spenden, Schenke → Tresen, oder knappe Ware billig in den Markt verkaufen.",pay:{g:300},pre:()=>CARHAT.rephome()>=15},
  {id:"L58",kap:7,who:"jost",ti:"Ein eigener Betrieb",tx:"Ein Betrieb im Kontor macht jeden Tag aus Zutaten Ware, zum Beispiel eine Heringspackerei aus Fisch und Salz. Er braucht einen freien Bauplatz, und ich trage ihn ins Stadtbuch ein.",go:[cN("betrieb",null,null,1,"Einen Betrieb fertig bauen")],hi:"Im Kontor bei Betriebe auf + {{tippen|klicken}} oder in der Stadt ein grünes Bauplatz-Schild wählen.",pay:{g:500},pre:()=>kontors().some(k=>sum(k.biz)>0)},
