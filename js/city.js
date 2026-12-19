@@ -80,7 +80,8 @@ let snowT=-1;const snowy=()=>{const m=month();return snowT>=0&&T[snowT][2]<950?[
 // Bodenmuster (nahtlos), in die Rautenebene gedreht
 const GROUND={gras:["stadt/boden/gras","stadt/boden/schnee","karte/boden/grasland"],pflaster:["stadt/boden/pflaster","stadt/boden/pflaster_w"],kai:["stadt/boden/planken","stadt/boden/planken"],wasser:["stadt/boden/wasser","stadt/boden/eis"]};
 let pinLayer=null;
-const pin=(x,y,txt,cls="")=>{const w=txt.length*7.4+18,m=`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
+// Am Handy stehen die wichtigen Gebäude immer klein und dezent angeschrieben (kein Drüberfahren möglich)
+const pin=(x,y,txt,cls="")=>{const sm=TOUCH&&cls.includes("key"),w=txt.length*(sm?9.4:7.4)+(sm?14:18),m=sm?`<g class="pin ${cls} sm" transform="translate(${x} ${y+2})"><rect x="${-w/2}" y="-15" width="${w}" height="25" rx="8"/><text y="4.5" text-anchor="middle">${txt}</text></g>`:`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
 const hitBox=(go,label,x,y,w,h,inner,extra="")=>`<g class="hit" data-go="${go}" ${extra} role="button" tabindex="0" aria-label="${label}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
 const person=(x,y,c,cls="",who,flip)=>{who??=PEOPLE[[...String(c)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PEOPLE.length];return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
 // Ein Bild mit Fußpunkt unten Mitte; im Winter Schneebild oder weiße Schicht
@@ -123,7 +124,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
   const name=o.kontor?(S.kon[t]?"Dein Kontor":"Kontorhaus"):o.go==="rathaus"&&o.name==="Rathaus"&&S.offers.some(q=>q.t===t)?"Rathaus · Aufträge":o.pawn&&!S.debt?"Pfandhaus · schuldenfrei":o.name;
   const extra=o.say?`data-say="${o.say.replace(/"/g,"")}"`:o.bath?`data-say="Im Badehaus erzählt man sich: ${gossip(t).replace(/"/g,"")}"`:"";
   const hh=o.big?TW*1.6:o.deco?TW*.5:TW*1.15,hw=o.big?TW*1.6:o.deco?TW*.55:TW*.85;
-  add(o.i,o.j,hitBox(o.go,o.name,x-hw/2,y-hh,hw,hh,art,extra)+(o.pin?pin(x,y-hh-14,name,o.kontor&&S.kon[t]?"own":""):""))}
+  add(o.i,o.j,hitBox(o.go,o.name,x-hw/2,y-hh,hw,hh,art,extra)+(o.pin?pin(x,y-hh-14,name,(o.kontor&&S.kon[t]?"own ":"")+"key"):""))}
  // Mauer oder Palisade, Tore, Türme
  const wall=has(t,4),tw=S.tow[t],gate=(i,j)=>P.gates.some(q=>q[0]===i&&q[1]===j);
  for(const[i,j,ax]of wall?P.wall:[]){const x=X(i,j),y=Y(i,j)+TH/2;if(gate(i,j)){add(i,j,spr(ax==="y"?"mauer/tor_a":"mauer/tor_b",x,y,TW*1.05));continue}
