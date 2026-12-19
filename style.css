@@ -318,3 +318,7 @@ details.ctrl summary h3{margin:0}
 .carbrief{border:3px double #a8842c;border-radius:6px;background:light-dark(#fbf3dc,#3a3220);padding:12px 14px;text-align:center;margin:8px 0}.carbrief b{font-family:var(--title,serif);font-size:22px;color:light-dark(#6b4e10,#f0d68a)}.carbrief p{margin:6px 0;font-size:14px}
 #tsv .pin.sm{opacity:.82}#tsv .pin.sm.show{opacity:1}#tsv .pin.sm text{font-size:17px}#tsv .pin.sm rect{fill:#10272db3}#tsv .pin.own.sm rect{fill:#f0b429cc}
 .pbtrip{list-style:none;padding:0;margin:4px 0}.pbtrip li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}.pbtrip li>div{min-width:0}.pbtrip small{display:block;color:var(--soft)}.pbtrip button{flex:none;min-height:36px}.pbook td{padding:3px 2px;vertical-align:top}.pbook td small{display:block;font-size:11px;color:var(--soft)}.pbook .ic{width:16px;height:16px;vertical-align:-3px;margin-right:3px}
+
+.hon{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}.hon>div{display:flex;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:6px;opacity:.55;font-size:13px}.hon>div.on{opacity:1;background:rgba(200,160,60,.12)}.hon i{font-style:normal;width:20px;text-align:center}.hon b,.hon small{display:block;line-height:1.2}
+.yr{border-top:1px solid var(--line);padding:6px 0}.yr small{display:block}.yr .up{color:#2f8a4b}.yr .dn{color:#b92f1d}#ask .yr{border:0}
+.honx{margin:6px 0}.honx summary{cursor:pointer;padding:8px 0;min-height:36px}

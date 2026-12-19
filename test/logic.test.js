@@ -199,6 +199,12 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=13)c
  carBegin("F39");carChoose("F39",1);assert(S.nests.every(x=>S.tipNest.includes(x.id)),"Gnade: alle Verstecke verraten");
  carBegin("F40");ev("ueberfall");carStep();assert(c.done.F40<0,"Überfall lässt Ruhe auf See scheitern");
  ok("Karriere Kapitel 14: Der Graue Abt")}
+// Ehrentafel und Jahreschronik: zählen auch ohne Karriere
+fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
+ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");
+for(const t of ICY)ev("ankunft",t);honDay();assert(S.hon.h14,"Eisfahrer");
+{const y0=S.yr.y;ev("sieg");S.t=(y0-1400+1)*360-60+.5;yearDay();assert(S.chron[0]?.y===y0&&S.chron[0].c.sieg===1&&S.chron[0].c.gewinn===1200,"Jahresrückblick mit Zahlen");assert(S.yrShow===y0&&S.yr.y===y0+1&&!S.yr.c.sieg,"neues Jahr beginnt leer");}
+ok("Ehrentafel und Jahreschronik")
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
