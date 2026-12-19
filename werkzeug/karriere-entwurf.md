@@ -62,7 +62,7 @@ Erlaubt sind je Rang `4+2·Rang` Schiffe und `1+Rang` Kontore (passt zur Tabelle
 Freies Spiel bleibt wie bisher. Im laufenden Spiel lässt sich die Karriere im Kontorbuch zuschalten; Missionen, deren Zustand schon erfüllt ist (z. B. „besitze ein Kontor“), werden dann sofort abgehakt, mit halber Belohnung.
 
 **Missionsarten**
-- *Hauptmission:* immer genau eine. Kette L01 → … → L84 → F-Kapitel.
+- *Hauptreihe:* L01 → … → L84 → F-Kapitel, davon laufen immer bis zu **drei gleichzeitig** (siehe 3a).
 - *Kettenmission:* gehört zu einer Figur, läuft neben der Hauptmission (höchstens zwei Ketten gleichzeitig offen).
 - *Nebenmission:* aus Vorlagen, taucht im Rathaus einer Stadt auf (höchstens drei angenommen).
 - *Jahreszeit-Mission:* kommt zu Beginn der Jahreszeit, Frist bis zu ihrem Ende.
@@ -82,6 +82,21 @@ Freies Spiel bleibt wie bisher. Im laufenden Spiel lässt sich die Karriere im K
 
 ---
 
+## 3a. Nach deiner Rückmeldung (19.12.2026)
+
+- **Drei Aufgaben gleichzeitig** (eingebaut): Aus der Reihe der Missionen laufen immer bis zu drei auf einmal. Ist eine fertig oder liegt in der Mappe, rückt die nächste nach. Holt man eine Aufgabe aus der Mappe und alle drei Plätze sind voll, wartet die neueste aus der Reihe und kommt später wieder. Später dazu: Kettenmissionen und Bitten teilen sich dieselben drei Plätze.
+- **Weniger stumpf:** Höchstens jede vierte Aufgabe ist eine reine Lieferung. Jede Lieferung bekommt einen Dreh: freie Wahl des Ziels (L17), Zeitdruck mit Gegner, Wetter oder Eis, eine Entscheidung, ein Rätsel aus Hinweisen, eine Rettung, ein Fund. Dazu neue Aufgabenarten:
+  - *Finden:* Treibgut, Schatz, Versteck, verschollener Kapitän (Hinweise aus der Schenke, Gegend auf der Karte)
+  - *Rätsel:* „Wo ist Salz am teuersten?“, „Welche Stadt hungert?“ (die Antwort steht in Märkten und im Rathaus)
+  - *Wettfahrt:* gegen einen Händler der Tamms, gegen die Uhr, gegen das Eis
+  - *Retten und Schützen:* Seenot, Geleitschutz, Stadt gegen Piraten verteidigen
+  - *Bauen und Gestalten:* Betrieb, Haus, Turm, Stiftung, Stadt erweitern
+  - *Kämpfen und Überlisten:* Seegefecht, Flucht, Entern, Bestechen, Gerüchte
+  - *Entscheiden:* zwei Wege mit Folgen (⚖), jede Entscheidung ändert Lohn, Figuren und spätere Aufgaben
+  - *Kaufmannsgeschick:* Gewinn mit einem einzigen Geschäft, Preisspanne ausnutzen, Markt leerkaufen, bevor der Preis kippt
+- Die Bitten der Städte (Teil 6) werden beim Einbau gemischt: höchstens 10 der 30 sind reine Lieferungen, die übrigen nach den Arten oben.
+- Anrede neutral: Ohm Wessel sagt nicht „Junge“.
+
 ## 4. Teil A – Lernmissionen
 
 Begleiter in allen Lernmissionen: **Ohm Wessel**, wenn nichts anderes steht. Ablehnen geht ab L06. Jede Mission endet mit dem Fenster „Geschafft!“ und dem Knopf **„Nächste Mission →“**.
@@ -89,7 +104,7 @@ Begleiter in allen Lernmissionen: **Ohm Wessel**, wenn nichts anderes steht. Abl
 ### Kapitel 1 – Leinen los (Bedienung)
 
 **L01 Ein Blick über die See** · nicht ablehnbar
-„Junge, da bist du ja. Bevor wir irgendwohin fahren: Schau dich um. Die See ist groß, und du solltest wissen, wo was liegt.“
+„Da bist du ja. Bevor wir irgendwohin fahren: Schau dich um. Die See ist groß, und du solltest wissen, wo was liegt.“
 Ziel: `ui.ziehen` (Karte mit dem Finger verschieben) · Hinweis: mit einem Finger übers Meer ziehen, am PC mit der Maus · Lohn: 20 Taler
 
 **L02 Näher heran** · nicht ablehnbar
@@ -605,7 +620,7 @@ Format: **Nummer Titel** (Auftraggeber) – Erzähltext. *Ziel* · *Hinweis* · 
 **F104 Prachtflotte** – *Ziel:* 3 Schiffe mit Güte ≥ 160 · *Lohn:* 20.000 Taler
 **F105 Das reichste Haus** – *Ziel:* Platz 1 der Handelshäuser mit doppeltem Vermögen des Zweiten · *Lohn:* 25.000 Taler
 **F106 Bundesvogt** – „Der Bund hört auf dein Wort.“ *Ziel:* `hat.rang ≥ Bundesvogt` · *Lohn:* 50.000 Taler, Ehrentitel im Kontorbuch [NEU]
-**F107 Ohm Wessels letzte Fahrt** – „Bring mich heim nach Talen, Junge. Ich will das Meer von meinem Fenster aus sehen.“ [NEU: Reisende-Auftrag mit Wessel, von Beckelü nach Talen] *Ziel:* Ankunft in Talen mit Wessel an Bord · *Lohn:* Wessels Kompass [NEU: Seemannschaft +1 Stern für ein Schiff] und das Schlusswort der Karriere
+**F107 Ohm Wessels letzte Fahrt** – „Bring mich heim nach Talen. Ich will das Meer von meinem Fenster aus sehen.“ [NEU: Reisende-Auftrag mit Wessel, von Beckelü nach Talen] *Ziel:* Ankunft in Talen mit Wessel an Bord · *Lohn:* Wessels Kompass [NEU: Seemannschaft +1 Stern für ein Schiff] und das Schlusswort der Karriere
 
 ### Kette 22 – Mettes Netz ⛓ (freiwillig, ab Kapitel 9 erledigt)
 

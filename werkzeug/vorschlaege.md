@@ -10,6 +10,9 @@ Alles ist frei erfunden. Echte Geschichte und Geografie (Sundzoll, Messen, Herin
 
 ## Die besten 10
 
+**Entscheidung (19.12.2026):** ✅ 1, 2, 3, 4, 5, 6, 9 · ✅ 7 mit Zeitplan (neue Häfen erscheinen nach 3 Jahren, dann nach weiteren 2, 1,5, 2, 1 und 3 Jahren) · ⏸ 8 vielleicht später · ❓ 10 erst ansehen, wie es aussieht
+
+
 1. **Handelshäuser als echte Gegenspieler** (L, 🖼 F1) – Die sechs Häuser, die es schon gibt (Haus Vandersee, Familie Grotkop, Witwe Ahlers, Gebrüder Tamm, Haus Brodersen, Familie Quandt), bekommen ein Gesicht, eine Heimatstadt, Lieblingswaren und eine Haltung zu dir (Freund, neutral, Feind). Sie kaufen dir Waren vor der Nase weg, unterbieten dich, bieten Bündnisse an (gemeinsamer Geleitzug, Preisabsprache, Anteil an einem Betrieb) oder erklären dir die Fehde (Preiskampf, Kaperbrief gegen dich, Sabotage im Kontor). Später: Heirat in ein Haus bringt Kontor und Ansehen. Macht die Welt lebendig und gibt dem Karrieremodus Gegenspieler.
 2. **Drei neue Warenketten** (M, Daten + Symbole, ⚠ neue Waren nur hinten anhängen) – Flachs → Leinen → Segeltuch (Werft braucht Segeltuch für Neubau und Wachssegel), Wachs (aus der Imkerei) → Kerzen (Kirchen, Winter, Feste), Sand + Holz → Glas (Giebelhäuser, Kirchenfenster, reiche Städte). Jede Kette hat Rohstoff im Norden oder Osten und Abnehmer im Westen. Mehr Gründe für Kontore an verschiedenen Orten.
 3. **Messen und feste Termine im Kalender** (M) – Jedes Jahr dieselben Termine, die man planen kann: Heringsmarkt im Herbst in Kobenhavn, Bernsteinmesse im Frühling in Linigarad, Weinmarkt in Kölle nach der Lese, Pelzmarkt im Winter in Nishni, Tuchmesse in Donlon. Während der Messe kauft die Stadt fast unbegrenzt zu guten Preisen, und es kommen besondere Aufträge. Im Kontorbuch ein Kalender mit den nächsten Terminen.
