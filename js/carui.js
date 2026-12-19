@@ -15,7 +15,7 @@ function carCard(id,how){const m=CARM[id],w=carWho(m),c=S.car,run=c.act[id];
  const btn=how==="act"&&m.choice?m.choice.map(([l],k)=>`<button class="${k?"":"go"}" data-carch="${id}:${k}">${l}</button>`).join(""):how==="act"?`${m.sel||m.town!=null?`<button data-carshow="${id}">Zeig mir</button>`:""}${m.fix?"":`<button data-carx="${id}">Später</button>`}`
   :how==="offer"?`<button class="go" data-carok="${id}">Annehmen</button>${m.fix?"":`<button data-carx="${id}">Später</button>`}`
   :how==="pop"&&!m.fix?`<button data-carx="${id}">Später</button>`:how==="side"&&(m.sel||m.town!=null)?`<button data-carshow="${id}">Zeig mir</button>`:"";
- return dv(`${how==="pop"||how==="offer"?qpic(id):""}<div class="carcard${m.opt?" side":""}">${carFace(w)}<div><small>${m.opt?"Vertiefung · ":""}Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4>${run&&T[run.origin]?`<small>Ausgangspunkt · ${T[run.origin][0]}</small>`:""}<p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><ul class="cargoal">${carGoals(id)}</ul><details class="carhi"><summary>Tipp</summary>${m.hi}</details>${m.choice?"<small>Entscheide dich, der Lohn hängt vom Weg ab.</small>":`<small>Lohn: ${carPayText(m)}${m.frist?run?` · bis ${dstr(run.t+m.frist)}`:` · ${m.frist} Tage Zeit`:""}</small>`}${run&&(how==="act"||how==="side")?`<button data-carpin="${id}" aria-pressed="${carTracked().includes(id)}">${carTracked().includes(id)?"Aus Übersicht entfernen":"In Übersicht anzeigen"}</button>`:""}${btn?`<div class="row">${btn}</div>`:""}</div></div>`)}
+ return dv(`${how==="pop"||how==="offer"?qpic(id):""}<div class="carcard${m.opt?" side":""}">${carFace(w)}<div><small>${m.opt?"Vertiefung · ":""}Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4>${run&&T[run.origin]?`<small>Ausgangspunkt · ${T[run.origin][0]}</small>`:""}<p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><ul class="cargoal">${carGoals(id)}</ul><details class="carhi"><summary>Tipp</summary>${m.hi}</details>${m.choice?"<small>Entscheide dich, der Lohn hängt vom Weg ab.</small>":`<small>Lohn: ${carPayText(m)}${m.frist?run?` · bis ${dstr(run.t+m.frist)}`:` · ${m.frist} Tage Zeit`:""}</small>`}${run&&(how==="act"||how==="side")?`<button data-carpin="${id}" aria-pressed="${carTracked().includes(id)}">${carTracked().includes(id)?"Aus Übersicht entfernen":carTracked().length===3?"Auf Platz 3 anzeigen":"In Übersicht anzeigen"}</button>`:""}${btn?`<div class="row">${btn}</div>`:""}</div></div>`)}
 // Kurzform im Kontorbuch: Titel und nächstes Ziel, antippen klappt die ganze Karte auf (gemerkt in carOpenId)
 let carOpenId=null;
 function carMini(id,how){const m=CARM[id],w=carWho(m),p=carProg(id),g=p.find(x=>x[0]<x[1])||p[p.length-1]||[0,1,"Entscheide dich"];
@@ -141,7 +141,7 @@ function questDraw(){
  if(box.hidden)return;
  put($("questRows"),ids.map(id=>{
   const [step,v,n]=carNext(id);
-  return dv(`<button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button>`)
+  return dv(`<div class="questRow"><button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button><button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
  }).join("")+(ids.length<3&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
 }
 $("questToggle").onclick=()=>{
@@ -150,6 +150,11 @@ $("questToggle").onclick=()=>{
  $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
 };
 $("questRows").onclick=e=>{
+ const hide=e.target.closest("[data-quest-hide]")?.dataset.questHide;
+ if(hide){
+  if(carTracked().includes(hide)){carPin(hide);save();draw(true)}
+  return
+ }
  if(e.target.closest("[data-quest-add]"))return book("karriere");
  const id=e.target.closest("[data-quest]")?.dataset.quest;
  if(!S.car?.act[id])return;
@@ -164,7 +169,7 @@ $("questRows").onclick=e=>{
 $("body").addEventListener("click",e=>{
  const id=e.target.closest("[data-carpin]")?.dataset.carpin;
  if(!id||!S.car?.act[id])return;
- if(!carPin(id))return toast("Alle drei Plätze sind belegt. Entferne zuerst eine Aufgabe aus der Übersicht.");
+ if(!carPin(id))return;
  carOpenId=id;save();draw(true);
  toast(carTracked().includes(id)?"In der Übersicht":"Aus der Übersicht entfernt · Aufgabe bleibt aktiv")
 });

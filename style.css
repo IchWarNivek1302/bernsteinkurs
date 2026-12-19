@@ -491,3 +491,5 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 [data-carpin][aria-pressed=true]{background:#155348;color:white}
 @media(max-width:799px){.sheeton #quests{display:none}#quests button{font-size:13px;padding:5px 8px}#questRows b{font-size:12px}}
 @media(max-height:500px){#quests{left:clamp(8px,calc(var(--miniRight) + 6px),55vw);width:min(230px,36vw)}}
+.questRow{display:grid;grid-template-columns:1fr 36px}
+#quests [data-quest-hide]{padding:0;text-align:center;font-size:21px;color:#ffdfa9;min-height:36px}

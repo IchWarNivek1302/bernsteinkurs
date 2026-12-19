@@ -2,6 +2,10 @@
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
+## 19.12.2026 · bk-119
+
+- Freie Plätze füllt die älteste offene, sichtbare Aufgabe. × blendet direkt aus, ohne abzubrechen. Die Auswahl bleibt beim Laden erhalten. Im Karrierereiter lassen sich Aufgaben wieder einblenden, bei voller Übersicht gezielt auf Platz 3.
+
 ## 19.12.2026 · bk-118
 
 - Korrektur der Aufgabenübersicht: zuerst die drei ältesten laufenden Aufgaben, bereits manuell angeheftete Aufgaben bleiben erhalten. Nach Abschluss oder Entfernen kein automatisches Nachrücken. Über „Aufgabe auswählen“ und die Karrierekarte frei gewordene Plätze selbst belegen. Entfernen beendet keine Aufgabe.
