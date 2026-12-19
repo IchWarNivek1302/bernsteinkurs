@@ -37,7 +37,7 @@ cv.oncontextmenu=e=>{e.preventDefault();if(mouse)press(e.offsetX,e.offsetY)};
 cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||moved>9)return;const X=e.offsetX,Y=e.offsetY,[x,y]=world(X,Y),now=performance.now(),dbl=now-lastTap[0]<320&&Math.hypot(X-lastTap[1],Y-lastTap[2])<40;lastTap=[dbl?0:now,X,Y];
  const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(ph&&ph[2]>=0){cur=ph[2];open(-1);return}
  const t=townHit(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
- if(i>=0){cur=i;open(-1);return}
+ if(i>=0){cur=i;carUI("sichtkreis");open(-1);return}
  const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){foeBox(X,Y,pi,true);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
  const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){foeBox(X,Y,rv,false);return}
  const d0=dotAt(X,Y);if(d0>=0){sailTo({t:d0});return}
