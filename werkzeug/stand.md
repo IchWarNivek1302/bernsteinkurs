@@ -16,12 +16,12 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] 1b Browser: Handy 360 px angesehen (Karte, Markt, Stadt, Rathaus, Werft, Kontorbuch)
 - [x] Fix veröffentlicht: Übersichtskarte verdeckte in der Stadt das Blatt, Start-Hinweis lag unter der Übersichtskarte
 - [x] Fix veröffentlicht: Rückmeldung bei Spende, Gerücht, Bestechung, Betriebsbau; Gerüchte-Pause zeigt Datum; Stadtgespräch erkennt Bürgermeister; Beschreibung 24 Häfen/30 Waren
+- [x] 1d `werkzeug/vorschlaege.md`: über 200 Ideen in 12 Gruppen, Top 10, fertige Bild-Prompts
+- [x] 2 `werkzeug/karriere-entwurf.md`: 22 Kapitel, 84 Lernmissionen, 115 fortgeschrittene, 30 Bitten, 12 Jahreszeit-, 16 Ehrenaufgaben, Mappe im Rathaus, Anzeige, Technik, Bild-Prompts K1–K3, 10 offene Fragen
 
 ## Offen (der Reihe nach)
 - [ ] 1c weitere kleine Fehler/Verbesserungen (Liste unten unter Notizen), je einzeln veröffentlichen
-- [ ] 1d `werkzeug/vorschlaege.md` mit sehr vielen Ideen und Bild-Prompts
-- [ ] 2 `werkzeug/karriere-entwurf.md`
-- [ ] 3 Einbau erst nach OK (bis dahin höchstens im Branch `karriere` vorbereiten, nicht veröffentlichen)
+- [ ] 3 Einbau erst nach OK (bis dahin höchstens im Branch `karriere` vorbereiten, nicht veröffentlichen). Stufenplan steht in Teil 12 des Entwurfs. Antworten auf die offenen Fragen (Teil 13) abwarten.
 
 ## Notizen
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
