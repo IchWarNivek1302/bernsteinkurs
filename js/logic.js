@@ -149,7 +149,7 @@ function maxN(t,g,dir,x){if(!(t>=0)||!S.stock[t])return 0;const s0=S.stock[t][g]
 function trade(x,g,n,ok=()=>true){const t=x.at;if(!(t>=0)||!S.stock[t]||banned(t))return[0,0];let k=0,tot=0;const cheap=n>0&&price(t,g)/G[g][1]<.8;
  if(n>0)while(k<n&&fits(x,g)>0&&S.stock[t][g]>=1&&S.gold>=buyP(t,g)&&ok(buyP(t,g))){const p=Math.round(buyP(t,g)*capDeal(x));S.gold-=p;x.paid[g]+=p;S.stock[t][g]--;x.hold[g]++;k++;tot+=p;if(!x.kon)flow(x,-p)}
  else while(k<-n&&x.hold[g]>0&&ok(sellP(t,g))){const p=Math.round(sellP(t,g)*(2-capDeal(x))),c=x.paid[g]/x.hold[g];if(S.stock[t][g]<baseT(t,g)*.6){fame(t,G[g][1]/2500);merit(t,G[g][1]/1500)}S.gold+=p;S.turn+=p;if(!x.kon)flow(x,p);x.paid[g]-=c;S.stock[t][g]++;x.hold[g]--;k++;tot+=p-c}
- see(t);if(k&&!x.kon)learn(x,3,k*.0006);if(k){if(n>0){ev("kauf",t,g,k);if(cheap)ev("guenstig",t,g,k)}else{ev("verkauf",t,g,k);if(fairOn(t,g)){ev("messe",t,g,k);if(tot>0)ev("messegewinn",t,g,Math.round(tot))}if(season()===3){ev("winter",t,g,k);if(tot>0)ev("wintergewinn",t,g,Math.round(tot))}if(tot>0)ev("gewinn",t,g,Math.round(tot));if(ICY.includes(t))ev("eisverkauf",t,g,k)}if(MGR)ev("verwalter",t,g,k);else if(x.kon)ev("kontorhandel",t,g,k)}return[k,tot]}
+ see(t);if(k&&!x.kon)learn(x,3,k*.0006);if(k){if(n>0){ev("kauf",t,g,k);if(cheap)ev("guenstig",t,g,k)}else{ev("verkauf",t,g,k);if(fairOn(t,g)){ev("messe",t,g,k);if(tot>0)ev("messegewinn",t,g,Math.round(tot))}if(g===0&&S.hunger?.ts.includes(t))ev("hunger",t,0,k);if(season()===3){ev("winter",t,g,k);if(tot>0)ev("wintergewinn",t,g,Math.round(tot))}if(tot>0)ev("gewinn",t,g,Math.round(tot));if(ICY.includes(t))ev("eisverkauf",t,g,k)}if(MGR)ev("verwalter",t,g,k);else if(x.kon)ev("kontorhandel",t,g,k)}return[k,tot]}
 // Umladen zwischen Schiff und Kontor derselben Stadt; n > 0 bringt Ware ins Kontor
 function shift(s,ko,g,n){if(s.at<0||s.at!==ko.at)return 0;const[a,b]=n>0?[s,ko]:[ko,s],m=Math.min(Math.abs(n),a.hold[g],fits(b,g));if(m<=0)return 0;
  const c=a.paid[g]/a.hold[g]*m;a.hold[g]-=m;a.paid[g]-=c;b.hold[g]+=m;b.paid[g]+=c;ev("umladen",s.at,g,m);return m}
@@ -690,7 +690,8 @@ function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe
  if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-(st?1.4*(1.15-.15*sk(s,1)):.05)*d-(z?dd*5/z[2]:0))}
  // Eisberg gestreift: kostet Rumpf
  if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
- if(s.dist<w.len)return false;if(s.to>=0&&s.jolly&&S.ships.includes(s)){intruder(s,s.to);s.anchor=w.p[Math.max(0,w.p.length-3)];s.from=s.to;s.to=-1}else if(s.to>=0){s.at=s.from=s.to;s.sund=0;beenAt(s.to);if(s.cast&&s.to===HOME){ev("heimgebracht",HOME,null,s.cast);fame(HOME,3);say(`Die ${s.name} bringt ${s.cast} Schiffbrüchige nach Hause. Am Kai wird geweint und gefeiert.`);s.cast=0}ev("ankunft",s.to)}else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
+ if(s.dist<w.len)return false;if(s.to>=0&&s.jolly&&S.ships.includes(s)){intruder(s,s.to);s.anchor=w.p[Math.max(0,w.p.length-3)];s.from=s.to;s.to=-1}else if(s.to>=0){s.at=s.from=s.to;s.sund=0;beenAt(s.to);if(S.pest&&s.to===S.pest.t){for(const m of members(s)){m.pest=S.t+10;m.crew=Math.max(1,m.crew-Math.ceil(m.crew*.1))}say(`In ${T[s.to][0]} wütet die Pest. Die ${s.name} verliert Leute. Zehn Tage darf sie in keinen anderen Hafen.`)}else if(s.pest>S.t){for(const m of members(s))m.pest=0;ev("pestbruch",s.to);fame(s.to,-8);say(`Die ${s.name} läuft trotz Quarantäne in ${T[s.to][0]} ein! Die Leute fürchten die Pest, dein Ansehen leidet.`)}
+ if(s.cast&&s.to===HOME){ev("heimgebracht",HOME,null,s.cast);fame(HOME,3);say(`Die ${s.name} bringt ${s.cast} Schiffbrüchige nach Hause. Am Kai wird geweint und gefeiert.`);s.cast=0}ev("ankunft",s.to)}else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
 // Unter Piratenflagge lässt kein Hafen ein Schiff herein: die Wache erkennt es, die Türme feuern, es bleibt draußen liegen
 function intruder(s,t){const tw=towerStr(t),dmg=Math.round(4+tw/10+R()*6);for(const m of members(s))if(m.hp!=null)m.hp=Math.max(5,m.hp-dmg);fame(t,-3);ev("eindringling",t);
  const x=`Die Hafenwache von ${T[t][0]} erkennt die schwarze Flagge der ${s.name}! ${tw?"Die Türme feuern":"Die Wache schießt von der Mole"}: ${dmg} % Schaden. Das Schiff bleibt vor dem Hafen liegen. Hol erst die Flagge ein, dann darfst du einlaufen.`;say(x);return x}
@@ -730,7 +731,7 @@ function tick(){const day=Math.floor(S.t);finishWork();shadyDay();jollyDay();sui
  if(day%7===0){S.ph??=T.map(()=>G.map(()=>[]));T.forEach((_,t)=>G.forEach((_,g)=>{const a=S.ph[t][g]||(S.ph[t][g]=[]);a.push(Math.round(price(t,g)));if(a.length>16)a.shift()}))}
  if(day%4===0){for(const p of S.pir)p.hint=hintOf(p);for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
  S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(R()-.5)*.008)));
- S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();fairDay();monoDay();blockDay()}
+ S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();fairDay();monoDay();blockDay();hungerDay();pestDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const s of[...S.ships])if(moving(s)&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){learn(s,1,d*.0025);learn(s,0,d*.0015);const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
@@ -953,3 +954,31 @@ function monoDay(){const m=S.mono;if(!m)return;const ok=S.stock[m.t][m.g]<baseT(
  if(ok){m.d++;m.best=Math.max(m.best||0,m.d);fame(m.t,-.4);if(m.d===1)say(`Der ${G[m.g][0]} in ${T[m.t][0]} ist knapp, und fast alles liegt in deinen Speichern. Die Leute murren.`);if(m.d%5===0)ev("monopoltag",m.t,m.g,5)}else m.d=0}
 // ---------- Blockade: Piraten liegen vor einem Hafen, die Stadt verarmt ----------
 function blockDay(){for(const p of S.pir)if(p.block!=null)for(let g=0;g<NG;g++)S.stock[p.block][g]*=.97}
+
+// ---------- Ware abgeben: Schulden in Ware (Erbe), Spenden im Hungerwinter ----------
+// Nimmt aus Schiffen im Hafen, dann aus dem Kontor. Gibt die Zahl der abgegebenen Fass zurück.
+function give(t,g,n){let k=0;for(const x of[...S.ships.filter(s=>s.at===t),...(S.kon[t]?[S.kon[t]]:[])]){const m=Math.min(n-k,x.hold[g]);if(m<=0)continue;x.paid[g]-=x.paid[g]/x.hold[g]*m;x.hold[g]-=m;k+=m;if(k>=n)break}
+ if(!k)return 0;ev("abgabe",t,g,k);if(g===0&&S.hunger?.ts.includes(t)){ev("hunger",t,0,k);ev("gespendet",t,0,k);fame(t,k*.25);merit(t,k*.15)}return k}
+const haveAt=(t,g)=>sum(S.ships.filter(s=>s.at===t).map(s=>s.hold[g]))+(S.kon[t]?.hold[g]||0);
+// ---------- Hungerwinter: drei Städte ohne Korn (S.hunger={ts,end}) ----------
+function hungerDay(){const h=S.hunger;if(!h)return;if(S.t>h.end){delete S.hunger;say("Der Hungerwinter ist vorbei.");return}for(const t of h.ts){S.stock[t][0]*=.85;S.pop[t]=Math.max(1500,S.pop[t]*.9995)}}
+// ---------- Pest: Quarantäne zehn Tage nach einem Besuch in der Pest-Stadt ----------
+function pestDay(){if(S.pest&&S.t>S.pest.end)delete S.pest;for(const s of S.ships)if(s.pest&&S.t>=s.pest){s.pest=0;ev("quarantaene");say(`Die Quarantäne der ${s.name} ist vorbei. Niemand an Bord ist krank.`)}}
+// ---------- Der Verräter: einer deiner Kapitäne verkauft deine Fahrten an Piraten (S.trait={id,asked,clues}) ----------
+const TRAITF=[c=>[`Der Verräter ist ${capAge(c)>40?"älter":"jünger"} als vierzig.`,x=>capAge(x)>40===capAge(c)>40],c=>[`Er versteht sich am besten auf ${CSK[c.sk.indexOf(Math.max(...c.sk))]}.`,x=>x.sk.indexOf(Math.max(...x.sk))===c.sk.indexOf(Math.max(...c.sk))],
+ c=>[`Man nennt ihn ${CTR[c.tr][0].toLowerCase()}.`,x=>x.tr===c.tr],c=>{const s=S.ships.find(v=>v.id===c.ship);return[`Er führt ${s?"eine "+KINDS[s.k][0]:"gerade kein Schiff"}.`,x=>{const v=S.ships.find(y=>y.id===x.ship);return(v?.k??-1)===(s?.k??-1)}]},c=>[`Sein Name beginnt mit ${c.name[0]}.`,x=>x.name[0]===c.name[0]]];
+const TRAITPAY=300;
+function traitWhy(t){const r=S.trait;if(!r)return"Gerade sucht niemand einen Verräter.";if(r.asked[t])return"Hier hast du schon gefragt.";if(!present(t))return"Nur mit Schiff im Hafen oder Kontor.";if(S.gold<TRAITPAY)return`Das kostet ${TRAITPAY} Taler.`;return""}
+function traitClue(t){if(traitWhy(t))return"";const r=S.trait,c=S.caps.find(x=>x.id===r.id);if(!c){delete S.trait;return""}S.gold-=TRAITPAY;r.asked[t]=1;const others=S.caps.filter(x=>x!==c),fs=TRAITF.map(f=>f(c)),good=fs.filter(([x,ok])=>!r.clues.includes(x)&&others.some(o=>!ok(o))),f=pick(good.length?good:fs);r.clues.push(f[0]);ev("verratspur",t);return f[0]}
+function accuse(id){const r=S.trait,c=S.caps.find(x=>x.id===id);if(!r||!c)return"";if(id===r.id){fireCap(c);delete S.trait;ev("entlarvt");fame(HOME,3);const x=`Kapitän ${c.name} gesteht. Seit Monaten hat er den Piraten deine Fahrten verraten. Er ist entlassen, die Wache holt ihn.`;say(x);return x}
+ fireCap(c);fame(HOME,-3);ev("falschbeschuldigt");const x=`Kapitän ${c.name} war es nicht. Gekränkt verlässt er dein Haus. Der Verräter ist noch an Bord.`;say(x);return x}
+
+// ---------- Deck: wo welche Waffe steht ----------
+// s.deck hat einen Eintrag je Waffenplatz (Waffe oder null). Platz k liegt auf Seite k%2 (0 Backbord, 1 Steuerbord), Reihe k>>1.
+// Gekaufte Waffen kommen in den ersten freien Platz (abwechselnd links, rechts), verkaufte gehen hinten weg. Tauschen mit deckSwap.
+function deckOf(s){const n=slotMax(s);let d=(s.deck||[]).slice();
+ WPN.forEach((_,i)=>{let have=d.filter(x=>x===i).length;for(let k=d.length-1;k>=0&&have>(s.arms[i]||0);k--)if(d[k]===i){d[k]=null;have--}});
+ const over=d.slice(n).filter(x=>x!=null);d=d.slice(0,n);while(d.length<n)d.push(null);for(const x of over){const j=d.indexOf(null);if(j>=0)d[j]=x}
+ WPN.forEach((_,i)=>{let have=d.filter(x=>x===i).length;while(have<(s.arms[i]||0)){const j=d.indexOf(null);if(j<0)break;d[j]=i;have++}});return s.deck=d}
+const deckSide=(s,sd)=>{const a=WPN.map(()=>0);deckOf(s).forEach((x,k)=>{if(x!=null&&k%2===sd)a[x]++});return a};
+function deckSwap(s,a,b){const d=deckOf(s);if(a===b||a<0||b<0||a>=d.length||b>=d.length)return false;[d[a],d[b]]=[d[b],d[a]];return true}

@@ -46,7 +46,10 @@ function steerGo(u){const g=u.go,d=Math.hypot(g.x-u.x,g.y-u.y);if(d<u.len*1.3){u
  u.steer=clamp(ang(want-u.a)*2.2,-1,1)}
 const sel=()=>war.sel&&alive(war.sel)?war.sel:me();
 // Breitseite: alle bereiten Waffen einer Seite; dist begrenzt die KI auf passende Reichweite
-function fire(u,sd,dist=0){let n=0;u.arms.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
+function fire(u,sd,dist=0){let n=0;
+ // Jede Breitseite feuert nur die Waffen ihrer Seite: eigene Schiffe nach Deck, alle anderen halb und halb (Türme drehen und feuern alles)
+ const A=u.still?u.arms:u.ref&&S.ships.includes(u.ref)?deckSide(u.ref,sd).map((c,i)=>Math.min(c,u.arms[i])):u.arms.map(c=>sd?Math.floor(c/2):Math.ceil(c/2));
+ A.forEach((c,i)=>{if(!c||u.rl[sd][i]>0||dist>WPN[i][3]*1.05)return;const shots=Math.min(c,5),dir=u.still?u.aim:u.a+(sd?Math.PI/2:-Math.PI/2);
  for(let k=0;k<shots;k++){const off=u.still?0:(k/(Math.max(1,shots-1))-.5)*u.len*1.2,sp=dir+(R()-.5)*.12,x=u.x+Math.cos(u.a)*off,y=u.y+Math.sin(u.a)*off;
   war.balls.push({x,y,vx:Math.cos(sp)*BALL,vy:Math.sin(sp)*BALL,life:WPN[i][3]/BALL*(.9+R()*.2),dmg:WPN[i][4]*c/shots,side:u.side,w:i,fx:WPN[i][8]})}
  u.rl[sd][i]=WPN[i][5]*(u.crew>=u.min?1:1.7)*(u.hp<30?1.3:1);n++;war.fx.push({x:u.x+Math.cos(dir)*u.wid*1.5,y:u.y+Math.sin(dir)*u.wid*1.5,t:0,k:"puff"})});if(n)sfx("boom",u.me?1:.45);return n}

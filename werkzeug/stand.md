@@ -80,7 +80,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-97 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-98 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -110,3 +110,9 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - „Spur des Abts“ gibt es schon (Kap 14, F31–F39). Brautfahrt abgelehnt.
 - Waffen zeigen Stärke je Stück und Kampfkraft vorher → nachher in Kanonen.
 - bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
+
+## 19.12. Aushänge, fünf Quests, Deck mit Seiten (bk-98)
+- Aushänge (Wunsch Kev): Vertiefungen ab Kapitel 2 starten nicht mehr von selbst. Höchstens 3 laufen (`CARSIDE`, Übungen aus Kap 1 zählen nicht), höchstens 3 Aushänge (`CARPOST`) in `S.car.post`. Ort je Person (`WHOT`, `PLACE`, eigene `post`/`place`), Meldung über Informant. Abholen im Gebäude (`carPosts`, `carPick`), Liste im Kontorbuch, 📜 auf der Karte. Tests: `CARAUTO=true` startet wie früher.
+- Quests: F20e Das Erbe (Kap 12, Ware abgeben `give`, Kontor in Bire mit Zufallsinhalt 8k–120k, `endf`), F55h Hungerwinter (Kap 16, `S.hunger`, verkaufen oder spenden), F60v Der Verräter (Kap 17, `S.trait`, Hinweise in Schenken `traitClue`, `accuse`), F67p Die Pest im Hafen (Kap 18, `S.pest`, Quarantäne `s.pest`, `pestbruch`), F99k Flotte des Königs (Kap 21, 10 Schiffe ab 5 Kanonen und Güte 110, `kingOk`).
+- Deck: `s.deck` je Platz eine Waffe, abwechselnd links/rechts, tauschen durch Antippen (`deckSwap`). Im Gefecht feuert jede Breitseite nur ihre Seite (Fremde halb/halb) – Gefechte dauern länger, beim Balancing prüfen. Rumpf jetzt per CSS gezeichnet, weil die Deck-Bilder fest eingemalte Kanonen haben.
+- Test prüft jetzt auch doppelte `function`-Namen.

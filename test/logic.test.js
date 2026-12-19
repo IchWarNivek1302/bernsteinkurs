@@ -106,7 +106,7 @@ ok("Waffenschmiede liefert ins Kontor");
 fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;rivalWon(s,r,false);assert.equal(S.suits.length,1,"Hafenwache sieht das Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
  rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
-freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Karriere startet klein, ohne Kontor, mit Vorgeschichte");
+CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Karriere startet klein, ohne Kontor, mit Vorgeschichte");
  assert.deepEqual(c.offer,["L01","L02","L05"],"drei Pflichtaufgaben werden angeboten");assert.equal(carMain().length,0,"angenommen wird erst auf Antippen");
  assert(carSide().includes("L03")&&carSide().includes("L12"),"Vertiefungen von Kapitel 1 laufen nebenbei");
  carAcceptAll();assert.deepEqual(carMain(),["L01","L02","L05"]);assert.equal(c.offer.length,0);
@@ -281,6 +281,29 @@ ok("Kampfkraft-Stufen, Schnellkampf mit Pech und Flucht")
  pirateWon(s,p,false);assert(S.car.c["blockade@11"]===1,"Blockade gebrochen zählt");
  S.car.act.F30w={b:{},t:S.t-50};const g0=S.gold;carStep();assert(S.car.done.F30w<0&&S.gold===g0-3000,"Wettfahrt verloren kostet die Wette")}
 ok("Quests Wettfahrt, Monopol, Spekulant, Schiffbrüchige, Blockade")
+// Aushänge: Vertiefungen vor Ort abholen, höchstens drei laufen, höchstens drei Aushänge
+{CARAUTO=false;freshCareer();const c=S.car;for(let k=1;k<=6;k++)c.kap[k]=1;for(const m of CAR)if(!m.opt&&m.kap<=6)c.done[m.id]=1;carFill();
+ const ps=Object.keys(c.post);assert(ps.length===CARPOST,"drei Aushänge");assert(carSide().every(id=>CARM[id].kap===1),"keine späten Vertiefungen ohne Abholen");
+ const id=ps[0],q=c.post[id];assert(carPostWhy(id,q.t===3?2:3),"anderswo nicht abholbar");S.ships[0].at=q.t;assert(carPick(id,q.t)&&c.act[id]&&!c.post[id],"vor Ort angenommen");
+ for(const x in c.act)if(CARM[x].opt)delete c.act[x];c.act.L42={b:{},t:0};c.act.L47={b:{},t:0};c.act.L48={b:{},t:0};carFill();const id2=Object.keys(c.post)[0];S.ships[0].at=c.post[id2].t;assert(/schon 3 Vertiefungen/.test(carPostWhy(id2,c.post[id2].t)),"höchstens drei Vertiefungen");CARAUTO=true}
+ok("Aushänge vor Ort, begrenzt")
+// Deck: Waffen abwechselnd links und rechts, tauschen, Breitseite je Seite
+{fresh();const s=S.ships[0];s.arms=WPN.map(()=>0);s.arms[1]=2;s.arms[3]=1;s.deck=[1,1,3];deckOf(s);assert(s.deck.length===slotMax(s)&&s.deck[0]===1&&s.deck[1]===1&&s.deck[2]===3,"Reihenfolge links, rechts, links");
+ assert(deckSide(s,0)[1]===1&&deckSide(s,0)[3]===1&&deckSide(s,1)[1]===1,"Seiten");assert(deckSwap(s,1,2)&&deckSide(s,1)[3]===1&&deckSide(s,0)[1]===2,"getauscht: zwei Kanonen links");
+ s.arms[1]=1;deckOf(s);assert(s.deck.filter(x=>x===1).length===1,"verkauft: hinten weg");s.arms[0]=1;deckOf(s);assert(s.deck.includes(0),"gekauft: in den ersten freien Platz")}
+ok("Deck mit Seiten")
+// Quests: Erbe, Hungerwinter, Pest, Verräter, Flotte des Königs
+{CARAUTO=true;freshCareer();S.gold=1e6;for(const id of["F20e","F55h","F60v","F67p","F99k"])assert(CARM[id],"Aufgabe "+id);
+ const s=S.ships[0];s.at=9;s.hold[15]=25;assert(give(9,15,20)===20&&s.hold[15]===5&&S.car.c["abgabe@9#15"]===20,"Ware abgegeben");
+ const k0=!!S.kon[15];CARON.erbeAus();assert(S.kon[15]&&(sum(S.kon[15].hold)>0||S.gold>1e6),"Erbe: Kontor in Bire");
+ CARON.hunger();assert(S.hunger.ts.length===3,"Hungerwinter");s.at=2;s.hold[0]=40;const r0=S.rep[2];assert(give(2,0,30)===30&&S.rep[2]>r0+5&&S.car.c.hunger===30&&S.car.c.gespendet===30,"Getreide gespendet: viel Ansehen");
+ S.stock[2][0]=0;trade(s,0,-10);assert(S.car.c.hunger===40,"verkaufen zählt auch");
+ CARON.pest();s.at=-1;s.from=13;s.to=9;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(s.pest>S.t,"Quarantäne");s.at=-1;s.from=9;s.to=11;s.w=null;s.dist=0;n=0;while(!move(s,.2)&&n++<5000);assert(S.car.c.pestbruch===1,"Quarantäne gebrochen");
+ s.pest=S.t-1;pestDay();assert(S.car.c.quarantaene===1,"Quarantäne eingehalten");
+ for(let i=0;i<3;i++){const v=newShip(1,"V"+i);v.at=HOME;S.ships.push(v);const c=newCap(HOME);c.ship=v.id;S.caps.push(c)}CARON.verraeter();const tr=S.trait;assert(tr,"Verräter gewählt");S.ships[1].at=13;S.ships[2].at=14;S.ships[3].at=12;
+ for(const t of[13,14,12])assert(traitClue(t),"Hinweis in "+T[t][0]);assert(!traitClue(13),"nur einmal je Stadt");const wrong=S.caps.find(c=>c.id!==tr.id&&c.ship!=null);accuse(wrong.id);assert(S.trait&&!S.caps.includes(wrong),"falsch beschuldigt: er geht");accuse(tr.id);assert(!S.trait&&S.car.c.entlarvt===1,"entlarvt");
+ for(let i=0;i<10;i++){const v=newShip(10,"K"+i);v.at=S.hanse;v.arms[1]=slotMax(v);v.guns=sum(v.arms);v.q=20;refit(v);S.ships.push(v)}assert(CARHAT.koenig()>=10,"zehn Kriegsschiffe bereit "+CARHAT.koenig());const n0=S.ships.length;CARON.koenig();assert(S.ships.length===n0-10,"an den König übergeben")}
+ok("Quests Erbe, Hungerwinter, Pest, Verräter, Flotte des Königs")
 // Ehrentafel und Jahreschronik: zählen auch ohne Karriere
 fresh();S.car=null;honDay();assert(!S.log.some(l=>/Ehrentafel/.test(l[1])),"beim Start keine Ehren-Flut");
 ev("gewinn",10,3,1200);honDay();assert(S.hon.h01,"Erste Taler");assert(S.log.some(l=>/Ehrentafel: „Erste Taler“/.test(l[1])),"Ehre gemeldet");
@@ -294,5 +317,6 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 {const order=[...fs.readFileSync(path.join(__dirname,"../index.html"),"utf8").matchAll(/<script src="js\/(\w+)\.js"/g)].map(m=>m[1]);
  assert(order.length>10,"Skriptliste in index.html gefunden");
  try{new Function(order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n;\n"))}catch(e){assert.fail("Skripte zusammen: "+e.message)}
+ {const all=order.map(f=>fs.readFileSync(path.join(__dirname,"../js",f+".js"),"utf8")).join("\n"),seen={},dup=[];for(const m of all.matchAll(/^function (\w+)\(/gm)){if(seen[m[1]])dup.push(m[1]);seen[m[1]]=1}assert(!dup.length,"doppelte Funktionen: "+dup.join(", "))}
  ok("alle Skripte zusammen ohne doppelte Namen ("+order.length+" Dateien)")}
 

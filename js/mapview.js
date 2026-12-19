@@ -128,6 +128,8 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   if(mayor(i)){cx.strokeStyle="#f0b429";cx.lineWidth=3.5;cx.beginPath();cx.arc(a,b,11.5,0,7);cx.stroke()}
   cx.fillStyle=i===HOME?"#2a62c9":"#c0392b";cx.strokeStyle="#fff";cx.lineWidth=2;cx.beginPath();cx.arc(a,b,7.5,0,7);cx.fill();cx.stroke();
   if(S.kon[i]&&i!==HOME){cx.fillStyle="#2a62c9";cx.beginPath();cx.arc(a,b,3.6,0,7);cx.fill()}
+  // Aushang zum Abholen: kleine Schriftrolle links oben am Punkt
+  if(S.car?.post&&Object.values(S.car.post).some(q=>q.t===i)){cx.font='15px system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText("📜",a-15,b-13)}
   if(i===sel){cx.strokeStyle="#ffe08a";cx.lineWidth=2.5;cx.beginPath();cx.arc(a,b,15,0,7);cx.stroke()}
   // Deine Schiffe im Hafen neben dem Punkt, ab sechs nur die Zahl
   const hb=S.ships.filter(v=>v.at===i),n=hb.length;if(n&&n<6)hb.forEach((v,k)=>{const bx=a+21+k*21,by=b-4,j=S.ships.indexOf(v);cx.fillStyle="#10272dd0";cx.beginPath();cx.arc(bx,by,10,0,7);cx.fill();if(j===cur){cx.strokeStyle="#f0b429";cx.lineWidth=2.5;cx.stroke()}if(!picDraw(cx,"karte/schiffe/"+(v.jolly?"pirat":MAPSHIP[v.k]),bx,by+7,19))stamp(boats[0],bx-6,by-6,.17);if(capOf(v))hat(bx-7,by-8,4.5);portHits.push([bx,by,j])});

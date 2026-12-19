@@ -26,7 +26,7 @@ function carTab(){const c=S.car;if(!c)return`<p>Dieses Spiel läuft ohne Karrier
  const kaps=CARKAP.slice(1).map((n,i)=>{const k=i+1,all=CAR.filter(m=>m.kap===k&&!m.opt),d=all.filter(m=>c.done[m.id]).length;return`<li class="${all.length&&d===all.length?"ok":""}"><span>${k}. ${n}</span><b>${all.length?`${d}/${all.length}`:"bald"}</b></li>`}).join("");
  const learnt=Object.keys(CARLEARN).filter(k=>c.kap[k]).map(k=>`<details><summary>Kapitel ${k}: ${CARKAP[k]}</summary><ul class="help">${CARLEARN[k].map(x=>`<li>${dv(x)}</li>`).join("")}</ul></details>`).join("");
  return`<h3>Deine Aufgaben (${ids.length} von ${CARSLOTS})</h3>${ids.length?ids.map(x=>carMini(x,"act")).join(""):`<p>${c.offer.length?"Gerade keine Aufgabe angenommen.":c.shelf.length?"Gerade keine Aufgabe. In der Mappe liegt noch etwas.":"Alles erledigt, was es bisher gibt. Die nächsten Kapitel kommen mit einem der nächsten Updates."}</p>`}
- ${c.offer.length?`<h3>Neu angeboten</h3>${c.offer.map(x=>carMini(x,"offer")).join("")}`:""}
+ ${c.offer.length?`<h3>Neu angeboten</h3>${c.offer.map(x=>carMini(x,"offer")).join("")}`:""}${carPostList()}${traitList()}
  ${side.length?`<details class="carside"><summary>Nebenbei: ${side.length} Vertiefung${side.length>1?"en":""}</summary><p><small>Laufen von selbst mit, ohne einen Platz zu belegen. Lohn gibt es, sobald du es nebenbei schaffst.</small></p>${side.map(x=>carMini(x,"side")).join("")}</details>`:""}
  <h3>Mappe im Rathaus von ${T[HOME][0]}</h3>${c.shelf.length?`<ul class="carmap">${c.shelf.map(x=>`<li><span>${CARM[x].ti}<small>Kapitel ${CARM[x].kap}: ${CARKAP[CARM[x].kap]}</small></span><button data-cardrop="${x}">Ablehnen</button></li>`).join("")}</ul><small>Wieder aufnehmen im Rathaus von ${T[HOME][0]}, mit einem Schiff im Hafen oder einem Kontor. Ablehnen streicht eine Aufgabe für immer.</small>`:`<small>Leer. Was du auf später legst, hebt der Stadtschreiber dort auf, bis du es erledigst oder ablehnst.</small>`}
  ${c.kap[8]&&c.dark==null?`<h3>Eine Frage im Hafen</h3>${carDarkAsk()}`:""}
@@ -77,6 +77,23 @@ function carTick(){const c=S.car;if(!c)return;const out=carStep();
  if(c.intro&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
 $("car").onclick=()=>{const c=S.car;if(c&&(c.offer.length||c.news.length))return carNews();sheet&&mode==="book"&&tab==="karriere"?shut():book("karriere")};
 // Knöpfe im Blatt (main.js speichert und zeichnet danach)
+// Ware abgeben (Erbe) und Getreide spenden (Hungerwinter) im Rathaus
+function giveBox(t){const c=S.car,rows=[];if(c)for(const id of carIds())for(const g of CARM[id].go)if(g.k==="abgabe"&&g.t===t&&g.g!=null){const done=(c.c[carKey(g)]||0)-(c.act[id].b[carKey(g)]||0),left=Math.max(0,g.x-done),h=haveAt(t,g.g);if(left)rows.push(`<div class="kv"><span>${ico(g.g)} ${G[g.g][0]} abgeben<small>${CARM[id].ti}: noch ${left} · da ${h}</small></span><button data-give="${t}:${g.g}:${Math.min(left,h)}" ${h?"":"disabled"}>Abgeben</button></div>`)}
+ if(S.hunger?.ts.includes(t)){const h=haveAt(t,0);rows.push(`<div class="kv"><span>${ico(0)} Getreide spenden<small>Hungerwinter: kein Geld, aber viel Ansehen und Verdienste. Da: ${h}</small></span><button class="go" data-give="${t}:0:${h}" ${h?"":"disabled"}>Spenden</button></div>`)}
+ return rows.length?`<h3>Ware abgeben</h3>${rows.join("")}`:""}
+// Der Verräter: Schenke fragt, Kontorbuch beschuldigt
+const traitAsk=t=>S.trait?`<h3>Der Verräter</h3><p>${S.trait.clues.length?`Bisher weißt du: ${S.trait.clues.join(" ")}`:"Hier wissen vielleicht Leute etwas."}</p><button class="wide" data-trq="${t}" ${traitWhy(t)?"disabled":""}>Nach dem Verräter fragen (${TRAITPAY} Taler)</button>${traitWhy(t)?`<small>${traitWhy(t)}</small>`:""}`:"";
+const traitList=()=>S.trait?`<h3>Der Verräter</h3><p>${S.trait.clues.length?S.trait.clues.join(" "):"Noch keine Hinweise. Frag in den Schenken."}</p>${S.caps.filter(c=>c.ship!=null).map(c=>`<div class="kv"><span>${c.name}<small>${capAge(c)} Jahre · ${CTR[c.tr][0]} · ${S.ships.find(v=>v.id===c.ship)?.name||""}</small></span><button class="danger" data-acc="${c.id}">Beschuldigen</button></div>`).join("")}`:"";
+$("body").addEventListener("click",e=>{const b=e.target.closest("[data-give],[data-trq],[data-acc]");if(!b||b.disabled)return;const d=b.dataset;
+ if(d.give){const[t,g,n]=d.give.split(":").map(Number),k=give(t,g,n);if(k){sfx("coin",.5);toast(`${k} ${G[g][0]} abgegeben.`)}}
+ if(d.trq){const x=traitClue(+d.trq);if(x){sfx("coin",.5);toast(x)}}
+ if(d.acc){const c=S.caps.find(x=>x.id===+d.acc);return askBox(`Kapitän <b>${c?.name}</b> des Verrats beschuldigen? Ist er es nicht, verlässt er dich gekränkt.`,()=>{toast(accuse(+d.acc));save();draw(true)},"Nein","Beschuldigen")}
+ save();draw(true)});
+// Aushänge: Vertiefungen, die man vor Ort abholt
+function carPosts(t,p){const c=S.car;if(!c?.post)return"";const ids=Object.keys(c.post).filter(id=>c.post[id].t===t&&c.post[id].p===p&&CARM[id]);if(!ids.length)return"";
+ return`<h3>📜 Aushang</h3>${ids.map(id=>{const m=CARM[id],w=carWho(m),why=carPostWhy(id,t);return`<div class="carcard side">${carFace(w)}<div><small>Vertiefung · Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4><p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><div class="row"><button class="go" data-cpost="${id}" data-cpt="${t}" ${why?"disabled":""}>Annehmen</button></div>${why?`<small>${why}</small>`:""}</div></div>`}).join("")}`}
+const carPostList=()=>{const c=S.car,ids=Object.keys(c?.post||{}).filter(id=>CARM[id]);return ids.length?`<h3>Aushänge zum Abholen</h3><ul class="carmap">${ids.map(id=>{const q=c.post[id],m=CARM[id];return`<li><span>${m.ti}<small>${CARF[m.who][0]} · ${PLACEN[q.p]} von ${T[q.t][0]}</small></span></li>`}).join("")}</ul><small>Hinfahren und im Gebäude annehmen. Höchstens ${CARSIDE} Vertiefungen laufen gleichzeitig.</small>`:""};
+$("body").addEventListener("click",e=>{const b=e.target.closest("[data-cpost]");if(!b||b.disabled)return;const id=b.dataset.cpost,t=+b.dataset.cpt;if(carPick(id,t)){toast(`Angenommen: ${CARM[id].ti}`);sfx("page",.6);save();draw(true)}else toast(carPostWhy(id,t))});
 $("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[data-carok],[data-cartake],[data-cardrop],[data-carshow],[data-carstory],[data-carjoin],[data-cardark],[data-carskip],[data-carch]");if(!b||b.disabled)return;const d=b.dataset;
  if(d.carjoin){if(!S.car){carJoin();save();shut();carNews()}return}
  if(d.carstory){shut();return carStory(0)}

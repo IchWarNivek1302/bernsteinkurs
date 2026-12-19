@@ -74,6 +74,7 @@ Object.assign(CARHAT,{konost:()=>S.kon[5]||S.kon[3]||S.kon[0]?1:0,konhanse:()=>S
  biz:()=>sum(kontors().map(k=>sum(k.biz))),biztowns:()=>kontors().filter(k=>sum(k.biz)>0).length,twicehouses:()=>S.houses.every(h=>worth()>=2*h.w)?1:0,gold:()=>Math.floor(S.gold),
  tiptowns:()=>S.car?.proof?3:T.filter((_,t)=>(S.car?.c["tipp0@"+t]||0)+(S.car?.c["tipp1@"+t]||0)>0).length,
  nordroute:()=>S.ships.some(s=>s.route?.stops?.some(x=>x.t===5)&&s.route.stops.some(x=>x.t===22))?1:0});
+const kingOk=s=>s.at===S.hanse&&!s.route&&kLv(strength(s))>=10&&grade(s)>=110;CARHAT.koenig=()=>S.ships.filter(kingOk).length;
 CARHAT.lap10=()=>lapBest(10);CARHAT.inf=()=>S.inf.length;CARHAT.mono=()=>S.mono?.best||0;
 // Geleitzüge: größter Verband, stärkster Verband, meister Laderaum in einem Verband (nur Verbände mit Kapitän vorne)
 const carConvs=()=>S.ships.filter(L=>!L.lead&&flock(L).length&&capOf(L)).map(L=>members(L));CARHAT.convn=()=>Math.max(0,...carConvs().map(m=>m.length));CARHAT.convok=()=>carConvs().filter(m=>kLv(fleetStr(m[0]))>=14&&sum(m.map(room))>=800).length;CARHAT.convpow=()=>Math.max(0,...carConvs().map(m=>kLv(fleetStr(m[0]))/2));CARHAT.convroom=()=>Math.max(0,...carConvs().map(m=>sum(m.map(room))));CARHAT.lap15=()=>lapBest(15);
@@ -201,6 +202,7 @@ const CAR=[
  {id:"F18b",kap:12,who:"alheyd",branch:1,ti:"Schweigen",tx:"Die Grotkops schicken dir einen Beutel Taler. Ich hoffe, du schläfst gut. In Linigarad wird man das nicht vergessen.",go:[],hi:"Nichts weiter zu tun.",pay:{g:3000,r:[9,-5]}},
  {id:"F19",kap:12,who:"alheyd",ti:"Für die reichen Häuser",tx:"Die reichen Städte tragen Schmuck wie andere Leute Mützen. Verkauf ihnen welchen, Donlon zahlt am besten.",go:[cN("verkauf",null,28,40,"Schmuck verkaufen")],hi:"Schmuck aus der Werkstatt in reiche Städte bringen.",pay:{g:5000}},
  {id:"F20",kap:12,who:"alheyd",ti:"Großkaufmann",tx:"Jetzt bist du wer. Mein Bruder Jasper kann rechnen wie kein anderer, er sucht ein Schiff. Vorher will er aber sehen, dass du Großkaufmann bist.",go:[cH("rank",4,"Rang Großkaufmann (Stufe 4)")],hi:"Kontorbuch → Lage: der Balken zeigt, was zum nächsten Rang fehlt.",pay:{g:5000,r:[9,5]},pre:()=>S.rank>=4},
+ {id:"F20e",kap:12,who:"jost",opt:1,post:15,on:"erbe",endf:"erbeAus",payx:"das Kontor in Bire, Inhalt unbekannt",ti:"Das Erbe",tx:"Hennig Ohlsen aus Bire hat dir sein Kontor vermacht. Niemand weiß, was in den Speichern liegt. Vielleicht nur Ratten, vielleicht ein Vermögen. Erst müssen seine Gläubiger ihre Ware bekommen.",go:[cN("abgabe",9,15,20,"Werkzeug in Linigarad abgeben"),cN("abgabe",21,6,30,"Tuch in Kölle abgeben"),cN("abgabe",2,13,30,"Wein in Holmstock abgeben")],hi:"Die Ware im Rathaus der jeweiligen Stadt abgeben (Schiff im Hafen oder Kontor). Das Erbe ist ein Glücksspiel, aber meist lohnt es sich sehr.",pay:{}},
  {id:"F21",kap:13,who:"tamm",ti:"Die Herausforderung",tx:"Ein Krämerkind aus Beckelü will uns überholen? Wir lachen! Zeig erst mal, dass du mehr hast als wir.",go:[cH("overtamm",1,"Vermögen größer als das der Gebrüder Tamm")],hi:"Kontorbuch → Lage: dort stehen die reichsten Häuser.",pay:{g:3000},need:()=>S.rank>=3,pre:()=>CARHAT.overtamm()>=1},
  {id:"F22",kap:13,who:"brakel",ti:"Preiskampf",tx:"Die Tamms drücken überall die Preise, damit deine Ware nichts mehr bringt. Halt dagegen: Verkauf in zwanzig Tagen hundertfünfzig Fässer, egal wo.",go:[cN("verkauf",null,null,150,"Fässer verkaufen")],hi:"Mehrere Schiffe, Routen und der Verwalter zählen alle mit.",frist:20,pay:{g:3000}},
  {id:"F23",kap:13,who:"alheyd",ti:"Wettfahrt",tx:"Ein Tamm-Schiff läuft mit Wein nach Holmstock aus. Bist du vorher da und verkaufst, sitzt er auf seiner Ladung. Du hast fünfundzwanzig Tage.",go:[cN("verkauf",2,13,30,"Wein in Holmstock verkaufen")],hi:"Wein kaufen, wo er billig ist, und schnell nach Holmstock.",town:2,frist:25,pay:{g:4000}},
@@ -251,6 +253,7 @@ const CAR=[
  {id:"F58",kap:16,who:"holt",ti:"Prachtschiff",tx:"Güte 150. Dann erzählen die Leute in den Schenken davon.",go:[cH("guete",150,"Ein Schiff mit Güte 150")],hi:"Mehrere Meisterwerke an einem Schiff, Meisterbriefe schützen vor Fehlschlägen.",pay:{g:10000},pre:()=>CARHAT.guete()>=150},
  {id:"F59",kap:16,who:"holt",opt:1,ti:"Der Windläufer",tx:"Für eilige Fracht gibt es nichts Besseres.",go:[cH("typ9",1,"Ein Windläufer in der Flotte")],hi:"Werft: Umbau zum Windläufer.",pay:{g:6000},pre:()=>CARHAT.typ9()>=1},
  {id:"F60",kap:16,who:"holt",ti:"Holts Meisterstück",tx:"Drei Schiffe über Güte 140. Dann kann ich in Ruhe alt werden.",go:[cH("g140",3,"Schiffe mit Güte 140")],hi:"Meisterwerke an drei Schiffen.",pay:{g:12000,j:2}},
+ {id:"F55h",kap:16,who:"brakel",opt:1,on:"hunger",ti:"Hungerwinter",tx:"In Holmstock, Tinstett und Bire ist das Korn aus. Du kannst daran verdienen, wie noch nie. Oder du schenkst es ihnen, dann vergessen sie dich nie. Oder beides, wie du willst.",go:[cN("hunger",null,null,150,"Fass Getreide in die Hungerstädte (verkauft oder gespendet)")],hi:"Getreide gibt es in Dansk und im Süden. Verkaufen bringt viel Geld. Im Rathaus der Hungerstadt „Getreide spenden“: kein Geld, aber sehr viel Ansehen und Verdienste.",pay:{g:1500}},
  // Kapitel 17: Die Witwe Ahlers (Remen)
  {id:"F61",kap:17,who:"ahlers",ti:"Ein Hilferuf",tx:"Mein Mann hat mir Schulden hinterlassen und ein Haus voller Stolz. Leih den Leuten in Remen Geld, damit die Stadt wieder atmet. Ich sag dir, wer ehrlich ist.",go:[cN("verleihen",20,null,1,"Im Pfandhaus von Remen Geld verleihen")],hi:"Pfandhaus in Remen → Kredit an einen Bürger.",town:20,pay:{g:1500,r:[20,4]}},
  {id:"F62",kap:17,who:"ahlers",ti:"Ihr letztes Schiff",tx:"Mein letztes Schiff soll nach Beckelü. Ein Pirat lauert ihm auf, er heißt Klaas Kielholer. Fang ihn ab.",go:[cN("auftrag.jagd",null,null,1,"Kopfgeld-Auftrag erfüllen")],hi:"Im Rathaus von Beckelü liegt der Kopfgeld-Auftrag. Das Suchgebiet ist auf der Karte markiert.",on:"klaas",pay:{g:4000,r:[20,5]}},
@@ -264,6 +267,7 @@ const CAR=[
  {id:"F68",kap:17,who:"ahlers",opt:1,ti:"Das Fest der Witwe",tx:"Sie tanzt zum ersten Mal seit Jahren.",go:[cN("fest",20,null,1,"Ein Fest in Remen")],hi:"Als Bürgermeister im Rathaus ein Fest ausrichten.",pay:{g:3000}},
  {id:"F69",kap:17,who:"ahlers",ti:"Ratsherr",tx:"Treue zahlt sich aus, sagt die Witwe, und schenkt dir ihren Ring.",go:[cH("rank",5,"Rang Ratsherr")],hi:"Ränge kommen von Vermögen und Ansehen in Beckelü.",pay:{g:10000},pre:()=>S.rank>=5},
  {id:"F70g",kap:17,who:"grote",opt:1,ti:"Geleitschutz",tx:"Ein Geleitzug, der sich wehren kann und trotzdem was trägt: sieben Kanonen Kampfkraft und 800 Platz Laderaum, alles in einem Verband. Dann fährt dir kein Pirat mehr hinterher.",go:[cH("convok",1,"Ein Geleitzug mit 7 Kanonen und 800 Laderaum"),cH("convpow",7,"Kanonen Kampfkraft des stärksten Geleitzugs"),cH("convroom",800,"Laderaum des größten Geleitzugs")],hi:"Kriegsschiffe vorne, Hulk oder Karacke für die Ladung. Kampfkraft steht im Schiffsblatt. Der Verband braucht vorne einen Kapitän.",pay:{g:8000,r:[10,4]}},
+ {id:"F60v",kap:17,who:"tideke",opt:1,on:"verraeter",need:()=>S.caps.filter(c=>c.ship!=null).length>=3,ti:"Der Verräter",tx:"Die Piraten wissen, wann deine Schiffe kommen. Einer deiner eigenen Kapitäne verkauft deine Fahrten. Hör dich in den Schenken um, dann zeig auf ihn. Aber zeig auf den Richtigen.",go:[cN("verratspur",null,null,3,"Hinweise in drei Schenken"),cN("entlarvt",null,null,1,"Den Verräter entlarven")],hi:"In der Schenke „Nach dem Verräter fragen“ (300 Taler, einmal je Stadt). Dann im Kontorbuch bei der Aufgabe den Kapitän beschuldigen. Wer falsch beschuldigt wird, geht.",pay:{g:6000,rall:1}},
  // Kapitel 18: Ratsherr
  {id:"F70",kap:18,who:"brakel",ti:"Die Stadtmauer",tx:"Eine Mauer schützt vor Feuer und Feinden, und sie sagt allen: Hier wohnen Leute, die etwas haben.",go:[cN("stiftung",null,4,1,"Eine Stadtmauer stiften")],hi:"Bauen → Stiftungen → Stadtmauer.",pay:{g:10000},need:()=>S.rank>=5},
  {id:"F71",kap:18,who:"wessel",ti:"Leuchtfeuer",tx:"Zwei Leuchttürme, und die Fischer segnen deinen Namen.",go:[cN("stiftung",null,2,2,"Leuchttürme stiften")],hi:"Bauen → Stiftungen → Leuchtturm, in zwei Städten.",pay:{g:6000}},
@@ -275,6 +279,7 @@ const CAR=[
  {id:"F77",kap:18,who:"grote",ti:"Türme im Bund",tx:"Drei Städte mit Wehrtürmen, und die Piraten fahren lieber woanders hin.",go:[cH("tow2",3,"Städte mit Turmstufe 2")],hi:"Türme baut der Bürgermeister. Drei Ämter oder nacheinander bauen.",pay:{g:8000},pre:()=>CARHAT.tow2()>=3},
  {id:"F78",kap:18,who:"gesche",ti:"Der gute Herr",tx:"Niedrige Miete, lange Zeit. Die Leute merken sich so etwas.",go:[cN("niedrigtag",null,null,90,"Tage mit niedriger Miete (alle Städte zusammen)"),cH("rep60",3,"Städte mit Ansehen 60")],hi:"Bauen → Häuser → Miete auf Niedrig.",pay:{g:8000}},
  {id:"F79",kap:18,who:"grote",ti:"Der Kriegsholk",tx:"Das stärkste Schiff der See gehört in deine Hand.",go:[cH("typ10",1,"Ein Kriegsholk in der Flotte")],hi:"Werft: Umbau eines Holks zum Kriegsholk.",pay:{g:10000},pre:()=>CARHAT.typ10()>=1},
+ {id:"F67p",kap:18,who:"holt",opt:1,on:"pest",ti:"Die Pest im Hafen",tx:"In Linigarad wütet die Pest. Die Ärzte brauchen Gewürze für den Rauch und Wein für den Essig. Bring es hin. Danach zehn Tage in keinen anderen Hafen, sonst trägst du die Seuche weiter.",go:[cN("verkauf",9,19,20,"Gewürze in Linigarad verkaufen"),cN("verkauf",9,13,30,"Wein in Linigarad verkaufen"),cN("quarantaene",null,null,1,"Zehn Tage Quarantäne einhalten")],fail:"pestbruch",hi:"Nach dem Besuch in Linigarad vor Anker gehen oder dort im Hafen bleiben, bis die Quarantäne vorbei ist. In einen anderen Hafen einlaufen lässt die Aufgabe scheitern.",pay:{g:5000,r:[9,12]}},
  // Kapitel 19: Eis und Gold (Reimar Flintwater, Oulu)
  {id:"F80",kap:19,who:"reimar",ti:"Zwischen den Bergen",tx:"Eisberge haben keine Augen. Du schon. Fahr dreimal durchs Eis.",go:[cN("eis",null,null,3,"Fahrten durch eine Eiszone")],hi:"Die Eiszonen liegen vor Oulu, Talen und Nishni. Eisberge umfahren.",need:()=>S.rank>=5,pay:{g:5000}},
  {id:"F81",kap:19,who:"reimar",ti:"Der erste Schatz",tx:"Zwischen dem Eis treibt manchmal, was andere verloren haben. Nur wer nah herankommt, sieht es.",go:[cN("schatz",null,null,1,"Einen Schatz bergen")],hi:"Schätze treiben bei Eisbergen und Piratenverstecken. Gerüchte helfen.",pay:{g:8000}},
@@ -314,6 +319,7 @@ const CAR=[
  {id:"F105",kap:21,who:"tamm",ti:"Das reichste Haus",tx:"Platz 1 unter den Häusern, mit doppeltem Vermögen des Zweiten.",go:[cH("twicehouses",1,"Doppelt so reich wie das zweitreichste Haus")],hi:"Kontorbuch → Lage zeigt die Vermögen.",pay:{g:25000}},
  {id:"F106",kap:21,who:"westphal",ti:"Bundesvogt",tx:"Der Bund hört auf dein Wort.",go:[cH("rank",7,"Rang Bundesvogt")],hi:"Der höchste Rang.",pay:{g:50000},pre:()=>S.rank>=7},
  {id:"F107",kap:21,who:"wessel",ti:"Ohm Wessels letzte Fahrt",tx:"Bring mich heim nach Talen. Ich will das Meer von meinem Fenster aus sehen.",go:[cN("auftrag.wessel",null,null,1,"Ohm Wessel nach Talen bringen")],hi:"Im Rathaus von Beckelü liegt der Reisenden-Auftrag nach Talen.",on:"wessel",pay:{g:5000,rall:3}},
+ {id:"F99k",kap:21,who:"westphal",opt:1,ti:"Die Flotte des Königs",tx:"Der König will zehn Kriegsschiffe. Keine Kähne: jedes mit mindestens fünf Kanonen Kampfkraft und Güte 110. Liefer sie in den Hafen der Hauptstadt. Er zahlt, wie nur Könige zahlen.",go:[cH("koenig",10,"Kriegsschiffe bereit in der Hauptstadt")],endf:"koenig",payx:"die zehn Schiffe gehen an den König",hi:"Kriegsholk, Orlogkogge oder Karacke, voll bewaffnet, Güte über die Werft. Alle zehn gleichzeitig im Hafen der Hauptstadt, ohne Route. Die Schiffe gehen danach an den König.",pay:{g:250000,rall:3}},
  // Kette 22: Mettes Netz (freiwillig, nach Kapitel 9 auf der dunklen Seite, läuft nebenbei)
  {id:"F108",kap:22,who:"mette",opt:1,dark:1,ti:"Die Unsichtbare",tx:"Ein Händler, der nicht gesehen wird, zahlt keinen Richter. Zwei Prisen, ohne Klage.",go:[cN("kapern",null,null,2,"Schiffe kapern")],fail:"klage",hi:"Nur kapern, wo keine Stadt und kein Schiff zusieht.",pay:{g:3000}},
  {id:"F109",kap:22,who:"mette",opt:1,dark:1,ti:"Ware ohne Herkunft",tx:"Gekaperte Ware verkauft man nicht dort, wo man sie geholt hat. In St. Pauli fragt keiner.",go:[cN("verkauf",19,null,80,"Fass in St. Pauli verkaufen")],hi:"St. Pauli liegt an der Elbe.",need:()=>S.car.done.F108>0,pay:{g:3000}},
@@ -338,6 +344,14 @@ const CARON={
  mono:()=>{S.mono={t:21,g:13,n:120,d:0,best:0}},
  blockade:()=>{const t=11;if(S.pir.some(p=>p.block===t))return;CARON.pir();carDrill("Schwarzer Ulf",2.2,false);const p=S.pir.find(x=>x.name==="Schwarzer Ulf");if(!p)return;const[x,y]=xy(PORT[t]);Object.assign(p,{block:t,n:3,x,y,w:null,hp:90,cool:0});p.hint=hintOf(p);say(`Schwarzer Ulf liegt mit drei Schiffen vor ${T[t][0]}. Kein Schiff kommt mehr hinein oder hinaus.`)},
  wrack:()=>{if(S.loot.some(l=>l.cast))return;const[cx,cy]=[T[3][1],T[3][2]];for(let i=0;i<400;i++){const a=R()*6.283,d=120+R()*220,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;S.loot.push({x,y,g:0,n:1,cast:14,end:S.t+200,tip:{x:x+(R()-.5)*180,y:y+(R()-.5)*180}});say("Bei Oulu ist ein Walfänger im Eis zerbrochen. Vierzehn Leute sollen sich auf eine Schäre gerettet haben. Die Gegend ist auf deiner Karte markiert.");return}},
+ erbe:()=>{say("Ein Notar aus Bire schreibt: Der alte Kaufmann Hennig Ohlsen ist tot und hat dir sein Kontor vermacht. Was darin liegt, weiß niemand. Erst müssen seine Schulden beglichen sein.")},
+ erbeAus:()=>{const t=15,v=pick([8000,15000,15000,30000,30000,30000,60000,60000,120000]);if(!S.kon[t])S.kon[t]=newKontor(t);const k=S.kon[t];let left=v,n=0;
+  for(let i=0;i<40&&left>200;i++){const g=Math.floor(R()*NG),f=fits(k,g),m=Math.min(f,Math.ceil(Math.min(left,v/4)/G[g][1]));if(m<=0)continue;k.hold[g]+=m;left-=m*G[g][1];n+=m}const cash=Math.max(0,Math.round(left));S.gold+=cash;
+  say(`Das Erbe gehört dir: das Kontor in Bire${n?` mit ${n} Fass Ware`:""}${cash?` und ${cash} Taler in der Truhe`:""}. Alles zusammen etwa ${v} Taler wert.`)},
+ hunger:()=>{S.hunger={ts:[2,12,15],end:S.t+120};say("Ein Hungerwinter kommt: In Holmstock, Tinstett und Bire ist das Korn aus. Wer Getreide bringt, kann es teuer verkaufen oder spenden.")},
+ pest:()=>{S.pest={t:9,end:S.t+150};say("In Linigarad ist die Pest ausgebrochen. Wer dort war, muss zehn Tage in Quarantäne.")},
+ verraeter:()=>{const cs=S.caps.filter(c=>c.ship!=null);if(!cs.length||S.trait)return;S.trait={id:pick(cs).id,asked:{},clues:[]};say("Deine Fahrten werden verraten. Piraten wissen, wann deine Schiffe kommen. Einer deiner Kapitäne steckt dahinter.")},
+ koenig:()=>{const ok=S.ships.filter(s=>kingOk(s)).slice(0,10);for(const s of ok)lose(s);say(`Zehn Kriegsschiffe laufen unter fremder Flagge aus ${T[S.hanse][0]} aus. Die Flotte des Königs.`)},
  raub:()=>{for(const g of RAUBG)S.stock[12][g]=0;S.pop[12]=Math.max(1500,S.pop[12]*.85);say("Piraten haben Tinstett geplündert! Die Speicher sind leer, die Leute hungern.")},
  sund:()=>{S.car.sund=1},
  // Übungspirat: schwach, nah genug, mit Kopfgeld-Auftrag im Rathaus der Heimatstadt
@@ -361,9 +375,9 @@ function carLoot(t,gs,n,rich){const[cx,cy]=[T[t][1],T[t][2]];let k=0;for(let i=0
 Object.assign(CARON,{
  cap:()=>{if(S.tav.some(c=>c.t===HOME&&!c.pir))return;const c=newCap(HOME);let id=S.nid;while(id%32!==CARF.tideke[2])id++;S.nid=id+1;Object.assign(c,{id,name:CARF.tideke[0],until:S.t+90});c.sk[3]=Math.max(c.sk[3],2.2);S.tav=S.tav.filter(x=>x.t!==HOME);S.tav.push(c)}});
 const CARSLOTS=3;// so viele Aufgaben laufen gleichzeitig (Vertiefungen zählen nicht)
-const carNew=()=>({v:2,act:{},done:{},shelf:[],offer:[],news:[],c:{},kap:{}});
+const carNew=()=>({v:2,act:{},done:{},shelf:[],offer:[],news:[],c:{},kap:{},post:{}});
 // Alte Karriere-Stände (v1: Fenster-Warteschlange pop) anpassen
-function carFix(){const c=S.car;c.offer??=[];c.news??=[];c.shelf??=[];c.kap??={};c.done??={};c.act??={};c.c??={};if(c.pop){if(c.pop.some(e=>e.start))c.intro=1;delete c.pop}c.v=2}
+function carFix(){const c=S.car;c.offer??=[];c.news??=[];c.shelf??=[];c.kap??={};c.done??={};c.act??={};c.c??={};c.post??={};if(c.pop){if(c.pop.some(e=>e.start))c.intro=1;delete c.pop}c.v=2}
 const carKey=g=>g.u?"ui."+g.u:g.k+(g.t!=null?"@"+g.t:"")+(g.g!=null?"#"+g.g:"");
 const carIds=()=>CAR.map(m=>m.id).filter(id=>S.car?.act[id]);// alle laufenden, in Reihenfolge
 const carMain=()=>carIds().filter(id=>!CARM[id].opt);// belegen einen der Plätze
@@ -379,8 +393,22 @@ function carFill(){const c=S.car,add=[];if(!c)return add;
  if(c.kap[8]&&c.dark==null&&!c.askd){c.askd=1;c.news.push({dark:1})}
  for(const m of CAR){if(m.opt||m.branch||!carOpen(m.id)||m.dark&&c.dark!==1)continue;if(carMain().length+c.offer.length>=CARSLOTS||m.need&&!m.need())break;c.offer.push(m.id);add.push(m.id)}
  const on=new Set(CAR.filter(m=>!m.opt&&(c.act[m.id]||c.done[m.id]||c.offer.includes(m.id))).map(m=>m.kap));if(c.dark===1&&c.kap[9])on.add(22);
- for(const m of CAR)if(m.opt&&!m.branch&&on.has(m.kap)&&carOpen(m.id)&&!(m.dark&&c.dark!==1)&&!(m.need&&!m.need()))carBegin(m.id);
+ // Vertiefungen laufen nicht mehr alle auf einmal: höchstens CARSIDE gleichzeitig, dazu höchstens CARPOST Aushänge,
+ // die man vor Ort abholt (Schenke, Rathaus, Bad, Werft, Markt). Die kleinen Übungen aus Kapitel 1 beginnen gleich.
+ c.post??={};for(const id in c.post)if(!carOpen(id)||!CARM[id])delete c.post[id];
+ for(const m of CAR){if(!m.opt||m.branch||!on.has(m.kap)||!carOpen(m.id)||c.post[m.id]||m.dark&&c.dark!==1||m.need&&!m.need())continue;
+  if(m.kap===1||CARAUTO){carBegin(m.id);continue}
+  if(Object.keys(c.post).length>=CARPOST)break;const[t,p]=carSpot(m);c.post[m.id]={t,p,d:Math.floor(S.t)};
+  say(`${S.inf.includes(t)?`Dein Informant in ${T[t][0]} meldet`:"Man erzählt sich"}: ${CARF[m.who][0]} hat eine Aufgabe für dich. Abzuholen ${PLACEN[p]} von ${T[t][0]}.`)}
  return add}
+// Wo eine Vertiefung abgeholt wird: Ort nach Person, eigene Angabe mit post/place
+const WHOT={okke:5,holt:14,reimar:3,alheyd:9,tamm:13,ahlers:15},PLACE={wessel:"schenke",gesche:"markt",jost:"rathaus",grete:"rathaus",ilsabe:"schenke",claus:"werft",tideke:"schenke",brakel:"rathaus",alheyd:"markt",tamm:"markt",grote:"rathaus",okke:"markt",holt:"werft",ahlers:"bad",reimar:"schenke",westphal:"rathaus",abt:"schenke",mette:"bad"};
+let CARAUTO=false;// nur für Tests: Vertiefungen ohne Abholen starten
+const PLACEN={schenke:"in der Schenke",rathaus:"im Rathaus",bad:"im Badehaus",werft:"in der Werft",markt:"auf dem Markt"},CARSIDE=3,CARPOST=3;
+const carSpot=m=>[m.post??(m.who==="westphal"?S.hanse:WHOT[m.who]??HOME),m.place??PLACE[m.who]??"rathaus"];
+// Abholen: nur vor Ort (Schiff im Hafen oder Kontor), und nur wenn ein Platz für Vertiefungen frei ist
+function carPostWhy(id,t){const c=S.car,q=c?.post?.[id];if(!q||q.t!==t)return"Diese Aufgabe gibt es hier nicht.";if(!present(t))return"Abholen nur mit einem Schiff im Hafen oder einem Kontor in der Stadt.";if(carSide().filter(x=>CARM[x].kap>1).length>=CARSIDE)return`Du hast schon ${CARSIDE} Vertiefungen. Erledige erst eine davon.`;return""}
+function carPick(id,t){if(carPostWhy(id,t))return false;delete S.car.post[id];carBegin(id);ev("aushang",t);return true}
 // Annehmen: aus den Angeboten auf einen freien Platz
 function carAccept(id){const c=S.car;if(!c?.offer.includes(id))return"Diese Aufgabe wird gerade nicht angeboten.";if(carMain().length>=CARSLOTS)return`Du hast schon ${CARSLOTS} Aufgaben. Erledige erst eine oder leg sie in die Mappe.`;carBegin(id);return null}
 function carAcceptAll(){for(const id of[...(S.car?.offer||[])])carAccept(id)}
@@ -390,10 +418,10 @@ const carMet=id=>!CARM[id]?.choice&&carProg(id).every(p=>p[0]>=p[1]);
 // Lohn: Taler, Ansehen, Schiff (liegt im Heimathafen, die Flotte gilt dafür nie als voll)
 function carPay(m,half){const p=m.pay||{};if(half){if(p.r)fame(p.r[0],Math.ceil(p.r[1]/2));return}if(p.g)S.gold+=p.g;if(p.r)fame(p.r[0],p.r[1]);if(p.rall)T.forEach((_,t)=>fame(t,p.rall));if(p.j)S.jokers=(S.jokers||0)+p.j;if(p.kon!=null&&!S.kon[p.kon]){S.kon[p.kon]=newKontor(p.kon);see(p.kon)}if(p.house&&S.houses[p.house[0]])S.houses[p.house[0]].w=Math.round(S.houses[p.house[0]].w*p.house[1]);
  if(p.ship!=null){const s=newShip(p.ship,HOME,p.q||0);S.ships.push(s);say(`Die ${s.name} (${KINDS[p.ship][0]}) liegt jetzt für dich in ${T[HOME][0]}.`)}}
-const carPayText=m=>{const p=m.pay||{};return[p.g>0?`${p.g.toLocaleString("de-DE")} Taler`:p.g<0?`du zahlst ${(-p.g).toLocaleString("de-DE")} Taler`:"",p.j?`${p.j} Meisterbrief${p.j>1?"e":""}`:"",p.kon!=null?`Kontor in ${T[p.kon][0]}`:"",p.r?`Ansehen in ${T[p.r[0]][0]} ${p.r[1]>0?"+":"−"}${Math.abs(p.r[1])}`:"",p.rall?`Ansehen überall +${p.rall}`:"",p.house?`${HOUSES[p.house[0]]} verliert ${Math.round((1-p.house[1])*100)} % Vermögen`:"",p.ship!=null?`eine ${KINDS[p.ship][0]}`:""].filter(Boolean).join(", ")};
+const carPayText=m=>{const p=m.pay||{};return[m.payx||"",p.g>0?`${p.g.toLocaleString("de-DE")} Taler`:p.g<0?`du zahlst ${(-p.g).toLocaleString("de-DE")} Taler`:"",p.j?`${p.j} Meisterbrief${p.j>1?"e":""}`:"",p.kon!=null?`Kontor in ${T[p.kon][0]}`:"",p.r?`Ansehen in ${T[p.r[0]][0]} ${p.r[1]>0?"+":"−"}${Math.abs(p.r[1])}`:"",p.rall?`Ansehen überall +${p.rall}`:"",p.house?`${HOUSES[p.house[0]]} verliert ${Math.round((1-p.house[1])*100)} % Vermögen`:"",p.ship!=null?`eine ${KINDS[p.ship][0]}`:""].filter(Boolean).join(", ")};
 // Kapitel geschafft, wenn keine Pflichtaufgabe daraus mehr offen ist (abgelegte zählen nicht)
 const carKapDone=k=>CAR.filter(m=>m.kap===k&&!m.opt).every(m=>S.car.done[m.id]||S.car.shelf.includes(m.id));
-function carFinish(id){const c=S.car,m=CARM[id];delete c.act[id];c.done[id]=carDay();carPay(m);say(`${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}. Lohn: ${carPayText(m)}.`);
+function carFinish(id){const c=S.car,m=CARM[id];delete c.act[id];c.done[id]=carDay();if(m.endf)CARON[m.endf]?.();carPay(m);say(`${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}. Lohn: ${carPayText(m)}.`);
  const kap=!m.opt&&!c.kap[m.kap]&&carKapDone(m.kap)?m.kap:0;if(kap)c.kap[kap]=carDay();c.news.push({done:id,kap});carFill()}
 // Kapitel 9 ist freiwillig: Ja startet es, Nein geht mit Kapitel 10 weiter (später im Reiter Karriere nachholbar)
 function carDark(yes){const c=S.car;if(!c)return;c.dark=yes?1:0;c.askd=1;carFill()}
