@@ -7,13 +7,13 @@ erfülle Aufträge der Stadträte, rüste Schiffe mit Kanonen und Mannschaft aus
 Jahreszeiten verändern Ernte und Bedarf, im Winter treibt im Norden Eis, Stürme ziehen über die See.
 
 Neu in Version 2:
-- Jede Stadt öffnet sich über die ganze Seite und ist begehbar: ziehen zum Umschauen, Gebäude antippen, deine Figur läuft hin. Rathaus, Kirche, Markt, Kontor, Schenke, Badehaus, Zunfthaus, Werkstätten, Werft, Kai mit Schiffen.
+- Jede Stadt öffnet sich über die ganze Seite: ziehen zum Umschauen, Gebäude antippen öffnet es. Rathaus, Kirche, Markt, Kontor, Schenke, Badehaus, Pfandhaus, Schmiede, Werkstätten, Werft, Kai mit Schiffen. Leute, Tiere und Möwen beleben die Gassen.
 - Bauen nur mit eigenem Kontor, eigenem Schiff im Hafen und genug Ansehen. Jedes Bauwerk steht auf einem festen Bauplatz, braucht Holz und Ziegel und wächst als Baustelle Tag für Tag.
 - Wohnhäuser bringen Miete, Mannschaft kostet Heuer. Wer genug Ansehen hat, wird Bürgermeister und baut seine Stadt aus: Türme, neue Bauplätze, Feste.
 - Aufträge holst du persönlich im Rathaus ab, auch Lieferungen in andere Städte, Kopfgelder auf Piraten mit Hinweisen und Angriffe auf Piratenverstecke.
 - Piraten kommen erst später, sind etwa so stark wie du, plündern auch andere Händler und sind nur aus der Nähe zu sehen.
 - Seegefecht zum selbst Steuern: Wind, Breitseiten links und rechts, Entern. Schaden macht langsamer.
-- 5 Grundschiffe in der Werft. Durch Umbau werden daraus größere, schnellere oder wehrhaftere Schiffe, jeweils mit einem Nachteil (insgesamt 11 Typen), 8 Waffen mit eigener Reichweite, Schaden, Nachladezeit, Gewicht und 1 bis 3 Plätzen.
+- 5 Grundschiffe in der Werft. Durch Umbau werden daraus größere, schnellere oder wehrhaftere Schiffe, jeweils mit einem Nachteil (insgesamt 11 Typen), 8 Waffen mit eigener Reichweite, Schaden, Nachladezeit und Gewicht, je ein Platz an Deck.
 - Güte jedes Schiffs von 50 bis 200: je besser, desto mehr glänzt es. Seltene Prachtschiffe lassen sich kapern.
 - Meisterwerk der Werft: Rezepte aus Waren, sechs Wagnisstufen. Misslingt es, sinkt die Güte, ein Meisterbrief aus schweren Aufträgen schützt davor.
 - Geleitzüge, Piratenflagge, Überfälle auf Städte, drei Speicherplätze.
@@ -44,18 +44,17 @@ Es wird nur Node gebraucht, keine Pakete.
 - Schulden nimmst du nur gezielt im Pfandhaus auf. Ist die Kasse leer, bleiben die Löhne aus und Matrosen laufen davon.
 - Im Pfandhaus vergibst du auch Kredite an Bürger. Zahlt einer nicht, pfändest du seine Ware oder stundest die Schuld.
 - Laufende Kosten richten sich nach deinen Angestellten: Mannschaft, Lagerknechte, Arbeiter in den Betrieben.
-- Neues Spiel: Geldanzeige oben links antippen, Reiter „Chronik“, ganz unten „Neues Spiel“.
+- Neues Spiel: Geldanzeige oben links antippen (Kontorbuch), Reiter „Einstellungen“, ganz unten „Neues Spiel“.
 
 ## Als App installieren
 Auf Android in Chrome die Spielseite öffnen, dann im Menü (drei Punkte) „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen. Das Spiel startet dann ohne Browserleiste und läuft auch ohne Netz. Auf dem iPhone in Safari: Teilen, „Zum Home-Bildschirm“.
 
 ## Bedienung
-- Stadt antippen: Handelsfenster. Doppelt tippen oder Doppelklick: die Stadt öffnet sich. Gebäude oder Bauplatz antippen, ziehen zum Umschauen, Rad oder zwei Finger zum Zoomen
-- In der Stadt am PC: A/D oder Pfeile laufen, W/S wechseln die Straße, E betritt das nächste Gebäude, Esc verlässt die Stadt
-- Seegefecht: ⟲ ⟳ halten zum Steuern, Feuer links oder rechts (Tasten A/D, Q/E, F entern, W/S Segel)
-- Geldanzeige oben links (Taste B): Kontorbuch mit Rang, Besitz, Aufträgen und Chronik
-- Lange drücken auf Stadt oder Meer: direkt hinsegeln (Maus: Rechtsklick, auch auf eine Stadt)
-- Meer antippen: Punkt markieren, Doppeltippen: zoomen
-- Tasten 1, 2, 3, 4 für das Tempo (1×, 5×, 10×, 20×), F12 für 20×, Leertaste für Pause, Esc schließt
-- Markt: Kaufen und Verkaufen legt Waren erst in den Warenkorb. Unten steht die Gesamtsumme, „OK“ je Position oder „Alles OK“ handelt. Dringend gesuchte Ware bringt 15 % mehr.
-- Gehandelt wird nur mit Schiffen, die im Hafen liegen, oder mit dem eigenen Kontor
+- Stadtbild antippen: die Stadt öffnet sich. Gebäude antippen öffnet Markt, Kontor, Werft, Schenke, Rathaus und mehr. Ziehen zum Umschauen, Rad oder zwei Finger zum Zoomen, am PC auch Pfeiltasten oder W/A/S/D. Esc verlässt die Stadt.
+- Roten Punkt einer Stadt antippen: das gewählte Schiff segelt hin. Lange drücken (Maus: Rechtsklick): hinsegeln im Zeitraffer.
+- Aufs Meer tippen: ein fahrendes Schiff fährt sofort dorthin. Schiffe antippen wählt sie aus, auch die kleinen neben der Stadt. Fremde Schiffe antippen zeigt Ladung und Stärke.
+- Übersichtskarte oben links: Schiff antippen wählt es, antippen segelt hin, lange drücken im Zeitraffer, ziehen verschiebt, Rad zoomt. Mit dem Griff am Rand lässt sie sich größer ziehen. Taste M zeigt die ganze Karte.
+- Geldanzeige oben links (Taste B): Kontorbuch mit Lage, Besitz, Aufträgen, Chronik und Einstellungen
+- Tempo: Schieber oben (Handy) oder Tasten 1, 2, 3, 4 (1×, 5×, 10×, 20×), F12 für 20×, Leertaste für Pause, Esc schließt
+- Markt: Kaufen und Verkaufen geht sofort, solange ein eigenes Schiff im Hafen liegt oder ein Kontor da ist. Zurückgeben geht zum selben Preis, solange du mit demselben Schiff in der Stadt handelst. Dringend gesuchte Ware bringt mehr.
+- Seegefecht: ⟲ ⟳ halten zum Steuern (Tasten A/D oder Pfeile), Feuer links oder rechts (Q/E, Leertaste beide Seiten), F entern, W/S Segel
