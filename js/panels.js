@@ -263,7 +263,7 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  const m=S.log[0];if(m&&shown!==m[0]+m[1]){shown=m[0]+m[1];if(BIG.test(m[1]))toast(m[1])}
  for(const b of $("speed").querySelectorAll("button"))b.setAttribute("aria-pressed",+b.dataset.s===speed);if(document.activeElement!==$("tempo")){$("tempo").value=speed||last}$("tempov").textContent=(speed?String(speed).replace(".",",")+"×":"Pause");if(tipT>=0)tip(tipT);
  if(mark&&s.route)mark=null;pv=mark?plan(s,{p:mark}):sheet&&mode==="town"&&view>=0&&view!==s.at&&!s.route&&!deal(view)?plan(s,{t:view}):null;
- $("sheet").classList.toggle("off",!sheet);if(cityOn>=0)cityRefresh();$("dock").style.visibility=sheet&&!wide()?"hidden":"";
+ $("sheet").classList.toggle("off",!sheet);document.body.classList.toggle("sheeton",!!sheet);if(cityOn>=0)cityRefresh();$("dock").style.visibility=sheet&&!wide()?"hidden":"";
  if(!force&&(down||/SELECT|INPUT/.test(document.activeElement?.tagName)))return;
  if(sess.x&&sess.x.at!==sess.t)sess={t:-1,id:null,x:null,rows:{}};$("fleet").classList.toggle("two",S.ships.length>4);put($("fleet"),`<button data-fl title="Alle Schiffe">☰<span>Flotte<small>${S.ships.length} Schiff${S.ships.length>1?"e":""}</small></span></button>`+S.ships.map((v,i)=>`<button data-f="${i}" ${pr(i,cur)}>${shipPic(v.k,grade(v),v.jolly)}${capOf(v)?`<img class="cf" src="${capFace(capOf(v))}" alt="" title="Kapitän ${capOf(v).name}">`:""}<span>${v.name}<small>${v.route?"Route: ":""}${status(v)}</small></span></button>`).join(""));put($("acts"),acts(s));
  if(!sheet)return;if(!TABS[mode].some(x=>x[0]===tab)||mode==="town"&&cityOn!==view)tab=TABS[mode][0][0];
