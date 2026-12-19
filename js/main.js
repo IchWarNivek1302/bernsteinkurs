@@ -64,6 +64,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.rp&&own&&!repair(own,+(d.pt||100)))toast(repWhy(own)||"Dafür fehlt das Geld.");if(d.bribe!=null){if(bribe(+d.bribe)){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")}if(d.rumor!=null){const r0=S.rep[t];if(rumor(+d.rumor)){sfx("coin");toast(`Die Geschichten über dich machen die Runde: Ansehen in ${T[t][0]} +${Math.round(S.rep[t]-r0)}.`)}else toast("Dafür fehlt das Geld.")}if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
  if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}}
  if(d.houseSale!=null)sellHouse(t,+d.houseSale);
+ if(d.growbiz!=null){if(improveBiz(t,+d.growbiz)){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))}
  if(d.improve!=null&&!improveHouse(t,+d.improve))toast("Baurecht, Rang oder Geld fehlt.");
  if(d.tear!=null){const lot=+d.tear,old=S.lots[t][lot];return askBox("Gebäude wirklich abreißen? Nur der Bauplatz wird frei, du bekommst kein Geld zurück.",()=>{if(S.lots[t][lot]===old)tearDown(t,lot);save();draw(true)},"Abbrechen","Abreißen")}
  if(d.fd!=null&&found(t,+d.fd))sfx("ach");

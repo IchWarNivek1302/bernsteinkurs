@@ -52,19 +52,23 @@ function easedCourse(owner,angle,now,still){
  }
  hullTurns.set(owner,{a:angle,time:now});return angle
 }
-function drawHullView(ctx,name,angle,width){
- const index=(Math.round(angle*36/Math.PI)%72+72)%72,scale=width>85?2:1,key=name+"/"+index+"/"+scale;
+function shipBanner(g,x,y,w){
+ const lv=shipTier(g);if(!lv)return "";
+ return `<g transform="translate(${x} ${y}) scale(${w/20})"><path d="M0 0H20V25L10 19 0 25Z" fill="${lv===4?"#842923":"#154457"}" stroke="#ffce65" stroke-width="1.5"/>${Array.from({length:lv},(_,i)=>`<path d="M4 ${6+i*4}l6 -3 6 3" fill="none" stroke="#ffdf82" stroke-width="2"/>`).join("")}</g>`
+}
+function drawHullView(ctx,name,angle,width,tier=0){
+ const index=(Math.round(angle*36/Math.PI)%72+72)%72,scale=width>85?2:1,key=name+"/"+tier+"/"+index+"/"+scale;
  let img=hullImages.get(key);
  if(!img){
   img=document.createElement("canvas");img.width=144*scale;img.height=160*scale;
   const c=img.getContext("2d");c.scale(scale,scale);c.translate(68,115);
-  projectHull(c,name,index*Math.PI/36);
+  projectHull(c,name,index*Math.PI/36,tier);
   if(hullImages.size>=160)hullImages.delete(hullImages.keys().next().value);
  }else hullImages.delete(key);
  hullImages.set(key,img);
  const k=width/110;ctx.drawImage(img,-68*k,-115*k,144*k,160*k)
 }
-function projectHull(c,name,angle){
+function projectHull(c,name,angle,tier=0){
  const [masts,cloth,cross,lateen,castle,beam,guns]=HULL_MODELS[name]||HULL_MODELS.kogge;
  const tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a);
  const project=([x,y,z])=>[x*co-y*si,(x*si+y*co)*tilt-z*.88];
@@ -89,7 +93,8 @@ function projectHull(c,name,angle){
  }
  path(ring(1,12),"#cf9957",outline,1.4);
  for(let i=-8;i<=8;i+=4)line([-41,i,16],[36,i,15],"#986034",.6);
- path(ring(1,13),null,gold,1);
+ path(ring(1,13),null,tier?"#ffdb68":gold,tier?2.8:1);
+ if(tier>=2)path(ring(.96,6),null,"#116574",3);
  const side=co>0?1:-1;
  for(let j=0;j<guns;j++){
   const x=-29+57*(j+.5)/guns,y=side*beam*(.95-.00014*x*x);
@@ -111,8 +116,12 @@ function projectHull(c,name,angle){
  }
  line([31,0,13],[63,0,29],outline,2.4);
  line([31,0,14],[63,0,30],gold,.7);
+ if(tier>=2){
+  line([56,0,26],[56,0,43],outline,1.8);
+  path([[56,0,43],[39,1,39],[56,0,35]],tier===4?"#ffcf35":"#147984",outline,1)
+ }
  const spars=masts===1?[[0,84,48]]:masts===2?[[-11,89,43],[24,63,31]]:[[-30,61,24],[-3,91,40],[26,68,31]];
- const pieces=[[-38,()=>tower(-46,17,beam*.65,16,castle)],[38,()=>tower(31,11,beam*.42,16,castle*.42)]];
+ const pieces=[[-38,()=>tower(-46,17,beam*.65,16,castle+(tier>=3?7:0))],[38,()=>tower(31,11,beam*.42,16,castle*.42)]];
  for(const [x,h,b] of spars){
   const main=h>=84;
   pieces.push([x,()=>{
@@ -127,6 +136,7 @@ function projectHull(c,name,angle){
    if(lateen||masts===3&&x===-30&&!red&&!black){
     line([x-15,0,h],[x+12,0,23],outline,2);
     path([[x-14,0,h-2],[x+9,0,25],[x-4,5,26],[x-15,1,30]],palette[1],outline,.9);
+    if(main&&tier>=3)line([x-13,1,h-8],[x-13,1,31],tier===4?"#ffbf35":"#146479",3);
     line([x-12,0,h-6],[x-5,4,28],palette[0],1);return
    }
    function sail(top,depth,width,emblem){
@@ -139,6 +149,10 @@ function projectHull(c,name,angle){
      path(poly,palette[i===0||i===7?0:i<4?2:1],"#51351e60",.45)
     }
     for(const u of [-.5,.5])path(Array.from({length:7},(_,i)=>sheet(u,i/6)),null,outline,.85);
+    if(main&&tier>=3){
+     for(const u of [-.42,.42])path(Array.from({length:7},(_,i)=>sheet(u,i/6)),null,tier===4?"#e99e18":"#146479",2.5);
+    }
+    if(main&&tier===4&&!emblem)path([[0,.18],[.24,.5],[0,.82],[-.24,.5]].map(([u,v])=>sheet(u,v)),"#a53626","#ffce55",1.6);
     if(emblem){
      const paint="#a53626";
      path([[-.07,.08],[.07,.08],[.05,.4],[.31,.35],[.31,.56],[.05,.52],[.08,.88],[-.08,.88],[-.05,.52],[-.31,.56],[-.31,.35],[-.05,.4]].map(([u,v])=>sheet(u,v)),paint,null)

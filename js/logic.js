@@ -274,8 +274,24 @@ const newKontor=t=>({at:t,kon:1,cap:300,hold:G.map(()=>0),paid:G.map(()=>0),biz:
 function buildKontor(t){if(S.kon[t]||kontors().length>=maxKontor()||S.gold<KONTOR)return false;postGold("Bau",-(KONTOR));S.kon[t]=newKontor(t);fame(t,3);see(t);ev("kontor",t);say(`Dein Kontor in ${T[t][0]} ist eröffnet.`);return true}
 const STOREMAX=5100,storeCost=k=>Math.round(STOREUP*(1+(k.cap-300)/400)/100)*100;
 function storeUp(t){const k=S.kon[t];if(!k||k.cap>=STOREMAX||S.gold<storeCost(k))return false;postGold("Bau",-(storeCost(k)));k.cap+=200;ev("lagerausbau",t);return true}
+const shipTier=g=>g>=175?4:g>=150?3:g>=125?2:g>100?1:0;
+const storeStage=k=>[500,1500,3100,5100].filter(c=>k.cap>=c).length;
+function bizUpgradeBlock(t,l){
+ const k=S.kon[t];
+ if(!k||l?.w!=="b"||l.end||l.lv>=3||!canBiz(t,l.i))return "Kein Ausbau möglich";
+ if(sum(k.biz)+sites(t).filter(x=>x.w==="b").length>=MAXBIZ)return "Betriebslimit erreicht";
+ return buildRight(t,"b")||(S.gold<bizCost(l.i)+matCost(t,"b",l.i)?"Zu wenig Geld":"")
+}
+function improveBiz(t,j){
+ const l=S.lots[t][j];if(bizUpgradeBlock(t,l))return false;
+ // Die bisherigen Stufen arbeiten bis zur Fertigstellung weiter.
+ startWork(t,"b",l.i,j,bizCost(l.i));S.lots[t][j].lv=(l.lv||1)+1;return true
+}
 function buildBiz(t,g,lot=freeLot(t)){const k=S.kon[t],c=bizCost(g);if(!k||!canBiz(t,g)||sum(k.biz)+sites(t).filter(x=>x.w==="b").length>=MAXBIZ||buildRight(t,"b")||!lotOk(t,lot)||S.gold<c+matCost(t,"b",g))return false;return startWork(t,"b",g,lot,c)}
-function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;k.biz[g]--;dropLot(t,"b",g);postGold("Betriebsverkauf",Math.round(bizCost(g)*.5));return true}
+function sellBiz(t,g){const k=S.kon[t];if(!k||!k.biz[g])return false;const a=S.lots[t],j=a.findIndex(l=>l?.w==="b"&&l.i===g&&!l.end);
+ if(j<0)return false;
+ if(a[j].lv>1)a[j].lv--;else a[j]=null;
+ k.biz[g]--;postGold("Betriebsverkauf",Math.round(bizCost(g)*.5));return true}
 const konHands=k=>Math.ceil(load(k)/250),konMgrs=k=>Math.ceil(k.mgr.filter(m=>m[0]).length/6);
 const konStaff=k=>2+konHands(k)+sum(k.biz)*BIZSTAFF+konMgrs(k)*2,kontorCost=k=>konStaff(k)*WORKER;
 const staff=()=>sum(S.ships.map(s=>s.crew))+sum(kontors().map(konStaff));
@@ -401,9 +417,9 @@ function improveHouse(t,lot){
 }
 function tearDown(t,lot){
  const a=S.lots[t][lot];if(!a||!present(t))return false;
+ if(a.w==="b")S.kon[t].biz[a.i]-=(a.lv||1)-(a.end?1:0);
  if(!a.end){
   if(a.w==="h")S.homes[t][a.i]--;
-  if(a.w==="b")S.kon[t].biz[a.i]--;
   if(a.w==="f")S.found[t]=S.found[t].filter(i=>i!==a.i)
  }
  S.lots[t][lot]=null;return true

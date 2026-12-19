@@ -12,6 +12,7 @@ const TW=128,TH=64,TOP=300;
 const isoX=(P,i,j)=>(i-j)*TW/2+P.n*TW/2,isoY=(P,i,j)=>(i+j)*TH/2+TOP;
 // Bilder für Bürgerhäuser und Betriebe (Ware -> Bild)
 const CHOUSES=["haus/haus_fach","haus/haus_back","haus/haus_creme","haus/haus_ocker","haus/haus_blau","haus/haus_rot","haus/haus_fach","haus/haus_back","haus/kate","haus/patrizier","haus/eck","haus/fischer"];
+const HOUSEIMG=["haus/kate","haus/haus_fach","haus/patrizier"];
 const BIZIMG=["land/hof","haus/saege","haus/raeucherei","werk/salz","haus/brauerei","haus/schmiede","haus/weberei","werk/bernstein","land/schafe","werk/imker","haus/ziegelei","werk/gerber","werk/kaese","land/wein","werk/kuerschner","haus/werkstatt",
  "land/hanf","werk/pech","werk/metzger","haus/werkstatt","werk/mine","land/kuehe","werk/lehm","werk/hering","werk/seiler","werk/schneider","werk/kuerschner","werk/boettcher","werk/gold","werk/met","werk/flachs","werk/leinen","werk/schneider","werk/imker","werk/kerzen","werk/lehm","werk/glas"];
 const W3=new Set(["geb/bad","geb/brunnen","geb/kirche","geb/kontor","geb/kran","geb/lager","geb/leuchtturm","geb/markt","geb/pfand","geb/rathaus","geb/schenke","geb/schule","geb/tor","geb/werft","geb/zunft","haus/brauerei","haus/eck","haus/fischer","haus/haus_back","haus/haus_blau","haus/haus_creme","haus/haus_ocker","haus/haus_rot","haus/kate","haus/muehle","haus/patrizier","haus/schmiede","haus/weberei"]);
@@ -117,6 +118,12 @@ function cityFace(src,x,y){
  return ` transform="translate(${x} ${y}) matrix(${sx} ${shear.toFixed(4)} 0 ${sy.toFixed(4)} 0 0) translate(${-x} ${-y})"`
 }
 // Ein Bild mit Fußpunkt unten Mitte; im Winter Schneebild oder weiße Schicht
+function estateArt(img,x,y,w,stage){
+ const extra=stage>=2?spr("geb/lager",x-w*.25,y-w*.15,w*.64):"";
+ return extra+spr(img,x+(extra?w*.085:0),y,extra?w*.91:w)
+  +(stage?spr("bau/faesser",x-w*.26,y-w*.025,w*.29):"")
+  +(stage>=3?spr("bau/karren",x+w*.29,y-w*.03,w*.33):"")
+}
 function spr(p,x,y,w){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&(W3.has(p)?"w/"+p:WINTER[p]);const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn&&/^bau\//.test(p)?"schnee/"+p.replace("/","_"):p;const h=w*1.7,frost=sn&&!own&&!win&&!/^bau\//.test(p);
  const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${frost?' class="frost"':/^(geb|haus)\/(patrizier|rathaus|markt|kirche|haus_rot|haus_blau)$/.test(src)?' class="cityBrick"':""}${cityFace(src,x,y)}/>`;
  return p.startsWith("baum/")?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
@@ -150,8 +157,8 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
    if(!l){const art=spr("bau/bauplatz",x,y,TW*.95);if(!lotsOk){add(o.i,o.j,art);continue}const ok=!buildRight(t,"h");
     add(o.i,o.j,hitBox("lot","Bauplatz "+(o.lot+1),x-TW/2,y-TH*1.1,TW,TH*1.1,art+`<g transform="translate(${x} ${y-TH*.9})"><rect x="-18" y="-14" width="36" height="26" rx="6" fill="${ok?"#2f8a4b":"#8f8577"}"/><text y="6" text-anchor="middle" class="lotno">${o.lot+1}</text></g>`,`data-lot="${o.lot}"`));continue}
    if(l.end){const k=clamp((S.t-(l.b??S.t-1))/Math.max(1,l.end-(l.b??l.end-1)),0,1);add(o.i,o.j,hitBox("lot","Baustelle",x-TW/2,y-TW*1.2,TW,TW*1.2,spr("bau/bau"+(1+Math.min(2,Math.floor(k*3))),x,y,TW)+person(x-20,y-10,"#6b3a7a","work")+pin(x,y-TW*1.35,`Fertig am ${dstr(l.end)}`,"site"),`data-lot="${o.lot}"`));continue}
-   const img=l.w==="h"?["haus/kate","haus/haus_fach","haus/patrizier"][l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";
-   add(o.i,o.j,hitBox(l.w==="b"?"kontor":"stadt",whatName(l.w,l.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,spr(img,x,y,TW)+ownFlag(x+TW*.18,y-TW*1.05))+pin(x,y-TW*1.4,whatName(l.w,l.i),"own"));continue}
+   const img=l.w==="h"?HOUSEIMG[l.i]:l.w==="b"?BIZIMG[l.i]:"geb/schule";
+   add(o.i,o.j,hitBox(l.w==="b"?"kontor":"stadt",whatName(l.w,l.i),x-TW*.45,y-TW*1.3,TW*.9,TW*1.3,estateArt(img,x,y,TW,l.w==="b"?(l.lv||1)-1:0)+ownFlag(x+TW*.18,y-TW*1.05))+pin(x,y-TW*1.4,whatName(l.w,l.i)+(l.w==="b"?" · "+(l.lv||1):l.w==="h"?" · "+(l.i+1):""),"own"));continue}
   if(!o.go&&!o.big&&nearT(o.i,o.j))continue;
   let img=o.img;
   if(o.house){
@@ -160,9 +167,10 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
    else if(plot<5)img=wealth<2?"haus/kate":"haus/haus_back"
   }
   if(o.house)r(); // Zufallsfolge für Personen und Dekoration beibehalten
-  const art=spr(img,x,y,w)+(o.kontor&&S.kon[t]?ownFlag(x+TW*.22,y-TW*1.1):"");
+  const stage=o.kontor&&S.kon[t]?storeStage(S.kon[t]):0;
+  const art=o.kontor&&S.kon[t]?estateArt(stage===4?"geb/kontor_gold":img,x,y,w,stage)+ownFlag(x+TW*.22,y-TW*1.1):spr(img,x,y,w);
   if(!o.go){add(o.i,o.j,art);continue}
-  const name=o.kontor?(S.kon[t]?"Dein Kontor":"Kontorhaus"):o.go==="rathaus"&&o.name==="Rathaus"&&S.offers.some(q=>q.t===t)?"Rathaus · Aufträge":o.pawn&&!S.debt?"Pfandhaus · schuldenfrei":o.name;
+  const name=o.kontor?(S.kon[t]?"Dein Kontor · "+(stage+1):"Kontorhaus"):o.go==="rathaus"&&o.name==="Rathaus"&&S.offers.some(q=>q.t===t)?"Rathaus · Aufträge":o.pawn&&!S.debt?"Pfandhaus · schuldenfrei":o.name;
   const extra=o.say?`data-say="${o.say.replace(/"/g,"")}"`:o.bath?`data-say="Im Badehaus erzählt man sich: ${gossip(t).replace(/"/g,"")}"`:"";
   const hh=o.big?TW*1.6:o.deco?TW*.5:TW*1.15,hw=o.big?TW*1.6:o.deco?TW*.55:TW*.85;
   add(o.i,o.j,hitBox(o.go,o.name,x-hw/2,y-hh,hw,hh,art,extra)+(o.pin?pin(x,y-hh-14,name,(o.kontor&&S.kon[t]?"own ":"")+"key"):""))}
@@ -183,7 +191,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  // Schiffe am Kai: deine zum Antippen, fremde nur zum Ansehen
  const mine=docked(t),theirs=S.riv.filter(v=>v.at===t),fleet=[...mine.map(v=>[v,1]),...theirs.map(v=>[v,0])].slice(0,Math.floor((P.b-P.a)/2)+1);
  fleet.forEach(([v,own],k)=>{const i=P.a+k*2+(P.yard===P.a-1?2:0),j=P.WT,x=X(i,j),y=Y(i,j)+TH*.7,gd=grade(v),w=TW*(.95+KINDS[v.k][1]/700);
-  const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="img/karte/schiffe/${v.jolly?"pirat":MAPSHIP[v.k]}.webp" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/></g></g>`;
+  const art=`<g class="${gd>100?"glow":gd<100?"shabby":""}" style="--g:${Math.abs(gd-100)/100}"><g class="bob"><image href="img/karte/schiffe/${v.jolly?"pirat":MAPSHIP[v.k]}.webp" x="${x-w/2}" y="${y-w*1.1}" width="${w}" height="${w*1.1}" preserveAspectRatio="xMidYMax meet"/>${own?shipBanner(gd,x+w*.24,y-w*.9,w*.22):""}</g></g>`;
   const cs=CSHIP[v.id];add(i,j,own?`<g class="cship" data-cs="${v.id}" style="transform:translate(${cs?.dx||0}px,${cs?.dy||0}px)">`+hitBox("ship",v.name,x-w/2,y-w,w,w,art,`data-id="${v.id}" data-fx="${x}" data-fy="${y}"`)+pin(x,y-w*1.15,(capOf(v)?"🎖 ":"")+v.name+" "+gd+(capOf(v)?" · Kapitän "+capOf(v).name:""),"own")+`</g>`:art)});
  // Leute laufen hin und her, mit Bild je Richtung (0 rechts unten, 1 links unten, 2 rechts oben, 3 links oben)
  const idle=h=>`<g class="idle" style="animation-delay:-${(r()*3).toFixed(1)}s">${h}</g>`;
@@ -222,7 +230,7 @@ function prosperity(t){
  return clamp(Math.floor((S.pop[t]/T[t][5]-1)*6+sum(S.homes[t])*.5+S.found[t].length*.5+(S.wide[t]||0)+satisfaction(t)/32),0,5)
 }
 function streetCrowd(t){return clamp(8+Math.floor(S.pop[t]/650)+Math.ceil((S.residents?.[t]||0)/5),9,36)}
-function cityKey(t){return[t,streetCrowd(t),prosperity(t),month(),S.wide[t]||0,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),!!S.kon[t],docked(t).map(v=>v.id+":"+grade(v)+(v.jolly?"j":"")).join(),S.riv.filter(v=>v.at===t).length,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
+function cityKey(t){return[t,streetCrowd(t),prosperity(t),month(),S.wide[t]||0,plots(t),JSON.stringify(S.lots[t]),S.found[t].join(),(S.fwork[t]||[]).map(f=>f.i+":"+f.end).join(),JSON.stringify(S.tow[t]),S.kon[t]?.cap||0,docked(t).map(v=>v.id+":"+v.k+":"+grade(v)+(v.jolly?"j":"")).join(),S.riv.filter(v=>v.at===t).length,S.offers.some(o=>o.t===t),banned(t),!buildRight(t,"h"),S.debt?1:0,sites(t).length?Math.floor(S.t):0].join("|")}
 function cityRefresh(force){if(cityOn<0)return;
  $("trep").textContent=`Ansehen ${Math.floor(S.rep[cityOn])} · ${repWord(S.rep[cityOn])}`;const k=cityKey(cityOn);if(!force&&k===citySig)return;citySig=k;const scene=cityScene(cityOn),first=!tsv.childElementCount;
  const wait=cityImages(scene);

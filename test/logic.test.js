@@ -590,7 +590,7 @@ ok("Alle 24 Stadtgeschichten mit 72 Etappen, Zuzug und lokaler Produktion");
  const art=fs.readFileSync(path.join(__dirname,"../js/art.js"),"utf8");
  new Function("assert",art.slice(art.indexOf("const HULL_MODELS="))+`
  const c=new Proxy({},{get:()=> (...args)=>assert(!args.some(v=>typeof v==="number"&&!Number.isFinite(v)))});
- for(const name in HULL_MODELS)for(let i=0;i<72;i++)projectHull(c,name,i*Math.PI/36);
+ for(const name in HULL_MODELS)for(let i=0;i<72;i++)for(let lv=0;lv<=4;lv++)projectHull(c,name,i*Math.PI/36,lv);
  const s={};easedCourse(s,Math.PI-.02,1,false);
  assert(Math.abs(easedCourse(s,-Math.PI+.02,17,false)-Math.PI-.02)<1e-6);
  assert.equal(easedCourse(s,0,18,true),0);
@@ -627,3 +627,16 @@ ok("24 Städte ohne eigenes Kontor und Befreiung auf der Falkenschäre");
  assert(!city.includes("flip:o.house")&&!city.includes("flip:o.lot"));
  ok("Stadtansicht: feste Ausrichtung und unveränderter Fußpunkt der Gebäude");
 }
+new Function("assert",src+`
+ fresh();S.gold=1e7;const t=HOME,g=23;
+ assert(buildBiz(t,g,0));S.t+=40;finishWork();
+ assert(!S.lots[t][0].lv);assert(improveBiz(t,0));assert(!improveBiz(t,0));
+ upgrade(JSON.parse(JSON.stringify(S)));assert.equal(S.kon[t].biz[g],1);
+ assert(!sellBiz(t,g));S.t+=40;finishWork();assert.equal(S.kon[t].biz[g],2);
+ assert(improveBiz(t,0));S.t+=40;finishWork();assert(!improveBiz(t,0));
+ assert.equal(S.kon[t].biz[g],3);assert(sellBiz(t,g));assert.equal(S.lots[t][0].lv,2);
+ assert(improveBiz(t,0));assert(tearDown(t,0));assert.equal(S.kon[t].biz[g],0);
+ assert.deepEqual([100,101,125,150,175].map(shipTier),[0,1,2,3,4]);
+ assert.deepEqual([300,500,1500,3100,5100].map(cap=>storeStage({cap})),[0,1,2,3,4]);
+`)(assert);
+ok("Betriebsausbau, Laden, Rückbau und Ausbaustufen");

@@ -168,7 +168,7 @@ function isoShip(u){const n=warShip(u),[v,fl,rest]=shipView(u.a),p="karte/schiff
   c.rotate(rest*.5+Math.sin(war.t*1.3+u.x)*.025);if(fl)c.scale(-1,1);picDraw(c,p,0,u.wid*.9,w,.5,1)
  }else{
   if(!calm.matches)c.rotate(Math.sin(war.t*1.3+u.x)*.018);
-  drawHullView(c,n,u.a,u.len*2.15)
+  drawHullView(c,n,u.a,u.len*2.15,u.side===0&&u.ref?shipTier(grade(u.ref)):0)
  }
  c.shadowBlur=0;c.restore();
  if(u.burn>0)picDraw(wcx,"schiffe/kampf/feuer",u.x,u.y,u.len*1.1);

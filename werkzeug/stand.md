@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 19.12.2026 · bk-128
+- Betriebe im Kontor und in der Bauplatzliste bis Stufe 3 verdichten. Pro Stufe gelten Kosten, Bauzeit, Personal, Ertrag und Stadtlimit wie beim Neubau. Vorhandene Stufen arbeiten weiter. Verkauf entfernt eine fertige Stufe, Abriss den ganzen Standort. Alter Spielstand ohne lv gilt als Stufe 1.
+- Vorschau für die drei Hausstufen, Betriebe, fünf Turmstufen und fünf Kontoransichten bei 300, 500, 1500, 3100 und 5100 Lagerplätzen. 24 Lagererweiterungen unverändert.
+- Schiffsstufen anhand der bestehenden Güte ab 101, 125, 150 und 175. Wappen in Werft, Flotte und Hafen, Details an 3D-Modellen auf Karte und im Gefecht. Klassische Sprites unverändert.
+- Tests für Ausbau, Speichern, Verkauf, Abriss und 72 Richtungen in allen fünf Schiffsstufen.
+
 ## 19.12.2026 · bk-127
 
 - Stadtansicht: feste Giebelrichtung statt zufälliger Spiegelung, Korrekturen am Fußpunkt für Sommer- und Wintergebäude, Werkstätten und Wohnhäuser. Kräftige Ziegeltöne angeglichen. Straßenraster, Klickflächen und Kontorausbau bleiben unverändert.

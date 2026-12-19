@@ -101,7 +101,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   k*=SHIPK;cx.save();cx.translate(p.x,p.y+bob(i*1.7)*1.2);
   if(!S.layers?.classicShips){
    const angle=easedCourse(owner,p.ang||0,now,still);
-   cx.scale(k,k);cx.rotate(bob(i)*.026);drawHullView(cx,img,angle,63)
+   cx.scale(k,k);cx.rotate(bob(i)*.026);drawHullView(cx,img,angle,63,mine?shipTier(grade(owner)):0)
   }else{
    const[sv,sf]=shipView(p.ang||0),rp="karte/schiffe/r/"+img+"_"+sv,ok=img&&picOk(rp);
    cx.scale((ok?sf:Math.cos(p.ang)<-.01)?-k:k,k);cx.rotate(bob(i)*.05);
