@@ -168,6 +168,11 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=12)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.houses[3].w=1e9;carFill();assert(c.offer[0]==="F21","Kapitel 13 beginnt mit der Herausforderung");
  assert(!carMet("F21"),"noch ärmer als die Tamms");S.houses[3].w=10;assert(carMet("F21"),"reicher als die Tamms");
  ok("Karriere Kapitel 13: Haus gegen Haus")}
+// Tresen: winziges Ansehen, einmal am Tag, mit Grund; während „Baurecht“ in Beckelü mehr
+fresh();{const s=S.ships[0],t=s.at;S.gold=1000;const r0=S.rep[t];assert(drink(t,2)&&Math.abs(S.rep[t]-r0-.05)<1e-9,"Runde gibt nur 0,05");assert(!drink(t,0)&&/morgen/i.test(drinkWhy(t,0)),"einmal am Tag, mit Grund");
+ S.ships[0].at=-1;S.kon=S.kon.map(()=>null);assert(/Schiff/.test(drinkWhy(t,0)),"ohne Schiff oder Kontor: Grund");
+ freshCareer();S.ships[0].at=HOME;carBegin("L57");const r1=S.rep[HOME];drink(HOME,0);assert(Math.abs(S.rep[HOME]-r1-.3)<1e-9,"Baurecht: Bier gibt 0,3");
+ ok("Tresen: wenig Ansehen, Grund bei Ablehnung, Ausnahme Baurecht")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

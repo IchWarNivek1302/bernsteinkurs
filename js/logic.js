@@ -594,8 +594,10 @@ function newCap(t,pir){const r=()=>1+R()**3.2*4.9,age=22+Math.floor(R()*34),old=
  return{id:S.nid++,name:pick(CVN)+" "+pick(CNN),age,t0:S.t,sk,tr:R()<.4?0:1+Math.floor(R()*5),ship:null,t,until:S.t+(pir?25:30+R()*25),pir:!!pir}}
 function learn(s,i,x){const c=capOf(s);if(!c)return;const was=stars(c,i);c.sk[i]=Math.min(5.5,c.sk[i]+x*(i?1:.3)*(c.tr===4?2:1)*(capAge(c)>50?.5:1));if(stars(c,i)>was)say(`Kapitän ${c.name} wird besser: ${CSK[i]} jetzt ${stars(c,i)} Sterne.`)}
 // Eine Runde in der Schenke: kostet wenig, bringt ein bisschen Ansehen, einmal am Tag je Stadt
-const DRINKS=[["Bier",8,.3],["Wein",20,.7],["Eine Runde für alle",120,2.5]];
-function drink(t,i){const d=DRINKS[i];if(!d||!atTown(t)||S.gold<d[1]||(S.drink[t]||-1)>=Math.floor(S.t))return false;S.gold-=d[1];S.drink[t]=Math.floor(S.t);fame(t,d[2]);ev("trinken",t);return true}
+// Trinken bringt nur einen Hauch Ansehen. Ausnahme: während der Aufgabe „Baurecht“ (L57) in Beckelü wie früher
+const DRINKS=[["Bier",8,.01],["Wein",20,.02],["Eine Runde für alle",120,.05]],DRINKL57=[.3,.7,2.5];
+const drinkWhy=(t,i)=>{const d=DRINKS[i];return!d?"Das gibt es hier nicht.":!atTown(t)?"Am Tresen bedient man nur Leute mit einem Schiff im Hafen oder einem Kontor in der Stadt.":(S.drink[t]??-1)>=Math.floor(S.t)?"Für heute reicht es. Morgen wieder.":S.gold<d[1]?"Dafür fehlt das Geld.":""};
+function drink(t,i){if(drinkWhy(t,i))return false;const d=DRINKS[i];S.gold-=d[1];S.drink[t]=Math.floor(S.t);fame(t,S.car?.act?.L57&&t===HOME?DRINKL57[i]:d[2]);ev("trinken",t);return true}
 function taverns(){S.tav=S.tav.filter(c=>{if(c.until>S.t)return true;if(c.pir||R()<.5){c.t=(c.t+1+Math.floor(R()*(T.length-1)))%T.length;c.until=S.t+25+R()*20;return true}return false});
  if(R()<.04&&S.tav.filter(c=>!c.pir).length<3){const t=Math.floor(R()*T.length);if(!S.tav.some(c=>c.t===t&&!c.pir))S.tav.push(newCap(t))}
  if(S.tav.filter(c=>c.pir).length<1&&R()<.005)S.tav.push(newCap(Math.floor(R()*T.length),true))}
