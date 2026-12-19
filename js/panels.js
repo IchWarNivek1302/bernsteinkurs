@@ -152,10 +152,11 @@ let deckSel=null;// gewählter Waffenplatz {id,k}
 const DECKS=[4,6,8,12,16,20,24,30],DECKK=true,RAILPIC=false;
 function armBox(s,t){const n=slotMax(s),sl=slotsUsed(s),st=strength(s),tryArm=(i,d)=>{s.arms[i]+=d;s.guns+=d;const v=strength(s);s.arms[i]-=d;s.guns-=d;return Math.round(v-st)};
  // Deck von oben: Platz k auf Seite k%2 (oben Backbord, unten Steuerbord). Antippen wählt, zweites Antippen tauscht.
- const dk=DECKS.find(x=>x>=n)||DECKS.at(-1),pic=DECKK?"k"+s.k:"deck"+dk,P=DECKPROF[pic],half=Math.max(1,Math.ceil(n/2)),xa=Math.max(P?.xa??14,half>8?10:14),xb=Math.min(P?.xb??76,half>8?80:76),sw=Math.min(9,(xb-xa)/half*.9);
+ const dk=DECKS.find(x=>x>=n)||DECKS.at(-1),pic=DECKK?"k"+s.k:"deck"+dk,P=DECKPROF[pic],half=Math.max(1,Math.ceil(n/2)),xa=half>8?Math.min(P?.xa??16,16):Math.max(P?.xa??14,14),xb=half>8?Math.max(P?.xb??80,80):Math.min(P?.xb??76,76),sw=Math.min(9,(xb-xa)/half*.9,22/(P?.a||3));
  const edge=(sd,x)=>{if(!P)return sd?92:8;const v=sd?P.b:P.t,i=Math.max(0,Math.min(49.999,x/2)),j=Math.floor(i);return v[j]+(v[j+1]-v[j])*(i-j)};
- // Platz an der Bordwand: folgt der Rumpflinie und dreht sich mit ihr (Rohr zeigt nach außen)
- const at=k=>{const sd=k%2,x=xa+((k>>1)+.5)*(xb-xa)/half,y=edge(sd,x),r=Math.atan((edge(sd,x+2)-edge(sd,x-2))/4/(P?.a||2.6))*180/Math.PI;return`left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--w:${sw.toFixed(1)}%;--r:${(r+(sd?180:0)).toFixed(1)}deg`};
+ // Plätze in einer geraden Reihe je Seite, so weit innen, dass alle auf dem Deck stehen (Rohr zeigt nach außen)
+ const line=sd=>{let y=sd?100:0;for(let x=xa;x<=xb;x+=1){const e=edge(sd,x);y=sd?Math.min(y,e):Math.max(y,e)}return y},ly=[line(0),line(1)];
+ const at=k=>{const sd=k%2,x=xa+((k>>1)+.5)*(xb-xa)/half;return`left:${x.toFixed(1)}%;top:${ly[sd].toFixed(1)}%;--w:${sw.toFixed(1)}%;--r:${sd?180:0}deg`};
  const slots=deckOf(s).map((x,k)=>{const sel=deckSel?.id===s.id&&deckSel.k===k,sd=k%2?"Steuerbord":"Backbord";return x!=null?`<button class="slot full${sel?" sel":""}" style="${at(k)}" data-slot="${s.id}:${k}" aria-label="${WPN[x][0]}, ${sd} ${(k>>1)+1}${sel?", gewählt":""}"><img src="img/schiffe/deck/w${x}.webp" alt=""></button>`:`<button class="slot${sel?" sel":""}" style="${at(k)}" data-slot="${s.id}:${k}" aria-label="frei, ${sd} ${(k>>1)+1}" ${deckSel?.id===s.id?"":"tabindex=\"-1\""}>${RAILPIC?`<img src="img/schiffe/deck/leer.webp" alt="">`:`<i class="rail"></i>`}</button>`}).join("");
  const side=sd=>sum(deckSide(s,sd).map((c,i)=>c*WPN[i][6]));
  return`<div class="shipstat"><span class="gs">${guns(kLv(st))}<small>Kampfkraft ${gunsTxt(kLv(st))}</small></span><span>📦 <b>${room(s)}</b><small>Laderaum</small></span><span>⛵ <b>${Math.round(eff(s)*100)}</b><small>Tempo</small></span><span>▦ <b>${n-sl}</b><small>frei</small></span></div><p class="ph">Kampfkraft = Stärke aller Waffen (Armbrustbatterie 3 bis Donnerbüchse 18 je Stück) plus Mannschaft, mal Zustand und Rumpf. Der Kapitän mit Kampfsternen legt im Gefecht noch etwas drauf.</p>

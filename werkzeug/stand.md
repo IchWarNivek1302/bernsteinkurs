@@ -80,7 +80,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-102 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-103 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
 
 ## 19.12. Messen, Sundzoll, Informanten (bk-92)
 - Messen: `FAIRS` (5 feste Termine, je 15 Tage, Verkauf +35 %, Ankündigung 30 Tage vorher, `fairDay`), Liste in Lage, Markierung „Messe“ im Markt. Lernaufgabe L48c.
@@ -112,7 +112,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - bk-97: Kanonen in zwei Reihen à 5 (passt in die Kacheln).
 
 ## 19.12. Neue Decks ohne Kanonen (bk-101)
-- Elf Deckbilder `img/schiffe/deck/k0…k10.webp` aus D-DECK-A/B, `DECKK=true`, Rumpflinie neu gerechnet. Schienen wie kleine Gleise (CSS), Bild `leer.webp` folgt mit D-WAFFEN oder D-SCHIENE.
+- Elf Deckbilder `img/schiffe/deck/k0…k10.webp` aus D-DECK-A/B, `DECKK=true`, Rumpflinie neu gerechnet. Plätze gerade in einer Reihe, Größe nach Deckhöhe begrenzt, Schienen als gezeichnetes Gleis (SVG), Bild `leer.webp` folgt mit D-WAFFEN oder D-SCHIENE.
 
 ## 19.12. Waffenplätze mit Ausbau, Waffen auf dem Deck, Spitznamen (bk-100)
 - Plätze je Seite (Anfang bis höchstens): Ewer 0–1, Hulk 0–4, Schnigge 1–2, Kogge 0–5, Kaperjolle 3–5, Windläufer 2–6, Orlogkogge 6–8, Holk 2–10, Kraweel 4–12, Karacke 6–15, Kriegsholk 10–15 (`SLOTX`). Geschützdeck: je 10 Punkte +1 je Seite.

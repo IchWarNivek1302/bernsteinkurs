@@ -18,7 +18,7 @@ for p in sorted(glob.glob(D+'/img/schiffe/deck/*.webp')):
     if x<x0:top[x],bot[x]=top[x0],bot[x0]
     if x>x1:top[x],bot[x]=top[x1],bot[x1]
   top=ndimage.grey_opening(top,size=15);bot=ndimage.grey_closing(bot,size=15)
-  wd=bot-top;ok=np.where(wd>=.82*wd.max())[0]
+  wd=bot-top;ok=np.where(wd>=.9*wd.max())[0]
   S=lambda v:[round(100*v[min(W-1,int(W*i/50))]/H,1) for i in range(51)]
   out[n]=dict(a=round(W/H,3),xa=round(100*ok.min()/W,1),xb=round(100*ok.max()/W,1),t=S(top),b=S(bot))
 open(D+'/js/deckprof.js','w').write('// Erzeugt von werkzeug/deckprofil.py, nicht von Hand ändern.\nconst DECKPROF='+json.dumps(out,separators=(',',':'))+';\n')
