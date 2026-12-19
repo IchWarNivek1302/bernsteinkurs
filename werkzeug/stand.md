@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 19.12.2026 · bk-127
+
+- Stadtansicht: feste Giebelrichtung statt zufälliger Spiegelung, Korrekturen am Fußpunkt für Sommer- und Wintergebäude, Werkstätten und Wohnhäuser. Kräftige Ziegeltöne angeglichen. Straßenraster, Klickflächen und Kontorausbau bleiben unverändert.
+
 ## 19.12.2026 · bk-126
 
 - Alle Stadtgeschichten sind auch ohne eigenes Kontor erreichbar. Im Rathaus Gemeindehaus stiften und Zunft mit realem Rohstoffverbrauch beauftragen. Keine Miete für öffentliche Wohnungen. Kurzstart auch bei laufendem Einstieg im Karrierebuch. Ereignisdialog, Kartenausschnitt mit abnehmender Unschärfe, eigene Falkenschäre für E1, Handels- und Heuervorteile aus Geschichten.

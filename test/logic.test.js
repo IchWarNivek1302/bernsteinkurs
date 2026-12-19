@@ -614,3 +614,16 @@ new Function("assert",src+`
  nestWon(S.ships[0],n);taleDay();assert(taleDone("E1"));
 `)(assert);
 ok("24 Städte ohne eigenes Kontor und Befreiung auf der Falkenschäre");
+{
+ const city=fs.readFileSync(path.join(__dirname,"../js/city.js"),"utf8");
+ const face=new Function("const TW=128,TH=64;"+city.slice(city.indexOf("const CITY_FACES="),city.indexOf("// Ein Bild mit Fußpunkt"))+";return {cityFace,CITY_FACES}")();
+ for(const path of Object.keys(face.CITY_FACES)){
+  const a=face.cityFace(path,128,64);
+  assert(a.startsWith(' transform="translate(128 64) matrix(')&&a.endsWith('translate(-128 -64)"'));
+  const [sx,skew,dx,sy]=a.match(/matrix\(([^)]+)\)/)[1].split(" ").map(Number);
+  assert(Math.abs(sx)>=.8&&Math.abs(skew)<.06&&dx===0&&sy>=.68&&sy<=1.14,path)
+ }
+ assert.equal(face.cityFace("bau/pflaster",10,10),"");
+ assert(!city.includes("flip:o.house")&&!city.includes("flip:o.lot"));
+ ok("Stadtansicht: feste Ausrichtung und unveränderter Fußpunkt der Gebäude");
+}

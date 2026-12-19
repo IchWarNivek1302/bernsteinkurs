@@ -84,9 +84,41 @@ let pinLayer=null;
 const pin=(x,y,txt,cls="")=>{const sm=TOUCH&&cls.includes("key"),w=txt.length*(sm?9.4:7.4)+(sm?14:18),m=sm?`<g class="pin ${cls} sm" transform="translate(${x} ${y+2})"><rect x="${-w/2}" y="-15" width="${w}" height="25" rx="8"/><text y="4.5" text-anchor="middle">${txt}</text></g>`:`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
 const hitBox=(go,label,x,y,w,h,inner,extra="")=>`<g class="hit" data-go="${go}" ${extra} role="button" tabindex="0" aria-label="${label}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
 const person=(x,y,c,cls="",who,flip)=>{who??=PEOPLE[[...String(c)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PEOPLE.length];return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
+// Ansicht relativ zum Fußpunkt. Die beiden Dachachsen sollen mit den
+// Straßen laufen (TH/TW = 1/2), senkrechte Gebäudekanten bleiben senkrecht.
+// Pro Vorlage: Steigung links/rechts in Grad, Spiegelung, Breitenfaktor.
+// Bei sehr flachen Vorlagen die Korrektur begrenzen, damit Türme nicht wachsen.
+const CITY_FACES={
+ "geb/kirche":[22,22,0,.92],"geb/markt":[21,21,0,.93],
+ "geb/rathaus":[22,23,0,.94],"geb/lager":[25,25],"geb/zunft":[25,25],
+ "haus/haus_blau":[28,28],"haus/haus_creme":[29,29,0,.95],
+ "haus/haus_fach":[30,30,0,.80],"haus/haus_rot":[29,29],
+ "haus/fischer":[29,29],"haus/brauerei":[26,26,1],
+ "haus/raeucherei":[27,27,1],"haus/saege":[27,27,1],
+ "haus/ziegelei":[27,27,1],"haus/patrizier":[22,22,0,.94],
+ "werk/leinen":[26,26,1],"werk/glas":[25,25],"werk/kerzen":[25,25],
+ "werk/flachs":[24,26],"werk/salz":[26,29],"werk/kaese":[29,30],
+ "werk/gerber":[30,30],"werk/boettcher":[29,29],"werk/imker":[29,28],
+ "werk/kuerschner":[30,29],"werk/metzger":[29,30],"werk/schneider":[30,29],
+ "w/geb/kirche":[21,21,0,.92],"w/geb/markt":[21,21,0,.93],
+ "w/geb/rathaus":[21,21,0,.94],"w/geb/lager":[25,25],"w/geb/zunft":[25,26],
+ "w/haus/haus_blau":[25,25,1],"w/haus/haus_creme":[25,25],
+ "w/haus/haus_rot":[25,26],"w/haus/patrizier":[28,28],
+ "w/haus/brauerei":[25,25],"w/haus/fischer":[26,26],"w/haus/schmiede":[24,24],
+ "winter2/creme":[26,26,0,.91]
+};
+function cityFace(src,x,y){
+ const rule=CITY_FACES[src]||(/^werk\//.test(src)?[30,30]:null);
+ if(!rule)return "";
+ const [l,r,mirror=0,size=1]=rule;
+ const a=Math.tan(l*Math.PI/180),b=Math.tan(r*Math.PI/180);
+ const sy=size*Math.min(1.14,Math.max(.86,2*TH/TW/(a+b)));
+ const shear=(b-a)*sy/2,sx=mirror?-size:size;
+ return ` transform="translate(${x} ${y}) matrix(${sx} ${shear.toFixed(4)} 0 ${sy.toFixed(4)} 0 0) translate(${-x} ${-y})"`
+}
 // Ein Bild mit Fußpunkt unten Mitte; im Winter Schneebild oder weiße Schicht
-function spr(p,x,y,w,o={}){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&(W3.has(p)?"w/"+p:WINTER[p]);const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn&&/^bau\//.test(p)?"schnee/"+p.replace("/","_"):p;const h=w*1.7,frost=sn&&!own&&!win&&!/^bau\//.test(p);
- const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${frost?` class="frost"`:""}${o.flip?` transform="scale(-1 1) translate(${-2*x} 0)"`:""}/>`;
+function spr(p,x,y,w){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&(W3.has(p)?"w/"+p:WINTER[p]);const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn&&/^bau\//.test(p)?"schnee/"+p.replace("/","_"):p;const h=w*1.7,frost=sn&&!own&&!win&&!/^bau\//.test(p);
+ const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${frost?' class="frost"':/^(geb|haus)\/(patrizier|rathaus|markt|kirche|haus_rot|haus_blau)$/.test(src)?' class="cityBrick"':""}${cityFace(src,x,y)}/>`;
  return p.startsWith("baum/")?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
@@ -114,7 +146,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  for(const o of P.objs){if(crowds(o.i,o.j,o.img))continue;const x=X(o.i,o.j),y=Y(o.i,o.j)+TH/2,w=(o.big?TW*1.9:TW*(o.w||1.02))*(o.deco?.62:1);
   if(hideLots&&o.found!=null)continue;
   if(o.found!=null&&!has(t,o.found)){if((S.fwork[t]||[]).some(f=>f.i===o.found))add(o.i,o.j,spr("bau/bau2",x,y,TW)+pin(x,y-TW*1.1,FOUND[o.found][0]+" im Bau","site"));continue}
-  if(o.lot!=null){if(o.lot>=plots(t)){add(o.i,o.j,spr(CHOUSES[(o.lot*7+t)%CHOUSES.length],x,y,TW*1.02,{flip:o.lot%3===0}));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
+  if(o.lot!=null){if(o.lot>=plots(t)){add(o.i,o.j,spr(CHOUSES[(o.lot*7+t)%CHOUSES.length],x,y,TW*1.02));continue}const l=S.lots[t][o.lot];if(hideLots&&l)continue;
    if(!l){const art=spr("bau/bauplatz",x,y,TW*.95);if(!lotsOk){add(o.i,o.j,art);continue}const ok=!buildRight(t,"h");
     add(o.i,o.j,hitBox("lot","Bauplatz "+(o.lot+1),x-TW/2,y-TH*1.1,TW,TH*1.1,art+`<g transform="translate(${x} ${y-TH*.9})"><rect x="-18" y="-14" width="36" height="26" rx="6" fill="${ok?"#2f8a4b":"#8f8577"}"/><text y="6" text-anchor="middle" class="lotno">${o.lot+1}</text></g>`,`data-lot="${o.lot}"`));continue}
    if(l.end){const k=clamp((S.t-(l.b??S.t-1))/Math.max(1,l.end-(l.b??l.end-1)),0,1);add(o.i,o.j,hitBox("lot","Baustelle",x-TW/2,y-TW*1.2,TW,TW*1.2,spr("bau/bau"+(1+Math.min(2,Math.floor(k*3))),x,y,TW)+person(x-20,y-10,"#6b3a7a","work")+pin(x,y-TW*1.35,`Fertig am ${dstr(l.end)}`,"site"),`data-lot="${o.lot}"`));continue}
@@ -127,7 +159,8 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
    if(plot<wealth)img="haus/patrizier";
    else if(plot<5)img=wealth<2?"haus/kate":"haus/haus_back"
   }
-  const art=spr(img,x,y,w,{flip:o.house&&r()<.4})+(o.kontor&&S.kon[t]?ownFlag(x+TW*.22,y-TW*1.1):"");
+  if(o.house)r(); // Zufallsfolge für Personen und Dekoration beibehalten
+  const art=spr(img,x,y,w)+(o.kontor&&S.kon[t]?ownFlag(x+TW*.22,y-TW*1.1):"");
   if(!o.go){add(o.i,o.j,art);continue}
   const name=o.kontor?(S.kon[t]?"Dein Kontor":"Kontorhaus"):o.go==="rathaus"&&o.name==="Rathaus"&&S.offers.some(q=>q.t===t)?"Rathaus · Aufträge":o.pawn&&!S.debt?"Pfandhaus · schuldenfrei":o.name;
   const extra=o.say?`data-say="${o.say.replace(/"/g,"")}"`:o.bath?`data-say="Im Badehaus erzählt man sich: ${gossip(t).replace(/"/g,"")}"`:"";
