@@ -9,10 +9,10 @@ const carGoals=id=>S.car.act[id]?carProg(id).map(([a,n,l])=>{const ok=a>=n;retur
  :CARM[id].go.map(g=>`<li>○ ${g.l}${(g.x||1)>1?` <b>${f(g.x)}</b>`:""}</li>`).join("");
 // Karte einer Aufgabe. how: act (läuft), offer (angeboten, im Blatt), pop (angeboten, im Fenster), side (Vertiefung)
 function carCard(id,how){const m=CARM[id],w=carWho(m),c=S.car,run=c.act[id];
- const btn=how==="act"?`${m.sel||m.town!=null?`<button data-carshow="${id}">Zeig mir</button>`:""}${m.fix?"":`<button data-carx="${id}">Später</button>`}`
+ const btn=how==="act"&&m.choice?m.choice.map(([l],k)=>`<button class="${k?"":"go"}" data-carch="${id}:${k}">${l}</button>`).join(""):how==="act"?`${m.sel||m.town!=null?`<button data-carshow="${id}">Zeig mir</button>`:""}${m.fix?"":`<button data-carx="${id}">Später</button>`}`
   :how==="offer"?`<button class="go" data-carok="${id}">Annehmen</button>${m.fix?"":`<button data-carx="${id}">Später</button>`}`
   :how==="pop"&&!m.fix?`<button data-carx="${id}">Später</button>`:how==="side"&&(m.sel||m.town!=null)?`<button data-carshow="${id}">Zeig mir</button>`:"";
- return dv(`<div class="carcard${m.opt?" side":""}">${carFace(w)}<div><small>${m.opt?"Vertiefung · ":""}Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4><p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><ul class="cargoal">${carGoals(id)}</ul><p class="carhi">Tipp: ${m.hi}</p><small>Lohn: ${carPayText(m)}${m.frist?run?` · bis ${dstr(run.t+m.frist)}`:` · ${m.frist} Tage Zeit`:""}</small>${btn?`<div class="row">${btn}</div>`:""}</div></div>`)}
+ return dv(`<div class="carcard${m.opt?" side":""}">${carFace(w)}<div><small>${m.opt?"Vertiefung · ":""}Kapitel ${m.kap}: ${CARKAP[m.kap]}</small><h4>${m.ti}</h4><p class="carwho"><b>${w[0]}</b> · ${w[1]}</p><p>„${m.tx}“</p><ul class="cargoal">${carGoals(id)}</ul><p class="carhi">Tipp: ${m.hi}</p>${m.choice?"<small>Entscheide dich, der Lohn hängt vom Weg ab.</small>":`<small>Lohn: ${carPayText(m)}${m.frist?run?` · bis ${dstr(run.t+m.frist)}`:` · ${m.frist} Tage Zeit`:""}</small>`}${btn?`<div class="row">${btn}</div>`:""}</div></div>`)}
 // Reiter „Karriere“ im Kontorbuch
 // Kapitel 9 freiwillig: Mette fragt
 const carDarkAsk=()=>`<div class="carcard">${carFace(CARF.mette)}<p><b>${CARF.mette[0]}</b>, ${CARF.mette[1]}: „Willst du auch die dunkle Seite lernen? Kapern, Klagen, Ächtung. Wer das kennt, wird nicht so leicht übers Ohr gehauen.“</p></div><div class="row"><button data-cardark="0">Nein, lieber nicht</button><button class="go" data-cardark="1">Ja, zeig es mir</button></div>`;
@@ -37,7 +37,7 @@ function carMappe(t){const c=S.car;if(!c||t!==HOME||!c.shelf.length)return"";con
 function carDraw(){const el=$("car");if(!el)return;for(const x of document.querySelectorAll(".carhint"))x.classList.remove("carhint");const c=S.car;
  const ids=c?carMain():[],bang=!!c&&(c.offer.length>0||c.news.length>0);el.hidden=!ids.length&&!bang;el.classList.toggle("news",bang);if(el.hidden)return;
  let h=bang?`<b class="bang" aria-label="Neues">!</b>`:`<b aria-hidden="true">📜</b>`;
- if(ids.length){const m=CARM[ids[0]],p=carProg(ids[0]),g=p.find(x=>x[0]<x[1])||p[p.length-1];h+=`<span><b>${m.ti}</b><small>${g[2]}${g[1]>1?` ${f(Math.min(g[0],g[1]))}/${f(g[1])}`:""}</small></span>${ids.length>1?`<i title="weitere Aufgaben">+${ids.length-1}</i>`:""}`}
+ if(ids.length){const m=CARM[ids[0]],p=carProg(ids[0]),g=p.find(x=>x[0]<x[1])||p[p.length-1]||[0,1,"Entscheide dich"];h+=`<span><b>${m.ti}</b><small>${g[2]}${g[1]>1?` ${f(Math.min(g[0],g[1]))}/${f(g[1])}`:""}</small></span>${ids.length>1?`<i title="weitere Aufgaben">+${ids.length-1}</i>`:""}`}
  else h+=`<span><b>${c.offer.length?c.offer.length>1?`${c.offer.length} neue Aufgaben`:"Neue Aufgabe":"Geschafft!"}</b><small>{{Antippen|Klicken}} zum Ansehen</small></span>`;
  put(el,dv(h));for(const x of ids){const s=CARM[x].sel;if(s)for(const e of document.querySelectorAll(s))e.classList.add("carhint")}}
 // Goldener Ring um Städte, in die eine angenommene Aufgabe führt (nach paint)
@@ -53,6 +53,7 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  if(dn.length)h+=`<h2>Geschafft!</h2><ul class="cardone">${dn.map(e=>{const m=CARM[e.done],w=carWho(m);return`<li><b>✓ ${m.ti}${m.opt?" (Vertiefung)":""}</b><small>${w[0]}: „${CARLINE[(parseInt(m.id.slice(1))||0)%CARLINE.length]}“ Lohn: ${carPayText(m)}</small></li>`}).join("")}</ul>`;
  for(const e of ne)if(e.kap&&CARLEARN[e.kap])h+=`<h3>Kapitel ${e.kap} geschafft: ${CARKAP[e.kap]}</h3><ul class="help">${CARLEARN[e.kap].map(x=>`<li>${dv(x)}</li>`).join("")}</ul>`;
  for(const e of ne)if(e.dark&&S.car.dark==null)h+=`<h3>Eine Frage im Hafen</h3><div id="cardq">${carDarkAsk()}</div>`;
+ for(const e of ne)if(e.fail&&CARM[e.fail])h+=`<p>„${CARM[e.fail].ti}“ ist gescheitert. Die Aufgabe ist vorbei.</p>`;
  for(const e of ne)if(e.late&&CARM[e.late])h+=`<p>Zu spät für „${CARM[e.late].ti}“. Sie liegt jetzt in der Mappe im Rathaus von ${T[HOME][0]}, ohne Nachteil.</p>`;
  const offers=()=>S.car.offer.length?`<h3>${start?"Deine ersten Aufgaben":S.car.offer.length>1?"Neue Aufgaben":"Neue Aufgabe"}</h3>${S.car.offer.map(x=>carCard(x,"pop")).join("")}`:dn.length&&!carMain().length?`<p><small>Mehr Kapitel kommen mit den nächsten Updates.</small></p>`:"";
  h+=`<div id="caroff">${offers()}</div><div class="row">${start?"":`<button id="cartab">Alle Aufgaben</button>`}<button class="go" id="carok"></button></div>`;
@@ -72,10 +73,11 @@ function carTick(){const c=S.car;if(!c)return;const out=carStep();
  if(c.intro&&carDlgFree()){delete c.intro;save();carStory(0,()=>carNews(true))}}
 $("car").onclick=()=>{const c=S.car;if(c&&(c.offer.length||c.news.length))return carNews();sheet&&mode==="book"&&tab==="karriere"?shut():book("karriere")};
 // Knöpfe im Blatt (main.js speichert und zeichnet danach)
-$("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[data-carok],[data-cartake],[data-cardrop],[data-carshow],[data-carstory],[data-carjoin],[data-cardark],[data-carskip]");if(!b||b.disabled)return;const d=b.dataset;
+$("body").addEventListener("click",e=>{const b=e.target.closest("[data-carx],[data-carok],[data-cartake],[data-cardrop],[data-carshow],[data-carstory],[data-carjoin],[data-cardark],[data-carskip],[data-carch]");if(!b||b.disabled)return;const d=b.dataset;
  if(d.carjoin){if(!S.car){carJoin();save();shut();carNews()}return}
  if(d.carstory){shut();return carStory(0)}
  if(!S.car)return;
+ if(d.carch){const[id,k]=d.carch.split(":");if(carChoose(id,+k)){sfx("page",.6);save();carTick();draw(true)}return}
  if(d.cardark){carDark(d.cardark==="1");sfx("page",.6);save();draw(true);if(S.car.offer.length)carNews();return}
  if(d.carskip){askBox(`Den ganzen Lernteil (Kapitel 1 bis 10) abhaken?<br><small>Ohne Lohn. Danach geht es mit den nächsten Kapiteln weiter, sobald es sie gibt.</small>`,()=>{const n=carSkip();toast(`${n} Aufgaben abgehakt.`);save();draw(true)},"Lieber nicht","Abhaken");return}
  if(d.carx&&carShelve(d.carx))sfx("page",.6);

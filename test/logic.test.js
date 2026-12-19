@@ -177,6 +177,13 @@ fresh();{const s=S.ships[0],t=s.at;S.gold=1000;const r0=S.rep[t];assert(drink(t,
 fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;s.jollyEnd=S.t+99;const h0=s.hp,r0=S.rep[to];let n=0;while(moving(s)&&n++<5000)move(s,.05);
  assert(s.at<0&&s.anchor&&s.hp<h0&&S.rep[to]<r0,"unter Piratenflagge kein Einlaufen, Schaden, Ansehen sinkt");s.jolly=false;order(s,{t:to});n=0;while(moving(s)&&n++<5000)move(s,.05);assert(s.at===to,"ohne Flagge läuft es ein");
  ok("Piratenflagge: Hafen bleibt zu, Türme feuern")}
+// Entscheidungen: zwei Wege, der andere fällt weg; Scheitern bei Griff in die Kasse; sofortiger Weg zahlt
+freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11&&m.id!=="F08"&&!m.branch)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.mayor.push(HOME);carFill();assert(c.offer.includes("F08"),"Die volle Kasse wird angeboten");
+ assert(!c.offer.includes("F08a")&&!c.offer.includes("F08b"),"Wege werden nicht einzeln angeboten");carAccept("F08");carStep();assert(c.act.F08,"Entscheidung wartet");
+ carChoose("F08",0);assert(c.done.F08>0&&c.act.F08a&&c.done.F08b<0,"Ehrlich gewählt");ev("kasse",HOME);carStep();assert(!c.act.F08a&&c.done.F08a<0,"Griff in die Kasse: gescheitert");
+ const g0=S.gold,w0=S.houses[1].w;carBegin("F18");carChoose("F18",1);carStep();assert(c.done.F18b>0&&S.gold===g0+3000,"Schweigen zahlt sofort");
+ carBegin("F27");carChoose("F27",0);assert(c.act.F28a&&c.done.F28b<0,"Fehde gewählt");carPay(CARM.F18a);assert(S.houses[1].w<w0,"Melden schadet Grotkop");
+ ok("Karriere: Entscheidungen mit zwei Wegen, Scheitern, Sofortlohn")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 

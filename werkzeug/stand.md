@@ -52,8 +52,9 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [x] 3c/3d Kapitel 8–10 veröffentlicht: Werftkunst, Schatten im Hafen (freiwillig, Mette fragt), Rat und Würde, Lehrbrief, Lernteil überspringen
 - [x] Markt am Handy kompakter: drei Waren je Zeile
 - [x] Kapitel 11 „Bürgermeister von Beckelü“ veröffentlicht (F01–F10)
-- [x] Kapitel 13 „Haus gegen Haus“ veröffentlicht (F27/F28 fehlen: Entscheidung)
-- [x] Kapitel 12 „Die Bernsteinküste“ veröffentlicht (F11–F20, F18 fehlt: braucht Entscheidung)
+- [x] Kapitel 13 „Haus gegen Haus“ veröffentlicht
+- [x] Entscheidungen mit zwei Knöpfen: Die volle Kasse (F08), Die Fälscher (F18), Fehde oder Frieden (F27/F28)
+- [x] Kapitel 12 „Die Bernsteinküste“ veröffentlicht (F11–F20)
 - [x] Quest-Idee Q1 „Der Vorstoß“ (mehrere Schiffe, schnelles Schiff vorschicken) in `vorschlaege.md`
 - [x] Schiff aus der Stadtansicht herholen (unten wählen, ins Hafenwasser tippen); unter Piratenflagge kein Einlaufen, Türme feuern (`intruder`)
 - [x] Tresen: Knöpfe immer aktiv, Grund als Meldung (`drinkWhy`), Ansehen 0,01/0,02/0,05, während Baurecht in Beckelü 0,3/0,7/2,5
@@ -67,4 +68,4 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
 - Kleine Ideen für 1c: Startgeld 50.000 überspringt die ersten Ränge (nur als Vorschlag L1, nicht ändern); Kontorbuch zeigt am Tag 0 Kosten 0 und Hausierer (harmlos).
 - Karriere ist freigegeben: Stufen im Branch `karriere` bauen, testen, dann per Fast-Forward nach main (veröffentlicht). Zähler: `ev(name,stadt,ware,n)` in logic.js, Bedienhandlungen `carUI(name)`.
-- sw.js VERSION ist jetzt bk-79 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
+- sw.js VERSION ist jetzt bk-80 (career.js, carui.js neu). Nur bei neuen Dateien erhöhen (Netz zuerst, sonst lädt die App jedes Mal alle Bilder neu).
