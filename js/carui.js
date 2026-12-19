@@ -28,7 +28,7 @@ const carLehr=()=>`<div class="carbrief"><b>Lehrbrief</b><p>Die Hanse bezeugt: I
 function carTab(){const c=S.car;if(!c)return`<p>Dieses Spiel läuft ohne Karriere.</p>${carOpt()}`;const ids=carMain(),side=carSide();
  const kaps=CARKAP.slice(1).map((n,i)=>{const k=i+1,all=CAR.filter(m=>m.kap===k&&!m.opt),d=all.filter(m=>c.done[m.id]).length;return`<li class="${all.length&&d===all.length?"ok":""}"><span>${k}. ${n}</span><b>${all.length?`${d}/${all.length}`:"bald"}</b></li>`}).join("");
  const learnt=Object.keys(CARLEARN).filter(k=>c.kap[k]).map(k=>`<details><summary>Kapitel ${k}: ${CARKAP[k]}</summary><ul class="help">${CARLEARN[k].map(x=>`<li>${dv(x)}</li>`).join("")}</ul></details>`).join("");
- return`${taleJournal()}<h3>Deine Aufgaben (${ids.length} von ${CARSLOTS})</h3>${ids.length?ids.map(x=>carMini(x,"act")).join(""):`<p>${c.offer.length?"Gerade keine Aufgabe angenommen.":c.shelf.length?"Gerade keine Aufgabe. In der Mappe liegt noch etwas.":"Alles erledigt, was es bisher gibt. Die nächsten Kapitel kommen mit einem der nächsten Updates."}</p>`}
+ return`${!c.quick&&!c.kap[2]&&!c.done.L22&&S.jobs.length<4&&present(10)&&!carMain().some(id=>CARM[id].kap>2)?'<button data-briefstart>Kurzstart · Kapitel 1 und 2 durch eine Salzfahrt ersetzen</button>':""}${taleJournal()}<h3>Deine Aufgaben (${ids.length} von ${CARSLOTS})</h3>${ids.length?ids.map(x=>carMini(x,"act")).join(""):`<p>${c.offer.length?"Gerade keine Aufgabe angenommen.":c.shelf.length?"Gerade keine Aufgabe. In der Mappe liegt noch etwas.":"Alles erledigt, was es bisher gibt. Die nächsten Kapitel kommen mit einem der nächsten Updates."}</p>`}
  ${c.offer.length?`<h3>Neu angeboten</h3>${c.offer.map(x=>carMini(x,"offer")).join("")}`:""}${carPostList()}${traitList()}
  ${side.length?`<details class="carside" ${side.includes(carOpenId)?"open":""}><summary>Nebenbei: ${side.length} Vertiefung${side.length>1?"en":""}</summary><p><small>Laufen von selbst mit, ohne einen Platz zu belegen. Lohn gibt es, sobald du es nebenbei schaffst.</small></p>${side.map(x=>carMini(x,"side")).join("")}</details>`:""}
  <h3>Mappe im Rathaus von ${T[HOME][0]}</h3>${c.shelf.length?`<ul class="carmap">${c.shelf.map(x=>`<li><span>${CARM[x].ti}<small>Kapitel ${CARM[x].kap}: ${CARKAP[CARM[x].kap]}</small></span><button data-cardrop="${x}">Ablehnen</button></li>`).join("")}</ul><small>Wieder aufnehmen im Rathaus von ${T[HOME][0]}, mit einem Schiff im Hafen oder einem Kontor. Ablehnen streicht eine Aufgabe für immer.</small>`:`<small>Leer. Was du auf später legst, hebt der Stadtschreiber dort auf, bis du es erledigst oder ablehnst.</small>`}
@@ -87,6 +87,10 @@ let questLast=0;
 function carTick(){
  const now=performance.now();if(now-questLast>350){questLast=now;questDraw()}
  const c=S.car;if(!c)return;
+ if(c.tales?.news?.length&&carDlgFree()&&!c.intro){
+  const id=c.tales.news.shift(),[name,tx]=TALE_TEXT[id];
+  askBox(`<b>${name}</b><br>${tx}`,()=>{openD.add("tales");book("karriere")},"Später","Geschichte öffnen");save()
+ }
  const updates=[];
  const out=carStep((id,goals)=>{
   const task=c.act[id],before=carChecked.get(task)||0;
@@ -239,14 +243,15 @@ function taleCard(id,r,local=false){
  const m=TALES[id],[name,intro]=TALE_TEXT[id],q=r&&taleStep(id,r);
  const text=`<b>${name}</b><p>${intro}</p>${m.limit?`<small>${r?due(r.start+m.limit):m.limit+" Tage ab Annahme"}</small>`:""}${m.reward?`<small>Lohn · ${f(m.reward)} Taler</small>`:""}`;
  if(!r)return `<div class="card">${text}<button data-tbegin="${id}">Beginnen</button></div>`;
+ const chart=["S24","E1"].includes(id)?taleChart(id,r):"";
  const action=(label,i=0)=>`<button class="go" data-tact="${id}:${r.i}:${i}">${label}</button>`;
  const place=q.t==null?"":T[q.t][0]+" · "+({rathaus:"Rathaus",schenke:"Schenke",bad:"Badehaus",kontor:"Kontor"})[q.place];
  const progress=q.key?taleCount(r,q)+"/"+q.n:q.wait?due(r.since+q.wait):q.sea?r.days+"/"+q.sea+" Tage im Kreis":"";
  const list=(q.cargo||[]).map(([g,n])=>`<div>${ico(g)} ${G[g][0]} · ${r.paid[g]||0}/${n} · hier ${sum(deliverySources(q.t).map(x=>x.hold[g]))}</div>`).join("");
- return `<section class="card tale">${local?"<b>"+name+"</b>":text}
+ return `<section class="card tale">${chart}${local?"<b>"+name+"</b>":text}
  <small>Schritt ${r.i+1}/${m.steps.length} ${r.ship?" · "+(shipOfId(r.ship)?.name||""):""}</small><p><b>${place}</b> ${q.txt} ${progress}</p>${list}
  ${m.point&&(q.sea||id==="E1"||id==="S24")?`<button data-tmap="${id}">Suchkreis zeigen</button>`:""}
- ${q.options?q.options.map(([l,cash,g,rep,t],i)=>action(l+(t!=null?" · "+T[t][0]:"")+(cash?" · −"+f(cash):g?" · +"+f(g):"")+(rep?" · Ansehen "+(rep>0?"+":"")+rep:""),i)).join(""):q.key||q.sea||q.wait?"":q.t!=null&&!local?`<button data-tplace="${id}">Zum Gebäude</button>`:action(q.cargo?"Vorhandene Menge abgeben":q.fee?"Bezahlen · "+f(q.fee):q.dice?"Würfeln":"Weiter")}
+ ${q.options?q.options.map(([l,cash,g,rep,t],i)=>action(l+(id==="S21"&&!i?" · −"+f(Math.ceil(sum(S.ships.map(s=>s.crew))*WAGE*30)):"")+(t!=null?" · "+T[t][0]:"")+(cash?" · −"+f(cash):g?" · +"+f(g):"")+(rep?" · Ansehen "+(rep>0?"+":"")+rep:""),i)).join(""):q.key||q.sea||q.wait?"":q.t!=null&&!local?`<button data-tplace="${id}">Zum Gebäude</button>`:action(q.cargo?"Vorhandene Menge abgeben":q.fee?"Bezahlen · "+f(q.fee):q.dice?"Würfeln":"Weiter")}
  </section>`
 }
 function taleJournal(){
@@ -261,6 +266,9 @@ function taleAt(t,place){
  return Object.entries(S.car?.tales?.runs||{}).map(([id,r])=>{const q=taleStep(id,r);return q.t===t&&q.place===place?taleCard(id,r,true):""}).join("")
 }
 $("body").addEventListener("click",e=>{
+ if(e.target.closest("[data-briefstart]")){
+  askBox("Offene Übungen aus Kapitel 1 und 2 durch die Lieferung nach Stockrost ersetzen?",()=>{if(quickVoyage()){save();draw(true);open(10,"markt")}},"Zurück","Kurzstart");return
+ }
  const d=e.target.closest("[data-tbegin],[data-tact],[data-tmap],[data-tplace]")?.dataset;
  if(!d||!S.car)return;
  if(d.tmap){const id=d.tmap,r=taleBook().runs[id];if(!r)return;
@@ -274,9 +282,15 @@ $("body").addEventListener("click",e=>{
 function taleRings(){
  if(cityOn>=0)return;
  for(const [id,r] of Object.entries(S.car?.tales?.runs||{})){
+  if(id==="S19"&&S.t%1<.5)continue;
   if(!TALES[id].point||!taleStep(id,r).sea&&!["E1","S24"].includes(id))continue;
   const [x,y,z]=taleCircle(id,r),k=cv.width/V.w;
   cx.save();cx.setTransform(k,0,0,k,0,0);cx.beginPath();cx.arc((x-V.x)*V.z,(y-V.y)*V.z,z*V.z,0,2*Math.PI);
   cx.fillStyle="#ffcf4c18";cx.fill();cx.strokeStyle="#ffdc72";cx.setLineDash([6,4]);cx.lineWidth=2;cx.stroke();cx.restore()
  }
+}
+function taleChart(id,r){
+ const [x,y,z]=taleCircle(id,r),left=Math.max(0,Math.min(W-800,x-400)),top=y+480-210;
+ const blur=Math.max(0,Math.log2(z/65)*2.5);
+ return `<svg class="taleChart" viewBox="${left} ${top} 800 420" aria-label="Kartenausschnitt mit Suchgebiet"><image href="img/map.webp" width="${W}" height="${H+960}" preserveAspectRatio="none" style="filter:blur(${blur}px)"/><circle cx="${x}" cy="${y+480}" r="${Math.min(z,200)}" fill="#ffda6333" stroke="#802e19" stroke-width="5" stroke-dasharray="14 8"/></svg>`
 }

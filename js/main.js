@@ -107,6 +107,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=j?.type==="jagd"&&p?recentReport(p):p?.found?p:p?.hint;if(!h)toast("Frag in der Schenke nach Sichtungen.");if(h){shut();centre({x:h.x,y:h.y});return}}
  if(d.k){const n=buyShip(t,+d.k);if(n){sfx("build");toast(S.log[0][1])}}
  if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
+ if(d.sponsor){const [port,stage]=d.sponsor.split(":").map(Number);if(port===t)toast(sponsorArc(t,stage))}
  if(d.arc!=null&&+d.arc===t)toast(arcAction(t));
  if(d.trackjob){const j=S.jobs.find(o=>o.id===+d.trackjob);if(j)delete j.hiddenQuest}
  if(d.dl){const j=S.jobs.find(x=>x.id===+d.dl),x=d.src==="k"&&j?S.kon[dest(j)]:byId(d.src);if(j&&(d.src==="all"?deliverTogether(j,dest(j)):x&&deliver(j,x))){sfx("ach");toast("Abgeliefert · "+jobText(j))}else toast("Abgabe nicht möglich. Prüfe Auftrag, Hafen und Warenmenge.")}

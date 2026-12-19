@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 19.12.2026 · bk-126
+
+- Alle Stadtgeschichten sind auch ohne eigenes Kontor erreichbar. Im Rathaus Gemeindehaus stiften und Zunft mit realem Rohstoffverbrauch beauftragen. Keine Miete für öffentliche Wohnungen. Kurzstart auch bei laufendem Einstieg im Karrierebuch. Ereignisdialog, Kartenausschnitt mit abnehmender Unschärfe, eigene Falkenschäre für E1, Handels- und Heuervorteile aus Geschichten.
+- Simulierte Fortschrittsprüfung für einen Weg durch alle 36 Geschichten. Keine vollständige Browserprüfung. Besondere Gegner, manche Folgen und Belohnungen sowie die Story-Bilder bleiben ausstehend.
+
 ## 19.12.2026 · bk-125
 
 - Drehbare Schiffe auf Karte und im Gefecht. 72 aus räumlicher Geometrie gezeichnete Perspektiven je Modell, begrenzter Zwischenspeicher und weiche Kurswechsel. Alte Bilder über Kontorbuch → Karte wählbar. Fußgänger bremsen vor dem Wenden ab.

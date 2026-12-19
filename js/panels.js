@@ -115,11 +115,11 @@ const shipPic=(k,g=100,jolly)=>`<svg viewBox="-44 -70 88 92" aria-hidden="true" 
 const gradeTag=g=>`<span class="grade ${g>=150?"epic":g>100?"good":g<100?"bad":""}">${g}</span>`;
 const armList=s=>WPN.map((w,i)=>s.arms[i]?`${s.arms[i]}× ${w[0]}`:"").filter(Boolean).join(", ")||"keine Waffen";
 // Mannschaft und Entermesser: in Werft und Schenke
-function crewRows(s,t){const K=KINDS[s.k],kn=s.knives||0;return`<div class="kv"><span>Mannschaft ${s.crew}<small>${s.crew/10} Fass Platz · nötig ${K[5]}, Platz für ${K[6]}</small></span><button data-cr="${s.id}" data-n="-1" aria-label="Einen Seemann entlassen" ${s.crew?"":"disabled"}>−</button><button data-cr="${s.id}" data-n="1" aria-label="Einen Seemann anheuern" ${s.crew<K[6]&&S.sail[t]>=1&&S.gold>=HIRE?"":"disabled"}>+1</button><button data-cr="${s.id}" data-n="99" ${s.crew<K[6]&&S.sail[t]>=1&&S.gold>=HIRE?"":"disabled"}>Voll</button></div>
+function crewRows(s,t){const K=KINDS[s.k],kn=s.knives||0;return`<div class="kv"><span>Mannschaft ${s.crew}<small>${s.crew/10} Fass Platz · nötig ${K[5]}, Platz für ${K[6]}</small></span><button data-cr="${s.id}" data-n="-1" aria-label="Einen Seemann entlassen" ${s.crew?"":"disabled"}>−</button><button data-cr="${s.id}" data-n="1" aria-label="Einen Seemann anheuern" ${s.crew<K[6]&&S.sail[t]>=1&&S.gold>=handMoney()?"":"disabled"}>+1</button><button data-cr="${s.id}" data-n="99" ${s.crew<K[6]&&S.sail[t]>=1&&S.gold>=handMoney()?"":"disabled"}>Voll</button></div>
  <div class="kv"><span>Entermesser ${kn} von ${s.crew}<small>Beim Entern zählt ein Mann mit Messer wie ${1+KNIFE} Mann. ${KNIFEP} Taler das Stück, 10 Messer brauchen 1 Fass Platz.</small></span><button data-kn="${s.id}" data-n="-1" aria-label="Ein Messer abgeben" ${kn?"":"disabled"}>−</button><button data-kn="${s.id}" data-n="1" ${kn<s.crew&&S.gold>=KNIFEP?"":"disabled"}>+1</button><button data-kn="${s.id}" data-n="99" ${kn<s.crew&&S.gold>=KNIFEP?"":"disabled"}>Alle</button></div>`}
 function ySwitch(one,ds,all){if(ds.length<2&&!all)return"";const c=capOf(one),L=one.lead&&byId(one.lead);return`<div class="yswitch">${ds.length>1?`<button data-ys="-1" aria-label="Voriges Schiff">◀</button>`:""}<span>${c?`<img class="mini" src="${capFace(c)}" alt="">`:""}<b>${one.name}</b><small>${KINDS[one.k][0]} · ${one.crew} von ${KINDS[one.k][6]} Leuten${c?" · Kapitän "+c.name:""}${L?" · im Konvoi der "+L.name:""}${ds.length>1?` · Schiff ${ds.indexOf(one)+1} von ${ds.length}`:""}</small></span>${ds.length>1?`<button data-ys="1" aria-label="Nächstes Schiff">▶</button>`:""}</div>`}
 function yardTab(t){if(S.yard?.[t]?.length)carUI("werftangebot");const ds=docked(t),r=S.rank,one=ds.includes(ship())?ship():ds[0];
- return`${ds.length?`<p class="ph">In der Schenke warten ${Math.floor(S.sail[t])} Seeleute auf Heuer (${HIRE} Taler Handgeld).${t===HOME?" Heimatstadt: Ausbessern 40 % billiger.":S.kon[t]?" Mit deinem Kontor hier ist Ausbessern 25 % billiger.":" Fremde Stadt ohne Kontor: Ausbessern 20 % teurer."}</p>`:"<p>Ausbessern, Mannschaft, Waffen und Meisterwerke gibt es für Schiffe, die hier im Hafen liegen.</p>"}
+ return`${ds.length?`<p class="ph">In der Schenke warten ${Math.floor(S.sail[t])} Seeleute auf Heuer (${handMoney()} Taler Handgeld).${t===HOME?" Heimatstadt: Ausbessern 40 % billiger.":S.kon[t]?" Mit deinem Kontor hier ist Ausbessern 25 % billiger.":" Fremde Stadt ohne Kontor: Ausbessern 20 % teurer."}</p>`:"<p>Ausbessern, Mannschaft, Waffen und Meisterwerke gibt es für Schiffe, die hier im Hafen liegen.</p>"}
  ${ySwitch(one,ds)}
  ${(one?[one]:[]).map(s=>{const K=KINDS[s.k],c=fixCost(s),sl=slotsUsed(s);return`<div class="card"><div class="ct">${shipPic(s.k,grade(s),s.jolly)}<div><b>${s.name}</b> ${gradeTag(grade(s))}<small>${K[0]}: ${K[10]}. Laderaum ${room(s)} von ${s.cap}</small></div></div>
  <div class="kv"><span>Zustand ${Math.round(s.hp)} %</span>${bar(s.hp,100,s.hp<40?"bad":"")}${c?"":"<button disabled>Heil</button>"}</div>${c?(()=>{const full=Math.ceil(100-s.hp),q=Math.min(25,full),no=repWhy(s),mat=repMat(s,full);return`<small>Die Werft schafft ${FIXDAY} Prozentpunkte am Tag. Ganz ausbessern braucht ${mat.map(([g,n])=>`${n} ${G[g][0]} (${repOwn(s,g)} an Bord/Kontor, ${Math.floor(S.stock[t][g])} auf dem Markt)`).join(" und ")}. Was fehlt, kauft die Werft auf dem Markt.</small>${no?`<p class="why">${no}</p>`:""}<div class="row">${s.hp<75?`<button data-rp="${s.id}" data-pt="25" ${no||S.gold<repCost(s,1)?"disabled":""}>+${q} %: ${f(repCost(s,q))}</button>`:""}<button data-rp="${s.id}" data-pt="100" ${no||S.gold<repCost(s,1)?"disabled":""}>${repMax(s)>=full&&S.gold>=repCost(s,full)?"Ganz: "+f(repCost(s,full)):"So weit es reicht"}</button></div>`})():""}
@@ -274,7 +274,7 @@ const capFace=c=>`img/kapitaene/${c.pir?"x"+c.id%48:"p"+c.id%32}.webp`;
 const capCard=(c,btns="")=>`<div class="cap"><img class="face" src="${capFace(c)}" alt=""><b>${c.pir?"☠ ":""}${c.name}</b><small>${capAge(c)} Jahre · ${CTR[c.tr][0]}${c.tr?": "+CTR[c.tr][1]:""} · Heuer ${capWage(c)} Taler pro Woche</small><div class="sk">${CSK.map((n,i)=>`<span title="${CSKT[i]}">${n}</span>${starLine(c,i)}`).join("")}</div>${captainDiary(c)}${btns?`<div class="row">${btns}</div>`:""}</div>`;
 function tavTab(t){const here=S.tav.filter(c=>c.t===t),ds=docked(t),s=ds.includes(ship())?ship():ds[0];
  const mine=S.caps.filter(c=>{const v=byId(c.ship);return v?v.at===t:c.t===t});
- return`<p class="talk"><b>Aus der Schenke:</b> „${gossip(t)}“</p><button data-lookout="1" ${docked(t).length?"":"disabled"}>Seeleute nach Piraten fragen</button>${reportsList()}<h3>Matrosen anheuern <small>${Math.floor(S.sail[t])} warten auf Heuer, ${HIRE} Taler Handgeld</small></h3>${s?`${ySwitch(s,ds,true)}<p class="ph">Die Matrosen gehen an Bord der <b>${s.name}</b>. Mehr Leute heißt mehr Kraft beim Entern.</p>${crewRows(s,t)}`:"<p class=\"ph\">Dafür muss ein Schiff von dir hier liegen.</p>"}
+ return`<p class="talk"><b>Aus der Schenke:</b> „${gossip(t)}“</p><button data-lookout="1" ${docked(t).length?"":"disabled"}>Seeleute nach Piraten fragen</button>${reportsList()}<h3>Matrosen anheuern <small>${Math.floor(S.sail[t])} warten auf Heuer, ${handMoney()} Taler Handgeld</small></h3>${s?`${ySwitch(s,ds,true)}<p class="ph">Die Matrosen gehen an Bord der <b>${s.name}</b>. Mehr Leute heißt mehr Kraft beim Entern.</p>${crewRows(s,t)}`:"<p class=\"ph\">Dafür muss ein Schiff von dir hier liegen.</p>"}
  <h3>Am Tresen</h3><div class="row">${DRINKS.map(([n,c],i)=>`<button data-dr="${i}">${n} (${c} Taler)</button>`).join("")}</div><small>${drinkWhy(t,0)&&drinkWhy(t,0)!=="Dafür fehlt das Geld."?drinkWhy(t,0):S.car?.act?.L57&&t===HOME?"Ein Getränk am Tag. Gerade hört der Rat genau hin: Das bringt diesmal spürbar Ansehen.":"Ein Getränk am Tag. Man kennt dich hier ein klein wenig besser."}</small>
 ${shadyBox(t)}
  <h3>Gerüchte kaufen</h3><p>Für ein paar Taler erzählen die Leute, was sie gesehen haben. Ungenau, aber billig.</p><div class="row"><button data-tip="0" ${!atTown(t)||S.gold<TIPCOST[0]||(S.tipT[t]||0)>S.t?"disabled":""}>Treibgut (${TIPCOST[0]} Taler)</button><button data-tip="1" ${!atTown(t)||S.gold<TIPCOST[1]||(S.tipT[t]||0)>S.t?"disabled":""}>Piratenversteck (${TIPCOST[1]} Taler)</button></div>${(S.tipT[t]||0)>S.t?`<small>Neue Gerüchte gibt es hier ab dem ${dstr(S.tipT[t])}.</small>`:atTown(t)?"":"<small>Gerüchte hörst du nur vor Ort, mit Schiff oder Kontor.</small>"}
@@ -466,20 +466,22 @@ function guideTab(){return `<label>Handbuch durchsuchen<input id="guideSearch" v
 function arcCard(t){
  const {a,i,g,n,goal,started}=cityArc(t);
  if(i===3)return `<p>✓ ${a[0]} · 3/3 · ${a[1]} dankt dir.</p>`;
+ const r=S.arcs?.[t],paid=i===1?r?.publicBeds:r?.guild;
+ const alternative=i>0&&n<goal&&!paid?`<p>Auch ohne eigenes Kontor</p><button data-sponsor="${t}:${i}" ${present(t)?"":"disabled"}>${i===1?"Gemeindehaus stiften · 1.500 Taler":"Zunft beauftragen · 900 Taler"}</button>`:"";
  const action=!started?"Geschichte beginnen":!i?"Ware abgeben":"Fortschritt melden";
- const goalText=i===1?"Wohnplätze vermieten · Kontor und Häuser bauen":i===2?`${G[g][0]} im eigenen Betrieb vor Ort herstellen`:`${G[g][0]} hier abgeben`;
+ const goalText=i===1?"Wohnplätze belegen":i===2?`${G[g][0]} vor Ort herstellen`:`${G[g][0]} hier abgeben`;
  const needs=i===2?NEED[g]?.map(([h])=>G[h][0]).join(", "):"";
  return `<section class="card"><small>Stadtgeschichte · ${i+1}/3 · ${a[1]}</small><h3>${a[0]}</h3>
  <p>„${a[i+2]}“</p><p><b>${goalText} · ${Math.min(n,goal)}/${goal}</b></p>
- ${needs?`<small>Im Kontor bereithalten · ${needs}</small>`:""}
+ ${needs?`<small>${r?.guild?"Bei Bedarf an den Markt liefern":"Im Kontor bereithalten"} · ${needs}</small>`:""}
  ${bar(Math.min(n,goal),goal)}<small>Lohn · ${[250,500,1000][i]} Taler und +${2+i} Ansehen</small>
- <button class="go" data-arc="${t}" ${!present(t)||started&&i>0&&n<goal?"disabled":""}>${action}</button>
+ <button class="go" data-arc="${t}" ${!present(t)||started&&i>0&&n<goal?"disabled":""}>${action}</button>${alternative}
  ${present(t)?"":"<small>Mit Schiff oder Kontor vor Ort annehmen.</small>"}</section>`
 }
 function neighborhoodBox(t,w){
  const a=neighborhood(t,w);
- return `<p><b>${f(Math.round(S.pop[t]))} Einwohner</b> · ${w.tenants} in deinen Häusern</p>
- ${w.tenants?`<p>Die Mieter brauchen pro Woche zusätzlich</p><div class="needs">${a.use.map(([g,v])=>`<span>${ico(g)} ${G[g][0]} ${(7*v).toFixed(1).replace(".",",")}</span>`).join("")}</div>
+ return `<p><b>${f(Math.round(S.pop[t]))} Einwohner</b> · ${w.tenants} in deinen Häusern · ${w.publicPeople} im Gemeindehaus</p>
+ ${w.tenants+w.publicPeople?`<p>Die Mieter brauchen pro Woche zusätzlich</p><div class="needs">${a.use.map(([g,v])=>`<span>${ico(g)} ${G[g][0]} ${(7*v).toFixed(1).replace(".",",")}</span>`).join("")}</div>
  <p>${a.extra} freie Arbeitskräfte · +${Math.round((a.output-1)*100)} % Beitrag zur örtlichen Produktion</p>
  ${a.fed<1?"<p class='warn'>Vorräte für weniger als vier Tage. Liefere die knappen Waren an den Markt.</p>":""}`:"<p>Belegte Häuser bringen Arbeitskräfte. Mieter kaufen Lebensmittel, Holz und Kleidung am Markt.</p>"}
  <p>Eigene Betriebe · ${Math.round(w.rate*100)} % Personaldeckung</p>`

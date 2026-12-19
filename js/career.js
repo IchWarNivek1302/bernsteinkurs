@@ -716,7 +716,7 @@ const TALES=(()=>{
  S30:plan(6,0,[pay(10,100000,"Bundeskasse füllen"),count("versteck",10,"Zehn Verstecke ausheben"),test("In fünf Städten Bürgermeister sein",()=>S.mayor.length>=5)],{after:"E3",all:10}),
  S31:plan(0,0,[choice(["Jarre im Kampf stellen"],["Dreimal entkommen"],["Freikaufen · 40 Ansehen",5000,0,0,2])],{when:()=>(S.car.c.kapern||0)>=10}),
  S32:plan(3,0,[test("Ein Bürgerhaus in Beckelü bereitstellen",()=>S.homes[10][1]>0),goods(10,[0,50],[6,30])],{rep:[10,15]}),
- E1:plan(0,0,[roll(17),fight,talk(8,"Gerücht kaufen",500),goods(8,[2,20]),visit(2,"Bademeister bestechen","bad",1200),sea("An der Schäre ankern"),nest],{wealth:600000,point:"rescue",all:10}),
+ E1:plan(0,0,[roll(17),fight,talk(8,"Gerücht kaufen",500),goods(8,[2,20]),visit(2,"Bademeister bestechen","bad",1200),sea("An der Schäre ankern"),count("befreit",1,"Das Versteck Falkenschäre ausheben")],{wealth:600000,point:"rescue",all:10}),
  E2:plan(0,0,[... [10,13,20].map(t=>visit(t,"Bücher vergleichen","kontor")),talk(13,"Wer hatte Zugang? Der Schreiber trug den einzigen Schlüssel."),talk(20,"Die Wache bestätigt das Alibi des Verwalters."),choice(["Schreiber beschuldigen",0,80000,5],["Verwalter beschuldigen",0,0,-8])],{wealth:1000000}),
  E3:plan(6,0,[goods(0,[0,120]),pay(2,15000,"Bündnis finanzieren"),nest],{all:5}),
  E4:plan(0,0,[choice(["Wucherpreise verlangen",0,30000,-15],["Zu normalen Preisen verteilen",0,0,15]),...[0,3,5,20].map(t=>goods(t,[0,125]))],{season:3,random:true})
@@ -740,6 +740,7 @@ function taleStart(id){
  const b=taleBook(),m=TALES[id];
  b.runs[id]={i:0,start:S.t,since:S.t,log:[],paid:{},base:{...S.car.c},days:0};
  if(id==="E2")postGold("Ereignis",-80000);
+ if(id[0]==="E")(b.news??=[]).push(id);
  say("Neue Geschichte: "+TALE_TEXT[id][0]);return true
 }
 function talePoint(id){
@@ -747,7 +748,7 @@ function talePoint(id){
  return xy(nearFree(({wreck:[1550,1230],fog:[530,1110],sund:SUND,abbot:[1450,810],rescue:[1630,980],ghost:[730,1200]})[point]))
 }
 function taleCircle(id,r){
- const [x,y]=talePoint(id),z=taleStep(id,r).sea?65:Math.max(85,600/2**r.i);
+ const [x,y]=talePoint(id),z=taleStep(id,r).sea||taleStep(id,r).key==="befreit"?65:Math.max(85,600/2**r.i);
  return [x+z*.28,y-z*.24,z]
 }
 function taleFinish(id,r){
@@ -769,6 +770,7 @@ function taleFinish(id,r){
 }
 function taleAdvance(id,r){
  r.i++;r.paid={};r.since=S.t;r.days=0;delete r.extra;
+ if(id==="E1"&&TALES[id].steps[r.i]?.key==="befreit")rescueCamp();
  if(!TALES[id].steps[r.i])taleFinish(id,r)
 }
 function taleFail(id,reason){
@@ -788,6 +790,7 @@ function taleDay(){
   const m=TALES[id],q=taleStep(id,r);
   if((m.limit&&S.t>r.start+m.limit)||(m.beforeWinter&&season()===3)){taleFail(id,"Frist verpasst");continue}
   if(r.ship&&!shipOfId(r.ship)){taleFail(id,"Schiff verloren");continue}
+  if(q.key==="befreit"&&!taleCount(r,q)&&!S.nests.some(n=>n.rescue))rescueCamp();
   if(q.sea){
    const [x,y,z]=taleCircle(id,r);
    const nearby=S.ships.filter(s=>s.at<0&&s.anchor&&Math.hypot(s.anchor[0]-x,s.anchor[1]-y)<=z);
@@ -842,11 +845,17 @@ function taleAct(id,i,opt=0){
   if(id==="S12"){if(opt)S.ships.push(newShip(2,20));else b.due=S.t+360}
   if(id==="S19"&&!opt&&R()<.35)S.ships[0].pest=S.t+10;
   if(id==="S10"&&!opt||id==="S31"&&opt!==2||id==="S21"&&opt===2){
-   r.extra=id==="S21"?{key:"seekonvoi",n:1,txt:"Mit einem Geleitzug in See stechen"}:opt?{key:"entkommen",n:3,txt:"Dreimal entkommen"}:{key:"sieg",n:1,txt:"Pirat besiegen"};
+   r.extra=id==="S21"?{key:"seekonvoi",n:1,txt:"Auf See zwei Schiffe zum Geleitzug verbinden"}:opt?{key:"entkommen",n:3,txt:"Dreimal entkommen"}:{key:"sieg",n:1,txt:"Pirat besiegen"};
    r.base={...S.car.c};return "Neuer Schritt: "+r.extra.txt
   }
  }
  if(cost)postGold("Geschichten",-cost);
  taleAdvance(id,r);
  return taleDone(id)?"Geschafft: "+TALE_TEXT[id][0]:"Etappe geschafft."
+}
+
+function rescueCamp(){
+ const [x,y]=talePoint("E1"),arms=kit(34,12);
+ const n={id:S.nid++,name:"Falkenschäre",x,y,found:true,guns:sum(arms),arms,crew:32,loot:7500,cool:0,rescue:true};
+ n.hint=hintOf(n);S.nests.push(n);say("Auf der Falkenschäre halten die Entführer ihre Geisel fest.")
 }

@@ -597,3 +597,20 @@ ok("Alle 24 Stadtgeschichten mit 72 Etappen, Zuzug und lokaler Produktion");
  `)(assert)
 }
 ok("72 Ansichten je Schiff, kürzeste Drehung und reduzierte Bewegung");
+new Function("assert",src+`
+ freshCareer();S.gold=1e6;
+ for(let t=0;t<T.length;t++){
+  S.ships[0].at=t;const {g,goal}=cityArc(t);S.ships[0].hold[g]=goal;
+  arcAction(t);arcAction(t);sponsorArc(t,1);settleHomes(t);arcAction(t);assert.equal(cityArc(t).i,2);
+  assert(!S.kon[t]);sponsorArc(t,2);
+  const gold=S.gold;sponsorArc(t,2);assert.equal(S.gold,gold);
+  for(let d=0;d<25;d++){S.stock[t]=G.map(()=>200);guildDay(t)}
+  arcAction(t);assert.equal(cityArc(t).i,3);assert.equal(rentOf(t),0)
+ }
+ freshCareer();S.gold=650000;assert(taleStart("E1"));
+ const r=taleBook().runs.E1;r.i=5;taleAdvance("E1",r);
+ const n=S.nests.find(n=>n.rescue);assert(n);
+ ev("versteck");taleDay();assert(!taleDone("E1"));
+ nestWon(S.ships[0],n);taleDay();assert(taleDone("E1"));
+`)(assert);
+ok("24 Städte ohne eigenes Kontor und Befreiung auf der Falkenschäre");
