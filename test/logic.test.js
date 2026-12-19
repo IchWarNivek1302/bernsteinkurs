@@ -129,10 +129,10 @@ freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&&c.intro,"Kar
  assert(S.gold===g0&&S.rep[10]>r0&&S.car.done.L25<0&&S.car.pir===90,"abgehakt ohne Taler, mit halbem Ansehen, Piraten bleiben");
  fresh();assert.equal(S.car,null,"freies Spiel ohne Karriere");trade(S.ships[0],3,5)}
 ok("Karriere: Angebote annehmen, drei Plätze, Vertiefungen nebenbei, Mappe, Ablehnen, Zuschalten, Lohn-Schiff, Piraten erst ab Kapitel 6");
-// Max kauft nur, solange das nächste Stück höchstens 1,5-mal so viel kostet wie das erste
-{fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;const g=3,p0=buyP(t,g),n=maxN(t,g,1,s);assert(n>0&&n<S.stock[t][g],"Max kauft nicht den ganzen Markt leer");
- trade(s,g,n);assert(buyP(t,g)<=p0*1.5*1.1,"nach Max ist das nächste Stück nicht absurd teuer");const m=maxN(t,g,-1,s);assert(m>0&&m<=s.hold[g],"Max verkauft nur, was da ist")
- ok("Max kauft und verkauft nur, solange es sich lohnt")}
+// Durchschnitt: 10 Stück kosten im Schnitt mehr als 1, Max kauft alles, was Geld und Platz hergeben, zum echten Gesamtpreis
+{fresh();const s=S.ships[0],t=s.at;S.gold=1e6;s.cap=5000;const g=3,[,p1]=tradeQuote(t,g,1,s),[k10,p10]=tradeQuote(t,g,10,s);assert(k10===10&&p10/10>p1,"10 Stück im Schnitt teurer als 1");
+ const n=maxN(t,g,1,s),[kq,pq]=tradeQuote(t,g,n,s),g0=S.gold,[kb,pb]=trade(s,g,n);assert(kb===kq&&pb===pq&&g0-S.gold===pb,"Max zahlt genau den angezeigten Gesamtpreis");assert(pq/kq>p10/10,"Max im Schnitt teurer als 10")
+ ok("Durchschnittspreis steigt mit der Menge, Max zahlt den echten Gesamtpreis")}
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));
 
