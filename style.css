@@ -475,3 +475,19 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 .choiceBox::after{content:"▾";position:absolute;right:4px;pointer-events:none}
 .choiceBox:focus-within{outline:2px solid #e8ab21}.choiceBox select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .mgr .choiceBox{font-size:13px}
+
+/* Die Aufgaben bleiben in der linken Spalte, auch bei vergrößerter Übersicht. */
+#quests{position:absolute;left:8px;top:64px;z-index:2;width:min(254px,53vw);overflow:auto;overscroll-behavior:contain;border:1px solid #deb46599;border-radius:10px;background:#082f39ed;color:#fff8e6;box-shadow:0 3px 9px #001c2855;scrollbar-width:thin}
+#quests button{display:block;width:100%;text-align:left;background:transparent;min-height:36px;border-radius:0;padding:6px 10px;overflow-wrap:anywhere;line-height:1.2}
+#quests #questToggle{position:sticky;top:0;background:#104551;color:#ffe4a0}
+#questToggle::after{content:"−";float:right}
+#questToggle[aria-expanded=false]::after{content:"+"}
+#questRows button{border-top:1px solid #ffdfa933;font-weight:400}
+#questRows b{display:block;color:#ffda87;font-size:13px;margin-bottom:2px}
+#questRows strong{white-space:nowrap;color:#a6f2d3}
+#quests button:focus-visible{outline-offset:-3px}
+#questRows button:hover{background:#ffffff12}
+[data-carpin]{margin:5px 0;min-height:36px;border:1px solid var(--line)}
+[data-carpin][aria-pressed=true]{background:#155348;color:white}
+@media(max-width:799px){.sheeton #quests{display:none}#quests button{font-size:13px;padding:5px 8px}#questRows b{font-size:12px}}
+@media(max-height:500px){#quests{left:clamp(8px,calc(var(--miniRight) + 6px),55vw);width:min(230px,36vw)}}

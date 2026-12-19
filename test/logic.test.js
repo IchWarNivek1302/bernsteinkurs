@@ -481,3 +481,20 @@ run(assert,(...a)=>console.log("ok  "+a.join(" ")));
  assert.deepStrictEqual(show(remen,[],2600),[]);
  ok("Warenblasen bleiben bei kurzen Spitzen und Rangwechseln stabil");
 }
+new Function("assert",src+`
+ fresh();assert.deepStrictEqual(carTracked(),[]);
+ S.car=carNew();
+ for(const id of ["L01","L02","L03","L13"])carBegin(id);
+ assert.deepStrictEqual(carTracked(),["L13","L03","L02"]);
+ carPin("L01");assert.deepStrictEqual(carTracked(),["L01","L13","L03"]);
+ S.car=JSON.parse(JSON.stringify(S.car));
+ assert.equal(carTracked()[0],"L01");
+ carPin("L01");assert.equal(carTracked()[0],"L13");
+ carPin("L01");carPin("L02");carPin("L03");carPin("L13");
+ assert(!S.car.act.L01.pin);
+ carUI("zoomrein");assert.match(carNext("L02")[0],/oben rechts auf −/);
+ ev("kauf",10,3,4);assert.deepStrictEqual(carNext("L13").slice(1),[4,10]);
+ assert(carShelve("L13"));const newest=Object.keys(S.car.act).at(-1);
+ assert(!S.car.act.L13);assert.deepStrictEqual(carTracked(),["L03","L02",newest]);
+`)(assert);
+ok("Aufgabenübersicht, Anheften, nächste Schritte und Nachrücken");

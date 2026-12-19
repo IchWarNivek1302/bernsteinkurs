@@ -449,3 +449,39 @@ function carJoin(){if(S.car)return 0;S.car=carNew();const c=S.car,old=S.t>120||S
  for(const m of CAR)if(m.kap===1||m.kap===2&&old||m.pre?.()){c.done[m.id]=-carDay();carPay(m,true);n++}
  for(const m of CAR)if(!c.kap[m.kap]&&carKapDone(m.kap))c.kap[m.kap]=carDay();
  if(S.t>90&&S.rank>=1)c.pir=90;c.news.push({join:n});carFill();say(`Die Karriere ist zugeschaltet. ${n} Aufgaben sind schon abgehakt.`);return n}
+
+// Anheftungen gehören zum laufenden Auftrag und verschwinden mit ihm.
+// Bei gleichem Spieltag entscheidet die Reihenfolge der Annahme.
+function carTracked(){
+ const act=S.car?.act||{};
+ return Object.keys(act).filter(id=>CARM[id]).reverse()
+  .sort((a,b)=>(act[b].pin||0)-(act[a].pin||0)||act[b].t-act[a].t).slice(0,3)
+}
+function carPin(id){
+ const act=S.car?.act;
+ if(!act?.[id]||!CARM[id])return;
+ if(act[id].pin){delete act[id].pin;return}
+ const pinned=carTracked().filter(k=>act[k].pin);
+ if(pinned.length===3)delete act[pinned.pop()].pin;
+ act[id].pin=(act[pinned[0]]?.pin||0)+1
+}
+function carNext(id){
+ const goals=carProg(id),i=goals.findIndex(([v,n])=>v<n);
+ if(i<0)return [CARM[id].choice?"Entscheidung treffen":"Geschafft",0,1];
+ const [v,n,label]=goals[i];
+ const step=CARSTEPS[id]?.[i]||label;
+ return [step,v,n]
+}
+const CARSTEPS={
+ L01:["{{Zieh mit dem Finger|Zieh mit gedrückter Maustaste}} über die Karte."],
+ L02:["{{Spreize zwei Finger|Klick oben rechts auf +}}.","{{Zieh zwei Finger zusammen|Klick oben rechts auf −}}."],
+ L03:["Nutze + oder − an der Übersicht.","Zieh am Griff der Übersicht."],
+ L04:["Öffne die Weltkarte unter den Zoomknöpfen der Übersicht."],
+ L05:["Drück oben auf Pause.","Wähle oben 1×.","Wähle oben 5× oder schneller."],
+ L06:["{{Tipp|Klick}} auf Stockrosts roten Punkt und segle hin."],
+ L07:["{{Drück lange|Mach einen Rechtsklick}} auf einen roten Stadtpunkt.","Erreiche den Zielhafen."],
+ L09:["{{Tipp|Klick}} auf ein Stadtbild.","Öffne ein Gebäude.","Geh zurück zur Seekarte."],
+ L10:["{{Tipp|Klick}} oben auf dein Geld.","Öffne die Chronik im Kontorbuch."],
+ L13:["Kaufe im Markt von Beckelü 10 Salz."],
+ L15:["Wähle im Markt die Menge 10.","Wähle im Markt Max.","Kaufe 10 Waren."]
+};
