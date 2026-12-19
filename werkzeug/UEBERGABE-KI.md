@@ -1,6 +1,7 @@
 # Übergabe an eine andere KI (Stand 19.12.2026, abends)
 
 ## Jetzt als Nächstes
+Rückblick und technische Hinweise zu bk-109 und bk-110 stehen in `werkzeug/UEBERGABE-bk-110.md`.
 1. Die drei Warenketten sind eingebaut (bk-110). Für die ausführliche Warenkarte liegt nur ein Vorschlag vor. Keine taktische Pause oder Auftragsprognosen.
 2. Danach: Story-Missionen S01–S32 und E1–E4 (`werkzeug/story-missionen.md`), Stadtgeschichten.
 3. Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Mehrspieler erst, wenn das Spiel fertig ist (`werkzeug/mehrspieler.md`).

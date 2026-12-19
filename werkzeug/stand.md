@@ -3,6 +3,7 @@
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
 
 ## 19.12.2026 · Handel, Stadt und Gefecht (bk-110)
+- Gesamte Übergabe mit Versionsvergleich, Steuerung, Speicherformat und Prüfungen in `werkzeug/UEBERGABE-bk-110.md`.
 
 - Stadtgrafiken beim Leerlauf vorladen, identische Motive teilen, erste Ansicht nach Dekodierung einblenden.
 
