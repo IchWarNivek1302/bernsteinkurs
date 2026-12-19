@@ -66,7 +66,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - [ ] 3e Karriere Stufen 5–9: Kapitel 11–22, Bitten, Jahreszeit, Ehrenaufgaben (jeweils neue Aufgabenarten statt A nach B)
 - [ ] 4 Freigegebene Neuerungen, je einzeln: Preisbuch und Handelsberater (10), Ehrentafel und Jahreschronik (9), Messen (3), Warenketten (2), Sundzoll/Schmuggel (4), Handelshäuser als Gegenspieler (1), Hansetag (6), neue Häfen mit Zeitplan (7, Bilder B1/B2 nötig), Seeschlacht mit mehreren Schiffen (5). Jede neue Funktion bekommt eine Lernaufgabe in der Karriere.
 
-- [ ] 5 Zum Schluss: Liste mit 30+ Story-Missionen und Bild-Prompts, unvorhersehbare Pflicht-Ereignisse mit Schnitzeljagd (`werkzeug/story-missionen.md`)
+- [x] 5 Liste mit 32 Story-Missionen und 4 Pflicht-Ereignissen samt Bild-Prompts (`werkzeug/story-missionen.md`), noch nicht eingebaut
 
 ## Notizen
 - Hilfsskript zum Veröffentlichen: Test, Commit im Branch, Fast-Forward nach main, Push (im Scratchpad, bei Bedarf neu schreiben).
