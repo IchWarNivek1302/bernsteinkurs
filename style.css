@@ -263,3 +263,22 @@ button.danger{display:inline-flex;justify-content:center;background:#8a2a1c;colo
 
 /* Handy: offenes Blatt verdeckt sonst die Übersichtskarte (in der Stadt liegt sie unten über dem Blatt) */
 @media(max-width:799px){.sheeton #minibox{visibility:hidden}}
+/* Karriere: Banner über den Schiffen, Aufgabenkarten, Mappe, goldene Hinweise */
+#car{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:min(520px,100%);min-height:40px;padding:4px 12px;border:2px solid #f0b429;border-radius:12px;background:var(--hud);color:#fff;font:inherit;font-size:14px;text-align:left;box-shadow:0 2px 10px #0005;cursor:pointer}
+#car[hidden]{display:none}
+#car span{display:grid;line-height:1.2;min-width:0}#car span b,#car span small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#car small{opacity:.85;font-size:12px}
+#car i{font-style:normal;background:#f0b429;color:#10272d;border-radius:9px;padding:1px 7px;font-weight:700;font-size:12px}
+.carcard{display:flex;gap:10px;align-items:flex-start;background:var(--pane);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;color:var(--ink);text-align:left}
+.carcard>div{min-width:0;flex:1}.carcard h4{margin:2px 0 4px;font-size:16px}.carcard p{margin:4px 0;font-size:14px}.carcard small{color:var(--soft)}
+.carcard .row{margin-top:8px}
+.carface{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;background:var(--line)}
+.cargoal{list-style:none;padding:0;margin:6px 0}.cargoal li{margin:4px 0;font-size:14px}.cargoal li.ok{color:#2b8a46}
+.cargoal i{display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,#2b9a4d calc(var(--p)*100%),var(--line) 0);margin-top:3px}
+.carhi{color:var(--soft);font-size:13px!important}
+.carkap{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:13px}.carkap li{display:flex;justify-content:space-between;gap:6px}.carkap li.ok{color:#2b8a46}
+.carmap{list-style:none;padding:0;margin:6px 0}.carmap li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.carmap span{display:grid;font-size:14px}.carmap small{color:var(--soft)}
+#fin .carcard{margin:6px 0}#fin h3{margin-top:10px}
+.carhint{outline:3px solid #f0b429!important;outline-offset:2px;animation:carp 1.1s ease-in-out infinite}
+@keyframes carp{50%{outline-color:#f0b42940}}
+@media(prefers-reduced-motion:reduce){.carhint{animation:none}}
+@media(max-width:380px){.carkap{grid-template-columns:1fr}}

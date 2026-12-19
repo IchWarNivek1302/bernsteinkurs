@@ -1,6 +1,6 @@
 // Befehle, Tastatur, Piratenbegegnungen, Spielschleife, Start
 /* Befehle */
-const setSpeed=v=>{speed=v;if(v)last=v;draw()};
+const setSpeed=v=>{speed=v;if(v)last=v;carUI(v===0?"tempo0":v>=5?"tempo5":v===1?"tempo1":"tempo");draw()};
 const learned=()=>{try{localStorage.setItem("bk-tipp","1")}catch{}};
 function jump(s){for(let i=0;i<3000&&moving(s);i++){const e=advance(.1).filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);break}}speed=.1;day=Math.floor(S.t);mark=null;cur=Math.max(0,S.ships.indexOf(s));if(enc.length)return showEnc();arrived(s)}
 const arrived=s=>{save();capToast(s,"arrive",.35);if(s.at>=0&&cityOn>=0&&cityOn!==s.at){draw(true);return}if(s.at>=0)open(s.at,"markt");else{shut();near(pos(s))}};
@@ -8,12 +8,12 @@ $("body").addEventListener("pointerdown",()=>{down=true;tip(-1)});$("dock").addE
 $("tempo").oninput=e=>setSpeed(+e.target.value);
 $("speed").onclick=e=>{const b=e.target.closest("[data-s]");if(b)setSpeed(+b.dataset.s)};
 // Weltkarte: Stadt verlassen, Blatt schließen, ganze Karte zeigen
-const worldMap=()=>{if(cityOn>=0)leaveTown();if(sheet)shut();V.z=0;limit();V.x=W/2-V.w/V.z/2;V.y=H/2-V.h/V.z/2;limit()};
+const worldMap=()=>{carUI("weltkarte");if(cityOn>=0)leaveTown();if(sheet)shut();V.z=0;limit();V.x=W/2-V.w/V.z/2;V.y=H/2-V.h/V.z/2;limit()};
 $("wmap").onclick=worldMap;
 $("purse").onclick=()=>sheet&&mode==="book"?shut():book();
 const keys={Digit1:1,Digit2:5,Digit3:10,Digit4:20};
 addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||$("dlg").open||$("enc").open||$("fin").open||$("ask").open||war)return;if(/INPUT/.test(e.target.tagName))return;if(e.code==="KeyM")return worldMap();if(e.code==="Escape"){mark=null;if(!sheet&&cityOn>=0)leaveTown();else shut();return}if(e.code==="F12"){e.preventDefault();setSpeed(speed===20?1:20);return}if(keys[e.code]&&e.target.tagName!=="SELECT"){setSpeed(keys[e.code]);return}if(e.code==="KeyB"){book();return}if(e.code==="Space"&&!/BUTTON|SELECT/.test(e.target.tagName)){e.preventDefault();setSpeed(speed?0:last)}});
-$("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;$("body").scrollTop=0;draw(true);limit()}};
+$("tabs").onclick=e=>{const t=e.target.closest("[data-tab]")?.dataset.tab;if(t){tab=t;if(mode==="book")carUI("buch."+t);$("body").scrollTop=0;draw(true);limit()}};
 $("close").onclick=shut;
 {let y0=null;const g=$("grip");g.onpointerdown=e=>{if(e.target.id==="close"||wide())return;y0=e.clientY;g.setPointerCapture(e.pointerId);$("sheet").style.transition="none"};
  g.onpointermove=e=>{if(y0!==null)$("sheet").style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`};
@@ -21,9 +21,9 @@ $("close").onclick=shut;
 $("fleet").onclick=e=>{if(e.target.closest("[data-fl]"))return sheet&&mode==="book"&&tab==="besitz"?shut():book("besitz");const b=e.target.closest("[data-f]");if(!b)return;const i=+b.dataset.f,same=i===cur;cur=i;mark=null;part="";if(same||sheet)open(S.ships[i].at);else draw(true);centre(pos(ship()))};
 $("acts").onclick=e=>{const j=e.target.closest("[data-jn]");if(j){const s=ship(),L=byId(j.dataset.jn);if(L&&joinConv(s,L)){toast(`Die ${s.name} gehört jetzt zum Konvoi der ${L.name}.`);sfx("bell",.4);cur=S.ships.indexOf(L);save()}draw(true);return}const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,s=ship();
  if(a==="mark"&&mark)return sailTo({p:mark});if(a==="clear")mark=null;if(a==="open"){part="s"+s.id;return open(s.at,"markt")}if(a==="jump"&&moving(s))return jump(s);
- if(a==="stop"&&moving(s)){halt(s);save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
-$("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt")return;
- if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="deftempo"){last=v;try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
+ if(a==="stop"&&moving(s)){halt(s);carUI("anhalten");save()}if(a==="back"&&moving(s))return sailTo({t:s.from});draw(true)};
+$("body").addEventListener("change",e=>{const el=e.target,d=el.dataset,v=+el.value,D=draft[ship().id],k=S.kon[view];if(d.vol){VOL[d.vol]=v/100;volSave();carUI("einstellung");if(d.vol==="fx")sfx("coin");return}if(el.id==="loanamt")return;
+ if(el.id==="tg")target=v;if(el.id==="sailsel")sailPick=v;if(el.id==="deftempo"){last=v;carUI("einstellung");try{localStorage.setItem("bk-tempo",v)}catch{}}if(d.fi)fit.i=v;if(d.jk)fit.j=el.checked;
  if(D){if(d.rt)D[d.rt].t=v;if(d.rm)D[d.rm].mode=el.value;if(d.rl){const[i,j]=d.rl.split(":");D[i].load[j]=v}D.forEach(x=>{if(!S.kon[x.t])x.mode="sell"})}
  if(k&&d.mm!=null){const m=k.mgr[d.mm];m[0]=v;if(v&&!m[1]){m[1]=Math.round(G[d.mm][1]*(v===1?1.05:.8));m[2]=v===1?0:40}if(v===3){m[1]=Math.round(G[d.mm][1]*.85);m[2]=70;m[3]=Math.round(G[d.mm][1]*1.15);m[4]=50}}if(k&&d.mq!=null)k.mgr[d.mq][3]=Math.max(0,v||0);if(k&&d.mo!=null)k.mgr[d.mo][4]=Math.max(0,v||0);
  if(k&&d.mp!=null)k.mgr[d.mp][1]=Math.max(0,v||0);if(k&&d.mn!=null)k.mgr[d.mn][2]=Math.max(0,v||0);
@@ -33,7 +33,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="jumpto"&&!s.route){order(s,{t:+d.to});return jump(s)}
  if(d.act==="town"){shut();return enterTown(+d.to)}
  if(d.pt!=null){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}
- if(d.q)q=+d.q;
+ if(d.q){q=+d.q;carUI(q>=999?"mengemax":"menge"+q)}
  // Handel nur mit Partnern, die jetzt in dieser Stadt liegen
  if(d.run!=null){if(runFor(+d.run))sfx("coin")}if(d.buyv!=null){const r=buyVotes(+d.buyv);if(r==="caught")sfx("boom");else if(r)sfx("coin")}if(d.skim!=null){const r=skim(+d.skim);if(r==="caught")sfx("boom");else if(r)sfx("coin")}
  if(d.g!=null){if(mTrade(t,+d.g,d.d*q))sfx(d.d>0?"sell":"coin")}if(d.ug!=null){if(mUndo(t,+d.ug,q))sfx("coin")}
@@ -70,7 +70,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="forget")delete s.oldRoute;
  if(d.jl){const x=byId(d.jl);if(x){const why=hoistWhy(x);if(!hoist(x)){toast(why||"Das geht gerade nicht.")}else toast(x.jolly?"Die schwarze Flagge ist gehisst. Händler sind jetzt Beute.":"Die Flagge ist eingeholt.")}}
  if(d.rd){const x=ship().at===t&&ship().guns?ship():docked(t).find(v=>v.guns);if(x&&canRaid(x,t)){if(d.rd==="steer"){shut();return startBattle("stadt",x,t)}toast(assaultTown(x,t));sfx("boom")}}
- if(d.sv)toast(saveSlot(+d.sv)?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.");
+ if(d.sv){const ok=saveSlot(+d.sv);if(ok)carUI("sichern");toast(ok?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.")}
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=p?.found?p:p?.hint;if(h){shut();centre({x:h.x,y:h.y});return}}
  if(d.k){const n=buyShip(t,+d.k);if(n){sfx("build");toast(S.log[0][1])}}
@@ -82,12 +82,14 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(D){if(d.rx)D.splice(+d.rx,1);if(d.ra)D[+d.ra].load.push(-1);if(d.act==="add")D.push({t:T.findIndex((_,i)=>!D.some(x=>x.t===i)),load:[],mode:"sell"})}
  if(d.act==="end"){s.route=null;delete s.oldRoute;say(`Die ${s.name} hat ihre Route beendet.`)}
  if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
- if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
- if(d.act==="snd"){try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
+ if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
+ if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new"){$("dlg").showModal();return}
  save();draw(true)};
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
-$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>{$("dlg").close();if(cityOn>=0)leaveTown();fresh();cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))};
+// Neues Spiel: frei oder als Karriere
+function newGame(car){$("dlg").close();if(cityOn>=0)leaveTown();car?freshCareer():fresh();cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))}
+$("no").onclick=()=>$("dlg").close();$("yes").onclick=()=>newGame(false);$("yescar").onclick=()=>newGame(true);
 
 /* Begegnungen auf See: Piraten, Verstecke, Händler unter schwarzer Flagge */
 let encNow=null;
@@ -118,13 +120,15 @@ function frame(now){const dt=Math.min(.1,(now-t0)/1000);t0=now;audioScene();if(S
   if(w.length){speed=.1;mark=null;const e=w.filter(o=>o.p||o.n||o.r);if(e.length){enc.push(...e);showEnc()}else{cur=Math.max(0,S.ships.indexOf(w[0].s));arrived(w[0].s)}}
   if(Math.floor(S.t)!==day){day=Math.floor(S.t);save();draw()}}
  if(DONE.length&&!war&&!enc.length&&!$("fin").open&&!$("enc").open&&!$("dlg").open)showDone();
+ carTick();
  if(S.rank!==lastRank){if(lastRank>=0&&S.rank>lastRank){sfx("up");toast(`Neuer Rang: ${RANKS[S.rank][0]}!`)}lastRank=S.rank}
- cityStep(dt);if(cityOn>=0&&now-painted>300){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now)}requestAnimationFrame(frame)}
+ cityStep(dt);if(cityOn>=0&&now-painted>300){painted=now;mini()}if(cityOn<0&&V.w>1&&(dirty||hold||!calm.matches&&now-painted>45)){dirty=false;painted=now;paint(now);carRing(now)}requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s:saved}));
 try{last=+localStorage.getItem("bk-tempo")||1}catch{}
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
  let reset=false;try{if(o?.v===3&&o.world===2){S=o;upgrade(o)}else{reset=!!o;fresh()}}catch(err){console.error(err);fresh()}
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
+ if(!o)setTimeout(()=>askBox("<b>Willkommen in Kenilzia!</b><br><br>Willst du als Karriere beginnen? Du fängst klein an, und ein alter Lotse zeigt dir mit Aufgaben alles Schritt für Schritt. Im freien Spiel startest du gleich mit 50.000 Talern.",()=>newGame(true),"Freies Spiel","Karriere starten"),600);
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
  let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast("Stadtbild antippen betritt die Stadt. Roten Punkt antippen segelt hin, lange drücken oder Rechtsklick segelt im Zeitraffer.");requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);

@@ -3,7 +3,7 @@
 const wide=()=>V.w>=800,pad=()=>sheet?(wide()?[398,0]:[0,$("sheet").offsetHeight]):[0,0];
 const clampAxis=(v,vis,world)=>vis>=world?(world-vis)/2:Math.min(world-vis,Math.max(0,v));
 const limit=()=>{const[a,b]=pad();V.z=Math.min(2,Math.max(V.w/W,V.h/H*.68,V.z));V.x=clampAxis(V.x,(V.w-a)/V.z,W);V.y=clampAxis(V.y,(V.h-b)/V.z,H);dirty=true};
-const zoom=(k,x=V.w/2,y=V.h/2)=>{const a=V.x+x/V.z,b=V.y+y/V.z;V.z=Math.min(2,Math.max(V.w/W,V.h/H*.68,V.z*k));V.x=a-x/V.z;V.y=b-y/V.z;limit()};
+const zoom=(k,x=V.w/2,y=V.h/2)=>{carUI(k>1?"zoomrein":"zoomraus");const a=V.x+x/V.z,b=V.y+y/V.z;V.z=Math.min(2,Math.max(V.w/W,V.h/H*.68,V.z*k));V.x=a-x/V.z;V.y=b-y/V.z;limit()};
 // Liegt ein Schiff still, zeigt es weiter in seine letzte Fahrtrichtung
 const pos=s=>{if(moving(s)){const p=along(wayOf(s),s.dist);s.ang=p.ang;return p}return{x:here(s)[0],y:here(s)[1],ang:s.at>=0?0:s.ang||0}};
 const spots=()=>{const n={};return S.ships.map(s=>{const p={...pos(s)};if(s.at>=0){const k=n[s.at]=(n[s.at]||0)+1;p.x+=(k-1)%3*34*(p.x>W/2?-1:1);p.y+=((k-1)/3|0)*26}return p})};
@@ -47,15 +47,15 @@ let mhold=null;
 mcv.onpointerdown=e=>{if(e.button===2)return;if(e.button===1)e.preventDefault();mcv.setPointerCapture(e.pointerId);const m=mview();mdrag={x:e.clientX,y:e.clientY,c:{x:m.x+m.w/2,y:m.y+m.h/2},moved:0,mid:e.button===1};if(e.button)return;const ev={clientX:e.clientX,clientY:e.clientY};mhold=setTimeout(()=>{mhold=0;try{navigator.vibrate?.(25)}catch{}mgo(ev,true)},HOLD)};
 mcv.onpointermove=e=>{if(!mdrag||!mz)return;const dx=e.clientX-mdrag.x,dy=e.clientY-mdrag.y;mdrag.moved=Math.max(mdrag.moved,Math.hypot(dx,dy));if(mdrag.moved<6)return;clearTimeout(mhold);mhold=null;const k=mcv.getBoundingClientRect().width/mview().w;mcen={x:mdrag.c.x-dx/k,y:mdrag.c.y-dy/k};const m=mview();mcen={x:m.x+m.w/2,y:m.y+m.h/2};mini()};
 mcv.onpointercancel=()=>{clearTimeout(mhold);mhold=null;mdrag=null};
-mcv.addEventListener("wheel",e=>{e.preventDefault();mz=clamp(mz+(e.deltaY<0?1:-1),0,MZ.length-1);if(!mz)mcen=null;miniSave();mini()},{passive:false});
+mcv.addEventListener("wheel",e=>{e.preventDefault();carUI("minizoom");mz=clamp(mz+(e.deltaY<0?1:-1),0,MZ.length-1);if(!mz)mcen=null;miniSave();mini()},{passive:false});
 mcv.onpointerup=e=>{const dr=mdrag;mdrag=null;if(e.button)return;if(dr&&dr.moved>=6&&mz)return;if(mhold===0){mhold=null;return}clearTimeout(mhold);mhold=null;const o=mworld(e),h=mnear(o.X,o.Y,h=>h.s!=null);
  if(h){cur=h.s;toast(`${S.ships[cur].name} gewählt. Klick auf die Übersicht schickt sie hin, Rechtsklick im Zeitraffer.`);draw(true);dirty=true;return}
  mgo(e,false)};
 mcv.onauxclick=e=>{if(e.button===1)e.preventDefault()};
 mcv.oncontextmenu=e=>{e.preventDefault();clearTimeout(mhold);mhold=null;mgo(e,true)};
-$("mzi").onclick=()=>{mz=Math.min(MZ.length-1,mz+1);miniSave();dirty=true;mini()};$("mzo").onclick=()=>{mz=Math.max(0,mz-1);if(!mz)mcen=null;miniSave();dirty=true;mini()};
+$("mzi").onclick=()=>{carUI("minizoom");mz=Math.min(MZ.length-1,mz+1);miniSave();dirty=true;mini()};$("mzo").onclick=()=>{carUI("minizoom");mz=Math.max(0,mz-1);if(!mz)mcen=null;miniSave();dirty=true;mini()};
 // Größe am Griff ziehen
-$("mgrip").onpointerdown=e=>{e.preventDefault();const g=$("mgrip"),bx=$("minibox"),x0=e.clientX,w0=bx.offsetWidth;g.setPointerCapture(e.pointerId);
+$("mgrip").onpointerdown=e=>{e.preventDefault();carUI("minigross");const g=$("mgrip"),bx=$("minibox"),x0=e.clientX,w0=bx.offsetWidth;g.setPointerCapture(e.pointerId);
  g.onpointermove=ev=>{bx.style.width=clamp(w0+ev.clientX-x0,110,Math.min(innerWidth*.7,520))+"px";mini()};g.onpointerup=()=>{g.onpointermove=null;miniSave();mini()}};
 let portHits=[],seeShow=null;
 function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V.y-40,E=V.y+V.h/V.z+120,on=(x,y)=>x>A&&x<B&&y>D&&y<E,s=ship(),still=calm.matches;

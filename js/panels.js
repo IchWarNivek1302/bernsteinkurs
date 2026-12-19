@@ -1,6 +1,6 @@
 // Inhalte des aufklappbaren Blatts: Stadt (Markt, Kontor, Werft, Rathaus), Schiff (Ladung, Route), Kontorbuch
 /* Blatt */
-const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["schenke","Schenke"],["rathaus","Rathaus"],["pfand","Pfand"],["bad","Bad"],["schmiede","Schmiede"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["lage","Lage"],["besitz","Flotte"],["auftraege","Aufträge"],["chronik","Chronik"],["opt","Einstellungen"]]};
+const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["schenke","Schenke"],["rathaus","Rathaus"],["pfand","Pfand"],["bad","Bad"],["schmiede","Schmiede"],["stadt","Bauen"]],ship:[["ladung","Schiff"],["route","Route"]],book:[["karriere","Karriere"],["lage","Lage"],["besitz","Flotte"],["auftraege","Aufträge"],["chronik","Chronik"],["opt","Einstellungen"]]};
 let mgrOpen=false;
 const status=s=>s.work?`Werft ${T[s.at][0]} bis ${dstr(s.work.end)}`:s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
 const avg=(x,g)=>x.hold[g]?x.paid[g]/x.hold[g]:0;
@@ -38,7 +38,7 @@ function priceLine(t,g){const a=S.ph?.[t]?.[g];if(!a||a.length<2)return"";const 
 // Preis-Pfeil: rot nach oben = teuer, grün nach unten = günstig; zwei Spitzen = sehr
 const parrow=(up,n)=>{const ch=y=>up?`M2 ${y+6}L7 ${y+1}L12 ${y+6}`:`M2 ${y}L7 ${y+5}L12 ${y}`,w=up?(n===2?"sehr teuer":"teuer"):(n===2?"sehr günstig":"günstig");
  return`<svg class="parr" viewBox="0 0 14 ${n===2?15:10}" width="14" height="${n===2?15:10}" role="img" aria-label="${w}"><title>${w}${up?": teuer einzukaufen, gut zum Verkaufen":""}</title><path d="${ch(2)}${n===2?ch(7):""}" fill="none" stroke="${up?"#c0392b":"#1f8a43"}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
-function market(t){const d=deal(t);if(!d)return far(t);const k=S.kon[t],ds=docked(t),s0=d.m==="k"?ds[0]:d.m==="c"?d.x.conv[0]:d.x,cv=[...new Set(ds.map(convLead))].map(L=>pool(L,t)).filter(Boolean),kn=S.known[target],x=d.x;
+function market(t){const d=deal(t);if(!d){carUI("fernmarkt");return far(t)}const k=S.kon[t],ds=docked(t),s0=d.m==="k"?ds[0]:d.m==="c"?d.x.conv[0]:d.x,cv=[...new Set(ds.map(convLead))].map(L=>pool(L,t)).filter(Boolean),kn=S.known[target],x=d.x;
  const chips=`<div class="chips" role="group" aria-label="Handeln mit">${cv.map(p=>`<button data-pt="${p.id}" ${pr(part,p.id)}>⚓ Konvoi (${p.conv.length})<small>${f(load(p))}/${f(p.cap)}</small></button>`).join("")}${ds.map(s=>`<button data-pt="s${s.id}" ${pr(part,"s"+s.id)}>${s.name}<small>${load(s)}/${room(s)}</small></button>`).join("")}${k?`<button data-pt="k" ${pr(part,"k")}>Kontor<small>${f(load(k))}/${k.cap}</small></button>`:""}${k&&s0?`<button data-pt="x${s0.id}" ${pr(part,"x"+s0.id)}>Umladen<small>${s0.name} ⇄ Kontor</small></button>`:""}</div>`;
  const qty=`<div class="q" role="group" aria-label="Menge pro Klick">${[1,5,10,999].map(n=>`<button data-q="${n}" ${pr(q,n)}>${n>99?"Max":n}</button>`).join("")}</div>`;
  if(d.m==="x"){const s=d.x,list=G.map((_,g)=>g).filter(g=>s.hold[g]||k.hold[g]);
@@ -266,7 +266,7 @@ function draw(force){const s=ship();if(target===s.at||target===view)target=[...A
  $("sheet").classList.toggle("off",!sheet);document.body.classList.toggle("sheeton",!!sheet);if(cityOn>=0)cityRefresh();$("dock").style.visibility=sheet&&!wide()?"hidden":"";
  if(!force&&(down||/SELECT|INPUT/.test(document.activeElement?.tagName)))return;
  if(sess.x&&sess.x.at!==sess.t)sess={t:-1,id:null,x:null,rows:{}};$("fleet").classList.toggle("two",S.ships.length>4);put($("fleet"),`<button data-fl title="Alle Schiffe">☰<span>Flotte<small>${S.ships.length} Schiff${S.ships.length>1?"e":""}</small></span></button>`+S.ships.map((v,i)=>`<button data-f="${i}" ${pr(i,cur)}>${shipPic(v.k,grade(v),v.jolly)}${capOf(v)?`<img class="cf" src="${capFace(capOf(v))}" alt="" title="Kapitän ${capOf(v).name}">`:""}<span>${v.name}<small>${v.route?"Route: ":""}${status(v)}</small></span></button>`).join(""));put($("acts"),acts(s));
- if(!sheet)return;if(!TABS[mode].some(x=>x[0]===tab)||mode==="town"&&cityOn!==view)tab=TABS[mode][0][0];
- $("tabs").hidden=mode==="town";put($("tabs"),TABS[mode].map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}>${n}</button>`).join(""));
+ carDraw();if(!sheet)return;const tabs=mode==="book"&&!S.car?TABS.book.slice(1):TABS[mode];if(!tabs.some(x=>x[0]===tab)||mode==="town"&&cityOn!==view)tab=tabs[0][0];
+ $("tabs").hidden=mode==="town";put($("tabs"),tabs.map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}>${n}</button>`).join(""));
  put($("ttl"),mode==="town"?`<h2>${crest(view)}${T[view][0]}</h2><small>${f(S.pop[view])} Einwohner · Ansehen: ${repWord(S.rep[view])}${S.kon[view]?" · Kontor":""}</small>`:mode==="ship"?`<h2>${s.name}</h2><small>${kindOf(s)}, ${status(s)}</small>`:`<h2>Kontorbuch</h2><small>${RANKS[S.rank][0]} aus ${T[HOME][0]}</small>`);
- put($("body"),mode==="town"?{markt:market,kontor:kontorTab,werft:yardTab,schenke:tavTab,rathaus:hallTab,stadt:townTab,pfand:pawnTab,bad:bathTab,schmiede:forgeTab}[tab](view):mode==="ship"?{ladung:shipTab,route:routeTab}[tab](s):{lage,besitz,auftraege:jobsTab,chronik:news,opt:opts}[tab]())}
+ put($("body"),mode==="town"?{markt:market,kontor:kontorTab,werft:yardTab,schenke:tavTab,rathaus:t=>hallTab(t)+carMappe(t),stadt:townTab,pfand:pawnTab,bad:bathTab,schmiede:forgeTab}[tab](view):mode==="ship"?{ladung:shipTab,route:routeTab}[tab](s):{karriere:carTab,lage,besitz,auftraege:jobsTab,chronik:news,opt:opts}[tab]());carDraw()}

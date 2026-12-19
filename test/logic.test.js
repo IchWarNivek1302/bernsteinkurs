@@ -1,6 +1,6 @@
-// Lädt world.js und logic.js ohne Browser und prüft die Spielregeln
+// Lädt world.js, logic.js und career.js ohne Browser und prüft die Spielregeln
 const fs=require("fs"),path=require("path"),assert=require("assert");
-const src=["world.js","logic.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
+const src=["world.js","logic.js","career.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 const run=new Function("assert","ok",src+`
 const dry=w=>{for(let d=0;d<w.len;d+=5){const p=along(w,d);if(isLand(p.x,p.y))return false}return true};
@@ -106,5 +106,12 @@ ok("Waffenschmiede liefert ins Kontor");
 fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[T[t][1]+40,T[t][2]];S.gold=5000;rivalWon(s,r,false);assert.equal(S.suits.length,1,"Hafenwache sieht das Kapern");const c=S.suits[0];assert(paySuit(c.id)&&!S.suits.length);
  rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
+freshCareer();{assert(S.car&&S.gold===2000&&!S.kon[HOME],"Karriere startet klein, ohne Kontor");assert.deepEqual(carIds(),["L01","L02","L03"],"drei Aufgaben gleichzeitig");carUI("ziehen");assert.deepEqual(carStep(),["L01"]);
+ assert(S.car.done.L01&&S.gold===2020&&carIds().join()==="L02,L03,L04","L01 fertig, Lohn gezahlt, nächste Aufgabe rückt nach");
+ const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carIds(),["L13","L14","L15"]);assert.equal(carStep().length,0,"Kauf vor Aufgabenbeginn zählt nicht");trade(s,3,10);assert(carStep().includes("L13"),"zehn Salz gekauft");
+ const a=carIds()[0];assert(!carShelve("L01")&&carShelve(a)&&S.car.shelf.includes(a)&&!S.car.act[a]&&carIds().length===3,"Später legt in die Mappe, die nächste rückt nach");
+ const last=carIds().pop();assert(carTake(a)===null&&S.car.act[a]&&!S.car.act[last]&&carIds().length===3,"Mappe gibt die Aufgabe zurück, die neueste wartet");
+ fresh();assert.equal(S.car,null,"freies Spiel ohne Karriere");trade(S.ships[0],3,5)}
+ok("Karriere: drei Aufgaben gleichzeitig, Zähler ab Aufgabenbeginn, Lohn, Mappe im Rathaus");
 `);
 run(assert,(...a)=>console.log("ok  "+a.join(" ")));

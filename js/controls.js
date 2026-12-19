@@ -2,14 +2,14 @@
 /* Steuerung auf der Karte */
 const HOLD=480;let hold=null,moved=0,lastTap=[0,0,0],mouse=false;const pts=new Map;
 const open=(v,t)=>{if(v>=0&&t&&t!=="markt"&&cityOn!==v){enterTown(v);toast(`Du bist in ${T[v][0]}. Tippe auf das Gebäude, das du brauchst.`);return}mark=null;const was=sheet;sheet=true;tip(-1);
- if(v>=0){mode="town";view=v;tab=t||"markt"}else{mode="ship";view=-1;tab=t||"ladung"}
+ if(v>=0){mode="town";view=v;tab=t||"markt"}else{mode="ship";view=-1;tab=t||"ladung"}carUI(v<0?"schiffblatt":cityOn===v?"gebaeude":"stadtblatt");
  draw(true);if(!was||v>=0)$("body").scrollTop=0;if(v>=0)near({x:T[v][1],y:T[v][2]-20});else limit()};
-const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
+const book=t=>{sfx("page",.6);mode="book";view=-1;tab=t||"lage";carUI("buch");carUI("buch."+tab);mark=null;sheet=true;tip(-1);draw(true);$("body").scrollTop=0;limit()};
 const shut=()=>{sheet=false;view=-1;draw(true);limit()};
 // Segeln auf Befehl, auch aus einer Route heraus (die Route wartet dann); schnell = Zeitraffer
 function askBox(html,yes,no="Nein",ok="Ja"){const g=$("ask");g.innerHTML=`<p>${html}</p><div class="row"><button id="askno">${no}</button><button class="go" id="askok">${ok}</button></div>`;g.showModal();$("askno").onclick=()=>g.close();$("askok").onclick=()=>{g.close();yes()};$("askok").focus()}
 function sailTo(d,fast){const s=ship();const bl=s.at>=0&&!(d.t>=0&&d.t===s.at)&&blocker(s);if(bl&&bl!==s){askBox(`Der Konvoi kann mit der <b>${bl.name}</b> nicht auslaufen: ${stuck(s)}<br><br>Soll die ${bl.name} aus dem Konvoi ausgegliedert werden? Sie bleibt dann im Hafen.`,()=>{bl.lead=null;save();sailTo(d,fast);draw(true)},"Nein, warten","Ausgliedern und los");return}if(s.at>=0&&stuck(s)&&!(d.t>=0&&d.t===s.at)){toast(stuck(s));sfx("ground",.4);return}if(s.work&&!(d.t>=0&&d.t===s.at)){toast(`Die ${s.name} liegt in der Werft (${workName(s)}) bis zum ${dstr(s.work.end)}.`);return}s.chase=null;if(d.t>=0&&d.t===s.at){open(d.t,"markt");return}let off="";if(s.route){s.oldRoute=s.route;s.route=null;off=" Die Route wartet, bis du sie wieder aufnimmst."}
- order(s,d);mark=null;learned();sfx("sail",.6);toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?5:1)}
+ order(s,d);mark=null;learned();carUI(fast?"segeln10":"segeln1");sfx("sail",.6);toast(`Die ${s.name} segelt ${d.t>=0?"nach "+T[d.t][0]:"hinaus aufs Meer"}${fast?" (Zeitraffer)":""}: ${trip(wayOf(s),s)}.${off}`);shut();save();setSpeed(fast?5:1)}
 const dotAt=(X,Y)=>T.findIndex(([,x,y])=>Math.hypot((x-V.x)*V.z-X,(y-V.y)*V.z-Y)<13);
 const rivName=r=>{const i=S.riv.indexOf(r);return CVN[(i*7+3)%CVN.length]+" "+CNN[(i*5+1)%CNN.length]};
 // Kleines Fenster für fremde Schiffe: wer, wie stark, wie viel Ladung (nicht welche)
@@ -30,7 +30,7 @@ const drop=()=>{if(hold){clearTimeout(hold.id);hold=null;dirty=true}};
 cv.onpointerdown=e=>{mouse=e.pointerType==="mouse";if(e.button)return;cv.setPointerCapture(e.pointerId);if(!pts.size)moved=0;else{drop();moved=99}pts.set(e.pointerId,[e.offsetX,e.offsetY]);
  if(pts.size===1){const x=e.offsetX,y=e.offsetY;hold={x,y,t:performance.now(),id:setTimeout(()=>{hold=null;moved=99;try{navigator.vibrate?.(25)}catch{}press(x,y)},HOLD)}}};
 cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mouse"){const t=townAt(e.offsetX,e.offsetY);cv.style.cursor=t>=0?"pointer":"";if(t!==tipT)tip(t)}return}const n=[e.offsetX,e.offsetY];
- if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>9){drop();tip(-1);V.x-=(n[0]-o[0])/V.z;V.y-=(n[1]-o[1])/V.z;limit()}}
+ if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>9){drop();tip(-1);carUI("ziehen");V.x-=(n[0]-o[0])/V.z;V.y-=(n[1]-o[1])/V.z;limit()}}
  else{tip(-1);const m=[...pts].find(p=>p[0]!==e.pointerId)[1];zoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)};
 cv.onpointerleave=()=>{if(mouse)tip(-1)};cv.onpointercancel=e=>{drop();pts.delete(e.pointerId)};
 cv.oncontextmenu=e=>{e.preventDefault();if(mouse)press(e.offsetX,e.offsetY)};
@@ -44,7 +44,7 @@ cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||move
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
  if(sheet){shut();return}
- const sp=seaAt(X,Y);if(sp&&moving(ship()))return sailTo({p:sp});mark=ship().route?null:sp;draw(true)};
+ const sp=seaAt(X,Y);if(sp&&moving(ship())){carUI("umlenken");return sailTo({p:sp})}mark=ship().route?null:sp;draw(true)};
 cv.addEventListener("wheel",e=>{e.preventDefault();tip(-1);zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);
 let placed=false;

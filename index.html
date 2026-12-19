@@ -18,7 +18,7 @@
 <div id="minibox"><canvas id="mini" width="128" height="151" aria-label="Übersichtskarte: tippen springt hin, Schiff antippen wählt es, Rechtsklick oder lange drücken segelt hin"></canvas><div id="mzoom"><button id="mzi" aria-label="Übersicht näher">+</button><button id="mzo" aria-label="Übersicht weiter">−</button><button id="wmap" title="Weltkarte (M)" aria-label="Zur Weltkarte"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2z" fill="#f0b429"/><path d="M8 3v15M16 6v15" stroke="#10272d" stroke-width="1.6"/></svg></button></div><div id="mgrip" title="Größe ziehen" aria-hidden="true"></div></div>
 <div id="zoom"><button id="zi" aria-label="Näher heran">+</button><button id="zo" aria-label="Weiter weg">−</button></div>
 <div id="foe" hidden role="dialog" aria-label="Fremdes Schiff"></div><div id="toast" class="off" aria-live="polite"></div>
-<div id="dock"><div id="acts"></div><div id="fleet" role="group" aria-label="Deine Schiffe"></div></div>
+<div id="dock"><button id="car" hidden></button><div id="acts"></div><div id="fleet" role="group" aria-label="Deine Schiffe"></div></div>
 <div id="tip" hidden></div>
 
 <div id="sheet" class="off"><div id="grip"><div id="ttl"></div><button id="close" aria-label="Schließen">×</button></div>
@@ -28,12 +28,13 @@
 <div id="warhud"></div><p id="warmsg" aria-live="polite"></p>
 <div id="warpad"><button hidden id="wl" aria-label="Nach links steuern">⟲</button><button id="wfl" class="fire" aria-label="Breitseite links">Feuer ◀</button><button id="wbd" hidden>Entern</button><button id="wsail">Volle Segel</button><button id="wauto" aria-pressed="false">Auto</button><button id="wfr" class="fire" aria-label="Breitseite rechts">▶ Feuer</button><button hidden id="wr" aria-label="Nach rechts steuern">⟳</button></div>
 <div id="warend" hidden></div></div>
-<dialog id="dlg"><h2>Neu anfangen?</h2><p style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht.</p><div class="row"><button class="go" id="yes">Neues Spiel</button><button id="no">Abbrechen</button></div></dialog>
+<dialog id="dlg"><h2>Neu anfangen?</h2><p style="margin-top:8px">Dein Spielstand mit allen Schiffen wird gelöscht. Wie willst du spielen?</p><p style="margin-top:6px"><small><b>Karriere:</b> klein anfangen, mit Aufgaben und einem alten Lotsen, der dir alles zeigt. <b>Freies Spiel:</b> ohne Aufgaben, mit 50.000 Talern.</small></p><div class="row"><button class="go" id="yescar">Karriere</button><button id="yes">Freies Spiel</button><button id="no">Abbrechen</button></div></dialog>
 <dialog id="enc" aria-label="Piraten"></dialog>
 <dialog id="fin" aria-label="Fertig gebaut"></dialog>
 <dialog id="ask" aria-label="Frage"></dialog>
 <script src="js/world.js"></script>
 <script src="js/logic.js"></script>
+<script src="js/career.js"></script>
 <script src="js/state.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/art.js"></script>
@@ -43,5 +44,6 @@
 <script src="js/city.js"></script>
 <script src="js/panels.js"></script>
 <script src="js/battle.js"></script>
+<script src="js/carui.js"></script>
 <script src="js/main.js"></script>
 </body></html>
