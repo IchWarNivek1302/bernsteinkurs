@@ -45,6 +45,7 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Ein Schiff ist im Hafen (`at >= 0`), vor Anker (`anchor`) oder unterwegs (`moving(s)`). `s.w` ist ein freier Weg, ohne `w` gilt der feste Weg `from` nach `to`.
 - Gehandelt wird nur mit Schiffen, die in der Stadt liegen (`trade` prüft `x.at`), oder mit dem Kontor `S.kon[t]`. Im Markt bestimmt `deal(t)` den Partner neu bei jedem Zeichnen. Der Markt handelt sofort (`mTrade`), solange der Partner im Hafen liegt, gibt `mUndo` zum selben Preis zurück (`undoTrade` in `logic.js`, Sitzung `sess` in `panels.js`).
 - Kontor und Schiff haben beide `hold`, `paid`, `at`; `space(x)` gilt für beide.
+- Sperrige Ware: `BULK[g]` sagt, wie viel Platz ein Fass braucht (Holz, Eisen, Erz, Ziegel, Lehm 2; Tuch, Pelze, Honig 0,5; Bernstein, Gewürze 0,2; Schmuck 0,1). `load(x)` zählt Platz, nicht Fässer. Wie viele Fass einer Ware noch passen: immer `fits(x,g)`, nie `space(x)` direkt.
 - Nach Änderungen am Zustand `save(); draw(true)` aufrufen. Nur die Karte neu zeichnen: `dirty = true`.
 - Oberfläche auf Deutsch, Bedienflächen mindestens 36 px hoch, bei 360 px Breite prüfen.
 - Schiffstypen `KINDS` und Waffen `WPN` nur hinten anhängen; `s.arms` hat eine Zahl je Waffe, `defaults()` füllt fehlende auf.
