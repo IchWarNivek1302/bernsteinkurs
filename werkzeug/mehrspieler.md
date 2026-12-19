@@ -7,7 +7,10 @@ Stand: 19.12.2026. Noch nichts davon ist gebaut. Diese Datei sammelt, was wir br
 - **Erst das Spiel fertig machen** (Kapitel, Features, Story), **dann Mehrspieler**, dann Balancing ganz am Ende.
 - Ziel ist **Koop** (gleiche Familie) und danach **zwei Familien**.
 - **Zwei PCs in verschiedenen Netzen** (rund 90 km auseinander). Das ist für die Verzögerung egal, wenige Hundertstelsekunden.
-- **Kein eigener Server** (kein Favorit). Wir nehmen Weg A: Direktverbindung mit Raum-Code über den kostenlosen PeerJS-Vermittler. Klappt die Direktverbindung zwischen den beiden Netzen nicht, braucht es einen kostenlosen TURN-Dienst (Gratis-Konto). Das prüfen wir beim ersten Test.
+- **Über einen kostenlosen Server (Weg B)**: Cloudflare Workers mit Durable Object und WebSocket, Server in Frankfurt. Klappt in jedem Netz, Verzögerung nur ein paar Millisekunden mehr. Der Nutzer legt einmal ein kostenloses Cloudflare-Konto an, Claude schreibt Server-Code und Anleitung, der Nutzer lädt ihn einmal hoch (etwa 10 Minuten).
+  - **Stufe 1:** Der Server reicht nur weiter, ein PC ist Gastgeber und rechnet die Welt. Wenig Aufwand.
+  - **Stufe 2 (später):** Der Server rechnet die Welt selbst (world.js, logic.js und career.js laufen schon ohne Browser). Dann gibt es Online-Speicher, und jeder kann auch allein weiterspielen, während die Welt gemeinsam bleibt.
+  - Keine persönlichen Daten auf dem Server außer Spielstand und selbst gewähltem Spielernamen.
 - **Eigenes Repo „kenilzia“** als Klon von Bernsteinkurs. Dort wird der Mehrspieler gebaut, Bernsteinkurs bleibt das stabile Einzelspieler-Spiel. Der Klon braucht eigene Speicher-Namen (localStorage), weil beide Seiten unter derselben github.io-Adresse liegen. Neue Inhalte holt Kenilzia per Git aus Bernsteinkurs nach.
 - **Grober Aufwand** (ein Block = etwa ein Kapitelbau): Koop 4 bis 6 Blöcke, zwei Familien noch einmal 6 bis 8.
 - **Bis dahin:** Neue Knöpfe so bauen, dass sie später leicht zu Befehlen werden. Jeder Knopf ruft genau eine Logik-Funktion mit einfachen Werten (Schiff, Ware, Menge) auf, ohne Spiellogik im Klick-Handler.
