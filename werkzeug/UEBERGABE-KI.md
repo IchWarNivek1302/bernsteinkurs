@@ -35,9 +35,9 @@ Du arbeitest am Browser-Handelsspiel **Kenilzia** (Repo `bernsteinkurs`). Lies z
 - Die wiederkehrende Aufgabe „weiter“ ist gelöscht, der Nutzer startet selbst.
 
 ## TODO in dieser Reihenfolge (je Paket einzeln veröffentlichen)
-1.–5. erledigt (siehe oben). Dazu: Markt am Handy kompakter (drei Waren je Zeile) und Kapitel 11 „Bürgermeister von Beckelü“ (F01–F10; F08 „Die volle Kasse“ ist vereinfacht ohne Entscheidung, eine echte Wahl mit zwei Knöpfen `choice` fehlt noch).
+1.–5. erledigt (siehe oben). Dazu: Markt am Handy kompakter (drei Waren je Zeile) und Kapitel 11 „Bürgermeister von Beckelü“ (F01–F10) sowie Kapitel 12 „Die Bernsteinküste“ (F11–F20 ohne F18; Treibgut vor Melem über `CARON.amber`; F18 „Die Fälscher“ fehlt, weil es eine Entscheidung braucht; Lohn-Kapitän Jasper Steen aus F20 fehlt noch, dafür Ansehen) (Hinweis zu Kapitel 11: F08 „Die volle Kasse“ ist vereinfacht ohne Entscheidung, eine echte Wahl mit zwei Knöpfen `choice` fehlt noch).
 6. **Preisbuch und Handelsberater** (freigegeben): ein Preisbuch mit den zuletzt gesehenen Preisen aller Städte als Tabelle, dazu ein Berater, der lohnende Fahrten vorschlägt. Mit einer Lernmission.
-7. **Kapitel 12 bis 15** (fortgeschritten, F11 bis F50 im Entwurf, Teil B). Mission-IDs heißen ab hier F11, F12 … wie im Entwurf.
+7. **Entscheidungen auf der Missionskarte** (`choice`: zwei Knöpfe, jeder führt zu einer anderen Folgemission), dann F08 und F18 nachrüsten. Danach **Kapitel 13 bis 15** (F21 bis F50 im Entwurf, Teil B). Mission-IDs wie im Entwurf.
 8. **Kapitel 16 bis 22** und die Kette „Mettes Netz“ (freiwillig).
 9. **Freigegebene Neuerungen**, je mit einer Lernmission: Ehrentafel und Jahreschronik, Messen, drei neue Warenketten, Sundzoll und Schmuggel, Handelshäuser als Gegenspieler, Hansetag, sechs neue Häfen nach Zeitplan (nach 3, dann weiteren 2, 1,5, 2, 1 und 3 Jahren), Seeschlacht mit mehreren Schiffen (dazu die Quest Q1 „Der Vorstoß“ in `werkzeug/vorschlaege.md`: schnelles Schiff vorschicken, Schaden macht langsamer). Neue Häfen sind knifflig, vorher fragen.
 10. **Nebenmissionen:** Zwielichtige Gestalten in Schenken geben schmutzige Aufträge, die viel Geld bringen, aber Ansehen kosten können. Sie sind nie Pflicht.
