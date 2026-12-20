@@ -90,7 +90,19 @@ const inputs=(t,g)=>NEED[g]?.45+.55*Math.min(...NEED[g].map(([h])=>{const v=S.st
 const natural=(t,g)=>{const e=evt(t,g),own=T[t][3].includes(g);return baseT(t,g)*(e?e.k:own?1.7*prodS(g)*inputs(t,g):T[t][4].includes(g)?.3:.85)/demS(g)/(g===34&&S.fest?.[t]>S.t?1.5:1)};
 // Bauen verbraucht Ware in der Stadt: Schiffe Holz, Pech, Seile, Segeltuch; Waffen Eisen und Holz
 function useUp(t,list){for(const[g,n]of list)S.stock[t][g]=Math.max(0,S.stock[t][g]-n)}
-const shipMat=k=>{const c=KINDS[k][1];return[[1,c*.5],[17,c*.12],[24,c*.1],[32,c*.05]]};
+const shipMat=k=>{const c=KINDS[k][1];return[[1,Math.ceil(c*.5)],[17,Math.ceil(c*.12)],[24,Math.ceil(c*.1)],[32,Math.ceil(c*.05)]]};
+/* Schiffbau braucht Baustoffe: Holz, Pech, Seile, Segeltuch. Erst aus deinen Schiffen im Hafen und dem Kontor, den Rest kauft die Werft
+   auf dem Markt (15 % Aufschlag). Was der Markt nicht hat, muss man herbringen. Der Werftlohn ist der Schiffspreis ohne Baustoffe. */
+const matHave=(t,g)=>sum(S.ships.filter(v=>v.at===t&&!v.away).map(v=>v.hold[g]))+(S.kon[t]?.hold[g]||0);
+const matPlan=(t,list)=>list.filter(([,n])=>n>0).map(([g,n])=>{const own=Math.min(n,t>=0?matHave(t,g):0);return[g,n,own,n-own]});
+const matShort=(t,list)=>matPlan(t,list).filter(([g,,,buy])=>buy>Math.floor(S.stock[t][g]));
+const matBuy=(t,list)=>Math.round(sum(matPlan(t,list).map(([g,,,buy])=>buy*price(t,g)*1.15)));
+const matText=(t,list)=>matShort(t,list).map(([g,,,buy])=>`${buy-Math.floor(S.stock[t][g])} ${G[g][0]}`).join(", ");
+function matTake(t,list){for(const[g,,own,buy]of matPlan(t,list)){let m=own;for(const x of[...S.ships.filter(v=>v.at===t&&!v.away),S.kon[t]].filter(Boolean)){const u=Math.min(m,x.hold[g]);if(u>0){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}}S.stock[t][g]=Math.max(0,S.stock[t][g]-buy)}}
+const shipWage=(k,q=0)=>Math.round(Math.max(shipPrice(k,q)*.4,shipPrice(k,q)-sum(shipMat(k).map(([g,n])=>n*G[g][1])))/50)*50;
+const buildCost=(t,k,q=0)=>shipWage(k,q)+matBuy(t,shipMat(k));
+function buildWhy(t,k,q=0){const K=KINDS[k];if(foreign(k)&&!trained(k))return"Diese Bauweise kennt die Werft nicht.";if(S.rank<K[8])return`Erst ab Rang ${RANKS[K[8]][0]}.`;if(fleetFull())return"Deine Flotte ist voll.";
+ if(!yardFree(t))return`Alle Neubauplätze sind belegt.${isFinite(yardNext(t))?` Der nächste wird am ${dstr(yardNext(t))} frei.`:""}`;const m=matText(t,shipMat(k));if(m)return`Es fehlen Baustoffe: ${m}. Bring sie mit dem Schiff oder ins Kontor.`;if(S.gold<buildCost(t,k,q))return"Zu wenig Geld.";return""}
 const price=(t,g,s=S.stock[t][g])=>G[g][1]*(2.08*Math.exp(-.78*Math.max(0,s)/baseT(t,g))+1.85*Math.max(0,1-s/25)**1.5);
 // Eisige Städte: eigene Ware billiger, alles andere bringt dort mehr
 const icy=t=>ICY.includes(t),ICYBUY=.85,ICYSELL=1.3;
@@ -252,19 +264,20 @@ const UMBAU={0:[[1,"Größer: mehr Laderaum und Waffenplätze, etwas langsamer"]
  2:[[3,"Größer und schneller, braucht mehr Mannschaft"],[7,"Hulk: riesiger Laderaum, dafür sehr träge und fast wehrlos"],[10,"Kriegsholk: das stärkste Kriegsschiff, dafür wenig Laderaum"]],
  3:[[4,"Größer: gewaltiger Laderaum und dicker Rumpf, aber langsam"],[9,"Windläufer: noch schneller, dafür weniger Laderaum"]],
  5:[[0,"Zurück zur Schnigge"]],6:[[0,"Zurück zur Schnigge"]],7:[[2,"Zurück zum Holk"]],8:[[1,"Zurück zur Kogge"]],9:[[3,"Zurück zum Kraweel"]],10:[[2,"Zurück zum Holk"]]};
-const umbauCost=(s,k)=>Math.round((Math.max(0,shipPrice(k,s.q)-shipPrice(s.k,s.q))+KINDS[k][3]*.15)/50)*50;
+const umbauMat=(s,k)=>shipMat(k).map(([g,n],i)=>[g,Math.max(0,n-shipMat(s.k)[i][1])]);
+const umbauWage=(s,k)=>Math.round((Math.max(0,shipPrice(k,s.q)-shipPrice(s.k,s.q))*.6+KINDS[k][3]*.15)/50)*50,umbauCost=(s,k)=>umbauWage(s,k)+(s.at>=0?matBuy(s.at,umbauMat(s,k)):0);
 function umbauWhy(s,k){const K=KINDS[k];if(s.at<0)return"Nur im Hafen.";if(s.work)return"Das Schiff ist schon in der Werft.";if(s.lead||flock(s).length)return"Erst den Geleitzug auflösen.";if(s.route)return"Erst die Route beenden.";if(S.rank<K[8])return`Erst ab Rang ${RANKS[K[8]][0]}.`;
  if(slotsUsed(s)>slotMax(s,k))return`Erst Waffen abbauen: nur ${slotMax(s,k)} Waffenplätze.`;const cap=Math.round(K[1]*(1+bonus({...s,k},"cap")/100));if(load(s)>cap-armRoom(s)-s.crew/10)return"Erst Ladung löschen, sie passt nicht in den neuen Laderaum.";
- if(S.gold<umbauCost(s,k))return"Zu wenig Geld.";return""}
-function umbau(s,k){if(!(UMBAU[s.k]||[]).some(o=>o[0]===k)||umbauWhy(s,k))return false;const end=Math.floor(S.t)+umbauDays(s,k);postGold("Werft",-(umbauCost(s,k)));s.work={w:"u",k,b:Math.floor(S.t),end};ev("umbau",s.at,k);
+ {const m=matText(s.at,umbauMat(s,k));if(m)return`Es fehlen Baustoffe: ${m}.`}if(S.gold<umbauCost(s,k))return"Zu wenig Geld.";return""}
+function umbau(s,k){if(!(UMBAU[s.k]||[]).some(o=>o[0]===k)||umbauWhy(s,k))return false;const end=Math.floor(S.t)+umbauDays(s,k);postGold("Werft",-(umbauCost(s,k)));matTake(s.at,umbauMat(s,k));s.work={w:"u",k,b:Math.floor(S.t),end};ev("umbau",s.at,k);
  say(`Die Werft beginnt den Umbau der ${s.name} zur ${KINDS[k][0]}. Fertig am ${dstr(end)}.`);return true}
 function doUmbau(s,k){const old=KINDS[s.k][0];s.k=k;refit(s);s.val=Math.round(shipPrice(k,s.q)*.6);s.crew=Math.min(s.crew,KINDS[k][6]);s.hp=100;
  finMsg(`Die Werft hat die ${s.name} umgebaut: aus der ${old} wurde eine ${KINDS[k][0]}.`);return true}
 function stockYard(t){const big=S.pop[t]>=4500,ks=BASE.filter(k=>big||KINDS[k][3]<=9000);S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:rollQ(),tr:rollTr()}))}
 function buyOffer(t,id){const o=(S.yard[t]||[]).find(x=>x.id===id);if(!o)return null;const n=buyShip(t,o.k,o.q,o.tr);if(n)S.yard[t]=S.yard[t].filter(x=>x!==o);return n}
-function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k];if(!K)return null;const c=shipPrice(k,q);if(foreign(k)&&!trained(k)||S.gold<c||fleetFull()||S.rank<K[8]||!yardFree(t))return null;postGold("Schiffbau",-(c));useUp(t,shipMat(k));const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
+function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k];if(!K)return null;if(buildWhy(t,k,q))return null;const c=buildCost(t,k,q);postGold("Schiffbau",-(c));matTake(t,shipMat(k));const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
 /* Werftarbeit braucht Zeit: Neubau je nach Preis sehr lange, Umbau und Meisterwerk Wochen. Solange liegt das Schiff fest. */
-const newDays=(k,q=0)=>foreign(k)?2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauCost(s,k)/150)),refitDays=r=>14+r*6;
+const newDays=(k,q=0)=>foreign(k)?2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauWage(s,k)/150)),refitDays=r=>14+r*6;
 const fleetFull=()=>S.ships.length+S.orders.length>=maxShips();
 function yardWork(){
  for(const [k,p] of Object.entries(S.rigs||{})){
@@ -1022,19 +1035,24 @@ const YARDUP=[0,0,25000,70000],YARDDAYS=[0,0,60,120];
 const yardLv=t=>S.ylv?.[t]||1;
 const yardJobs=t=>[...(S.orders||[]).filter(o=>o.t===t),...(S.hbuild||[]).filter(b=>b.t===t)];
 const yardFree=t=>yardJobs(t).length<yardLv(t);
-const yardNext=t=>Math.min(...yardJobs(t).map(j=>j.end));
+const yardNext=t=>Math.min(...yardJobs(t).map(j=>j.end??Infinity));
 function yardUpWhy(t){const lv=yardLv(t);if(lv>=3)return"Die Werft ist voll ausgebaut.";if((S.yup||[]).some(u=>u.t===t))return"Der Ausbau läuft schon.";if(S.gold<YARDUP[lv+1])return`Der Ausbau kostet ${YARDUP[lv+1]} Taler.`;return""}
 function yardUp(t){const w=yardUpWhy(t);if(w)return w;const lv=yardLv(t)+1,end=Math.floor(S.t)+YARDDAYS[lv];postGold("Werft",-YARDUP[lv]);S.yup.push({t,lv,end,me:1});fame(t,2);merit(t,5);say(`Die Werft in ${T[t][0]} wird auf Stufe ${lv} ausgebaut. Fertig am ${dstr(end)}.`);return""}
 // Haus lässt ein Schiff bauen: zuerst in der eigenen Heimat, sonst in der nächsten freien Werft, nie in deiner Heimatstadt
 function houseBuild(i){const h=S.houses[i],k=rivKind(h),c=rivCost(k);if(!h||h.w<c*2)return false;const home=HOUSEX[i]?.[0]??0,ok=t=>t!==HOME&&yardFree(t);
  const t=ok(home)?home:T.map((_,b)=>b).filter(ok).sort((a,b)=>townGap(home,a)-townGap(home,b))[0];if(t==null)return false;
- h.w-=c;S.hbuild.push({h:i,t,k,b:Math.floor(S.t),end:Math.floor(S.t)+newDays(k)});return true}
+ h.w-=Math.round(c*.5);const b={h:i,t,k,b:Math.floor(S.t),end:null,need:shipMat(k).map(([g,n])=>[g,n])};S.hbuild.push(b);hbStock(b);return true}
+// Baustoffe für den Neubau eines Hauses: was der Markt hergibt, kauft es sofort (ein Fünftel bleibt für die Stadt), den Rest bringen seine Händler.
+// Die Bauzeit läuft erst, wenn alles da ist. Wer nach 120 Tagen nichts zusammenbekommt, gibt auf.
+function hbStock(b){const h=S.houses[b.h];for(const x of b.need){const n=Math.min(x[1],Math.floor(S.stock[b.t][x[0]]*.8));if(n>0){S.stock[b.t][x[0]]-=n;x[1]-=n;if(h)h.w-=Math.round(n*price(b.t,x[0]))}}
+ b.need=b.need.filter(x=>x[1]>0);if(!b.need.length&&b.end==null)b.end=Math.floor(S.t)+newDays(b.k)}
+const hbWait=(i,t)=>(S.hbuild||[]).find(b=>b.h===i&&b.end==null&&(t==null||b.t===t));
 function trafficInit(){S.hbuild??=[];S.yup??=[];S.ylv??=T.map((_,t)=>t===S.hanse||S.pop[t]>=6500?3:S.pop[t]>=4500?2:1);
  for(const r of S.riv){r.id??=S.nid++;r.dmg??=0;r.crew=Math.max(r.crew||0,KINDS[r.k??1][5])}
  if(!S.trf&&S.houses?.length){S.trf=1;const want=Math.min(Math.max(RIVSTART,trafficGoal()),30),g=houseGoals();
   for(let k=0;S.riv.length<want&&k<200;k++){const i=S.houses.map((_,j)=>j).sort((a,b)=>houseShips(a)/g[a]-houseShips(b)/g[b])[0];newRival(i,R()<.4?HOUSEX[i][0]:richTown())}}}
 function trafficDay(){
- S.hbuild=S.hbuild.filter(b=>{if(b.end>S.t)return true;if(S.houses[b.h])newRival(b.h,b.t,false,b.k);return false});
+ S.hbuild=S.hbuild.filter(b=>{if(b.end==null){hbStock(b);if(b.end==null&&S.t-b.b>120){const h=S.houses[b.h];if(h)h.w+=Math.round(rivCost(b.k)*.3);return false}return true}if(b.end>S.t)return true;if(S.houses[b.h])newRival(b.h,b.t,false,b.k);return false});
  S.yup=S.yup.filter(u=>{if(u.end>S.t)return true;S.ylv[u.t]=Math.max(yardLv(u.t),u.lv);if(u.me)finMsg(`Die Werft in ${T[u.t][0]} ist auf Stufe ${u.lv} ausgebaut. Dort laufen jetzt ${u.lv} Neubauten gleichzeitig.`);return false});
  const g=houseGoals();S.houses.forEach((h,i)=>{if(houseShips(i)<g[i]&&S.riv.length+S.hbuild.length<RIVMAX&&R()<.3)houseBuild(i)});
  if(S.t>30&&S.riv.filter(r=>r.rich).length<RICHMAX&&R()<1/40){const i=S.houses.reduce((b,h,j)=>h.w>S.houses[b].w?j:b,0);newRival(i,richTown(),true)}
@@ -1043,7 +1061,7 @@ function trafficDay(){
 function rival(r){
  if(r.work){if(r.work>S.t)return;r.work=0;r.dmg=0;for(const e of r.esc||[])e.dmg=0}
  const a=r.at,h=S.houses[r.house||0];
- if(!r.dock){r.dock=1;if(r.n){S.stock[a][r.g]+=r.n;if(h){const c=r.cost??price(a,r.g);h.w+=Math.round(r.n*Math.max(price(a,r.g)-c,-c*.15)*.25)}r.n=0}r.stay=S.t+.4+R()*1.6;return}
+ if(!r.dock){r.dock=1;const sup=r.n&&(S.hbuild||[]).find(b=>b.h===(r.house||0)&&b.t===a&&b.end==null&&b.need.some(x=>x[0]===r.g));if(sup){const x=sup.need.find(x=>x[0]===r.g),m=Math.min(x[1],r.n);x[1]-=m;r.n-=m;hbStock(sup)}if(r.n){S.stock[a][r.g]+=r.n;if(h){const c=r.cost??price(a,r.g);h.w+=Math.round(r.n*Math.max(price(a,r.g)-c,-c*.15)*.25)}r.n=0}r.stay=S.t+.4+R()*1.6;return}
  if(r.stay>S.t)return;
  if(r.rich&&S.t>r.until){sinkRival(r);if(h)h.lost--;return}
  const dm=(r.dmg||0)+sum((r.esc||[]).map(e=>e.dmg||0));
@@ -1055,6 +1073,8 @@ function rival(r){
  for(const b of cand){if(b==null||b<0)continue;const far=townGap(a,b)+300,wealth=.6+.8*S.pop[b]/maxP;
   for(const g of goods){const n=Math.min(hold,cap,Math.floor(S.stock[a][g]*.35));if(n<5)continue;const pa=price(a,g),st=S.stock[b][g];S.stock[b][g]=st+(inb[b*NG+g]||0)+n;const pb=price(b,g);S.stock[b][g]=st;if(pb<pa*1.1)continue;
    const m=(pb-pa)*n/far*wealth*(.7+.6*R())*(H?.[1].includes(g)?1.3:1);if(m>best){best=m;to=b;bg=g;bn=n}}}
+ // Baustoffe für eine wartende Werft des eigenen Hauses haben Vorrang
+ const hw=(S.hbuild||[]).find(b=>b.h===(r.house||0)&&b.end==null&&b.t!==a);if(hw){const x=hw.need.find(x=>S.stock[a][x[0]]>=8);if(x){to=hw.t;bg=x[0];bn=Math.min(x[1],hold,Math.floor(S.stock[a][x[0]]*.5))}}
  r.n=0;r.dock=0;
  if(to>=0){r.g=bg;r.cost=price(a,bg);r.n=bn;S.stock[a][bg]-=bn}
  else to=richTown(a);
