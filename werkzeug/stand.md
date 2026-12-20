@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-144
+- Sicherung: Einmal pro Woche fragt das Spiel, ob der Stand als Datei gespeichert werden soll (`saveFile`, `backupCheck`, gemerkt in localStorage `kz-datei`/`kz-frag`/`kz-erst`). Zurückholen: Einstellungen → Sicherung laden → Datei wählen. Dazu jeden Tag eine Kopie im Browser (IndexedDB `kenilzia`, Speicher `sich`, die letzten 7, `snapshot`/`snapList`/`snapBox`). Dateiname ohne Umlaute (`fileName`).
+- Überseekarte: Zoomen mit zwei Fingern (`XPT`/`XPIN` in main.js).
+- Großvorhaben mit Gefahren: etwa alle 40 Tage schlägt die Gegenseite zurück (`gvRisk`, je Gruppe anders, härter mit der Stufe `gvTier`): Überfälle auf Schiffe bis zum Untergang (`gvShipHit`), geplünderte oder abgebrannte Kontore, verdorbene Ladung, Kopfgeldjäger (`gvHunter`, `p.gvh`), Spitzel, Sabotage, Fieber. Scheitern kostet: Hanse und Zünfte 2 % der Schwelle und überall Ansehen, Piraten schicken „Gretes Rächer“, Übersee 1 %. Gefahr steht auf jeder Karte.
+- Meisterbriefe: jedes Großvorhaben 1 bis 10 (Schwarze Armada 10), schwere Karriere-Aufgaben 1 bis 3 (u. a. Kutte im Nebel, Nebelschlund, Kriegsholk, Eldermann, Kein Versteck mehr, Prachtflotte, Bundesvogt), schwere Geschichten 1 bis 3 (`j` in `TALES`).
+- 95 Tests (neuer Teil: Gefahren, Vertragsstrafe, Meisterbriefe).
+
 ## 20.12.2026 · bk-143
 - Großvorhaben gestaffelt: 200.000 (Rabenflotte, Route eines Hauses, neu Heringskönig), 500.000 (Stadt zum Blühen, Blockade, Gold der Fieberküste), 1 Mio (Schwarzer Admiral, Silberflotte, Weiße Flecken, neu Tuchstraße), 1,5 Mio (Krone der See, Fall eines Hauses, bis zum fernsten Ort), 2 Mio (Hansebund, Kaufmannsrepublik, neu Bruderschaft, neu Messe der Welt), 5 Mio (neu Große Armada, Welt in einer Truhe, Bank der Hanse), 10 Mio (neu Schwarze Armada: 4 Festungen, 4 Flaggschiffe, Sperre vor der Heimat, monatliche Plünderung, Lohn 5 Mio, Kriegsholk Güte 200, Titel und zollfrei am Sund). Neue offene Gruppe „Die Zünfte“.
 - Wegweiser (goldene Ringe um Zielstädte), Gewinnvorschau im Markt, Silberflotte auf der Karte markiert, Festungen heißen überall Festung und haben ein Burgbild.

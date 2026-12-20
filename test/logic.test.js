@@ -972,5 +972,10 @@ new Function("assert",src+`
  assert(S.nests.filter(n=>n.gv==="g7").length===4&&S.pir.filter(p=>p.gv==="g7").length===4&&S.pir.some(p=>p.gvb&&p.block===HOME),"Armada vollständig");
  const bs=S.pir.find(p=>p.gvb);pirateWon(s,bs,false);assert(S.gv.act.find(x=>x.id==="g7").c.sperre===1,"Sperre gebrochen");
  S.t=S.gv.act.find(x=>x.id==="g7").end;advance(1);assert(S.gv.fail.g7&&!S.pir.some(p=>p.gv==="g7")&&!S.nests.some(n=>n.gv==="g7"),"Armada verschwindet nach Frist");
+ // Gefahren: jede Gruppe schlägt zurück, ohne Fehler; Scheitern kostet Vertragsstrafe; Meisterbriefe auf allen Stufen
+ for(const id of["g2","p2","z2","x2"])for(let k=0;k<30;k++)gvRisk({id,start:0,c:{},t:0,h:0});
+ assert(S.ships.length>=1&&S.ships.every(x=>x.hp>0),"nach Gefahren keine Geisterschiffe");
+ S.gold=2e6;delete S.gv.done.g3;S.gv.act=[];assert.equal(gvTake("g3"),"");const gg=S.gold;S.t=S.gv.act[0].end;advance(1);assert(S.gv.fail.g3&&gg-S.gold>=19000,"Vertragsstrafe");
+ assert(GV.every(g=>g.pay.j>=1&&g.pay.j<=10)&&gvDef("g7").pay.j===10,"Meisterbriefe 1 bis 10");
 `)(assert);
 ok("Vermögen statt Kasse, Verkauf 30 % unter Marktwert, Großvorhaben der Hanse, geheime Piraten- und Übersee-Vorhaben über Informanten, Verstecke nur für Aufgaben");

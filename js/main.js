@@ -137,13 +137,20 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new")return pickGame(false);
- if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();
+ if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();if(d.act==="xsave")return saveFile().then(()=>draw(true));if(d.act==="xsnap")return snapBox();
  save();draw(true)};
 // Überseekarte: bekannten Ort antippen nimmt ihn in die Route auf oder heraus, aufs Meer tippen setzt einen Wegpunkt, Ziehen verschiebt, Mausrad zoomt
 function xToggle(p){if(xcur())return;const i=XP.stops.findIndex(s=>s.p===p);if(i>=0)XP.stops.splice(i,1);else if(XP.stops.length<XMAXSTOP)XP.stops.push({p,buy:[]});else toast(`Höchstens ${XMAXSTOP} Ziele.`)}
 let XDR=null,XWT=0;
 const xsvgPt=(svg,e)=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
-$("body").addEventListener("pointerdown",e=>{const svg=e.target.closest?.("svg.xmap");if(!svg||e.button>0)return;XDR={id:e.pointerId,x:e.clientX,y:e.clientY,v:{...xview()},svg,moved:false,k:xview().w/svg.getBoundingClientRect().width}});
+// Zwei Finger: zoomen um die Mitte zwischen den Fingern
+const XPT=new Map();let XPIN=null;
+const xpinch=svg=>{const[a,b]=[...XPT.values()];return{d:Math.hypot(a.x-b.x,a.y-b.y)||1,m:{clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2},svg}};
+$("body").addEventListener("pointerdown",e=>{const svg=e.target.closest?.("svg.xmap");if(!svg)return;XPT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(XPT.size===2){XDR=null;XPIN=xpinch(svg)}},true);
+$("body").addEventListener("pointermove",e=>{if(!XPT.has(e.pointerId))return;XPT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!XPIN||XPT.size<2)return;XPIN.svg=document.querySelector("svg.xmap")||XPIN.svg;const n=xpinch(XPIN.svg);xzoom(XPIN.d/n.d,xsvgPt(XPIN.svg,n.m));XPIN.d=n.d;XPIN.svg.setAttribute("viewBox",xvb());clearTimeout(XWT);XWT=setTimeout(()=>draw(true),300)},true);
+const xlift=e=>{XPT.delete(e.pointerId);if(XPT.size<2&&XPIN){XPIN=null;XDR=null}};
+$("body").addEventListener("pointerup",xlift,true);$("body").addEventListener("pointercancel",xlift,true);
+$("body").addEventListener("pointerdown",e=>{const svg=e.target.closest?.("svg.xmap");if(!svg||e.button>0||XPIN)return;XDR={id:e.pointerId,x:e.clientX,y:e.clientY,v:{...xview()},svg,moved:false,k:xview().w/svg.getBoundingClientRect().width}});
 $("body").addEventListener("pointermove",e=>{if(!XDR||e.pointerId!==XDR.id)return;const dx=e.clientX-XDR.x,dy=e.clientY-XDR.y;if(!XDR.moved&&Math.hypot(dx,dy)<8)return;XDR.moved=true;XV.x=XDR.v.x-dx*XDR.k;XV.y=XDR.v.y-dy*XDR.k;xview();XDR.svg.setAttribute("viewBox",xvb())});
 $("body").addEventListener("pointerup",e=>{if(!XDR||e.pointerId!==XDR.id)return;const d=XDR;XDR=null;if(d.moved)return;const g=e.target.closest?.("g[data-xr]");if(g){xToggle(+g.dataset.xr);draw(true);return}if(xcur())return;
  const ll=xunpj(xsvgPt(d.svg,e));if(ll[0]<XW0||ll[0]>XW1||ll[1]<XS0||ll[1]>XN0)return toast("Dort endet die Karte.");if(XP.stops.length>=XMAXSTOP)return toast(`Höchstens ${XMAXSTOP} Ziele.`);
@@ -159,7 +166,7 @@ function codeOut(){packState().then(c=>{const g=$("ask");if(g.open)g.close();
  g.showModal();const ta=$("xcode"),done=()=>toast("Code kopiert. Jetzt auf dem anderen Gerät einfügen.");
  $("xcopy").onclick=()=>{const old=()=>{ta.focus();ta.select();try{document.execCommand("copy");done()}catch{toast("Bitte den Code markieren und kopieren.")}};navigator.clipboard?.writeText(c).then(done,old)??old()};
  if($("xshare"))$("xshare").onclick=()=>navigator.share({title:"Kenilzia Spielstand",text:c}).catch(()=>{});
- $("xfile").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/plain"}));a.download=`kenilzia-${year(S.t)}-${date(S.t).replace(". ","-").toLowerCase()}.txt`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast("Die Datei wird gespeichert.")};
+ $("xfile").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/plain"}));a.download=fileName();document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);localStorage.setItem("kz-datei",Date.now());toast("Die Datei wird gespeichert.")};
  $("xok").onclick=()=>g.close()})}
 function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen</b><br><small>Füge den Code vom anderen Gerät ein oder wähle die Datei. Dein jetziger Stand wird ersetzt, sichere ihn vorher auf einem Platz, wenn du ihn behalten willst.</small></p><textarea id="xin" class="code" rows="5" spellcheck="false" placeholder="KZ1.…"></textarea><input type="file" id="xpick" accept=".txt,.json,text/plain,application/json" hidden><div class="row">${navigator.clipboard?.readText?'<button id="xpaste">Aus Zwischenablage</button>':""}<button id="xfilein">Datei wählen</button></div><p id="xerr" class="warn" hidden></p><div class="row"><button id="xno">Abbrechen</button><button class="go" id="xload">Laden</button></div>`;
  g.showModal();const ta=$("xin"),err=m=>{$("xerr").textContent=m;$("xerr").hidden=false};
@@ -236,3 +243,18 @@ $("body").addEventListener("input",e=>{
 
 // Spielstand vor dem automatischen Aufräumen des Browsers schützen (Chrome gibt das meist still frei, besonders als installierte App)
 try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+
+// ---------- Sicherung: einmal pro Woche als Datei (Erinnerung), dazu jeden Tag eine Kopie im Browser (die letzten 7) ----------
+const fileName=()=>`kenilzia-${new Date().toISOString().slice(0,10)}-jahr${year(S.t)}.txt`,BKDAY=864e5,lastFile=()=>+localStorage.getItem("kz-datei")||0;
+function saveFile(){return packState().then(c=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c],{type:"text/plain"}));a.download=fileName();document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);localStorage.setItem("kz-datei",Date.now());toast("Sicherung wird als Datei gespeichert (meist im Ordner Downloads).")})}
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open("kenilzia",1);r.onupgradeneeded=()=>r.result.createObjectStore("sich",{keyPath:"k"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function snapshot(){try{const db=await idb(),c=await packState(),k=new Date().toISOString().slice(0,10),st=db.transaction("sich","readwrite").objectStore("sich");
+ st.put({k,c,t:S.t,w:Math.round(worth())});const keys=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result);q.onerror=()=>r([])});keys.sort();for(const x of keys.slice(0,Math.max(0,keys.length-7)))st.delete(x)}catch{}}
+async function snapList(){try{const db=await idb();return await new Promise(r=>{const q=db.transaction("sich").objectStore("sich").getAll();q.onsuccess=()=>r(q.result.sort((a,b)=>a.k<b.k?1:-1));q.onerror=()=>r([])})}catch{return[]}}
+function snapBox(){snapList().then(L=>{const g=$("ask");if(g.open)g.close();g.innerHTML=`<p><b>Kopien im Browser</b><br><small>Jeden Tag, an dem du spielst, legt das Spiel eine Kopie an und behält die letzten sieben. Sie helfen, wenn etwas schiefgeht, aber nicht, wenn die Browserdaten gelöscht werden. Dafür ist die Datei da.</small></p>${L.length?L.map((o,i)=>`<div class="row"><span>${o.k.split("-").reverse().join(".")} · ${date(o.t)} ${year(o.t)} · Vermögen ${f(o.w)}</span><button data-snap="${i}">Laden</button></div>`).join(""):"<p>Noch keine Kopie.</p>"}<div class="row"><button class="go" id="snapok">Schließen</button></div>`;g.showModal();
+ $("snapok").onclick=()=>g.close();g.querySelectorAll("[data-snap]").forEach(b=>b.onclick=()=>unpackState(L[+b.dataset.snap].c).then(o=>{if(!o)return toast("Diese Kopie ist beschädigt.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")}))})}
+function backupCheck(){const now=Date.now();if(now-(+localStorage.getItem("kz-snap")||0)>BKDAY/2){localStorage.setItem("kz-snap",now);snapshot()}
+ const first=+localStorage.getItem("kz-erst")||(localStorage.setItem("kz-erst",now),now),lf=lastFile();
+ if(now-Math.max(lf,first)>7*BKDAY&&!$("ask").open&&!$("fin")?.open&&now-(+localStorage.getItem("kz-frag")||0)>BKDAY){localStorage.setItem("kz-frag",now);
+  askBox(`<b>Zeit für eine Sicherung</b><br><small>${lf?`Deine letzte Sicherungsdatei ist ${Math.floor((now-lf)/BKDAY)} Tage alt.`:"Du hast noch keine Sicherungsdatei."} Speichere den Spielstand einmal pro Woche als Datei, am besten zusätzlich in Google Drive oder per Mail an dich. Zurückholen: ⚙ → Sicherung laden → Datei wählen.</small>`,()=>saveFile(),"Später","Datei speichern")}}
+setTimeout(backupCheck,8000);setInterval(backupCheck,10*60e3);

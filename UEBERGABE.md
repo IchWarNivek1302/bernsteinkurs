@@ -28,7 +28,13 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Meldungen: `say(text)` ins Logbuch, `finMsg(text)` als Fenster. Geld: `postGold(quelle, betrag)`. Ansehen: `fame(stadt, d)`.
 - Wer ohne Repo-Zugriff arbeitet (z. B. ChatGPT): diese Datei, `CLAUDE.md` und die betroffene Datei aus `js/` hineinkopieren lassen, Änderungen als vollständige Funktionen zurückgeben, damit sie sich leicht einsetzen lassen.
 
-## 4. Was in bk-141 und bk-142 geändert wurde
+## 4. Was zuletzt geändert wurde
+**bk-144**
+- Sicherung: wöchentliche Erinnerung „Datei speichern“, Laden über Einstellungen → Sicherung laden; dazu jeden Tag eine Kopie im Browser (die letzten 7, „Kopien im Browser“).
+- Zwei-Finger-Zoom auf der Überseekarte.
+- Großvorhaben mit Gefahren und Strafen beim Scheitern (`gvRisk`, `gvHunter`, `gvEnd`), Meisterbriefe 1 bis 10 je Großvorhaben, dazu in schweren Karriere-Aufgaben und Geschichten.
+
+
 **bk-141**
 - Expeditionen: Tempo nach Wind und Strömung je Gegend, Goldküste etwa 1,5 Jahre, Indien höchstens 2 Jahre. Je weiter weg, desto mehr Ertrag (`xfar`). Ohne Sterne sieht die Flotte immer mindestens 20 km.
 - Kapitänsfähigkeiten erklärt („Was bringen die Sterne?“ in Schenke und Kapitänsblatt, Hilfe im Kontorbuch).
@@ -55,10 +61,10 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 
 ## 5. Was noch zu tun ist (Reihenfolge nach Nutzen)
 1. **Bilder für Silberflotte und Flaggschiffe** der Armada (eigene Kartenschiffe), Bild der Schwarzen Armada für die Quest-Karte.
-2. **Sicherung**: Chrome behält den Stand (dauerhaft angemeldet). Für Safari oder Gerätewechsel später vielleicht eine Online-Sicherung (z. B. privates Gist mit eigenem Schlüssel des Spielers, nie im öffentlichen Repo).
+2. **Sicherung**: erledigt in bk-144 (Datei jede Woche, 7 Tageskopien im Browser). Später vielleicht zusätzlich online (z. B. privates Gist mit eigenem Schlüssel des Spielers, nie im öffentlichen Repo).
 3. **Wegweiser in der Stadt**: das Gebäude einer Aufgabe kurz leuchten lassen (auf der Karte gibt es die Ringe schon).
-4. **Überseekarte**: Zwei-Finger-Zoom fehlt noch.
-5. **Preisverlauf** `S.ph` wird gespeichert, aber nicht gezeigt: Kurve im Markt einbauen oder Aufzeichnung streichen.
+4. **Überseekarte**: Zwei-Finger-Zoom erledigt in bk-144.
+5. **Preisverlauf** `S.ph` wird für alle Städte gespeichert, auch unbekannte, aber nicht gezeigt. Offene Frage an den Spieler: nur für besuchte Städte oder mit Informant zeigen, oder Aufzeichnung streichen.
 6. **Bilder optional**: Seegefecht streng von oben, weitere Stadtgebäude mit Winterfassung, Galionsfiguren, Tiere auf der Karte.
 7. **Handy-Messung**: Bildrate in großer Winterstadt und mit 60+ Händlern auf einem Mittelklasse-Handy.
 8. **Neue Häfen** nach Zeitplan (nur nach Rückfrage).
