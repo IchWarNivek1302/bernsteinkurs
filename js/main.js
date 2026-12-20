@@ -64,6 +64,12 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.rp&&own&&!repair(own,+(d.pt||100)))toast(repWhy(own)||"Dafür fehlt das Geld.");if(d.bribe!=null){if(bribe(+d.bribe)){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")}if(d.rumor!=null){const r0=S.rep[t];if(rumor(+d.rumor)){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")}if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
  if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`)}
  if(d.rc){const v=byId(d.rc);if(v&&repairConvoy(v)){sfx("build");toast(S.log[0][1])}else if(v)toast(convRepWhy(v)||"Das geht gerade nicht.")}
+ if(d.xr!=null){xToggle(+d.xr)}if(d.xrm!=null)XP.stops.splice(+d.xrm,1);if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
+ if(d.xs!=null){const id=+d.xs,i=XP.ships.indexOf(id);if(i>=0)XP.ships.splice(i,1);else XP.ships.push(id)}
+ if(d.xgo!=null){const w=xStart(XP.ships,XP.stops,XP.mode,XPURSE[XP.purse]);if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}}
+ if(d.xback!=null&&xcur()){xBack(xcur());xlog(xcur(),"Befehl aus der Heimat: umkehren.");toast("Die Expedition kehrt um.")}
+ if(d.xsell!=null){const g=xSellRare();if(g){sfx("coin");toast(`Raritäten verkauft für ${f(g)} Taler.`)}}
+ if(d.xpost!=null){const w=xPost(+d.xpost);if(w)toast(w);else{sfx("build");toast(S.log[0][1])}}
  if(d.yu!=null){const w=yardUp(+d.yu);if(w)toast(w);else{sfx("build");toast(S.log[0][1])}}
  if(d.houseSale!=null)sellHouse(t,+d.houseSale);
  if(d.growbiz!=null){if(improveBiz(t,+d.growbiz)){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))}
@@ -129,6 +135,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="new")return pickGame(false);
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();
  save();draw(true)};
+// Überseekarte: Gebiet antippen nimmt es in die Route auf oder wieder heraus
+function xToggle(r){if(xcur())return;const i=XP.stops.lastIndexOf(r);if(i>=0&&i===XP.stops.length-1)XP.stops.pop();else if(XP.stops.length<6)XP.stops.push(r);else toast("Höchstens sechs Ziele.")}
+$("body").addEventListener("click",e=>{const g=e.target.closest("g[data-xr]");if(!g)return;xToggle(+g.dataset.xr);draw(true)});
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
 // Neues Spiel: frei oder als Karriere
 // Spielstand auf ein anderes Gerät bringen: Code zeigen, kopieren, teilen, als Datei; Code oder Datei einfügen

@@ -171,7 +171,7 @@ ok("Ausbessern in Teilen, Badehaus");
 {fresh();const t=HOME,s=S.ships[0];S.gold=1e6;assert(!runFor(t),"ohne Verdienste keine Wahl");S.merit[t]=200;S.rep[t]=80;S.jobsDone[t]=3;S.rank=3;assert(runFor(t)&&S.vote[t],"Kandidatur");
  assert(buyVotes(t)!==false||!S.vote[t]);if(S.vote[t]){S.t=S.vote[t].end+.1;let won=false;for(let i=0;i<1;i++){elections()}won=mayor(t);assert(won||!S.vote[t],"Wahl wird ausgezählt")}
  S.mayor=[t];const g0=S.gold;const r=skim(t);assert(r==="caught"?!mayor(t):S.gold>g0,"Stadtkasse");
- const h0=S.stock[t][1],n0=S.ships.length;const nb=buyShip(t,0);assert(S.stock[t][1]<h0,"Schiffbau verbraucht Holz");assert(S.ships.length===n0&&S.orders.length===1,"neues Schiff braucht Bauzeit");S.t=S.orders[0].end;yardWork();assert(S.ships.includes(nb)&&nb.at===t,"Stapellauf");const k=S.kon[t];delete S.kon[t];assert(!arm(s,1,1),"Waffen nur mit Kontor");S.kon[t]=k}
+ for(const x of[...S.ships,S.kon[t]].filter(Boolean))x.hold[1]=0;S.stock[t][1]=Math.max(S.stock[t][1],100);const h0=S.stock[t][1],n0=S.ships.length;const nb=buyShip(t,0);assert(S.stock[t][1]<h0,"Schiffbau verbraucht Holz");assert(S.ships.length===n0&&S.orders.length===1,"neues Schiff braucht Bauzeit");S.t=S.orders[0].end;yardWork();assert(S.ships.includes(nb)&&nb.at===t,"Stapellauf");const k=S.kon[t];delete S.kon[t];assert(!arm(s,1,1),"Waffen nur mit Kontor");S.kon[t]=k}
 ok("Bürgermeister: Verdienste, Wahl, Stimmenkauf, Stadtkasse; Bauen braucht Ware");
 
 fresh();for(let i=0;i<4000;i++){const out=advance(.25);for(const e of out)if(e.p)fight(e.s,e.p)}
@@ -885,3 +885,30 @@ new Function("assert",src+`
  for(const g of[1,17,24,32])S.stock[home][g]=1e4;trafficDay();assert(b.end>S.t,"Bauzeit läuft erst mit allen Baustoffen");
 `)(assert);
 ok("Schiffbau braucht Holz, Pech, Seile und Segeltuch, Häuser besorgen ihre Baustoffe");
+new Function("assert",src+`
+ fresh();S.pir=[];S.gold=1e6;S.rank=7;const t=XPORT;
+ const a=newShip(4,t);S.ships.push(a);a.crew=KINDS[4][5]+6;const v=newShip(2,t);S.ships.push(v);v.crew=KINDS[2][5]+2;
+ assert(/Logbuch/.test(xWhy([a.id],[4],0,0)));S.logbook=true;S.mayor=[HOME];
+ assert(/Kapitän/.test(xWhy([a.id,v.id],[4,7],0,0)));const cp=newCap(t);cp.sk=[3,3,3,3,1];cp.ship=a.id;S.caps.push(cp);
+ assert(/Essen/.test(xWhy([a.id,v.id],[4,7],0,0)));
+ const e=xrisk([4,7],[a,v],0);a.hold[23]=e.need.food+10;a.hold[4]=e.need.drink+10;a.hold[32]=8;a.hold[1]=20;a.hold[17]=8;v.hold[0]=30;v.hold[1]=40;
+ assert.equal(e.ok+e.harm+e.loss,100);assert(e.days>=150,"Expeditionen dauern Monate");
+ const home=S.ships[0];home.at=t;assert(/zu Hause/.test(xWhy([a.id,v.id,home.id],[4,7],0,0)));
+ assert.equal(xWhy([a.id,v.id],[4,7],0,5000),"");const g0=S.gold;assert.equal(xStart([a.id,v.id],[4,7],0,5000),"");assert.equal(g0-S.gold,5000);
+ assert(a.away&&v.away&&a.work.w==="x");assert(!deliverySources(t).includes(a)&&judgeCap(t)!==cp,"Schiffe auf Reise liegen nicht im Hafen");assert(/Expedition/.test(stuck(a)));
+ assert(!sellShip(a));S.t=a.work.end+1;yardWork();assert(a.away,"Werft gibt Expeditionsschiffe nicht frei");S.t-=a.work.end+1-Math.floor(S.t);
+ const food0=xhave([a,v],XFOOD);for(let i=0;i<30;i++){S.t++;xDay()}assert(xhave([a,v],XFOOD)<food0,"Proviant wird gegessen");
+ // Speichern mitten in der Reise
+ upgrade(JSON.parse(JSON.stringify(S)));assert(S.exp.cur);
+ let d=0;while(S.exp.cur&&d<900){S.t++;xDay();d++}assert(!S.exp.cur,"Expedition endet");
+ const l=S.exp.log[0];assert(l&&l.journal.length>2);
+ const back=S.ships.filter(s=>s.id===a.id||s.id===v.id);assert(back.every(s=>!s.away&&!s.work&&s.at===t),"heimgekehrte Schiffe liegen wieder in Donlon");
+ if(back.length){assert(S.exp.visited.includes(4)&&S.exp.seen.includes(7));assert(xhave(back,[1])>=Math.min(20,40),"Reparaturholz wird nicht verkauft")}
+ upgrade(JSON.parse(JSON.stringify(S)));assert(S.exp.seen.includes(4),"Karte bleibt aufgedeckt");
+ // Fremde Bauweisen kommen in ihren Gebieten vor
+ S.rank=RANKS.length-1;const c={id:1,ships:[],mode:3,est:S.t+50,journal:[],prizes:0};let nf=0;for(let i=0;i<60;i++){const n=xPrize(c,5);if(n){if(foreign(n.k))nf++;S.ships.splice(S.ships.indexOf(n),1)}}assert(nf>=5,"Säulenstraße bringt fremde Bauweisen");
+ // Raritäten und Niederlassung
+ S.exp.rare={Seide:3};const g1=S.gold;const got=xSellRare();assert(got>0&&S.gold-g1===got&&!Object.keys(S.exp.rare).length);
+ S.exp.visited.push(1);S.gold=1e6;assert.equal(xPost(1),"");assert(S.exp.posts[1]);const g2=S.gold;S.t=Math.ceil(S.t/90)*90;xPostDay();assert(S.gold>g2||!S.exp.posts[1]);
+`)(assert);
+ok("Expedition: Voraussetzungen, gesperrte Schiffe, Proviant, Speichern, Rückkehr, Karte, fremde Bauweisen, Raritäten und Niederlassung");

@@ -4,7 +4,7 @@ const TABS={town:[["markt","Markt"],["kontor","Kontor"],["werft","Werft"],["sche
 let mgrOpen=false;
 const status=s=>s.work?`Werft ${T[s.at][0]} bis ${dstr(s.work.end)}`:s.at>=0?`in ${T[s.at][0]}`:s.anchor?`vor Anker bei ${T[nearest(s.anchor)][0]}`:`${s.to>=0?T[s.to][0]:"offenes Meer"}, ${etaW(wayOf(s),eff(s),s.dist)} T.`;
 const avg=(x,g)=>x.hold[g]?x.paid[g]/x.hold[g]:0;
-const docked=t=>S.ships.filter(s=>s.at===t);
+const docked=t=>S.ships.filter(s=>s.at===t&&!s.away);
 const byId=id=>S.ships.find(s=>s.id===+id);
 const due=d=>{const n=Math.ceil(d-S.t);return`bis ${date(d)} (${n<=0?"heute":"noch "+tage(n)})`};
 const boatSvg=k=>`<svg viewBox="-44 -70 88 92" aria-hidden="true">${hull("#fff",KINDS[k][4])}</svg>`;
@@ -152,8 +152,8 @@ function yardBox(t){const lv=yardLv(t),jobs=yardJobs(t),hb=(S.hbuild||[]).filter
 const matLine=(t,k)=>`Baustoffe: ${matPlan(t,shipMat(k)).map(([g,n,own])=>`${n} ${G[g][0]}${own?` (${own} eigene)`:""}`).join(", ")} · Werftlohn ${f(shipWage(k))}`;
 const openD=new Set();
 // Schiff in der Werft: was gemacht wird und wann es fertig ist
-const workName=s=>s.work.w==="repair"?"Reparatur":s.work.w==="f"?"Werftpause":s.work.w==="u"?`Umbau zur ${KINDS[s.work.k][0]}`:`Meisterwerk: ${REFIT[s.work.i][0]} (${RISK[s.work.r][0]})`;
-const workLine=s=>`<div class="kv"><span><b>In der Werft:</b> ${workName(s)}<small>fertig am <b>${dstr(s.work.end)}</b>, bis dahin kann das Schiff nicht auslaufen</small></span></div>${bar(S.t-s.work.b,s.work.end-s.work.b)}`;
+const workName=s=>s.work.w==="x"?"Expedition nach Übersee":s.work.w==="repair"?"Reparatur":s.work.w==="f"?"Werftpause":s.work.w==="u"?`Umbau zur ${KINDS[s.work.k][0]}`:`Meisterwerk: ${REFIT[s.work.i][0]} (${RISK[s.work.r][0]})`;
+const workLine=s=>s.work.w==="x"?`<div class="kv"><span><b>Auf Expedition nach Übersee</b><small>Rückkehr etwa am <b>${dstr(s.work.end)}</b>. Stand im Rathaus von ${T[XPORT][0]} und im Kontorbuch.</small></span></div>`:`<div class="kv"><span><b>In der Werft:</b> ${workName(s)}<small>fertig am <b>${dstr(s.work.end)}</b>, bis dahin kann das Schiff nicht auslaufen</small></span></div>${bar(S.t-s.work.b,s.work.end-s.work.b)}`;
 // Umbau: was man gewinnt und was man hergibt
 const umbauBox=s=>{const o=UMBAU[s.k]||[];if(!o.length)return"";const A=KINDS[s.k],d=(a,b,u="")=>a===b?`${a}${u}`:`${a}${u} → <b class="${b>a?"up":"down"}">${b}${u}</b>`;
  return`<details ${openD.has("u"+s.id)?"open":""} data-dt="u${s.id}"><summary>Umbau der ${A[0]}</summary><p>Die Werft baut dein Schiff zu einem anderen Typ um. Güte, Name und Mannschaft bleiben, du gewinnst etwas und gibst etwas her.</p>
@@ -357,8 +357,8 @@ function lage(){const w=worth(),nx=nextRank(),me={n:"Du",w,me:1},list=[...S.hous
  ${S.led?`<p class="ph">Am Tag: Miete +${f(S.led.rent)}${S.led.pay?`, Amtsgehalt +${f(S.led.pay)}`:""} · ${f(staff())} Angestellte · Pro Woche (Zahltag in ${7-Math.floor(S.t)%7} Tagen): Mannschaft −${f(S.led.crew)}, Schiffe −${f(S.led.hulls)}, Kontore und Betriebe −${f(S.led.kon)}${S.led.homes?`, Häuser −${f(S.led.homes)}`:""}${S.led.inf?`, Informanten −${f(S.led.inf)}`:""}${S.debt?`, Zinsen −${f(S.led.interest)}`:""}</p>`:""}<div class="stats"><div><small>Vermögen</small><b>${f(w)}</b></div><div><small>Bargeld</small><b>${f(S.gold)}</b></div><div><small>Kosten pro Woche</small><b>${f(S.cost||0)}</b></div>${S.debt?`<div><small>Schulden</small><b>${f(S.debt)}</b></div>`:""}</div>${spark()}
  <p class="ph">${SEASON[season()]}${iceOn()?": Im Norden treibt Packeis, Schiffe kommen dort nur langsam voran.":season()===2?": Erntezeit, Getreide, Wolle, Honig, Hanf und Wein sind billig.":season()===1?": Gutes Segelwetter, Bier und Wein gehen gut.":": Die Felder werden bestellt."}</p>
  <h3>Messen</h3>${fairList()}
- <h3>Die reichsten Handelshäuser</h3><ol class="rank">${list.map(h=>`<li ${h.me?'class="me"':""}><span>${h.n}</span><b>${f(h.w)}</b></li>`).join("")}</ol>
- ${houseCards()}${htagBox()}
+ <h3>Die reichsten Handelshäuser</h3><ol class="rank">${list.map(h=>`<li ${h.me?'class="me"':""}><span>${h.n}</span><b>${f(h.w)}</b></li>`).join("")}</ul>
+ ${xcur()?`<details data-dt="xstat" ${openD.has("xstat")?"open":""}><summary>Expedition in Übersee</summary>${xmap()}${xStatusBox(xcur())}</details>`:""}${houseCards()}${htagBox()}
  <p class="ph">Umsatz bisher ${f(S.turn)} Taler · Kämpfe ${S.fights}, Siege ${S.wins}, Kopfgeld ${f(S.bounty)}</p>`}
 const cargoOf=s=>{const g=s.hold.map((n,i)=>[n,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);return g.length?g.slice(0,3).map(([n,i])=>`${n} ${G[i][0]}`).join(", ")+(g.length>3?" …":""):"leer"};
 function plTable(){const rows=S.ships.filter(s=>!s.lead).map(s=>{const[a,b]=shipPL(s),ws=s.route?s.route.stops.map(x=>T[x.t][0]).join(" → "):"keine feste Route";return`<tr><td><b>${s.name}</b><small>${ws}</small>${s.route?`<small>Routengewinn im Monat · ${f(Math.round(routeMonth(s.route)))} Taler</small>`:""}</td><td class="${a<0?"neg":"pos"}">${f(a)}</td><td class="${b<0?"neg":"pos"}">${f(b)}</td></tr>`}).join("");
@@ -533,11 +533,61 @@ function secretLetters(t){
  const clue=S.letters?.[1]?.done&&!S.logbook&&(t==null||t===22)?`<p class="card">${chartNote()}</p>`:"";
  return list+clue
 }
+/* Expeditionen: Überseekarte, Planung, Tagebuch. Nur in Donlon mit Logbuch und Bürgermeisteramt. */
+const XP={ships:[],stops:[],mode:0,purse:1};
+const xxy=([lon,lat])=>[Math.round((lon+75)*8.33),Math.round((78-lat)*9.6)];
+// Grobe Küsten nach Länge und Breite, nur als Bild
+const XLAND=[
+ [[5,59],[5,62],[8,63.5],[12,66],[15,68.5],[19,70],[25,71],[31,70],[40,67],[45,68],[45,42],[41,41.5],[36,41],[29,41],[26,40.5],[26,38],[24,37.5],[22,36.5],[21,39],[19.5,42],[16,41.5],[18,40],[16,38],[15.5,40],[12,42],[10,44],[7.5,43.8],[5,43.3],[3,43],[3.2,41.8],[.5,40.5],[-.3,39],[0,38.5],[-1.5,37],[-5.5,36],[-6.5,36.8],[-8.8,37],[-9,38.7],[-8.8,42],[-9,43],[-7,43.7],[-2,43.4],[-1.5,44.5],[-1.2,46],[-2.5,47.3],[-4.5,47.9],[-4.6,48.6],[-1.5,48.7],[0,49.5],[1.6,50.2],[2.5,51.1],[4,51.4],[5,53],[8,53.7],[8.5,55.5],[8,57],[10.5,57.7],[11.5,58.5],[10.5,59.2],[9,58.8],[7,58],[5.5,58.7]],
+ [[26,40.5],[27,37],[30,36.2],[36,36.7],[35.9,35],[35,32.5],[34.3,31.2],[45,31],[45,42],[41,41.5],[36,41],[29,41]],
+ [[-5.5,35.9],[-9.5,32],[-10,29],[-13,27.5],[-16,24],[-17,21],[-16.5,16],[-17.5,14.7],[-16.7,12.5],[-15,11],[-13,9],[-11,7],[-8,4.5],[-4,5],[2,6],[9,4],[45,4],[45,31],[34.3,31.2],[32,31.2],[30,31.5],[25,32],[20,32],[19,30.5],[15.5,32],[11,33.5],[10.5,37],[8,37],[3,36.8],[-1,35.5]],
+ [[-5,50],[1.5,51],[1.7,53],[-.5,54.5],[-2,56],[-1.8,57.7],[-3.5,58.6],[-5,58.5],[-6,56.5],[-5,55],[-3,54.5],[-4.5,53.3],[-4.5,52],[-5.3,51.7]],
+ [[-6,52],[-6,54],[-7.5,55.3],[-10,54],[-10,52]],
+ [[-22,64],[-19,63.4],[-14,64.3],[-13.5,65.5],[-16,66.5],[-20,66],[-24,65.5],[-23.5,64.7]],
+ [[-73,78],[-20,78],[-18,76],[-22,70],[-32,68],[-40,65],[-43,60],[-48,61],[-52,64],[-54,67],[-58,75],[-70,77]],
+ [[-75,62],[-64,60],[-61,56],[-56,52],[-55,49],[-53,47],[-59,47],[-61,45.5],[-66,44],[-70,42],[-75,40]],
+ [[-17.2,32.6],[-16.6,32.9],[-16.4,32.6]],[[-18,28.4],[-15.4,28.1],[-13.5,28.9],[-15.6,27.8]],[[-28.5,38.6],[-27,38.8],[-25.2,37.8]],[[-25,17],[-23.5,15],[-24.5,14.9]]
+];
+function xmap(){const c=xcur(),seen=S.exp.seen,known=r=>r<0||seen.includes(r),near=r=>!known(r)&&[-1,...seen].some(v=>xnb(v).includes(r));
+ const P=r=>xxy(xpos(r)),line=pts=>pts.map(p=>P(p).join(",")).join(" ");
+ const links=[];for(const v of[-1,...seen])for(const w of xnb(v))if(v<w&&known(w)||v<w&&known(v)&&near(w))links.push(`<line x1="${P(v)[0]}" y1="${P(v)[1]}" x2="${P(w)[0]}" y2="${P(w)[1]}" class="xl${known(w)&&known(v)?"":" xu"}"/>`);
+ const plan=c?c.route.map(x=>x[0]):xroute(XP.stops).map(x=>x[0]);
+ let fleet="";if(c){const r=c.route[c.i][0],from=c.i?c.route[c.i-1][0]:-1;let q;if(c.stay)q=P(r);else{const tot=Math.max(1,xleg(from,r,xships(c))),k=clamp(1-(c.next-S.t)/tot,0,1),a=P(from),b=P(r);q=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}fleet=`<g transform="translate(${q[0]},${q[1]})"><circle r="15" class="xf"/><path d="M-6 6 L0 -9 L6 6 Z" fill="#fff"/></g>`}
+ const nodes=XREG.map((X,r)=>{if(!known(r)&&!near(r))return"";const[x,y]=P(r),sel=XP.stops.includes(r);return`<g data-xr="${r}" class="xn${known(r)?"":" xq"}${sel?" xs":""}" role="button" aria-label="${known(r)?X[0]:"Unbekanntes Gebiet"}"><circle cx="${x}" cy="${y}" r="48" fill="transparent"/><circle cx="${x}" cy="${y}" r="13"/>${S.exp.posts[r]?`<path d="M${x+10} ${y-12} v-26 l16 6 l-16 6" class="xpf"/>`:""}<text x="${x}" y="${y+34}">${known(r)?X[0]:"?"}</text></g>`}).join("");
+ return`<svg class="xmap" viewBox="0 0 1000 700" role="img" aria-label="Überseekarte"><rect width="1000" height="700" class="xsea"/>${XLAND.map(p=>`<polygon points="${p.map(q=>xxy(q).join(",")).join(" ")}" class="xland"/>`).join("")}
+ <text x="760" y="40" class="xt">Das westliche Meer</text><g transform="translate(90,620)" class="xc"><circle r="34"/><path d="M0 -44 L8 0 L0 44 L-8 0 Z"/><text y="-50">N</text></g>
+ ${links.join("")}${plan.length?`<polyline points="${line([-1,...plan])}" class="xr${c?" xa":""}"/>`:""}<g><circle cx="${P(-1)[0]}" cy="${P(-1)[1]}" r="9" class="xh"/><text x="${P(-1)[0]+14}" y="${P(-1)[1]-10}" class="xhn">${T[XPORT][0]}</text></g>${nodes}${fleet}</svg>`}
+const xmonths=d=>d<60?`${d} Tage`:`${d} Tage, etwa ${Math.round(d/30)} Monate`;
+function xPlanBox(){const ships=xfleet(XP.ships),ds=docked(XPORT).filter(s=>!s.work);XP.ships=XP.ships.filter(id=>ds.some(s=>s.id===id));const purse=XPURSE[XP.purse];
+ const opts=XREG.map((X,r)=>r).filter(r=>S.exp.seen.includes(r)||[-1,...S.exp.seen].some(v=>xnb(v).includes(r)));
+ let est="";if(ships.length&&XP.stops.length){const e=xrisk(XP.stops,ships,XP.mode),row=(n,need,have)=>`<tr><td>${n}</td><td>${need}</td><td class="${have>=need?"okc":"noc"}">${have}${have>=need?" ✓":""}</td></tr>`;
+  est=`<p><b>Dauer: ${xmonths(e.days)}</b> · ${xcrew(ships)} Mann</p><table class="xneed"><tr><th>Vorrat</th><th>Bedarf</th><th>an Bord</th></tr>${row("Essen (Salzhering, Fisch, Getreide, Fleisch, Käse)",e.need.food,e.have.food)}${row("Trinken (Bier, Wein, Met)",e.need.drink,e.have.drink)}${row("Ersatzsegel (Segeltuch)",e.need.sail,e.have.sail)}${row("Holz zum Ausbessern",e.need.wood,e.have.wood)}${row("Pech",e.need.pitch,e.have.pitch)}</table>
+  <small>Unterwegs gibt es an Orten mit frischem Wasser 30 Tage lang Trinkwasser und Fisch zu kaufen. Was an Laderaum frei bleibt, füllt sich mit Ware aus Übersee.</small>
+  <p>Schätzung: <b>${e.ok} %</b> glatte Rückkehr · ${e.harm} % mit Schäden und Toten · ${e.loss} % ein Schiff geht verloren</p>`}
+ const why=xWhy(XP.ships,XP.stops,XP.mode,purse);
+ return`<h4>Neue Expedition</h4><p>Tippe Gebiete auf der Karte an, in der Reihenfolge der Fahrt. Gebiete mit Fragezeichen sind noch unbekannt.</p>
+ <div class="row wrap">${opts.map(r=>`<button data-xr="${r}" class="${XP.stops.includes(r)?"go":""}">${S.exp.seen.includes(r)?XREG[r][0]:"? Unbekannt"}</button>`).join("")}</div>
+ ${XP.stops.length?`<p>Route: ${T[XPORT][0]} → ${XP.stops.map((r,i)=>`${XREG[r][0]} <button class="mini" data-xrm="${i}" aria-label="${XREG[r][0]} aus der Route nehmen">×</button>`).join(" → ")} → ${T[XPORT][0]}</p>`:""}
+ <h4>Art der Reise</h4><div class="row wrap">${XMODES.map(([n,d],i)=>`<button data-xm="${i}" class="${XP.mode===i?"go":""}" title="${d}">${n}</button>`).join("")}</div><small>${XMODES[XP.mode][1]}.</small>
+ <h4>Schiffe in ${T[XPORT][0]}</h4>${ds.map(s=>`<button data-xs="${s.id}" class="xship ${XP.ships.includes(s.id)?"go":""}"><b>${s.name}</b> <small>${kindOf(s)} · ${s.crew} Mann · ${Math.round(s.hp)} % · Laderaum ${room(s)} von ${s.cap}${capOf(s)?" · Kapitän "+capOf(s).name:""}</small></button>`).join("")||"<p>Kein freies Schiff im Hafen.</p>"}
+ <small>Das erste gewählte Schiff führt und braucht einen Kapitän. Proviant und Tauschware lädst du vorher im Markt.</small>
+ <h4>Reisekasse</h4><div class="row wrap">${XPURSE.map((v,i)=>`<button data-xp="${i}" class="${XP.purse===i?"go":""}">${f(v)}</button>`).join("")}</div><small>Damit kauft die Flotte in Übersee Raritäten und Ware. Was übrig bleibt, kommt zurück.</small>
+ ${est}${why?`<p class="why">${why}</p>`:""}<div class="row"><button class="go" data-xgo ${why?"disabled":""}>Auslaufen</button></div>`}
+function xStatusBox(c){const ships=xships(c),r=c.route[c.i][0],food=xhave(ships,XFOOD),drink=xhave(ships,XDRINK),crew=xcrew(ships)||1;
+ const where=c.stay?`liegt in ${XREG[r][0]} bis ${dstr(c.stay)}`:r<0?`auf dem Heimweg nach ${T[XPORT][0]}`:`unterwegs nach ${XREG[r][0]}, Ankunft etwa ${dstr(c.next)}`;
+ return`<h4>Expedition unterwegs · Tag ${Math.floor(S.t)-c.b}</h4><p>Die Flotte ${where}. Rückkehr etwa am <b>${dstr(c.est)}</b>.</p>
+ <div class="kv"><span>Stimmung an Bord<small>${c.mor<30?"Gefahr einer Meuterei":c.mor<55?"Gereizt":"Gut"}</small></span>${bar(c.mor,100,c.mor<30?"bad":"")}</div>
+ <p><small>Essen für etwa ${Math.floor(food*XEAT/crew)} Tage, Trinken für ${c.water>S.t?"frisches Wasser bis "+dstr(c.water)+", dann ":""}${Math.floor(drink*XSIP/crew)} Tage. Reisekasse ${f(c.cash)} Taler.</small></p>
+ ${ships.map(s=>`<div class="kv"><span>${s.name}<small>${kindOf(s)} · ${s.crew} Mann</small></span>${bar(s.hp,100,s.hp<40?"bad":"")}</div>`).join("")}
+ <h4>Tagebuch</h4><ul class="xlog">${c.journal.slice(-14).reverse().map(([d,t])=>`<li><small>${dstr(d)}</small> ${t}</li>`).join("")}</ul>
+ ${c.route[c.i][0]>=0||c.stay?`<div class="row"><button data-xback>Umkehren und heimsegeln</button></div>`:""}`}
+function xRestBox(){const rare=Object.entries(S.exp.rare),sum0=sum(rare.map(([n,k])=>k*xrval(n)));
+ const posts=XREG.map((X,r)=>r).filter(r=>XPOST[r]&&S.exp.visited.includes(r));
+ return`${rare.length?`<h4>Raritäten aus Übersee</h4><p>${rare.map(([n,k])=>`${k} ${n}`).join(", ")}</p><div class="row"><button data-xsell class="go">An die Kaufleute verkaufen, etwa ${f(sum0)}</button></div><small>Wer viel auf einmal bringt, drückt den Preis.</small>`:""}
+ ${posts.length?`<h4>Niederlassungen</h4>${posts.map(r=>{const w=xPostWhy(r);return`<div class="kv"><span>${XREG[r][0]}<small>${S.exp.posts[r]?`Seit ${dstr(S.exp.posts[r].b)}: alle 90 Tage Geld und Raritäten, bessere Preise und Proviant für Expeditionen`:XREG[r][6]}</small></span>${S.exp.posts[r]?"<b>✓</b>":`<button data-xpost="${r}" ${w?`disabled title="${w}"`:""}>${f(XPOST[r])}</button>`}</div>`}).join("")}`:""}
+ ${S.exp.log.length?`<h4>Frühere Reisen</h4>${S.exp.log.map((l,i)=>`<details data-dt="xlog${i}" ${openD.has("xlog"+i)?"open":""}><summary>${dstr(l.b)} bis ${dstr(l.e)} · ${l.stops.map(r=>XREG[r][0]).join(", ")} · ${l.lost.length?l.lost.length+" verloren":"alle zurück"}</summary><ul class="xlog">${l.journal.map(([d,t])=>`<li><small>${dstr(d)}</small> ${t}</li>`).join("")}</ul></details>`).join("")}`:""}`}
 function distantDesk(t){
- if(t!==22||!S.logbook||!S.mayor?.length)return "";
- const ships=docked(t);
- return `<details data-dt="seaDesk" ${openD.has("seaDesk")?"open":""}><summary>Das fremde Logbuch · Expeditionen</summary>
- <p>Reiseplanung zur Probe. Die Abfahrt ist noch nicht verfügbar. Proviant und Schiff bleiben bei dir.</p>
- ${ships.map(s=>`<div class="card"><b>${s.name} · ${kindOf(s)}</b><small>${s.crew} Mann · ${Math.round(s.hp)} % Zustand · ${s.hold[23]} Salzhering an Bord</small>
- ${[180,270,360].map(days=>{const e=blueWaterEstimate(s,days);return `<p><b>${days} Tage · ${e.rations} Salzhering</b><small>${e.chance} % Erfolg · ${e.damage} % beschädigte Rückkehr · ${e.loss} % Verlust</small>${e.ready?"Reisebereit":s.work?"In der Werft":s.crew<KINDS[s.k][5]?"Mannschaft fehlt":`Noch ${e.rations-s.hold[23]} Salzhering laden`}</p>`}).join("")}</div>`).join("")||"Lege mit einem Schiff in Donlon an."}</details>`
+ if(t!==XPORT||!S.logbook||!S.mayor?.length)return "";const c=xcur();
+ return `<details data-dt="seaDesk" ${openD.has("seaDesk")||c?"open":""}><summary>Das fremde Logbuch · Expeditionen</summary>
+ ${xmap()}${c?xStatusBox(c):xPlanBox()}${xRestBox()}</details>`
 }

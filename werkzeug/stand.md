@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-138
+- Schiffbau braucht Baustoffe (`shipMat`: Holz, Pech, Seile, Segeltuch). Erst aus eigenen Schiffen im Hafen und Kontor, Rest vom Markt mit 15 % Aufschlag (`matPlan`, `matTake`, `buildCost`, `buildWhy`). Fehlt es auf dem Markt, geht kein Neubau. Werftlohn `shipWage` = Preis ohne Baustoffe, Gesamtkosten ähnlich wie vorher. Umbau braucht Baustoffe für den zusätzlichen Laderaum (`umbauMat`).
+- Häuser kaufen Baustoffe am Werftort, den Rest bringen ihre Händler (`hbStock`, Vorrang in `rival`). Bauzeit läuft erst, wenn alles da ist, nach 120 Tagen ohne Baustoffe geben sie auf.
+- Expeditionen (`xStart`, `xDay`, `xEnd`): Überseekarte mit 11 Gebieten (`XREG`, `XLINK`), bereiste bleiben aufgedeckt (`S.exp.seen`/`visited`). Route aus bis zu 6 Zielen, vier Arten (Misch, Erkundung, Handel, Kapern), Reisekasse. Schiffe gesperrt (`s.away`, `s.work.w:"x"`). Essen und Bier je Mann und Tag (`XEAT`, `XSIP`), frisches Wasser an Rastorten, Ersatzsegel, Holz und Pech. Ereignisse: Sturm, Eis, Fieber, Korsaren mit Prisen, Flaute, Wracks, Schatzkarten, Schiffbrüchige, Meuterei. Handel in Übersee mit Reserve für die Heimfahrt (`xspare`), Raritäten (`S.exp.rare`, Verkauf `xSellRare`), Niederlassungen (`xPost`, alle 90 Tage Ertrag). Geheime Bauweisen je Gebiet (`XRARE`, 20 % je Prise, beim Kapern 30 %). Tagebuch je Reise, frühere Reisen im Rathaus. Anzeige im Rathaus Donlon und im Kontorbuch (Lage).
+- Simuliert: 60 Reisen mit zwei unbewaffneten Schiffen und vollem Proviant, Ø 9–10 Monate, etwa jede vierte verliert ein Schiff. Mit halbem Proviant deutlich mehr Verluste. Balancing offen.
+- 93 Tests, achtmal hintereinander grün. Browsertest 390 px ohne Fehler, keine geheimen Schiffsnamen in der Oberfläche vor dem Fund.
+
 ## 20.12.2026 · bk-137
 - Schiffsverkehr: Handelshäuser betreiben eigene Flotten. Anfangs 20 Händler, nach einem Jahr 30, nach drei 45, nach fünf 60, langfristig bis 80 (`trafficGoal`). Jedes Haus strebt außerdem etwa die Hälfte deiner Flotte an (Geschick `HOUSESK`, Vermögen), höchstens 16 je Haus (`houseGoals`).
 - Häuser bauen verlorene Schiffe nach (`houseBuild`, `S.hbuild`): kostet Geld, dauert die normale Bauzeit, belegt einen Werftplatz, nie in deiner Heimatstadt. Piraten versenken oder beschädigen Händler, beschädigte Verbände bessern im Hafen ganz aus (ohne Werftplatz).
