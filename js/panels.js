@@ -352,11 +352,12 @@ function besitz(){return`${fleetDesk()}${storesDesk()}${plTable()}<h3>Flotte <sm
  ${S.orders.length?`<h3>Im Bau</h3>${S.orders.map(o=>`<div class="kv"><span>${o.s.name} (${KINDS[o.s.k][0]}) in ${T[o.t][0]}</span><b>Stapellauf ${dstr(o.end)}</b></div>`).join("")}`:""}
  <h3>Deine Kapitäne <small>${S.caps.length}</small></h3>${S.caps.map(c=>`<div class="kv"><span><img class="mini" src="${capFace(c)}" alt=""><b>${c.name}</b><small>${capWhere(c)}</small>${captainDiary(c)}</span></div>`).join("")||"<p>Noch keine. Kapitäne findest du in den Schenken.</p>"}
  <p class="ph">Meisterbriefe: ${S.jokers}</p><h3>Kontore <small>${kontors().length} von ${maxKontor()}</small></h3>${kontors().map(k=>`<button class="line" data-ko="${k.at}"><span></span><span><b>${T[k.at][0]}</b><small>Lager ${f(load(k))}/${k.cap}, ${sum(k.biz)} Betriebe, ${f(kontorCost(k))} Taler am Tag</small></span></button>`).join("")||"<p>Noch keine.</p>"}`}
-function jobsTab(){return S.jobs.length?S.jobs.map(j=>{const p=j.type==="jagd"&&S.pir.find(x=>x.id===j.pid),n=j.type==="nest"&&S.nests.find(x=>x.id===j.nid),hunt=j.type==="jagd"||j.type==="nest";
+function jobsTab(){return secretLetters()+ordinaryJobs()}
+function ordinaryJobs(){return S.jobs.length?S.jobs.map(j=>{const p=j.type==="jagd"&&S.pir.find(x=>x.id===j.pid),n=j.type==="nest"&&S.nests.find(x=>x.id===j.nid),hunt=j.type==="jagd"||j.type==="nest";
  const info=j.type==="jagd"?(p?`${armList(p)}, ${p.crew} Mann, ${where(p)}${recentReport(p)?". Suchgebiet rot markiert":""}`:"Verschollen"):j.type==="nest"?(n?(n.found?"Gefunden, auf der Karte mit Totenkopf markiert":`${where(n)}. Irgendwo an der Küste im roten Kreis, nah heransegeln`):"Ausgehoben"):j.type==="lief"?"Im Rathaus von "+T[dest(j)][0]+" abliefern":"Mit der "+(byId(j.ship)?.name||"?")+", ab "+T[j.t][0];
  const show=j.type==="lief"&&j.hiddenQuest?`<button data-trackjob="${j.id}">Lieferung einblenden</button>`:"";
  if(j.type==="lief"&&deliverySources(dest(j)).length)return deliveryBox(dest(j),j)+show;
- return`<div class="job"><div><b>${j.type==="lief"?ico(j.g):hunt?"☠ ":""}${jobText(j)}</b><small>Angenommen in ${T[j.t][0]}${dest(j)>=0?" · Ziel "+T[dest(j)][0]:""}</small><small>${info}, ${due(j.due)}, Lohn ${f(j.pay)}</small></div>${hunt?`<button data-hunt="${j.id}">Karte</button>`:`<button data-ko="${dest(j)}" data-tab="rathaus">Zielort</button>`}</div>`+show}).join(""):"<p>Keine offenen Aufträge. Die Räte vergeben Aufträge im Rathaus, abholen musst du sie persönlich.</p>"}
+ return`<div class="job"><div><b>${j.type==="lief"?ico(j.g):hunt?"☠ ":""}${jobText(j)}</b><small>Angenommen in ${T[j.t][0]}${dest(j)>=0?" · Ziel "+T[dest(j)][0]:""}</small><small>${info}, ${due(j.due)}, Lohn ${f(j.pay)}</small></div>${hunt?`<button data-hunt="${j.id}">Karte</button>`:`<button data-ko="${dest(j)}" data-tab="rathaus">Zielort</button>`}</div>`+show}).join(""):openLetters().length?"":"<p>Keine offenen Aufträge. Die Räte vergeben Aufträge im Rathaus, abholen musst du sie persönlich.</p>"}
 // Bitten der Städte (im Rathaus) und laufende Bitten und Jahreszeit-Aufgaben (unter Lage)
 const bitGoals=b=>`<ul class="cargoal">${b.go.map(o=>{const h=Math.min(bitHave(o),o.x),ok=h>=o.x;return`<li class="${ok?"ok":""}">${ok?"✓":"○"} ${o.l} <b>${f(h)}/${f(o.x)}</b><i style="--p:${(h/o.x).toFixed(2)}"></i></li>`}).join("")}</ul>`;
 const bitCard=(b,btn)=>`<div class="bit${b.jz?" jz":""}"><small>${b.jz?"Jahreszeit":`${b.who} in ${T[b.t][0]}`}</small><b>${b.ti}</b><p>„${b.tx}“</p>${bitGoals(b)}<small>Lohn: ${bitPayText(b)} · ${b.due?`bis ${dstr(b.due)}`:`${b.d} Tage Zeit`}</small>${btn||""}</div>`;
@@ -423,7 +424,7 @@ function draw(force){editingOffice=sheet&&mode==="town"&&tab==="kontor"?S.kon[vi
  carDraw();if(!sheet)return;const tabs=mode==="book"&&!S.car?TABS.book.slice(1):TABS[mode];if(!tabs.some(x=>x[0]===tab)||mode==="town"&&cityOn!==view)tab=tabs[0][0];
  $("tabs").hidden=mode==="town";put($("tabs"),tabs.map(([k,n])=>`<button data-tab="${k}" ${pr(tab,k)}${k==="opt"?' aria-label="Einstellungen" title="Einstellungen"':""}>${n}</button>`).join(""));
  put($("ttl"),mode==="town"?`<h2>${crest(view)}${T[view][0]}${cityOn!==view?`<button class="goin" data-act="town" data-to="${view}" title="In die Stadt gehen" aria-label="In die Stadt gehen"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l5-4 5 4v11zM13 21V7l4-3 4 3v14z" fill="#c0392b"/><path d="M6 21v-5h4v5M16 12h2M16 16h2" stroke="#fff" stroke-width="1.5" fill="none"/></svg><b>Stadt betreten</b></button>`:""}</h2><small>${f(S.pop[view])} Einwohner · Ansehen: ${Math.floor(S.rep[view])} · ${repWord(S.rep[view])}${S.kon[view]?" · Kontor":""}</small>`:mode==="ship"?`<h2>${s.name}</h2><small>${kindOf(s)}, ${status(s)}</small>`:`<h2>Kontorbuch</h2><small>${RANKS[S.rank][0]} aus ${T[HOME][0]}</small>`);
- put($("body"),mode==="town"?taleAt(view,tab)+{markt:t=>vorBox(t)+market(t)+carPosts(t,"markt"),kontor:kontorTab,werft:t=>yardTab(t)+carPosts(t,"werft"),schenke:t=>carPosts(t,"schenke")+traitAsk(t)+tavTab(t),rathaus:t=>deliveryBox(t)+arcCard(t)+carPosts(t,"rathaus")+giveBox(t)+hallTab(t)+bitHall(t)+carMappe(t),stadt:townTab,pfand:pawnTab,bad:t=>carPosts(t,"bad")+bathTab(t),schmiede:forgeTab}[tab](view):mode==="ship"?(members(convLead(s)).length>1?`<div class="chips">${members(convLead(s)).map(x=>`<button data-member="${x.id}" aria-pressed="${x===s}">${x.name}</button>`).join("")}${s.at>=0?`<button data-harbor="${s.at}">Markt</button>`:""}</div>`:"")+{ladung:shipTab,route:routeTab}[tab](s):{karriere:carTab,lage:()=>`${cashPanel()}${lage()}<h3>Aufträge <small>${S.jobs.length} offen</small></h3>${jobsTab()}${bitList()}${Object.keys(S.arcs||{}).filter(t=>S.arcs[t].i<3).map(t=>`<button data-ko="${t}" data-tab="rathaus">${T[t][0]} · ${CITY_ARCS[t][0]} (${S.arcs[t].i+1}/3)</button>`).join("")}`,preise:priceBook,atlas:atlasTab,guide:guideTab,besitz,auftraege:jobsTab,chronik:chronTab,opt:opts}[tab]());carDraw()}
+ put($("body"),mode==="town"?taleAt(view,tab)+{markt:t=>vorBox(t)+market(t)+carPosts(t,"markt"),kontor:kontorTab,werft:t=>yardTab(t)+carPosts(t,"werft"),schenke:t=>carPosts(t,"schenke")+traitAsk(t)+tavTab(t),rathaus:t=>distantDesk(t)+secretLetters(t)+deliveryBox(t)+arcCard(t)+carPosts(t,"rathaus")+giveBox(t)+hallTab(t)+bitHall(t)+carMappe(t),stadt:townTab,pfand:pawnTab,bad:t=>carPosts(t,"bad")+bathTab(t),schmiede:forgeTab}[tab](view):mode==="ship"?(members(convLead(s)).length>1?`<div class="chips">${members(convLead(s)).map(x=>`<button data-member="${x.id}" aria-pressed="${x===s}">${x.name}</button>`).join("")}${s.at>=0?`<button data-harbor="${s.at}">Markt</button>`:""}</div>`:"")+{ladung:shipTab,route:routeTab}[tab](s):{karriere:carTab,lage:()=>`${cashPanel()}${lage()}<h3>Aufträge <small>${S.jobs.length+openLetters().length} offen</small></h3>${jobsTab()}${bitList()}${Object.keys(S.arcs||{}).filter(t=>S.arcs[t].i<3).map(t=>`<button data-ko="${t}" data-tab="rathaus">${T[t][0]} · ${CITY_ARCS[t][0]} (${S.arcs[t].i+1}/3)</button>`).join("")}`,preise:priceBook,atlas:atlasTab,guide:guideTab,besitz,auftraege:jobsTab,chronik:chronTab,opt:opts}[tab]());carDraw()}
 
 function foldDesk(id,title,html){
  return `<details class="desk" data-dt="${id}" ${openD.has(id)?"open":""}><summary>${title}</summary>${html}</details>`
@@ -502,4 +503,25 @@ function neighborhoodBox(t,w){
  <p>${a.extra} freie Arbeitskräfte · +${Math.round((a.output-1)*100)} % Beitrag zur örtlichen Produktion</p>
  ${a.fed<1?"<p class='warn'>Vorräte für weniger als vier Tage. Liefere die knappen Waren an den Markt.</p>":""}`:"<p>Belegte Häuser bringen Arbeitskräfte. Mieter kaufen Lebensmittel, Holz und Kleidung am Markt.</p>"}
  <p>Eigene Betriebe · ${Math.round(w.rate*100)} % Personaldeckung</p>`
+}
+
+function secretLetters(t){
+ const list=openLetters().map(i=>{
+  const {a,l,t:port,g,n,count,fleet,text,take,left}=letterStep(i),local=t===port;
+  const step=left?`${left} ${G[g][0]} nach ${T[port][0]}`:"Flotte in Donlon vorzeigen";
+  return `<div class="card delivery"><b>${l.title} · ${a.leg+1}/${l.legs.length}</b><p>${text}</p>
+  <b>${step}</b><small>${a.paid}/${n} geliefert${count?` · ${fleet}/${count} Schiffe ab 80 % außerhalb der Werft`:""} · ${f(l.pay)} Taler nach Abschluss</small>
+  ${local?`<button class="go" data-letter="${i}:${a.leg}" ${banned(port)||(!take&&(left||fleet<count))?"disabled":""}>${left?take+" aus Schiffen und Kontor abgeben":"Flotte vorzeigen"}</button>`:`<button data-ko="${port}" data-tab="rathaus">Rathaus · ${T[port][0]}</button>`}
+  ${a.hidden?`<button data-lettershow="${i}">Wieder verfolgen</button>`:""}</div>`
+ }).join("");
+ const clue=S.letters?.[1]?.done&&!S.logbook&&(t==null||t===22)?`<p class="card">${chartNote()}</p>`:"";
+ return list+clue
+}
+function distantDesk(t){
+ if(t!==22||!S.logbook)return "";
+ const ships=docked(t);
+ return `<details data-dt="seaDesk" ${openD.has("seaDesk")?"open":""}><summary>Das fremde Logbuch · Expeditionen</summary>
+ <p>Reiseplanung zur Probe. Die Abfahrt ist noch nicht verfügbar. Proviant und Schiff bleiben bei dir.</p>
+ ${ships.map(s=>`<div class="card"><b>${s.name} · ${kindOf(s)}</b><small>${s.crew} Mann · ${Math.round(s.hp)} % Zustand · ${s.hold[23]} Salzhering an Bord</small>
+ ${[180,270,360].map(days=>{const e=blueWaterEstimate(s,days);return `<p><b>${days} Tage · ${e.rations} Salzhering</b><small>${e.chance} % Erfolg · ${e.damage} % beschädigte Rückkehr · ${e.loss} % Verlust</small>${e.ready?"Reisebereit":s.work?"In der Werft":s.crew<KINDS[s.k][5]?"Mannschaft fehlt":`Noch ${e.rations-s.hold[23]} Salzhering laden`}</p>`}).join("")}</div>`).join("")||"Lege mit einem Schiff in Donlon an."}</details>`
 }

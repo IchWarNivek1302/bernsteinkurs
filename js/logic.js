@@ -843,7 +843,7 @@ function upgrade(o){S=o;const pad=a=>{while(a.length<NG)a.push(0);return a};
  if(o.v===2){S.v=3;S.debt=0;S.rank=0;S.rankSince=0;S.turn=0;S.fights=S.wins=S.bounty=0;S.storms=[];S.pir=[];S.kon=T.map(()=>null);S.homes=T.map(()=>[0,0,0]);S.found=T.map(()=>[]);S.offers=[];S.jobs=[];S.hist=[];S.pop=T.map(t=>t[5]);S.rep=T.map((_,i)=>i===HOME?20:3);S.sail=T.map(t=>Math.round(6+t[5]/500));S.houses=HOUSES.map(n=>({n,w:Math.round(3000+R()*9000)}));
   S.stock.forEach((a,t)=>{for(let g=a.length;g<NG;g++)a.push(natural(t,g))});S.ships.forEach(s=>{pad(s.hold);pad(s.paid);s.hp=100;s.crew=KINDS[s.k][5];s.guns=0;s.arms=NOARMS();if(s.route)s.route.stops=s.route.stops.map(x=>({t:x.t,load:x.g>=0?[x.g]:[],mode:"sell"}))});
   for(const r of S.riv)r.spd??=.9;while(S.riv.length<8)S.riv.push({at:7,from:7,to:7,dist:0,n:0,g:0,spd:.9});T.forEach((_,t)=>see(t));checkRank();say("Neue Zeiten: Kontore, Betriebe, Piraten und Aufträge sind da.")}
- defaults()}
+ defaults();unsealLetters(S)}
 // Fehlende Felder ergänzen, für neue und alte Spielstände
 // Neue Karte (Ostsee): alles auf See in den nächsten Hafen, Piraten und Treibgut neu
 function newMap(){if(S.map===2)return;S.map=2;for(const s of [...S.ships,...S.riv])if(s.at<0){s.at=s.from=s.to>=0?s.to:s.from>=0?s.from:HOME;s.to=s.at;s.w=s.anchor=null;s.dist=0}
@@ -1005,7 +1005,7 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
  S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();taleDay();fairDay();monoDay();blockDay();hungerDay();pestDay();houseDay();htagDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
- for(const s of[...S.ships])if(moving(s)&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
+ for(const s of[...S.ships])if(moving(s)&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;findLogbook(s);if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
   see(s.at);for(const j of[...S.jobs])if((j.type==="brief"||j.type==="gast")&&j.ship===s.id&&j.to===s.at)done(j);
   for(const v of members(s))arriveCaptain(v,s.at);
   if(s.route&&s.route.stops[s.route.i].t===s.at)doStop(s);else if(s.route)depart(s,s.route.stops[s.route.i].t);else{say(`Die ${s.name} ist in ${T[s.at][0]} angekommen.`);out.push({s})}}
@@ -1274,6 +1274,7 @@ function cashBook(o){
  Object.defineProperty(o,"gold",{enumerable:true,configurable:true,get(){return coins},set(next){
   const delta=next-coins;coins=next;
   if(!delta)return;
+  if(delta>0&&next>=200000)unsealLetters(o);
   const month=Math.floor(o.t/30),rows=o.cash??=[];
   if(rows[0]?.month!==month){rows.unshift({month,income:0,expense:0});rows.length=Math.min(12,rows.length)}
   const book=rows[0],parts=book.parts??={};
@@ -1446,4 +1447,64 @@ function guildDay(t){
  if(!amount)return;
  for(const [g,u] of need)S.stock[t][g]-=amount*u;
  S.stock[t][q.g]+=amount;r.n+=amount
+}
+
+// Versiegelte Briefe. Eigene Fortschritte belegen keinen Rathausplatz.
+const SEA_LETTERS=[
+ {at:200000,title:"Der Leuchtturm ohne Feuer",pay:50000,legs:[
+  [23,15,45,"Vor Edins' Burg sind drei Schiffe auf die Klippen gelaufen. Jemand hat die Drehmechanik des Leuchtfeuers zerstört."],
+  [17,36,60,"Im Getriebe steckt ein Stück schwarzes Glas. Die Glasmacher in Oslouw können eine neue Linse schleifen."],
+  [23,34,120,"Die Linse sitzt. Jetzt fehlen die Kerzen, um die verschollene Flotte durch den Nebel zu lotsen."]]},
+ {at:400000,title:"Die Karte im falschen Boden",pay:200000,legs:[
+  [20,27,90,"Ein Böttcher in Remen hat im Doppelboden eines Fasses eine Seekarte gefunden. Hilf ihm, die restliche Lieferung zu ersetzen."],
+  [14,32,140,"Die Karte ist auf Segeltuch gezeichnet. Die Segelmacher in Kobenhavn brauchen Ersatz für die Bahnen, die sie auftrennen müssen."],
+  [22,23,240,"Im Saum steckt die letzte Küstenlinie. Bring Proviant nach Donlon und versammle dort drei Schiffe mit jeweils mindestens 80 % Zustand.",3]]}
+];
+function unsealLetters(o){
+ for(const [i,l] of SEA_LETTERS.entries()){
+  if(o.gold<l.at||o.letters?.[i])continue;
+  (o.letters??={})[i]={leg:0,paid:0};
+  if(o===S&&o.log)finMsg(`Ein versiegelter Brief ist eingetroffen. „${l.title}“ · ${l.legs[0][3]} Sieh unter Aufträge nach.`)
+ }
+}
+function openLetters(){
+ return Object.keys(S.letters||{}).filter(i=>!S.letters[i].done).map(Number)
+}
+function letterStep(i){
+ const a=S.letters?.[i],l=SEA_LETTERS[i];if(!l||!a||a.done)return;
+ const [t,g,n,text,count=0]=l.legs[a.leg],sources=deliverySources(t);
+ const have=Math.floor(sum(sources.map(x=>x.hold[g]))),fleet=S.ships.filter(s=>s.at===t&&!s.work&&s.hp>=80).length;
+ return {a,l,t,g,n,text,count,fleet,left:n-a.paid,take:Math.min(n-a.paid,have)}
+}
+function letterAction(i,leg,t){
+ const step=letterStep(i);if(!step||step.a.leg!==leg||step.t!==t||banned(t))return false;
+ const {a,l,g,n,take,count,fleet}=step;
+ if(!take&&(!count||a.paid<n||fleet<count))return false;
+ let left=take;
+ for(const x of deliverySources(t)){
+  const have=x.hold[g],part=Math.min(have,left);if(!part)continue;
+  x.paid[g]*=(have-part)/have;x.hold[g]-=part;left-=part
+ }
+ a.paid+=take;S.stock[t][g]+=take;
+ if(a.paid<n||fleet<count)return true;
+ a.leg++;a.paid=0;
+ if(a.leg<l.legs.length){const [next,,,story]=l.legs[a.leg];finMsg(`${l.title} · ${story} Nächster Halt: ${T[next][0]}.`);return true}
+ a.done=true;postGold("Aufträge",l.pay);
+ finMsg(`${i===0?"Das Leuchtfeuer brennt! Im Morgengrauen laufen alle vermissten Schiffe ein.":"Die drei Kapitäne legen die Karte zusammen. Am Rand steht eine Notiz."} Du erhältst ${l.pay} Taler.${i===1?" "+chartNote():""}`);
+ return true
+}
+function chartNote(){
+ return "„Segle von Donlon ostwärts und folge der Küste in die kleine Bucht im Südosten. Geh an ihrer engsten Stelle vor Anker. Nur einem Ratsherrn oder Bürgermeister vertraue ich das Logbuch an.“"
+}
+function findLogbook(s){
+ if(S.logbook||!S.letters?.[1]?.done||!(S.rank>=5||S.mayor?.length)||s.at>=0||!s.anchor||moving(s))return;
+ const [x,y]=s.anchor;if(Math.abs(x-425)>47||y<1900||y>1950)return;
+ S.logbook=true;finMsg("Eine geteerte Kiste treibt längsseits. In ihr liegt ein Logbuch mit fremden Sternbildern. Im Rathaus von Donlon kannst du jetzt Fernreisen kalkulieren.")
+}
+function blueWaterEstimate(s,days){
+ const k=KINDS[s.k],crew=s.crew||0,rations=Math.ceil(crew*days/60),sails=sk(s,1);
+ const score=30+20*k[9]+.38*(s.hp-70)+.12*(grade(s)-100)+5*sails+Math.min(10,(s.guns||0)*1.5)-(days-180)/15;
+ const chance=clamp(Math.round(score),5,97);
+ const loss=clamp(Math.round((100-chance)*(s.hp<50?.65:k[9]<1?.35:.12)),1,100-chance);
+ return {rations,chance,loss,damage:100-chance-loss,ready:crew>=k[5]&&!s.work&&s.hold[23]>=rations}
 }

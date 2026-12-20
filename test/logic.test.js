@@ -680,3 +680,37 @@ ok("Werftpreise je Bereich und Großaufträge mit gespeicherten Teillieferungen"
  `)(assert)
 }
 ok("Stadtmauer im Sommer und Winter mit vier Turmanschlüssen und Rasterachsen");
+new Function("assert",src+`
+ fresh();S.gold=199999;assert(!openLetters().length);
+ S.gold++;assert.deepEqual(openLetters(),[0]);S.gold=1;assert(letterStep(0));
+ S.gold=399999;assert(!letterStep(1));S.gold=400000;
+ assert.deepEqual(openLetters(),[0,1]);assert.equal(S.jobs.length,0);
+ for(const i of [0,1]){
+  const before=S.gold;
+  for(let leg=0;leg<3;leg++){
+   const {t,g,left,count}=letterStep(i);
+   const v=S.ships[0];v.at=t;v.hold[g]=2;v.paid[g]=20;
+   assert(!letterAction(i,leg,0));assert(letterAction(i,leg,t));
+   assert.equal(v.paid[g],0);assert.equal(S.gold,before);
+   upgrade(JSON.parse(JSON.stringify(S)));assert.equal(letterStep(i).left,left-2);
+   S.ships[0].hold[g]=left-2;assert(letterAction(i,leg,t));
+   assert(!letterAction(i,leg,t));
+   if(count){
+    S.ships.push(newShip(1,t),newShip(1,t));S.ships[1].hp=79;
+    assert(!letterAction(i,leg,t));S.ships[1].hp=80;assert(letterAction(i,leg,t))
+   }
+  }
+  assert.equal(S.gold,before+[50000,200000][i]);assert(!letterStep(i));
+  S.gold=0;S.gold=500000;assert(!letterStep(i))
+ }
+ const s=S.ships[0];s.at=-1;s.anchor=[430,1930];S.rank=4;findLogbook(s);assert(!S.logbook);
+ S.rank=5;s.anchor=[500,2010];findLogbook(s);assert(!S.logbook);
+ s.at=22;s.anchor=null;S.pir=[];S.storms=[];S.nests=[];
+ order(s,{p:[430,1930]});assert(s.w.len>0);
+ for(let i=0;i<1000&&moving(s);i++)advance(.1);
+ assert(S.logbook);
+ const e=blueWaterEstimate(s,180);assert.equal(e.chance+e.damage+e.loss,100);
+ s.hp=20;assert(blueWaterEstimate(s,180).chance<e.chance);
+ assert(blueWaterEstimate(s,360).rations>e.rations);
+`)(assert);
+ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");

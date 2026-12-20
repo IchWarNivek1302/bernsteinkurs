@@ -1,6 +1,11 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-130
+- Zwei verdeckte Geschichten mit eigenen Etappen, Teillieferungen und fester Einmalzahlung in Karriere und freiem Spiel. Keine normalen Auftragsplätze belegt. Fortschritt und ausgeblendete Briefe bleiben gespeichert.
+- Verborgene Reiseplanung mit Vergleich von Fahrtzeiten, Vorräten und Risiken. Nur Vorschau, noch keine Abfahrt. Keine unbekannten Inhalte in Hilfe, Statistik, Listen oder Vorschau verraten.
+- Tests prüfen Freischaltung, Geldbewegung, Lagerbuchung, Ladefortschritt, Flottenprüfung und Erreichbarkeit auf dem echten Wasserraster. Weiterentwicklung und Balancing offen.
+
 ## 20.12.2026 · bk-129
 - Stadtmauer als SVG auf dem 2:1-Raster mit graubeigem Naturstein, Torbögen, Zinnen, Rundtürmen und Winterauflagen. Stadtbild und Name öffnen die Stadt, Zielpunkt segelt. Beschrifteter Zugang aus dem Markt.
 - Werft-Meisterwerke kosten 2.000 / 5.000 / 12.000 / 30.000 / 75.000 Taler pro Versuch. Nur Erfolge erhöhen die Preisstufe, je Schiff und Eigenschaft. Deck und Verbreiterung teilen sie. Alte Schiffe ohne mastery werden anhand vorhandener Punkte eingestuft, je vier angefangene Punkte ein Erfolg. Teurere Kanone, Bombarde, Langrohr und Donnerbüchse. Güteobergrenze bleibt 200.

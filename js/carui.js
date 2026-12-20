@@ -145,17 +145,23 @@ function questDraw(){
  const ids=carTracked().filter(id=>id!=="L22"||!S.jobs.some(j=>j.type==="lief"));
  const repairs=S.ships.filter(s=>s.trackHull&&s.hp<=40&&s.work?.w!=="repair").slice(0,3);
  const tasks=repairs.map(s=>`<div class="questRow"><button data-yardship="${s.id}"><b>Reparatur · ${s.name} · ${Math.round(s.hp)} %</b>${s.at<0?"Hafen anlaufen":s.route?"Route prüfen":"Werft öffnen und ausbessern"}</button><button data-quest-hide="repair" data-hideyard="${s.id}" aria-label="Reparatur ausblenden">×</button></div>`).join("");
- const deliveries=jobs.slice(0,3-repairs.length).map(j=>{
+ const letters=openLetters().filter(i=>!S.letters[i].hidden).slice(0,3-repairs.length);
+ const notes=letters.map(i=>{
+  const {l,t,g,left,take,count,fleet}=letterStep(i);
+  const step=left?(take?`Rathaus ${T[t][0]} · ${take} abgeben`:`${left} ${G[g][0]} nach ${T[t][0]}`):fleet<count?`Donlon · ${fleet}/${count} Schiffe ab 80 %`:"Flotte im Rathaus vorzeigen";
+  return `<div class="questRow"><button data-note="${i}"><b>${l.title}</b>${step}</button><button data-hidenote="${i}" aria-label="Brief ausblenden">×</button></div>`
+ }).join("");
+ const deliveries=jobs.slice(0,3-repairs.length-letters.length).map(j=>{
   const t=dest(j),local=sum(deliverySources(t).map(x=>x.hold[j.g])),have=sum(S.ships.map(x=>x.hold[j.g]))+(S.kon[t]?.hold[j.g]||0);
   const step=j.bulk&&local>0&&local<j.n?"Teillieferung im Rathaus abgeben":local>=j.n?"Rathaus öffnen und abliefern":have>=j.n?`Roten Punkt von ${T[t][0]} wählen`:`Kaufe noch ${j.n-have} ${G[j.g][0]} im Markt`;
   return `<div class="questRow"><button data-delivery="${j.id}"><b>${jobText(j)}</b>${step} · ${due(j.due)}</button><button data-quest-hide="delivery" data-hidejob="${j.id}" aria-label="Lieferung ausblenden">×</button></div>`
  }).join("");
- box.hidden=!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
+ box.hidden=!notes&&!deliveries&&!repairs.length&&(!S.car||!Object.keys(S.car.act).length);
  if(box.hidden)return;
- put($("questRows"),tasks+deliveries+ids.slice(0,Math.max(0,3-repairs.length-jobs.length)).map(id=>{
+ put($("questRows"),tasks+notes+deliveries+ids.slice(0,Math.max(0,3-repairs.length-letters.length-jobs.length)).map(id=>{
   const [step,v,n]=carNext(id);
   return dv(`<div class="questRow"><button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${CARM[id].kap<=10&&!CARSTEPS[id]&&id!=="L22"?`<small>${CARM[id].hi}</small>`:""}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button><button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
- }).join("")+(ids.length+repairs.length+jobs.length<3&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
+ }).join("")+(ids.length+repairs.length+letters.length+jobs.length<3&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
 }
 $("questToggle").onclick=()=>{
  const rows=$("questRows");
@@ -163,6 +169,12 @@ $("questToggle").onclick=()=>{
  $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
 };
 $("questRows").onclick=e=>{
+ const note=e.target.closest("[data-note],[data-hidenote]")?.dataset;
+ if(note){
+  const step=letterStep(+(note.note??note.hidenote));if(!step)return;
+  if(note.hidenote!=null){step.a.hidden=true;save();questDraw();return}
+  if(cityOn!==step.t)enterTown(step.t);open(step.t,"rathaus");return
+ }
  const order=e.target.closest("[data-delivery],[data-hidejob]")?.dataset;
  if(order){
   const j=S.jobs.find(o=>o.id===+(order.delivery??order.hidejob));if(!j)return;
