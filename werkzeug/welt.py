@@ -1,5 +1,5 @@
 """Erzeugt js/welt.js: echte Küsten für die Überseekarte der Expeditionen.
-Quelle: Natural Earth (gemeinfrei), ne_110m_land (grob) und ne_50m_land (fein).
+Quelle: Natural Earth (gemeinfrei), ne_50m_land.
 Aufruf: python3 werkzeug/welt.py <ordner mit den geojson-dateien>
 Braucht shapely und numpy (pip install shapely numpy)."""
 import json, sys, base64, math
@@ -54,8 +54,7 @@ def tiles(geom, tol, minarea):
             if out: res[f"{(tx - W0) // TILE},{(ty - S0) // TILE}"] = out
     return res
 
-coarse, fine = load("ne_110m_land"), load("ne_50m_land")
-C = tiles(coarse, .25, .3)
+fine = load("ne_50m_land")
 F = tiles(fine, .035, .01)
 
 # Wasserraster: Zellmitte nicht an Land und vom Ärmelkanal aus erreichbar
@@ -82,9 +81,9 @@ while todo:
                 seen[a, b] = True; todo.append((a, b))
 bits = np.packbits(seen.flatten()).tobytes()
 out = {"box": [W0, W1, S0, N0], "tile": TILE, "cell": CELL, "nx": nx, "ny": ny,
-       "water": base64.b64encode(bits).decode(), "coarse": C, "fine": F}
+       "water": base64.b64encode(bits).decode(), "fine": F}
 js = ("/* Echte Küsten für die Expeditionen, aus Natural Earth (gemeinfrei), erzeugt von werkzeug/welt.py. Nicht von Hand ändern.\n"
-      "   coarse/fine: Kacheln je " + str(TILE) + " Grad, Ringe als Zeichenketten (Zehntelgrad, Differenzen), water: Raster je " + str(CELL) + " Grad als Bits. */\n"
+      "   fine: Kacheln je " + str(TILE) + " Grad, Ringe als Zeichenketten (Zehntelgrad, Differenzen), water: Raster je " + str(CELL) + " Grad als Bits. */\n"
       "const WELT=" + json.dumps(out, separators=(",", ":"), ensure_ascii=True) + ";\n")
 open("js/welt.js", "w").write(js)
-print("Größe", len(js), "grob", sum(len(json.dumps(v)) for v in C.values()), "fein", sum(len(json.dumps(v)) for v in F.values()), "Wasser", seen.sum(), "von", nx * ny)
+print("Größe", len(js), "fein", sum(len(json.dumps(v)) for v in F.values()), "Wasser", seen.sum(), "von", nx * ny)

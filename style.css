@@ -542,3 +542,4 @@ body.sheeton #quests:not([hidden]){z-index:2}
 button.xship{display:block;width:100%;text-align:left;margin:4px 0;min-height:44px}
 .row.wrap{flex-wrap:wrap}
 .xlog{list-style:none;padding-left:0}
+.xmap mask *{vector-effect:none}.xmap mask polyline{fill:none}

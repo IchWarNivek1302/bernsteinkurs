@@ -534,9 +534,10 @@ function secretLetters(t){
  return list+clue
 }
 /* Expeditionen: Überseekarte mit Nebel, Planung mit Einkaufsliste, Tagebuch. Nur in Donlon mit Logbuch und Bürgermeisteramt.
-   Karte in Mercator (10 Einheiten je Längengrad). Unbekanntes ist grau und ohne Küsten; grob Gesichtetes zeigt grobe Küsten, Kartiertes feine.
+   Karte in Mercator (10 Einheiten je Längengrad). Unbekanntes ist grau und ohne Küsten; gesehen ist der Umkreis der Fahrspuren (Maske aus breiten Linien).
    Ausschnitt XV (links, oben, Breite), Ziehen und Tippen in main.js (xmapDown/xmapMove/xmapUp). */
 const XP={ships:[],stops:[],mode:0,purse:1},XPX=10,XR=180/Math.PI;
+const xpts=ps=>ps.map(p=>xpj(p).map(v=>v.toFixed(1)).join(",")).join(" ");
 const xmy=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360)),XMW=(XW1-XW0)*XPX,XMH=Math.round((xmy(XN0)-xmy(XS0))*XPX*XR);
 const xpj=([lon,lat])=>[(lon-XW0)*XPX,(xmy(XN0)-xmy(clamp(lat,XS0-5,XN0+5)))*XPX*XR];
 const xunpj=([x,y])=>[x/XPX+XW0,(2*Math.atan(Math.exp(xmy(XN0)-y/(XPX*XR)))-Math.PI/2)*XR];
@@ -546,22 +547,22 @@ const xvb=()=>{const v=xview();return`${v.x.toFixed(1)} ${v.y.toFixed(1)} ${v.w.
 function xzoom(k,at){const v=xview(),h=v.w*.75,[cx,cy]=at||[v.x+v.w/2,v.y+h/2],w=clamp(v.w*k,160,XMW);v.x=cx-(cx-v.x)*w/v.w;v.y=cy-(cy-v.y)*w/v.w;v.w=w;xview()}
 function xlook(p,w){const v=xview(),[x,y]=xpj(p);if(w)v.w=w;v.x=x-v.w/2;v.y=y-v.w*.375;xview()}
 // Küsten entpacken (Zeichen wie in werkzeug/welt.py) und je Kachel als Pfad merken
-const XA=(()=>{const o={};let k=0;for(let c=35;c<127;c++){const ch=String.fromCharCode(c);if(ch!=="\\"&&ch!=="~")o[ch]=k++}return o})(),XTC={coarse:{},fine:{}};
+const XA=(()=>{const o={};let k=0;for(let c=35;c<127;c++){const ch=String.fromCharCode(c);if(ch!=="\\"&&ch!=="~")o[ch]=k++}return o})(),XTC={fine:{}};
 function xring(s){let d="",x=0,y=0,v=[];for(let i=0;i<s.length;){let n;if(s[i]==="~"){n=XA[s[i+1]]*8100+XA[s[i+2]]*90+XA[s[i+3]]-364500;i+=4}else{n=XA[s[i]]-44;i++}v.push(n);if(v.length===2){x+=v[0];y+=v[1];const[a,b]=xpj([x/10,y/10]);d+=(d?"L":"M")+a.toFixed(1)+" "+b.toFixed(1);v=[]}}return d+"Z"}
 const xtile=(L,k)=>XTC[L][k]??=(WELT[L][k]||[]).map(poly=>poly.map(xring).join("")).join("");
-// Aus dem Nebel: Masken (Zeilen zusammengefasst) und benötigte Kacheln, nur neu, wenn sich der Nebel ändert
-let XFC={fog:null};
-function xfogShapes(){const fog=S.exp.fog;if(XFC.fog===fog)return XFC;const m=[["",new Set()],["",new Set()]];
- for(let j=0;j<XFY;j++){const y0=xpj([0,XS0+(j+1)*XF])[1],y1=xpj([0,XS0+j*XF])[1];for(const L of[1,2]){let i=0;while(i<XFX){if(xfogAt(i,j)<L){i++;continue}let e=i;while(e<XFX&&xfogAt(e,j)>=L)e++;
-  m[L-1][0]+=`M${(i*XF*XPX).toFixed(0)} ${y0.toFixed(1)}H${(e*XF*XPX).toFixed(0)}V${y1.toFixed(1)}H${(i*XF*XPX).toFixed(0)}Z`;
-  for(let ii=i;ii<e;ii++){m[L-1][1].add(`${Math.floor(ii*XF/WELT.tile)},${Math.floor(j*XF/WELT.tile)}`);m[L-1][1].add(`${Math.floor((ii*XF+XF-.01)/WELT.tile)},${Math.floor((j*XF+XF-.01)/WELT.tile)}`)}i=e}}}
- XFC={fog,m1:m[0][0],m2:m[1][0],t1:[...m[0][1]],t2:[...m[1][1]]};return XFC}
+// Maske des Gesehenen und benötigte Küstenkacheln, nur neu, wenn sich etwas ändert
+let XFC={sv:-1};
+function xsightShapes(){const e=S.exp;if(XFC.sv===e.sv&&XFC.n===e.sight.length)return XFC;let m="";const tiles=new Set(),TL=WELT.tile,D=Math.PI/180;
+ const addT=(a,b,c,d)=>{for(let x=Math.floor((a-XW0)/TL);x<=Math.floor((c-XW0)/TL);x++)for(let y=Math.floor((b-XS0)/TL);y<=Math.floor((d-XS0)/TL);y++)tiles.add(x+","+y)};
+ for(const[a,b,c,d]of XHOME0){const[x0,y0]=xpj([a,d]),[x1,y1]=xpj([c,b]);m+=`<rect x="${x0.toFixed(0)}" y="${y0.toFixed(0)}" width="${(x1-x0).toFixed(0)}" height="${(y1-y0).toFixed(0)}"/>`;addT(a,b,c,d)}
+ for(const ch of e.sight){const r=ch[0],pts=[];for(let i=1;i<ch.length;i+=2)pts.push([ch[i],ch[i+1]]);const la=sum(pts.map(p=>p[1]))/pts.length,cl=Math.max(.15,Math.cos(la*D)),w=2*r*XPX/(111.32*cl);
+  if(pts.length===1){const[x,y]=xpj(pts[0]);m+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(w/2).toFixed(1)}"/>`}else m+=`<polyline points="${xpts(pts)}" stroke-width="${w.toFixed(1)}"/>`;
+  const dl=r/111+.3,dk=dl/cl;addT(Math.min(...pts.map(p=>p[0]))-dk,Math.min(...pts.map(p=>p[1]))-dl,Math.max(...pts.map(p=>p[0]))+dk,Math.max(...pts.map(p=>p[1]))+dl)}
+ XFC={sv:e.sv,n:e.sight.length,mask:m,tiles:[...tiles]};return XFC}
 // Kreis um einen Punkt in km (für die Umkehrgrenze)
 function xcircle(p,km){const o=[],D=Math.PI/180,d=km/6371,la=p[1]*D,lo=p[0]*D;for(let a=0;a<=360;a+=6){const b=a*D,l2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(b)),o2=lo+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(l2));o.push(xpj([o2/D,l2/D]).map(v=>v.toFixed(0)).join(","))}return o.join(" ")}
-const xpts=ps=>ps.map(p=>xpj(p).map(v=>v.toFixed(1)).join(",")).join(" ");
-function xmap(){const c=xcur(),F=xfogShapes(),v=xview(),fs=(v.w/30).toFixed(1),r=(v.w/150).toFixed(1),e=S.exp;
- const land=L=>(L==="coarse"?F.t1:F.t2).map(k=>xtile(L,k)).filter(Boolean).join("");
- const lc=land("coarse"),lf=land("fine"),sea=`<rect x="${-XMW}" y="${-XMH}" width="${XMW*3}" height="${XMH*3}" class="xsea"/>`;
+function xmap(){const c=xcur(),F=xsightShapes(),v=xview(),fs=(v.w/30).toFixed(1),r=(v.w/150).toFixed(1),e=S.exp;
+ const lf=F.tiles.map(k=>xtile("fine",k)).filter(Boolean).join(""),sea=`<rect x="${-XMW}" y="${-XMH}" width="${XMW*3}" height="${XMH*3}" class="xsea"/>`;
  const grid=[];for(let lon=-90;lon<=120;lon+=15)grid.push(`M${xpj([lon,0])[0]} ${-XMH}V${XMH*2}`);for(let lat=-45;lat<=75;lat+=15)grid.push(`M${-XMW} ${xpj([0,lat])[1].toFixed(0)}H${XMW*2}`);
  const plan=c?null:XP.stops.map(xat),ships=c?xships(c):xfleet(XP.ships);
  let over="";
@@ -578,11 +579,9 @@ function xmap(){const c=xcur(),F=xfogShapes(),v=xview(),fs=(v.w/30).toFixed(1),r
  return`<div class="xwrap"><svg class="xmap" viewBox="${xvb()}" role="img" aria-label="Überseekarte">
  <defs><pattern id="xhatch" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="24" height="24" fill="#8d8f8a"/><path d="M0 0V24" stroke="#82847f" stroke-width="6"/></pattern>
  <filter id="xsoft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
- <mask id="xm1" maskUnits="userSpaceOnUse" x="${-XMW}" y="${-XMH}" width="${XMW*3}" height="${XMH*3}"><path d="${F.m1}" fill="#fff" filter="url(#xsoft)"/></mask>
- <mask id="xm2" maskUnits="userSpaceOnUse" x="${-XMW}" y="${-XMH}" width="${XMW*3}" height="${XMH*3}"><path d="${F.m2}" fill="#fff" filter="url(#xsoft)"/></mask></defs>
+ <mask id="xm" maskUnits="userSpaceOnUse" x="${-XMW}" y="${-XMH}" width="${XMW*3}" height="${XMH*3}"><g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" filter="url(#xsoft)">${F.mask}</g></mask></defs>
  <rect x="${-XMW}" y="${-XMH}" width="${XMW*3}" height="${XMH*3}" fill="url(#xhatch)"/>
- <g mask="url(#xm1)">${sea}<path d="${lc}" class="xcoast"/><path d="${lc}" class="xland xrough"/></g>
- <g mask="url(#xm2)">${sea}<path d="${lf}" class="xcoast"/><path d="${lf}" class="xland"/></g>
+ <g mask="url(#xm)">${sea}<path d="${lf}" class="xcoast"/><path d="${lf}" class="xland"/></g>
  <path d="${grid.join("")}" class="xgrid"/>${over}</svg>
  <div class="xzoom"><button data-xz="in" aria-label="Näher">+</button><button data-xz="out" aria-label="Weiter weg">−</button><button data-xz="home" aria-label="Nach ${T[XPORT][0]}">⌂</button>${c?`<button data-xz="fleet" aria-label="Zur Flotte">⛵</button>`:""}</div></div>`}
 const xmonths=d=>d<60?`${d} Tage`:`${d} Tage, etwa ${Math.round(d/30)} Monate`;
@@ -607,7 +606,7 @@ function xPlanBox(){const ds=docked(XPORT).filter(s=>!s.work);XP.ships=XP.ships.
  ${kn.length?`<h4>Bekannte Orte</h4><div class="row wrap">${kn.map(p=>`<button data-xr="${p}">${S.exp.visited.includes(p)?"⚓ ":""}${XPL[p][0]}</button>`).join("")}</div><small>⚓ schon besucht, dort kannst du gezielt einkaufen lassen.</small>`:""}
  <h4>Art der Reise</h4><div class="row wrap">${XMODES.map(([n,d],i)=>`<button data-xm="${i}" class="${XP.mode===i?"go":""}" title="${d}">${n}</button>`).join("")}</div><small>${XMODES[XP.mode][1]}.</small>
  <h4>Schiffe in ${T[XPORT][0]}</h4>${ds.map(s=>`<button data-xs="${s.id}" class="xship ${XP.ships.includes(s.id)?"go":""}"><b>${s.name}</b> <small>${kindOf(s)} · ${s.crew} Mann · ${Math.round(s.hp)} % · Laderaum ${room(s)} von ${s.cap}${capOf(s)?" · Kapitän "+capOf(s).name:""}</small></button>`).join("")||"<p>Kein freies Schiff im Hafen.</p>"}
- <small>Das erste gewählte Schiff führt und braucht einen Kapitän (Weitsicht lässt ihn mehr Küste kartieren). Proviant und Tauschware lädst du vorher im Markt.</small>
+ <small>Das erste gewählte Schiff führt und braucht einen Kapitän (Weitsicht und Erkundung bestimmen, wie weit er sieht: 50 bis 150 km je Fähigkeit${ships.length?`, jetzt ${xsight(ships)} km`:""}). Proviant und Tauschware lädst du vorher im Markt.</small>
  <h4>Reisekasse</h4><div class="row wrap">${XPURSE.map((v,i)=>`<button data-xp="${i}" class="${XP.purse===i?"go":""}">${f(v)}</button>`).join("")}</div><small>Damit kauft die Flotte in Übersee ein. Was übrig bleibt, kommt zurück.${cost>purse?` <b class="noc">Die Einkaufsliste kostet etwa ${f(cost)}, mehr als die Reisekasse.</b>`:""}</small>
  ${est}${why?`<p class="why">${why}</p>`:""}<div class="row"><button class="go" data-xgo ${why?"disabled":""}>Auslaufen</button></div>`}
 const xwhere=p=>`${Math.abs(Math.round(p[1]))}° ${p[1]<0?"Süd":"Nord"}, ${Math.abs(Math.round(p[0]))}° ${p[0]<0?"West":"Ost"}`;
@@ -616,7 +615,7 @@ function xStatusBox(c){const ships=xships(c),st=c.stops[c.si],v=xkmday(ships),ba
  return`<h4>Expedition unterwegs · Tag ${Math.floor(S.t)-c.b}</h4><p>Die Flotte ${where}, bei ${xwhere(c.pos)}. Rückkehr etwa am <b>${dstr(c.est)}</b>. Bisher ${f(Math.round(c.km))} km.</p>
  <div class="kv"><span>Stimmung an Bord<small>${c.mor<30?"Gefahr einer Meuterei":c.mor<55?"Gereizt":"Gut"}</small></span>${bar(c.mor,100,c.mor<30?"bad":"")}</div>
  <div class="kv"><span>Vorräte<small>Essen und Trinken für etwa ${sup} Tage${c.water>S.t?", frisches Wasser bis "+dstr(c.water):""} · Heimweg etwa ${back} Tage</small></span>${bar(Math.min(sup,back*2),back*2||1,sup<back*1.3?"bad":"")}</div>
- <p><small>Reisekasse ${f(c.cash)} Taler · ${c.cells} Seegebiete neu kartiert.</small></p>
+ <p><small>Reisekasse ${f(c.cash)} Taler · ${f(Math.round(c.newkm))} km durch unbekannte Gewässer.</small></p>
  ${ships.map(s=>`<div class="kv"><span>${s.name}<small>${kindOf(s)} · ${s.crew} Mann</small></span>${bar(s.hp,100,s.hp<40?"bad":"")}</div>`).join("")}
  <h4>Tagebuch</h4><ul class="xlog">${c.journal.slice(-14).reverse().map(([d,t])=>`<li><small>${dstr(d)}</small> ${t}</li>`).join("")}</ul>
  ${c.home?"":`<div class="row"><button data-xback>Umkehren und heimsegeln</button></div>`}`}

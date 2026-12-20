@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-140
+- Expeditionen 5-mal langsamer (`XSLOW`, etwa 18 km am Tag): Ulisbo hin und zurück rund 7 Monate, Goldküste etwa 2½ Jahre, Indien 5 bis 6 Jahre. Mindestens 3 Monate (`XMINDAYS`). Ereignisse auf See je Tag seltener (`XEVT` 0,4), Fieber halbiert, Skorbut erst nach 120 Tagen ohne Landgang.
+- Aufdecken kreisförmig entlang der Fahrspur (`S.exp.sight`) statt in Kästchen. Sichtweite = Weitsicht + Erkundung, je 1 Stern 50 km bis 5 Sterne 150 km, höchstens 300 km. Nur noch feine Küsten.
+- Neue Kapitänsfähigkeit Erkundung (`CSK[5]`), lernt in unbekannten Gewässern, auch per Lehre. Alle Fähigkeiten können 0 Sterne haben (Weitsicht auf der Hauptkarte zählt mindestens wie 1 Stern).
+- Laufende Expeditionen aus bk-138 fahren nach den neuen Karten weiter. Stände aus bk-139 (Kästchen-Nebel) werden übernommen.
+
 ## 20.12.2026 · bk-139
 - Expeditionen neu auf echter Weltkarte: `js/welt.js` aus Natural Earth (gemeinfrei) über `werkzeug/welt.py` (braucht shapely, numpy). Ausschnitt 100° W bis 125° O, 45° S bis 75° N. Pazifik, Schwarzes Meer und Suez sind nicht erreichbar. Engen von Hand offen (Gibraltar, Dover, Bab al-Mandab, Hormus, Malakka, Sund).
 - Nebel: alles grau ohne Küsten, bis die Flotte nah war (etwa 110 km genau, 320 km grob, mehr mit Weitsicht und bei Erkundungsfahrten). Bleibt für immer. Bekannt zu Beginn: Nordsee, Ostsee, Biskaya, grob Iberien und Island.
