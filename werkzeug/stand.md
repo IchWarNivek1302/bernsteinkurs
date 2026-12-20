@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-132
+- Weltweit 42 Spieltage Mindestabstand zwischen neuen gewöhnlichen Treibgut-Funden, auch bei Gerüchten, Wracks, abgeworfener Ladung, Schätzen und beim Ortswechsel. Maximal zwei gewöhnliche und ein besonderer Nicht-Quest-Fund gleichzeitig. Questfunde einschließlich des Lernauftrags L44 sind ausgenommen. Der Cooldown bleibt im Spielstand erhalten.
+- Sichtweite bei 2,5 Sternen Weitsicht: 115 statt rund 178 Karten-Einheiten für Schiffe, 54 statt 126 für Treibgut (ohne Glückspilz). Halbe Sterne wirken mit, Sichtkreise nutzen dieselben Radien. Bereits sichtbare Funde bleiben wie zuvor markiert.
+- Doppelte Kameraaktualisierung in der Stadt pro Animationsbild entfernt. Automatisierte Steuerungstests für 360 und 1920 px weiterhin grün. Reale Bildrate noch offen: lokaler Browser konnte nicht gestartet werden.
+- 86 Prüfungen bestanden. Vorhandene lokale Arbeiten an seltenen Schiffstypen separat gesichert; noch nicht veröffentlicht. Keine neuen Häfen oder Endbalancing.
+
 ## 20.12.2026 · bk-131
 - Klick oder Tipp aufs Wasser startet direkt mit 1×. Hafenpunkte haben Vorrang bei überlappenden Schiffen. Rechtsklick und Halten bleiben Zeitraffer.
 - Seekarte bis 6×, Mausrad normalisiert und Zoomtasten zentrieren auf der freien Fläche.

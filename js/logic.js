@@ -112,8 +112,8 @@ function dissolve(L){const f=flock(L);for(const x of f)x.lead=null;if(f.length)e
 function stuck(s){if(s.at<0)return"";for(const m of members(s)){if(m.at!==s.at)continue;if(m.work)return `${m.name} liegt in der Werft.`;if(m.hp<NOSAIL)return`Die ${m.name} ist zu beschädigt zum Auslaufen (${Math.round(m.hp)} %, nötig ${NOSAIL} %). Erst in der Werft ausbessern.`;if(short(m))return`Auf der ${m.name} fehlen Leute: ${m.crew} von mindestens ${minCrew(m)}. Heuere in Schenke oder Werft Matrosen an.`}return""}
 // Wracks: ab 5 % Warnung, bei 1 % sinkt das Schiff, die Ladung treibt als Treibgut
 function wrecks(){for(const s of[...S.ships]){if(s.hp>5){s.warn5=false;continue}if(s.at>=0)continue;
- if(s.hp<=1){const[x,y]=here(s),goods=s.hold.map((n,g)=>[n,g]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3);for(const[n,g]of goods)S.loot.push({x:x+(R()-.5)*40,y:y+(R()-.5)*40,g,n:Math.ceil(n*.7),annual:true,end:S.t+360,wreck:1});
-  finMsg(`Die ${s.name} ist gesunken!${goods.length?" Ein Teil der Ladung treibt jetzt dort als Treibgut.":""}`);lose(s);continue}
+ if(s.hp<=1){const[x,y]=here(s),goods=s.hold.map((n,g)=>[n,g]).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]),loot=goods[0];const floating=loot&&addDrift({x,y,g:loot[1],n:Math.ceil(loot[0]*.7),wreck:1});
+  finMsg(`Die ${s.name} ist gesunken!${floating?" Ein Teil der Ladung treibt jetzt dort als Treibgut.":""}`);lose(s);continue}
  if(!s.warn5){s.warn5=true;finMsg(`Achtung: Die ${s.name} ist nur noch zu ${Math.max(1,Math.round(s.hp))} % heil und kann jeden Moment sinken! Sofort in eine Werft.`)}}}
 // Zu wenig Leute an Bord: das Schiff läuft den nächsten Hafen an und bleibt dort, bis genug angeheuert sind
 function shortCrew(){for(const s of S.ships){if(s.route&&s.at>=0&&!s.lead&&!s.work){const w=stuck(s);if(w&&!s.stuckSaid){s.stuckSaid=1;say(`Route angehalten: ${w}`)}else if(!w&&s.stuckSaid){s.stuckSaid=0;doStop(s)}}if(s.lead||s.at>=0||!short(s)||s.work)continue;const t=nearest(here(s));if(s.to===t&&!s.anchor)continue;s.route=null;s.chase=null;order(s,{t});say(`Auf der ${s.name} fehlen Leute (${s.crew} von mindestens ${minCrew(s)}). Sie läuft ${T[t][0]} an.`)}}
@@ -376,7 +376,7 @@ function elderDay(){const e=S.elder;if(e.me)ev("eldertag");if(!S.nests.length)ev
 /* Gerüchte in der Schenke: billig, ungenau */
 const TIPCOST=[60,120];
 function buyTip(t,k){if(!atTown(t))return"Gerüchte hörst du nur vor Ort: mit einem Schiff im Hafen oder einem Kontor in der Stadt.";if(S.gold<TIPCOST[k])return"Dafür fehlt das Geld.";if((S.tipT[t]||0)>S.t)return`Hier weiß gerade keiner etwas Neues. Frag ab dem ${dstr(S.tipT[t])} wieder.`;
- if(k===0){let l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l));if(!l){drift();l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l))}if(!l)return"Keiner hat etwas treiben sehen.";
+ if(k===0){let l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l));if(!l){drift(false,!!S.car?.act.L44&&(S.car.c.tipp0||0)<=(S.car.act.L44.b.tipp0||0));l=S.loot.find(l=>!l.tip&&!l.rich&&!lootSeen(l))}if(!l)return"Keiner hat etwas treiben sehen.";
   postGold("Hinweise",-(TIPCOST[0]));S.tipT[t]=S.t+7;ev("tipp0",t);l.tip={x:l.x+(R()-.5)*160,y:l.y+(R()-.5)*160};return`Ein alter Fischer flüstert: „Bei ${T[nearest([l.x,l.y])][0]} treibt etwas in der Nähe der Küste.“ Auf der Karte ist die Gegend markiert.`}
  const n=S.nests.find(n=>!n.found&&!S.tipNest.includes(n.id));if(!n)return"Von Verstecken weiß hier keiner etwas Neues.";
  postGold("Hinweise",-(TIPCOST[1]));S.tipT[t]=S.t+7;ev("tipp1",t);S.tipNest.push(n.id);return`Ein Matrose mit einer Narbe raunt: „${n.name} liegt irgendwo bei ${T[n.hint.t][0]}.“ Auf der Karte ist die Gegend markiert.`}
@@ -493,7 +493,7 @@ function prize(s,foe){if(fleetFull())return null;const n=newShip(foe.k??1,-1,foe
 const freshRival=r=>{const a=Math.floor(R()*T.length);Object.assign(r,{at:a,from:a,to:a,dist:0,n:0,w:null,anchor:null,k:pick([0,1,2,5,7]),q:R()<.4?-Math.round(40*R()):rollQ(),tr:rollTr(),crew:6+Math.floor(R()*10),arms:kit(R()*14,4),cool:S.t+5,esc:R()<.3?Array.from({length:R()<.3?2:1},()=>({k:pick([1,6]),arms:kit(4+R()*10,6),crew:8+Math.floor(R()*10)})):[]});r.guns=sum(r.arms)};
 const rstr=r=>armPow(r)+r.crew+sum((r.esc||[]).map(e=>armPow(e)+e.crew));
 // Händler werfen manchmal Ladung über Bord, um schneller zu sein: sie treibt als Treibgut
-function jettison(r,x,y){if(!(r.n>1))return 0;const m=Math.ceil(r.n/2);r.n-=m;S.loot.push({x:x+(R()-.5)*60,y:y+(R()-.5)*60,g:r.g,n:m,dropped:true,annual:true,end:S.t+360});return m}
+function jettison(r,x,y){if(!(r.n>1))return 0;const m=Math.ceil(r.n/2);r.n-=m;addDrift({x,y,g:r.g,n:m,dropped:true});return m}
 function rivalWon(s,r,take){T.forEach((_,i)=>fame(i,-.5));ev("kapern");if(S.shady){const h=r.house||0;S.shady.k[h]=(S.shady.k[h]||0)+1}learn(s,4,.3);learn(s,2,.1);let p=null;if(take)p=prize(s,r);if(!take)r.n=Math.floor((r.n||0)*.6);const g=r.g,into=p||s,n=Math.min(r.n||0,fits(into,g));if(n>0)into.hold[g]+=n;let extra=0;for(let i=0;i<(take?3:1);i++){const h=Math.floor(R()*NG),m=Math.min(fits(into,h),Math.round(60/G[h][1]*(1+R()*3)));if(m>0){into.hold[h]+=m;extra+=m}}
  const h=S.houses[r.house||0];h.w=Math.round(h.w*.96);mood(r.house||0,-15);const t=nearest(here(s));fame(t,-6);T.forEach((_,i)=>fame(i,-1));if(S.rep[t]<5)S.ban[t]=Math.max(S.ban[t],S.t+60);S.raids=(S.raids||0)+1;
  if(p||!take)freshRival(r);else{r.n=0;r.cool=S.t+4}
@@ -787,10 +787,19 @@ function startRoute(s,stops){if(routeWhy(s))return false;ev("route");s.lead=null
 
 /* Treibgut, Stürme, Ereignisse */
 function salvage(s){const[x,y]=here(s),i=S.loot.findIndex(l=>Math.hypot(l.x-x,l.y-y)<42);if(i<0)return false;const l=S.loot[i];if(l.cast){S.loot.splice(i,1);s.cast=(s.cast||0)+l.cast;ev("gerettet");say(`Die ${s.name} findet die Schiffbrüchigen! ${l.cast} Leute, halb erfroren, aber am Leben. Bring sie nach ${T[HOME][0]}.`);return true}const n=Math.min(l.n,fits(s,l.g));if(n<=0){if(l.full!==s.id){l.full=s.id;say(`Die ${s.name} findet Treibgut, hat aber keinen Platz im Laderaum.`)}return false}s.hold[l.g]+=n;l.n-=n;if(l.rich&&!l.got){l.got=1;ev("schatz");if(l.nest)ev("schatznest");if(l.reimar)ev("reimar")}if(!l.n)S.loot.splice(i,1);say(l.n?`Treibgut! Die ${s.name} birgt nur ${n} von ${n+l.n} ${G[l.g][0]}: der Laderaum ist voll, ${l.n} treiben weiter.`:`Treibgut geborgen! Die ${s.name} hat jetzt ${n} ${G[l.g][0]} mehr im Laderaum.`);ev("treibgut",null,l.g,n);return true}
-function drift(rich){if(rich&&S.nests.length&&(R()<.5||!BERGS.length)){for(let k=0;k<60;k++){const n=pick(S.nests),a=R()*6.283,d=80+R()*150,x=n.x+Math.cos(a)*d,y=n.y+Math.sin(a)*d;if(!isFree([x,y])||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);S.loot.push({x,y,g,n:Math.max(1,Math.round((1500+R()*2500)/G[g][1])),annual:true,end:S.t+360,rich:true,nest:true});return}return}
- if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);S.loot.push({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),annual:true,end:S.t+360,rich:true});return}return}
+// Weltweiter Abstand zwischen neuen Funden (auch Gerüchte, Wracks und abgeworfene Ladung).
+// Questfunde zählen weder zum Limit noch zur Sperrfrist.
+const DRIFT_WAIT=42,driftReady=rich=>S.t>=(S.lootNext??0)&&S.loot.filter(l=>!l.quest&&!!l.rich===!!rich).length<(rich?1:2);
+function addDrift(l,quest=false){
+ if(!quest&&!driftReady(l.rich))return false;
+ S.loot.push(quest?{...l,quest:true}:{...l,annual:true,end:S.t+360});
+ if(!quest)S.lootNext=S.t+DRIFT_WAIT;
+ return true
+}
+function drift(rich=false,quest=false){if(!quest&&!driftReady(rich))return false;if(rich&&S.nests.length&&(R()<.5||!BERGS.length)){for(let k=0;k<60;k++){const n=pick(S.nests),a=R()*6.283,d=80+R()*150,x=n.x+Math.cos(a)*d,y=n.y+Math.sin(a)*d;if(!isFree([x,y])||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift({x,y,g,n:Math.max(1,Math.round((1500+R()*2500)/G[g][1])),rich:true,nest:true},quest)}return}
+ if(rich&&BERGS.length){for(let k=0;k<60;k++){const b=pick(BERGS),a=R()*6.283,d=60+R()*90,x=b[0]+Math.cos(a)*d,y=b[1]+Math.sin(a)*d;if(!isFree([x,y])||!openSea[(y/C|0)*NX+(x/C|0)]||S.loot.some(l=>Math.hypot(l.x-x,l.y-y)<80))continue;const g=pick(ICELOOT);return addDrift({x,y,g,n:Math.max(1,Math.round((2000+R()*3000)/G[g][1])),rich:true},quest)}return}
  const spot=driftSpot(R()<.8);if(!spot)return;
- const [x,y]=spot;const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));S.loot.push({x,y,g,n:Math.max(2,Math.round((900+R()*2200)/G[g][1])),annual:true,end:S.t+360})}
+ const [x,y]=spot;const g=pick(G.map((o,i)=>o[1]>=40?i:-1).filter(i=>i>=0));return addDrift({x,y,g,n:Math.max(2,Math.round((900+R()*2200)/G[g][1]))},quest)}
 // Nachbarhäfen liefern typische Fahrwasser, auch bevor die ersten Händler ablegen.
 let lootLanes;
 function driftSpot(hidden){
@@ -827,7 +836,7 @@ function event(){const t=Math.floor(R()*T.length);if(S.ev.some(e=>e.t===t))retur
  say(short?pick([`In ${T[t][0]} wird ${G[g][0]} knapp.`,`${T[t][0]} zahlt Höchstpreise für ${G[g][0]}.`]):`In ${T[t][0]} quellen die Speicher über: ${G[g][0]} ist billig.`)}
 // Dringend: gemeldeter Mangel (1) oder Überschuss (-1), solange der Speicher es noch hergibt
 const urgent=t=>{for(const e of S.ev){if(e.t!==t)continue;const x=S.stock[t][e.g]/baseT(t,e.g);if(e.k<1?x<(e.signal?.55:.5):x>(e.signal?1.22:1.3))return{g:e.g,d:e.k<1?1:-1}}return null};
-const stir=()=>{for(let i=0;i<60&&S.ev.length<5;i++)event();for(let i=0;i<30&&S.loot.filter(l=>!l.rich&&!l.quest).length<4;i++)drift()};
+const stir=()=>{for(let i=0;i<60&&S.ev.length<5;i++)event()};
 
 /* Spielstand */
 function fresh(home){HOME=home??10;S={v:3,world:2,home:HOME,t:0,gold:50000,debt:0,nid:1,rank:0,rankSince:0,turn:0,fights:0,wins:0,bounty:0,ships:[],ev:[],stock:[],known:[],loot:[],storms:[],pir:[],nests:[],jokers:0,ban:T.map(()=>0),yard:T.map(()=>[]),tow:T.map(()=>({lv:0,b:0,bl:0})),wide:T.map(()=>0),fest:T.map(()=>0),kon:T.map(()=>null),homes:T.map(()=>[0,0,0]),found:T.map(()=>[]),offers:[],jobs:[],hist:[],
@@ -866,7 +875,7 @@ function expandGoods(){
   }
  })
 }
-function defaults(){S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=10;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);S.skim??={};S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.loot??=[];
+function defaults(){S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=10;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);S.skim??={};S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
  // Alte Suchgebiete können Questfunde sein. Im Zweifel erhalten.
  for(const l of S.loot)if(!l.quest&&!l.annual){if(l.tip||l.cast||l.reimar)l.quest=true;else{l.end=S.t+360;l.annual=true}}
  S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
@@ -879,8 +888,9 @@ const CVN=["Hinrik","Tideke","Gerd","Wolter","Marten","Claus","Hanneke","Gesche"
 const shipOfId=id=>id==null?undefined:S.ships.find(v=>v.id===+id),PIRSEE=95,capOf=s=>S.caps?.find(c=>c.ship===s.id&&!c.train),stars=(c,i)=>Math.max(1,Math.min(5,Math.floor(c.sk[i]))),sk=(s,i)=>{const c=capOf(s);return c?stars(c,i):1};
 const capAge=c=>Math.floor(c.age+(S.t-c.t0)/360),capWage=c=>Math.max(1,Math.round((1+sum(CSK.map((_,i)=>stars(c,i)))*.6)*(c.tr===2?2:c.tr===3?.5:1))),capFee=c=>capWage(c)*20;
 const dealStars=s=>Math.min(5,Math.floor((capOf(s)?.sk[3]??1)*2)/2);
-const seeR=s=>PIRSEE*(taleDone("S28")?1.1:1)*(1.5+(sk(s,0)-1)*.375),capF=s=>(1+.03*(sk(s,1)-1))*(capOf(s)?.tr===3?.95:1),capFight=s=>(1+.07*(sk(s,2)-1))*(capOf(s)?.tr===5?1.08:1),capDeal=x=>x.kon?1:1-.015*(dealStars(x.conv?.[0]||shipOfId(x.lead)||x)-1);
-const lootSee=s=>(110+(sk(s,0)-1)*16)*(capOf(s)?.tr===1?1.25:1),lootInSight=l=>S.ships.some(s=>{const q=here(s);return Math.hypot(q[0]-l.x,q[1]-l.y)<lootSee(s)});
+const watchStars=s=>clamp(Math.floor((capOf(s)?.sk[0]??1)*2)/2,1,5);
+const seeR=s=>PIRSEE*(taleDone("S28")?1.1:1)*(1+(watchStars(s)-1)*.14),capF=s=>(1+.03*(sk(s,1)-1))*(capOf(s)?.tr===3?.95:1),capFight=s=>(1+.07*(sk(s,2)-1))*(capOf(s)?.tr===5?1.08:1),capDeal=x=>x.kon?1:1-.015*(dealStars(x.conv?.[0]||shipOfId(x.lead)||x)-1);
+const lootSee=s=>(48+(watchStars(s)-1)*4)*(capOf(s)?.tr===1?1.15:1),lootInSight=l=>S.ships.some(s=>{const q=here(s);return Math.hypot(q[0]-l.x,q[1]-l.y)<lootSee(s)});
 const lootSeen=l=>l.lastSeen!=null||lootInSight(l),lootMini=l=>l.lastSeen!=null&&S.t-l.lastSeen<28;
 function newCap(t,pir){const r=()=>1+R()**3.2*4.9,age=22+Math.floor(R()*34),old=(age-22)/34,sk=CSK.map(()=>Math.min(5.4,r()+old*R()*1.4));sk[0]=Math.min(5.2,1+R()**5*4.6+old*R()*.6);
  sk[4]=pir?3+R()*2.2:R()<.08?2+R()*.9:1+R()*.9;if(pir)sk[2]=Math.min(5.4,sk[2]+1);
@@ -941,14 +951,12 @@ function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe
 function intruder(s,t){const tw=towerStr(t),dmg=Math.round(4+tw/10+R()*6);for(const m of members(s))if(m.hp!=null)m.hp=Math.max(5,m.hp-dmg);fame(t,-3);ev("eindringling",t);
  const x=`Die Hafenwache von ${T[t][0]} erkennt die schwarze Flagge der ${s.name}! ${tw?"Die Türme feuern":"Die Wache schießt von der Mole"}: ${dmg} % Schaden. Das Schiff bleibt vor dem Hafen liegen. Hol erst die Flagge ein, dann darfst du einlaufen.`;say(x);return x}
 function renewLoot(){
- for(const l of [...S.loot])if(!l.quest&&l.end<=S.t){
-  if((l.wreck||l.dropped)&&S.loot.filter(o=>!o.rich&&!o.quest).length>5){S.loot.splice(S.loot.indexOf(l),1);continue}
-  // Der alte Fund sperrt seinen Platz bis ein neuer gefunden ist.
-  const n=S.loot.length;drift(l.rich);
-  if(S.loot.length>n)S.loot.splice(S.loot.indexOf(l),1)
- }
+ const expired=S.loot.filter(l=>!l.quest&&l.end<=S.t);
+ S.loot=S.loot.filter(l=>!expired.includes(l));
+ // Ein abgelaufener Fund darf umziehen, aber auch dabei gilt der globale Cooldown.
+ for(const l of expired)if(driftReady(l.rich))drift(l.rich)
 }
-function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);finishWork();wallDay();shadyDay();jollyDay();suitsDue();wrecks();shortCrew();forgeDay();if(day%7===0)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();renewLoot();taverns();capDay();if(S.loot.filter(l=>!l.rich&&!l.quest).length<5&&R()<.3)drift();if(!S.loot.some(l=>l.rich&&!l.quest)&&R()<.012)drift(true);S.wind+=(R()-.5)*.25;
+function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:nearest([p.x,p.y]),d:Math.floor(S.t)};const day=Math.floor(S.t);finishWork();wallDay();shadyDay();jollyDay();suitsDue();wrecks();shortCrew();forgeDay();if(day%7===0)wRestock();rentMood();yardWork();elections();elderDay();S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id&&!n.found));loansDue();renewLoot();taverns();capDay();if(driftReady(true)&&R()<.012)drift(true);if(driftReady(false)&&R()<.1)drift();S.wind+=(R()-.5)*.25;
  // Andere bauen auch Schiffe: das zieht Holz, Pech, Seile und Segeltuch aus den Städten
  if(R()<.15)useUp(Math.floor(R()*T.length),shipMat(pick([0,1,2])));S.ev=S.ev.filter(e=>e.end>S.t);
  S.storms=S.storms.filter(o=>o.end>S.t);if(R()<.07&&S.storms.length<2)storm();

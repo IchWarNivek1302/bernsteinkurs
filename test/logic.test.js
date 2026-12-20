@@ -186,9 +186,9 @@ upgrade(JSON.parse(JSON.stringify(old)));assert.equal(S.v,3);assert.equal(S.ship
 ok("alter Spielstand (Version 2) lädt weiter");
 fresh();{const s=S.ships[0],c=capOf(s);assert.ok(c,"Startschiff hat Kapitän");assert.ok(sk(s,4)<3);assert.equal(hoist(Object.assign(s,{guns:1})),false);
  const p=newCap(s.at,true);S.tav.push(p);S.gold=99999;assert.ok(hireCap(p,s));assert.equal(capOf(s),p);assert.ok(sk(s,4)>=3);assert(/Hafen/.test(hoistWhy(s)),"im Hafen keine Piratenflagge");{const at0=s.at;S.pir=[];S.riv.forEach(r=>r.at=0);s.at=-1;s.w=null;for(const i of free.keys()){if(!free[i])continue;s.anchor=xy(i);if(!seenBy(s))break}assert.ok(hoist(s));assert(s.jollyEnd>S.t);S.t=s.jollyEnd;jollyDay();assert(!s.jolly&&hoistWhy(s),"nach einer Woche Ruhe");s.at=at0;s.anchor=null;s.jollyCool=0}s.jolly=false;
- assert.ok(seeR(s)>=PIRSEE*1.5&&seeR(s)<=PIRSEE*3);const i=CSK.findIndex((_,k)=>stars(p,k)<5),st=stars(p,i);assert.ok(train(p,i,s.at));assert.equal(capOf(s),undefined);S.t+=21;capDay();assert.equal(stars(p,i),st+1);
- for(let k=0;k<400;k++)tick();assert.ok(S.loot.filter(l=>!l.rich).length<=5&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
-ok("Kapitäne: anheuern, Piraterie ab 3 Sternen, Ausbildung, Sichtweite; Treibgut höchstens 5, ein Schatz");
+ assert.ok(seeR(s)>=PIRSEE&&seeR(s)<=PIRSEE*1.56);const i=CSK.findIndex((_,k)=>stars(p,k)<5),st=stars(p,i);assert.ok(train(p,i,s.at));assert.equal(capOf(s),undefined);S.t+=21;capDay();assert.equal(stars(p,i),st+1);
+ for(let k=0;k<400;k++)tick();assert.ok(S.loot.filter(l=>!l.rich).length<=2&&S.loot.filter(l=>l.rich).length<=1);assert.ok(S.tav.filter(c=>c.pir).length<=2)}
+ok("Kapitäne: anheuern, Piraterie ab 3 Sternen, Ausbildung, Sichtweite; Treibgut höchstens 2, ein Schatz");
 fresh();{const s=S.ships[0],t=s.at;S.gold=1e5;S.kon[t]=newKontor(t);S.kon[t].hold[5]=50;S.kon[t].hold[1]=50;const g0=S.gold;assert(forge(t,1,2),"Schmiede nimmt Auftrag");assert(S.kon[t].hold[5]===38&&S.gold<g0,"Eisen aus dem Kontor");
  S.t=S.kon[t].forge.end;tick();assert.equal(konArms(S.kon[t],1),2);const g1=S.gold;assert.equal(arm(s,1,1),1);assert(S.gold===g1&&konArms(S.kon[t],1)===1,"Waffe aus dem Kontor kostet nichts mehr")}
 ok("Waffenschmiede liefert ins Kontor");
@@ -196,13 +196,33 @@ fresh();{const s=S.ships[0],t=s.at,r=S.riv[0];r.n=20;s.at=-1;s.w=null;s.anchor=[
  rivalWon(s,S.riv[1],false);S.t=S.suits[0].due;suitsDue();assert(S.ban[nearest(s.anchor)]>S.t,"unbezahlte Klage ächtet")}
 ok("Kaperei vor Zeugen bringt Klagen");
 CARAUTO=true;freshCareer();{
- const s=S.ships[0];S.loot=[];drift();const l=S.loot[0];s.at=-1;s.w=null;s.to=-1;s.anchor=[l.x+80,l.y];advance(.05);
+ const s=S.ships[0];S.loot=[];S.t=S.lootNext;assert(drift());const l=S.loot[0];s.at=-1;s.w=null;s.to=-1;s.anchor=[l.x+45,l.y];advance(.05);
  assert(lootMini(l));s.anchor=[l.x+800,l.y];S.t=l.lastSeen+27.99;assert(lootMini(l));S.t=l.lastSeen+28;assert(!lootMini(l)&&lootSeen(l));
  s.anchor=[l.x,l.y];advance(.05);assert(lootMini(l));CARON.amber();const q=S.loot.find(x=>x.quest);assert(q);
  upgrade(JSON.parse(JSON.stringify(S)));S.t=l.end-.01;renewLoot();assert(S.loot.some(o=>o.x===l.x&&o.y===l.y));
  S.t=l.end;renewLoot();assert(!S.loot.some(o=>o.x===l.x&&o.y===l.y));assert(S.loot.some(o=>o.quest&&o.x===q.x&&o.y===q.y));assert(S.loot.some(o=>!o.quest&&!lootMini(o)&&o.end===S.t+360));
  ok("Treibgut: 28 Spieltage auf der Minikarte, Ortswechsel nach einem Jahr, Quest geschützt")
 }
+fresh();{
+ const s=S.ships[0],c=capOf(s);c.sk[0]=2.5;c.tr=0;
+ assert.equal(seeR(s),95*1.21);assert.equal(lootSee(s),54);
+ s.at=-1;s.w=null;s.to=-1;s.anchor=[1200,1200];
+ assert(!lootInSight({x:1255,y:1200}));assert(lootInSight({x:1253,y:1200}));
+ assert(!drift());S.t=42;assert(drift());const next=S.lootNext;assert.equal(next,84);
+ S.loot=[];assert(!drift());assert(!drift(true));assert(!addDrift({x:1200,y:1200,g:0,n:1}));
+ const r=S.riv[0];r.n=20;jettison(r,1200,1200);assert.equal(r.n,10);assert.equal(S.loot.length,0);
+ assert(drift(false,true));assert.equal(S.lootNext,next);assert(S.loot[0].quest);
+ upgrade(JSON.parse(JSON.stringify(S)));S.t=83.99;assert(!drift());S.t=84;assert(drift());
+ assert.equal(S.lootNext,126);assert.equal(S.loot.length,2);
+ S.t=126;assert(drift());S.t=168;assert(!drift());
+}
+ok("42 Tage globaler Treibgut-Cooldown, Ladung, Quest-Ausnahme, Speicherung und reduzierte Sicht");
+CARAUTO=true;freshCareer();carGo("L44");{
+ assert(S.car.act.L44);
+ S.loot=[];S.gold=2000;const next=S.lootNext;
+ assert(/Fischer/.test(buyTip(HOME,0)));assert.equal(S.lootNext,next);assert(S.loot[0].quest&&S.loot[0].tip)
+}
+ok("Lernaufgabe Fischergerücht funktioniert auch während der Sperrfrist");
 CARAUTO=true;freshCareer();carGo("L09");carUI("stadtrein");carStep();carUI("gebaeude");carStep();
 upgrade(JSON.parse(JSON.stringify(S)));assert.deepEqual(carProg("L09").map(row=>row[0]),[1,1,0]);
 carUI("stadtraus");assert(carStep().includes("L09"));assert(S.car.done.L09>0);ok("Teilziele der Stadtmission bleiben beim Laden erhalten");
