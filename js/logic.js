@@ -1189,7 +1189,7 @@ function tick(){for(const p of S.pir)if(sighted(p))p.report={x:p.x,y:p.y,t:neare
   const most=Math.min(3,1+Math.floor((S.t-p0)/360)+Math.floor(S.rank/4));if(S.pir.length<most&&S.t>=(S.calm||0)&&R()<.015*dif("pir")*(lawOn("flotte")?.5:1))spawnPirate()}
  if(day%4===0){for(const n of S.nests)if(!n.found)n.hint=hintOf(n)}
  S.houses.forEach(h=>h.w=Math.round(h.w*(1.0022+(houseRep(h)-50)*.000025+(R()-.5)*.008)));
- S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();gvDay();maDay();taleDay();fairDay();monoDay();blockDay();hungerDay();pestDay();houseDay();htagDay();trafficDay();xDay();xPostDay()}
+ S.hist.push([day,Math.round(worth())]);if(S.hist.length>240)S.hist.shift();checkRank();yearDay();honDay();bitDay();gvDay();maDay();unsealLetters(S);taleDay();fairDay();monoDay();blockDay();hungerDay();pestDay();houseDay();htagDay();trafficDay();xDay();xPostDay()}
 // Zeit vorrücken; liefert Meldungen, auf die der Spieler reagieren muss: {s} wartet auf Befehl, {s,p} Piratenbegegnung
 function advance(d){const day=Math.floor(S.t),out=[];S.t+=d;
  for(const s of[...S.ships])if(moving(s)&&!(s.lead&&S.ships.some(x=>x.id===s.lead))){const end=move(s,d),got=end&&s.at<0&&salvage(s);if(!end)continue;if(s.at<0){if(s.chase)continue;findLogbook(s);if(!got)say(`Die ${s.name} liegt auf See vor Anker.`);out.push({s});continue}
@@ -1361,7 +1361,7 @@ const JZ=[
  [2,"Heringszeit","Die Schwärme sind da, die Packereien laufen.",()=>[bitG("verkauf",null,23,120,"Salzhering verkaufen")],700],
  [3,"Pelze für die Kälte","Wer jetzt Pelze bringt, wird umarmt.",()=>[bitG("verkauf",null,[14,26],40,"Pelze oder Pelzmäntel verkaufen")],900],
  [3,"Eisfahrt","Nur die Mutigen fahren jetzt nach Norden.",()=>[bitG("ankunft",ICY,null,1,"In einer eisigen Stadt anlegen")],1200],
- [3,"Jahresbilanz","Am Jahresende zählt der Kaufmann.",()=>[bitG("worth",null,null,Math.round(worth()*1.2),"Vermögen 20 % höher als zu Winterbeginn")],1500]];
+ [3,"Jahresbilanz","Am Jahresende zählt der Kaufmann.",()=>{const w=Math.max(0,worth()),x=Math.min(w*.2,Math.max(1e5,w*.05));return[bitG("worth",null,null,Math.round(w+x),`Vermögen ${f0(x)} Taler höher als zu Winterbeginn`)]},1500]];
 const bitNew=()=>({off:{},act:[],nx:{},sn:null});
 // Zähler aus ev(): passende Ziele laufender Aufgaben hochzählen
 function bitEv(k,t,g,n){if(!S.bit)return;for(const b of S.bit.act)for(const o of b.go){if(!(o.k===k||Array.isArray(o.k)&&o.k.includes(k)))continue;if(o.ts&&!o.ts.includes(t))continue;if(o.gs&&!o.gs.includes(g))continue;o.c+=n}}
@@ -1839,9 +1839,11 @@ const SEA_LETTERS=[
   [14,32,140,"Die Karte ist auf Segeltuch gezeichnet. Die Segelmacher in Kobenhavn brauchen Ersatz für die Bahnen, die sie auftrennen müssen."],
   [22,23,240,"Im Saum steckt die letzte Küstenlinie. Bring Proviant nach Donlon und versammle dort drei Schiffe mit jeweils mindestens 80 % Zustand.",3]]}
 ];
+// Briefe kommen nach Vermögen, nicht nach Bargeld (täglich geprüft)
 function unsealLetters(o){
+ const w=o===S?worth():o.gold;
  for(const [i,l] of SEA_LETTERS.entries()){
-  if(o.gold<l.at||o.letters?.[i])continue;
+  if(w<l.at||o.letters?.[i])continue;
   (o.letters??={})[i]={leg:0,paid:0};
   if(o===S&&o.log)finMsg(`Ein versiegelter Brief ist eingetroffen. „${l.title}“ · ${l.legs[0][3]} Sieh unter Aufträge nach.`)
  }

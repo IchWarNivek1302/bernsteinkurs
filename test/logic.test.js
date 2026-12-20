@@ -703,9 +703,9 @@ ok("Werftpreise je Bereich und Großaufträge mit gespeicherten Teillieferungen"
 }
 ok("Stadtmauer im Sommer und Winter mit vier Turmanschlüssen und Rasterachsen");
 new Function("assert",src+`
- fresh();S.gold=199999;assert(!openLetters().length);
- S.gold++;assert.deepEqual(openLetters(),[0]);S.gold=1;assert(letterStep(0));
- S.gold=399999;assert(!letterStep(1));S.gold=400000;
+ fresh();const toW=v=>{S.gold=v-(worth()-S.gold);unsealLetters(S)};toW(199999);assert(!openLetters().length);
+ toW(200000);assert.deepEqual(openLetters(),[0]);S.gold=1;assert(letterStep(0));
+ toW(399999);assert(!letterStep(1));toW(400000);
  assert.deepEqual(openLetters(),[0,1]);assert.equal(S.jobs.length,0);
  for(const i of [0,1]){
   const before=S.gold;

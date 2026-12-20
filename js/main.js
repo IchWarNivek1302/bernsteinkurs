@@ -177,7 +177,8 @@ function codeIn(){const g=$("ask");g.innerHTML=`<p><b>Spielstand-Code einfügen<
  $("xno").onclick=()=>g.close();
  $("xload").onclick=()=>unpackState(ta.value).then(o=>{if(!o)return err("Dieser Code passt nicht. Bitte ganz kopieren, er beginnt mit KZ1.");g.close();askBox(`Stand vom <b>${standOf(o)}</b> laden?<br><small>Dein jetziger Stand (${standOf(S)}) wird ersetzt.</small>`,()=>useState(o),"Abbrechen","Laden")})}
 function useState(o){resetDesk();upgrade(o);if(cityOn>=0)leaveTown();cur=0;part="";enc=[];draft={};save();shut();centre(pos(ship()));draw(true);toast("Spielstand geladen.")}
-function newGame(car,gold,home){resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car)freshCareer();else{fresh(home);if(gold)S.gold=gold;S.cash=[]}sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()))}
+function firstTip(){let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("{{Stadt halten öffnet sie. Doppeltippen startet die Schnellreise. Einmal auf den roten Punkt tippen segelt mit 1×.|Stadtbild anklicken öffnet die Stadt. Linksklick auf den Punkt segelt mit 1×, Rechtsklick im Zeitraffer.}}"))}
+function newGame(car,gold,home){const first=$("purse").style.visibility==="hidden";$("purse").style.visibility="";resetDesk();$("dlg").close();if(cityOn>=0)leaveTown();if(car)freshCareer();else{fresh(home);if(gold)S.gold=gold;S.cash=[]}sailPick=HOME;cur=0;tab="markt";speed=.1;draft={};part="";target=20;enc=[];lastRank=0;save();shut();centre(pos(ship()));if(first)setTimeout(firstTip,500)}
 $("no").onclick=()=>$("dlg").close();$("yescar").onclick=()=>newGame(true);
 $("dlg").addEventListener("click",e=>{const b=e.target.closest("[data-free]");if(b)newGame(false,+b.dataset.free,+$("homesel").value)});
 // Beim ersten Start ohne Abbrechen (Esc schließt dann nicht)
@@ -221,9 +222,10 @@ try{last=+localStorage.getItem("bk-tempo")||.1}catch{}if(last===2)last=5;if(![.1
 const start=d=>{let x=d?.s,o;try{x??=localStorage.getItem("bernsteinkurs")}catch{}try{o=JSON.parse(x)}catch{}
  let reset=false;try{if(o?.v===3&&o.world===2){S=o;upgrade(o)}else{reset=!!o;fresh()}}catch(err){console.error(err);fresh()}
  if(reset)setTimeout(()=>toast("Neue Welt mit Flüssen und neuen Städten: Dein Spiel beginnt von vorn."),400);
- if(!o)setTimeout(()=>pickGame(true),600);
+ // Erster Start: Geld und Wochenbilanz erst nach der Wahl, der Hinweis erst nach dem Dialog
+ if(!o){$("purse").style.visibility="hidden";setTimeout(()=>pickGame(true),600)}
  stir();target=S.ships[0].at===20?10:20;save();draw(true);size.observe(cv);document.fonts?.ready.then(()=>dirty=true);
- let t;try{t=localStorage.getItem("bk-tipp")}catch{}if(!t)toast(dv("{{Stadt halten öffnet sie. Doppeltippen startet die Schnellreise. Einmal auf den roten Punkt tippen segelt mit 1×.|Stadtbild anklicken öffnet die Stadt. Linksklick auf den Punkt segelt mit 1×, Rechtsklick im Zeitraffer.}}"));requestAnimationFrame(frame)};
+ if(o)firstTip();requestAnimationFrame(frame)};
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Als App installierbar: Offline-Speicher anmelden
