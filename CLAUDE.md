@@ -5,7 +5,7 @@ Das Spiel hieß früher Bernsteinkurs. Repo, Adresse und Speicherschlüssel (`be
 Endloses Handelsspiel im Browser: Segelschiffe, 24 Häfen an Nord- und Ostsee mit Flüssen, 37 Waren mit Warenketten, Kontore, Betriebe, Piraten, Aufträge, Ränge. Zuerst für Handys gebaut.
 Eigenständiges Spiel: Name, Welt, Grafik und Texte sind selbst gemacht. Nichts aus anderen Spielen übernehmen.
 
-Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, nächste Schritte).
+Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, offene Punkte, Ideen, auch für andere KIs). Verlauf in `werkzeug/stand.md`.
 
 ## Starten und testen
 - `npm start` zeigt die Adressen für PC und Handy (nur Node, keine Pakete)
@@ -18,7 +18,7 @@ Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, nächste Schr
 - Pfade immer relativ halten (`js/...`, nicht `/js/...`), die Seite liegt in einem Unterordner
 - Neue Dateien für das Spiel auch im Kopierschritt des Workflows und in der Liste `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen
 - Töne: neue Dateien als `snd/tNN_i.mp3` ablegen, Stille vorne abschneiden, mono 80 kbit/s (Schleifen 64), dann `SNDN` in `texts.js` anpassen. `snd` steht im Kopierschritt des Workflows, wird nicht vorab gespeichert.
-- Bilder liegen als webp in `img/karte`, `img/schiffe`, `img/stadt` (freigestellt mit `werkzeug/ausschneiden.py`), Zeichnen mit `picDraw(ctx,pfad,x,y,breite)` aus `art.js`, sonst Ersatzzeichnung.
+- Bilder liegen als webp in `img/karte`, `img/schiffe`, `img/stadt` (freigestellt mit `werkzeug/ausschneiden.py` oder `ausschneiden_raster.py`), Zeichnen mit `picDraw(ctx,pfad,x,y,breite)` aus `art.js`, sonst Ersatzzeichnung.
 - Installierbar als App: `manifest.webmanifest`, Symbole in `icons/`, Offline-Speicher `sw.js` (erst Netz, dann Speicher)
 
 ## Aufbau
@@ -73,6 +73,10 @@ Klassische Skripte mit gemeinsamem globalem Scope. Die Reihenfolge in `index.htm
 - Handelshäuser `HOUSEX` (Heimat, Lieblingswaren), Zustand `S.houses` (`houseInit`), Sympathie `mood(i,d)`, Preise `houseP` in `buyP`/`sellP`, `houseTrade` in `trade`, Geschenk `gift`, Bündnis `allyHouse`, Fehde mit `feudPirate`/`suehne`/`makePeace`, täglich `houseDay`. Hansetag `S.htag` alle `HTAGT` Tage, Gesetze `LAWS` in `S.laws` (`lawOn`, `lawP`), Stimmen `myVotes`/`vote`/`tally`, täglich `htagDay`. Anzeige `houseCards`/`htagBox` im Kontorbuch (Lage).
 - Bilder der Karriere: Vorgeschichte `img/geschichte/g01..g20`, Quest-Bilder `img/quests` (Zuordnung `QPIC` in carui.js), Figuren `img/karriere/f0..f23` (`CARFK` in career.js setzt `CARF[k][4]`, `carSrc`), Häuser `haus0..5`. Bögen nach Raster schneiden mit `werkzeug/ausschneiden_raster.py`, Rohbögen in `werkzeug/bildbogen/`.
 - Routen: bis 16 Häfen, Werftpause `routeFix` nach `s.fixAt` (Werfthafen `fixPorts`, wartet als `s.work` w:"f"), Runden `lapStep`, beste Runde `lapBest(n)`. Werftstadt wählbar `s.fixT`, Kosten `fixPerAt`. Route nur mit Kapitän ab 2 Sternen Handel (`routeWhy`), Geleitzug nur mit Kapitän vorne (`convWhy`).
+
+- Vermögen `worth()`: Geld minus Schulden plus Besitz zum Marktwert (`shipMarket`, `kontorMarket`, Waren `G[g][1]`, Waffen, Häuser, Bestellungen). Ein Kauf ändert es kaum. Verkauf zahlt `SELLF` (0,7) mal Marktwert (`shipSale`, Waffen, Betriebe, Häuser). Alle Schwellen (Ränge, Ehren, Geschichten `wealth`, Großvorhaben) hängen am Vermögen, `S.gold` nur für „kann ich das bezahlen“.
+- Großvorhaben `GV` (Ende von `logic.js`, vor den Messen): Gruppen `hanse` (offen), `pirat` und `see` (geheim, erst nach `gvTip` bei den Informanten `GVWHO` am Ecktisch der Heimat-Schenke, `gvInf` in panels.js). Zustand `S.gv` (`act` Liste, je Gruppe eins; `done`, `fail`, `tip`, `off`). Eintrag: `need` (Vermögen), `rank`, `days`, `ti`/`tx(a)`, `setup(a)` (Ziel wählen, ohne Nebenwirkung, auch für die Vorschau `gvPreview`), `start(a)` (Nebenwirkung, z. B. Silberflotte `gvSilver`), `nests:[anzahl,faktor]`+`fort` (Festungen `gvFort`, `n.gv`), `goals(a)` → `[Text, Stand, Ziel]`, Haken `riv` (aus `rivalWon` über `gvRival`), `xend` (Rückkehr der Expedition `gvXEnd`), `sell` (Raritäten `gvSold`), `req()` (Grund oder ""), `win(a)`, Lohn `pay` (`g`, `j`, `rall`, `ship`). Täglich `gvDay`, Zähler `gvEv` (sieg, verkauf, gesetz). Anzeige `gvList` unter Lage, Knöpfe `data-gv`, `data-gvi`.
+- Piratenverstecke nur für Aufgaben: `nestWant()` (ab Rang 3, wenn eine laufende Karriere-Aufgabe, Bitte oder Geschichte ein Ziel aus `NESTK` hat), Stärke 1,5 bis 2 mal das beste Schiff. Piraten auf See kommen auch ohne Versteck.
 
 ## Stellschrauben
 - Schwierigkeit im Kontorbuch, Reiter Einstellungen: `S.diff` (`kampf`, `pir`, `kost`, je 0,7 / 1 / 1,35), abgefragt mit `dif(k)`; Liste `DIFF`, Stufen `DLV`

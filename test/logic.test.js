@@ -937,3 +937,34 @@ new Function("assert",src+`
  assert(S.riv.every(r=>!r.pest),"Händler bekommen Quarantäne");
 `)(assert);
 ok("Händler im Hafen zählen nicht als eigene Ankunft, keine Pest und keine besuchten Städte");
+
+// Vermögen, Verkauf unter Marktwert, Großvorhaben und Verstecke nur für Aufgaben
+new Function("assert",src+`
+ fresh();const w0=worth(),s=S.ships[0];S.ships.push(newShip(1,s.at));S.gold-=shipPrice(1,0);
+ assert(Math.abs(worth()-w0)<1,"Schiffskauf ändert das Vermögen nicht");
+ const v=S.ships[1],g0=S.gold;sellShip(v);assert.equal(S.gold-g0,Math.round(shipMarket(v)*SELLF),"Verkauf 30 % unter Marktwert");
+ for(let d=0;d<400;d++)advance(1);assert.equal(S.nests.length,0,"ohne Aufgabe keine Verstecke");
+ S.gold=150000;S.rank=4;assert(/Vermögen/.test(gvWhy(GV[0])));S.gold=300000;assert.equal(gvWhy(GV[0]),"");S.rank=3;assert(/Rang/.test(gvWhy(GV[0])));S.rank=4;
+ assert.equal(gvTake("g1"),"");assert(S.gv.act.length===1&&S.nests.filter(n=>n.gv==="g1").length===2,"zwei Festungen entstehen");
+ assert(S.nests.every(n=>n.guns+n.crew>Math.max(...S.ships.map(x=>armPow(x)+x.crew))*2),"Festungen sind schwer");
+ assert(gvTake("g2"),"nur ein Hanse-Vorhaben zur Zeit");
+ S.t=S.gv.act[0].end;advance(1);assert(!S.gv.act.length&&S.gv.fail.g1&&!S.nests.some(n=>n.gv),"Frist um: Festungen verschwinden");
+ assert(/Wieder ab/.test(gvWhy(GV[0])));S.t+=GVRETRY+1;assert.equal(gvTake("g1"),"");
+ for(const n of S.nests.slice())nestWon(s,n);for(let k=0;k<8;k++)ev("sieg");
+ const caps=[0,1].map(()=>newShip(0,s.at));S.ships.push(...caps);caps.forEach(c=>c.lead=s.id);S.caps.push({id:900,name:"T",sk:[1,1,1,1,1,1],ship:s.id});
+ const g1=S.gold,j=S.jokers;advance(1);assert(S.gv.done.g1&&S.gold-g1>=80000-5000&&S.jokers===j+2,"Lohn kommt");
+ // Geheime Vorhaben nur über die Informanten in der Heimat-Schenke
+ const p1=gvDef("p1");assert(/Schenke/.test(gvWhy(p1)),"Piratenauftrag ist geheim");
+ assert(/Vermögen/.test(gvTip("see"))&&!S.gv.tip.x1,"Okke schweigt bei zu wenig Vermögen");
+ const g2=S.gold;assert.equal(gvTip("pirat"),"");assert(S.gv.tip.p1&&g2-S.gold===gvTipCost("pirat")||S.gold<g2,"Grete verrät gegen Geld");
+ assert(/Piraterie/.test(gvWhy(p1)),"ohne Piratenkapitän geht es nicht");S.caps[0].sk[4]=3;assert.equal(gvTake("p1"),"");
+ const a=S.gv.act.find(x=>x.id==="p1");let n=0;for(const r of S.riv.filter(r=>(r.house||0)===a.h).slice(0,6)){rivalWon(s,r,false);n++}
+ if(n<6)for(let k=n;k<6;k++)gvRival({house:a.h},false);advance(1);assert(S.gv.done.p1,"Route zerstört");
+ // Silberflotte: muss geentert werden
+ S.gv.tip.p3=1;S.gold=700000;S.rank=5;assert.equal(gvTake("p3"),"");const b=S.gv.act.find(x=>x.id==="p3"),sil=S.riv.find(r=>r.id===b.rid);
+ assert(sil&&sil.silver&&sil.chest===60000&&sil.esc.length>=6,"Silberflotte mit doppelter Wache");gvRival(sil,false);advance(1);assert(S.gv.fail.p3,"versenkt ist das Silber weg");
+ // Übersee: Gold heimbringen zählt bei der Rückkehr
+ S.logbook=1;S.mayor=[HOME];S.gv.tip.x1=1;assert.equal(gvTake("x1"),"");gvXEnd({rare:{Goldstaub:25,Elfenbein:15,Kork:9},found:[],newkm:0});advance(1);assert(S.gv.done.x1,"Gold der Fieberküste");
+ S.gv.tip.x3=1;S.gold=2e6;S.rank=6;S.mayor=[HOME];assert.equal(gvTake("x3"),"");const c=S.gv.act.find(x=>x.id==="x3");assert(XPL[c.p][4].length,"Ziel hat Raritäten");
+`)(assert);
+ok("Vermögen statt Kasse, Verkauf 30 % unter Marktwert, Großvorhaben der Hanse, geheime Piraten- und Übersee-Vorhaben über Informanten, Verstecke nur für Aufgaben");

@@ -1,95 +1,108 @@
-# Übergabe: Kenilzia
+# Übergabe: Kenilzia (Stand bk-142, 20.12.2026)
 
-Stand: 18.12.2026 (vierte Sitzung), alles veröffentlicht. Für eine neue KI-Sitzung: erst diese Datei lesen, dann `CLAUDE.md` (Regeln im Code) und `README.md` (Spielerklärung).
+Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
 
-## Worum es geht
-- Endloses Handelsspiel im Browser auf Deutsch, zuerst für Handys gebaut, auch als App installierbar.
-- Segelschiffe, 24 Häfen an Nord- und Ostsee (mit Flüssen), 30 Waren mit Warenketten, Kontore, Betriebe, Bauen, Piraten, Seegefechte zum Selbststeuern, Aufträge, Ränge, Bürgermeisterwahl, Pfandhaus, Badehaus.
-- Vorbild ist das Spielgefühl alter Hanse-Handelsspiele. **Wichtig:** Name, Welt, Grafik und Texte sind selbst gemacht. Aus anderen Spielen werden keine Bilder, Texte, Namen oder Karten übernommen, nur allgemeine Ideen (zum Beispiel Iso-Ansicht wie in Aufbauspielen, Waffenplätze links und rechts am Schiff).
-- Echte Geografie ist erlaubt (Natural Earth), die Städtenamen sind verdreht (Holmstock = Stockholm, Beckelü = Lübeck, Heimat).
+## 1. Worum es geht
+- **Kenilzia** ist ein endloses Handelsspiel im Browser, auf Deutsch, zuerst fürs Handy gebaut, als App installierbar. Früher hieß es Bernsteinkurs: Repo, Adresse und Speicherschlüssel heißen deshalb weiter `bernsteinkurs`.
+- Spiel: https://ichwarnivek1302.github.io/bernsteinkurs/ · Repo: https://github.com/IchWarNivek1302/bernsteinkurs
+- Inhalt: Segelschiffe, 24 Häfen an Nord- und Ostsee (Städtenamen verdreht, Beckelü ist die Heimat), 37 Waren mit Warenketten, Kontore, Betriebe, Wohnhäuser, Stiftungen, Bürgermeister und Eldermann, Hansetag mit Gesetzen, sechs Handelshäuser als Gegenspieler mit eigenen Flotten, Piraten, Seegefechte zum Selbststeuern (mit Geleitzug), Kapitäne mit sechs Fähigkeiten, Expeditionen nach Übersee auf echter Weltkarte mit Nebel, Karriere mit 240 Aufgaben in 22 Kapiteln, 32 Geschichten, Ehrentafel mit 44 Ehren, Jahreszeit-Aufgaben, Bitten der Städte, Messen, Sundzoll, Schmuggel und jetzt **Großvorhaben**.
+- Ränge (Vermögen und Ansehen): Hausierer 0, Krämer 4.000, Händler 12.000, Kaufmann 35.000, Großkaufmann 90.000, Ratsherr 200.000, Ratsältester 400.000, Bundesvogt 800.000.
+- **Eigenständig**: Name, Welt, Bilder und Texte sind selbst gemacht. Aus anderen Spielen nichts übernehmen, nur allgemeine Ideen. Echte Geografie ist erlaubt.
 
-## Links und Ablauf
-- Repo: https://github.com/IchWarNivek1302/bernsteinkurs (öffentlich)
-- Spiel: https://ichwarnivek1302.github.io/bernsteinkurs/
-- Push auf `main` führt `npm test` aus und veröffentlicht über `.github/workflows/pages.yml`. Deploy prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
-- In einem eigenen Branch bauen, vor jedem Commit `npm test`, dann Fast-Forward nach `main` und pushen.
-- Neue Spieldateien in den Kopierschritt im Workflow und in `FILES` in `sw.js` eintragen, dann `VERSION` in `sw.js` erhöhen (derzeit `bk-67`).
-- **Wenig testen**, das kostet sonst zu viel: `npm test` (24 Tests) und höchstens ein kurzer Playwright-Screenshot. Lokal: `python3 -m http.server 8765` im Projektordner.
+## 2. Arbeitsweise (bitte genau so)
+- Antworten auf Deutsch, locker und kurz. Fehler offen sagen. Einfache Dinge selbst entscheiden, bei sehr großen Umbauten kurz fragen. Sagt der Spieler „mach alles“, am Stück bauen.
+- Keine persönlichen Daten in Commits oder Anfragen nach außen.
+- In einem eigenen Branch bauen, vor jedem Commit `npm test`, dann Fast-Forward nach `main` und pushen. Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
+- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `bk-142`, nächste `bk-143`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
+- `werkzeug/stand.md` oben um einen Eintrag ergänzen.
+- Wenig testen: `npm test` (95 Prüfungen, nur Node) und höchstens ein kurzer Playwright-Blick bei 390 px. Lokal: `python3 -m http.server 8765` im Projektordner.
+- Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen. Texte für Handy und PC verschieden: `{{Handy|PC}}`.
+- **Geheime Schiffstypen nie vor dem Fund nennen** (in Oberfläche und Texten): Sturmschwalbe, Eisenkrone, Sonnenfalke, Walrücken, Seegurke, Nachtrochen. In Aufgaben nur „ein Schiff fremder Bauweise“.
+- Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Eigene Städte gründen und Mehrspieler kommen später.
 
-## Wünsche zur Zusammenarbeit
-- Antworten auf Deutsch, locker und kurz.
-- Vor großen Umbauten kurz zusammenfassen und fragen. Wenn der Spieler „mach alles“ sagt, am Stück bauen.
-- Fehler offen sagen.
-- Keine persönlichen Daten in Commits oder externe Anfragen.
+## 3. Technik in Kürze
+- Kein Build, keine Pakete. Klassische Skripte mit gemeinsamem globalem Scope, Reihenfolge in `index.html`: world, welt, logic, state, icons, art, mapview, texts, controls, city, panels, battle, main, dazu career, carui, deckprof. Zwei gleiche globale Namen brechen alles (der Test prüft das).
+- `js/world.js`, `js/welt.js`, `js/logic.js`, `js/career.js` sind **ohne DOM**, der Test lädt sie mit `new Function`. Dort kein `$()`, `f()`, `toast()`.
+- Spielstand `S` (Version `v:3`, Welt `world:2`) in localStorage `bernsteinkurs`. Neue Felder in `defaults()` (logic.js) mit Vorgabewert. Waren, Städte, Schiffstypen, Waffen nur hinten anhängen.
+- Ereignisse: `ev(name, stadt, ware, menge)` in logic.js füttert Karriere, Jahreszähler, Bitten und Großvorhaben. Neue Aufgabe braucht oft einen neuen `ev`-Aufruf.
+- Meldungen: `say(text)` ins Logbuch, `finMsg(text)` als Fenster. Geld: `postGold(quelle, betrag)`. Ansehen: `fame(stadt, d)`.
+- Wer ohne Repo-Zugriff arbeitet (z. B. ChatGPT): diese Datei, `CLAUDE.md` und die betroffene Datei aus `js/` hineinkopieren lassen, Änderungen als vollständige Funktionen zurückgeben, damit sie sich leicht einsetzen lassen.
 
-## Technik in Kürze
-Details in `CLAUDE.md`. Das Wichtigste:
-- Klassische Skripte ohne Build. Reihenfolge: world, logic, state, icons, art, mapview, texts, controls, city, panels, battle, main. Gleiche Namen in zwei Dateien brechen alles.
-- `world.js` und `logic.js` ohne DOM (der Test lädt sie über `new Function`).
-- Welt 2560 × 2060, Raster 20 px. Projektion: x = (Länge + 4,5) · 68, y = (66,2 − Breite) · 128.
-- Spielstand `S` mit `v:3, world:2`. Andere Stände starten neu, das ist so gewollt.
-- Kartenbild: `img/map.webp`, gezeichnet bei (0, −480) in der Größe W × (H+960), Maßstab 0,75.
+## 4. Was in bk-141 und bk-142 geändert wurde
+**bk-141**
+- Expeditionen: Tempo nach Wind und Strömung je Gegend, Goldküste etwa 1,5 Jahre, Indien höchstens 2 Jahre. Je weiter weg, desto mehr Ertrag (`xfar`). Ohne Sterne sieht die Flotte immer mindestens 20 km.
+- Kapitänsfähigkeiten erklärt („Was bringen die Sterne?“ in Schenke und Kapitänsblatt, Hilfe im Kontorbuch).
+- Gesamtprüfung: Fehler „fremde Händler zählten als eigene Ankunft“ behoben (schenkte Quests und Geld), Preisbuch-Mission wieder lösbar (Preisbuch im Kontorbuch unter Karte). Questtexte korrigiert (Kanonen statt Bomben, sechs Fähigkeiten, Doppeltipp, Rang braucht Zeit).
+- Aufgeräumt: 335 ungenutzte Bilder, tote Funktionen.
 
-### Werkzeuge für die Karte (`werkzeug/`)
-Python mit shapely, numpy, scipy, Pillow.
-- `kueste.py`: macht aus Natural Earth die Spielküste `SHAPES`/`LAKES` (geglättet, Engen und Flüsse als breite Kanäle freigeschnitten, weil Schiffe auf dem 20-px-Raster fahren).
-- `kartenbild.py`: malt `img/map.webp` aus Spielküste und Höhendaten.
-- `kartenvorlage.py`: malt eine saubere Vorlage mit **feiner** Küste und **schmalen** Flüssen für das Bildprogramm (Ausgabe in `kartenvorlage/`, nicht im Repo).
-- `staedte.py`: Hilfe zum Setzen der Städte.
-- Die Daten liegen nicht im Repo, die Pfade in den Skripten anpassen:
-  - `ne/land.geojson`, `ne/lakes.geojson`: Natural Earth 10m (geojson von raw.githubusercontent.com, Repo `nvkelso/natural-earth-vector`).
-  - `dem/6_X_Y.png`: Höhenkacheln Terrarium, Zoom 6, x 30–39, y 13–22, von `s3.amazonaws.com/elevation-tiles-prod/terrarium/6/X/Y.png`.
+**bk-142**
+- **Vermögen statt Kasse**: `worth()` zählt Schiffe, Kontore, Betriebe, Häuser, Waren und Waffen zum Marktwert. Wer ein Schiff kauft, wird nicht ärmer. Ränge, Ehren, Geschichten mit Schwelle und Großvorhaben hängen am Vermögen. `S.gold` nur noch für „kann ich das bezahlen“.
+- **Verkauf immer 30 % unter Marktwert** (`SELLF` 0,7): Schiffe, Waffen, Betriebe, Häuser.
+- **Großvorhaben** (Kontorbuch → Lage), je Gruppe eines zur Zeit, mit Frist, nach Scheitern 120 Tage Pause:
+  - Hanse (offen): 200.000 „Die Rabenflotte“ (2 Festungen, 8 Siege, Geleitzug 3), 400.000 „Eine Stadt zum Blühen bringen“ (kleine Stadt mit Kontor, Betrieben, Häusern, Stiftungen, +30 % Einwohner, Ansehen 70), 600.000 „Der Schwarze Admiral“ (3 Festungen, 15 Siege, Türme, Geleitzug 6), 1 Mio „Die Krone der See“ (Zitadelle, 3 Bürgermeister, Ansehen in 12 Städten, 4.000 Fass, 7 Kontore; Lohn mit Kriegsholk), 1,5 Mio „Der Hansebund“ (Eldermann, 5 Bürgermeister, 3 Gesetze, Ansehen in 15 Städten).
+  - Piraten (geheim, Kapitän mit 3 Sternen Piraterie nötig): 200.000 „Die Route von …“ (6 Schiffe des reichsten Hauses), 400.000 „Blockade von …“ (8 Händler von oder nach einer Stadt), 600.000 „Die Silberflotte“ (reicher Kauffahrer mit doppelter Wache und 60.000 Talern, entern, versenkt ist sie verloren), 1 Mio „Der Fall von …“ (Haus um die Hälfte ärmer machen).
+  - Übersee (geheim, Expeditionen nötig): 600.000 „Das Gold der Fieberküste“ (40 Gold oder Elfenbein), 1 Mio „Weiße Flecken“ (4 neue Orte, 3.000 km Unbekanntes), 1 Mio „Bis nach …“ (fernster Ort mit Raritäten, hin und zurück), 1,5 Mio „Die Kaufmannsrepublik“ (4 Niederlassungen, 300.000 Taler Raritäten, Schiff fremder Bauweise).
+  - Lohn 40 bis 55 % der Schwelle, dazu Meisterbriefe und Ansehen.
+- **Informanten am Ecktisch** der Schenke in der Heimatstadt: Einäugige Grete (Piraten) und Steuermann Okke (Übersee). Sie verraten das nächste geheime Vorhaben gegen Geld, sobald Vermögen und Rang reichen. Ist man reich genug, ruft eine Meldung in die Schenke.
+- **Piratenverstecke nur für Aufgaben** (Karriere, Bitten, Geschichten, ab Rang Kaufmann) und stärker (1,5 bis 2 mal das beste Schiff). Festungen der Großvorhaben 2,2 bis 4 mal. Piraten auf See gibt es weiter, auch ohne Versteck.
+- Hilfe, README, CLAUDE.md ergänzt. `werkzeug/` aufgeräumt: alte Ausschneide-Skripte, Kartenvorlagen, alle alten Prompt-, Entwurfs- und Übergabedateien gelöscht (in der Git-Geschichte).
 
-## Was zuletzt fertig wurde
-- Weltkarte als Landschaftsbild, Städte als Punkte (rot fremd, blau Heimat, blauer Kern = Kontor, Goldring = Bürgermeister), Schiffszähler, Blasen ab Zoom 0,4, Weltkarten-Knopf (Taste M).
-- Markt in zwei Spalten, sofort handeln mit Rückgabe zum selben Preis, kompakt und lesbar (auch im dunklen Modus).
-- Stadt: volle Höhe, dichter, keine Reiter mehr, Gebäude antippen, Bauplätze nur mit Kontor, Wahl im Rathaus.
-- Meisterwerk: nur vier Rezepte (Wachssegel, Doppelrumpf, Zwischendeck, Geschützdeck = mehr Waffenplätze), Wagnis-Stufen in zwei Reihen.
-- Waffen: Deck mit Plätzen, Werte des Schiffs, Vorschau je Waffe (Kampfkraft hoch, Laderaum runter).
+## 5. Was noch zu tun ist (Reihenfolge nach Nutzen)
+1. **Großvorhaben nachschärfen**: Silberflotte auf der Karte markieren (eigenes Zeichen oder Gerücht mit Gegend), Festungen im Gefecht „Festung“ statt „Versteck“ nennen, Bild für Festungen auf der Karte.
+2. **Sicherungs-Erinnerung**: alle paar Spielmonate oder nach großen Erfolgen „Jetzt als Datei sichern?“ (Spielstand-Code gibt es schon unter ⚙). Safari löscht Webseitendaten nach sieben Tagen ohne Besuch.
+3. **Wegweiser**: Bei Aufgaben mit Ziel (Stadt, Gebäude) die Stelle auf Karte oder in der Stadt kurz markieren.
+4. **Gewinnvorschau beim Verkauf**: Gewinn gegenüber Einstand neben dem Knopf, auch im Kontor.
+5. **Browser-Rauchtest ins Repo**: kleines Playwright-Skript (alle Reiter, alle Gebäude, fehlende Bilder), läuft vor dem Veröffentlichen.
+6. **Überseekarte**: Zwei-Finger-Zoom fehlt noch.
+7. **Preisverlauf** `S.ph` wird gespeichert, aber nicht gezeigt: Kurve im Markt einbauen oder Aufzeichnung streichen.
+8. **Bilder einbauen, die schon als Bögen da sind** (`werkzeug/bildbogen/`): K3 Urkunden, F3 Siegel (Ehrentafel), B1 neue Orte, B2 Seezeichen. Optional neu: Seegefecht streng von oben, weitere Stadtgebäude mit Winterfassung, Galionsfiguren, Tiere auf der Karte, Festung und Silberflotte.
+9. **Handy-Messung**: Bildrate in großer Winterstadt und mit 60+ Händlern auf einem Mittelklasse-Handy.
+10. **Neue Häfen** nach Zeitplan (nur nach Rückfrage).
+11. **Eigene Städte gründen** (später, braucht viele Funktionen: Bauplan, Einwohner, Zuzug, Verteidigung, Handel).
+12. **Mehrspieler** (später): erst Koop (eine Familie), dann zwei Familien. Plan: kostenloser Vermittler (z. B. Cloudflare Worker mit Durable Object und WebSocket), erst ein Gastgeber rechnet die Welt, später der Server. Eigenes Repo als Klon, Bernsteinkurs bleibt Einzelspieler. Neue Knöpfe so bauen, dass jeder genau eine Logik-Funktion mit einfachen Werten aufruft.
+13. **Ganz am Ende Balancing**: Startgeld je Schwierigkeit, Piraten erst ab Krämer, Miete der Häuser, Kontor-Preis, Verwalter-Menge, Lohn der Aufgaben im Verhältnis zum Vermögen, Großvorhaben (Lohn, Stärke der Festungen, Fristen), Expeditionen gegen normalen Handel, Jahreszeit-Aufgaben, Bürgermeistergehalt. Vorher ein Node-Skript, das viele Jahre mit einfachen Regeln spielt und Vermögen, Rang und Gewinn je Monat aufschreibt.
 
-## Was in der zweiten Sitzung fertig wurde
-- **C Bilder:** Die 17 hochgeladenen Bilder zugeordnet (Stadt 1–7, Karte 1–4, Schiffe 1–3, ganze Karte), freigestellt und als webp nach `img/stadt/<gruppe>/`, `img/karte/<orte|schiffe|meer|boden>/`, `img/schiffe/<seite|deck|kampf>/` geschnitten (`werkzeug/ausschneiden.py`). Karte 1 als kachelbare Bodenmuster in `img/karte/boden/`.
-  - Weltkarte `img/map.webp` aus dem gemalten Bild (das realistischere der zwei Hochformat-Bilder), Küste mit Natural Earth nachgeschnitten (`werkzeug/kartenbild_gemalt.py`). Das quadratische Kartenbild passte nicht zum Ausschnitt und ist nicht verwendet.
-  - Karte: Orte als Bilder unter den Stadtpunkten, Schiffe, Piraten, Händler, Verstecke, Treibgut als Bilder. Schiffsbilder in allen Listen (`shipPic`). Seegefecht mit Schiffen, Kugeln, Effekten, Meer- und Wiesenmuster.
-- **A Karte:** Städte liegen an ihren echten Orten auf Land, Bild zeigt die feine Küste, Kanäle bleiben unsichtbar. Wellen, Treibgut, Stürme nur auf offener See (`openSea`).
-- **B Regeln:** Eisberge `BERGS` in den Eisgebieten sperren Zellen, Streifen kostet Rumpf, dort kostbares Treibgut (2000–5000 Taler). Offene See: selten und klein. Waffen je 1 Platz, Plätze 4 bis 30 je Typ, Geschützdeck +2 je Stufe, Deck von oben im Werft-Bereich.
-- **D Iso-Stadt:** neu in `city.js`, als SVG mit Bildern statt Canvas (Antippen, Tastatur und Vorlesen gehen so weiter wie vorher). Eigene Figur entfernt, Pfeiltasten schieben die Ansicht.
+## 6. Ideen für später
+**Mehr Großvorhaben**
+- Hanse: „Die große Hungersnot“ (Getreide an fünf hungernde Städte in einem Winter), „Die Leuchtfeuerkette“ (Türme in sechs Küstenstädten), „Die Pest eindämmen“ (Quarantäne und Kräuter liefern), „Die Flussfahrt“ (Kölle und Remen über Jahre mit Baustoffen beliefern, danach fahren größere Schiffe den Fluss hinauf).
+- Piraten: „Der Kaperbrief“ (eine Stadt im Streit erlaubt das Kapern der Schiffe einer anderen, dann ohne Klage), „Hehlerware“ (Beute in einem bestimmten Hafen unter der Hand verkaufen), „Der Gefangenenaustausch“, „Der Verräter im Rat“ (Grete will, dass du einen Ratsherrn erpresst).
+- Übersee: „Die Gesandtschaft“ (einen Gesandten zum fernsten Ort und zurück bringen, er darf nicht sterben), „Der Botaniker“ (Pflanzen lebend heimbringen, brauchen Wasser), „Die verschollene Expedition“ (Wrack im Nebel finden, Gegend nur ungefähr), „Kartenrennen“ gegen die Entdecker eines Handelshauses.
+- Doppelspiel: Grete und der Rat wollen gleichzeitig etwas von dir, irgendwann musst du einen verraten. Ketten: „Der Herr ohne Namen“ hinter den Piratenaufträgen wird nach und nach enthüllt.
+- Folgen: Nach Piratenaufträgen jagt dich ein Kopfgeldjäger der Hanse, bis du ihn besiegst oder dich freikaufst.
 
-## Was in der dritten Sitzung fertig wurde
-- **Karte scharf:** Kacheln `img/karte/k/` (`werkzeug/kartenkacheln.py`), Übersichtskarte oben links beim Ranzoomen.
-- **Stadt:** Boden am Stück (Muster), Umland bis zum Rand, Mauer nur bei reichen Städten oder als Stiftung, Nordschnee, Türme in 5 Stufen. Neue Bilder aus Runde 2 (`werkzeug/ausschneiden2.py`): Leute, Bäume je Jahreszeit, Türme, Mauerteile, Winterhäuser, Bodentexturen. Prompts in `werkzeug/bild-prompts.md`.
-- **Piraten:** schwächer, langsamer als du, nie ganz heil, bessern im Versteck aus, Abstand zu Häfen, greifen nur bei wertvoller Fracht und selten an, sehen dich erst aus der Nähe.
-- **Kapitäne:** Schenke als eigener Bereich, fünf Werte mit Sternen, Lernen, Lehre, Alter, Heuer; Piraterie ab 3 Sternen. Sichtkreise nach Antippen eines Piraten.
-- **Karte bedienen:** kleinere Schiffe und Ortsbilder, keine Türme auf der Karte, Händler antippbar, Schiffe im Hafen neben der Stadt, neue Klicks, Kurs jederzeit ändern (Route wartet), Ladung als Tabelle, Treibgut nur in Sichtweite und höchstens 5.
+**Spiel allgemein**
+- Ruf als zwei Werte: Ansehen und „Gefürchtet“. Gefürchtet öffnet Schmugglerwissen und billigere Waffen, schließt Ämter.
+- Folgen von Entscheidungen merken (Schweigen, Erpressung, Ehrlichkeit) und Jahre später darauf zurückkommen.
+- Informantennetz: Informanten auch in anderen Städten anwerben, die Gerüchte über Silberflotten, Blockaden und Festungen bringen.
+- Vermögensverlauf als kleine Kurve in der Chronik, Platz unter den Handelshäusern.
+- Seeversicherung im Pfandhaus, Wechselbriefe zwischen Städten.
+- Erbe und Familie: Heirat in ein Handelshaus, später übernimmt ein Kind.
+- Wetterprophet: Kapitän mit viel Seemannschaft sagt Stürme an. Wetterbericht in der Schenke gegen Taler.
+- Brieftauben zwischen Kontoren (gute Preise sofort, Befehle aus der Ferne).
+- Berühmte Schiffe: Schiffe sammeln Erlebnisse und bringen Ansehen beim Einlaufen.
+- Wettrennen zum Saisonmarkt (Rivalen sichtbar, wer zuerst da ist, verkauft am teuersten).
+- Zünfte mit eigenen Wünschen, die Preise und Bauten beeinflussen. Belagerung einer Stadt über mehrere Tage.
+- Lange Aufgaben (prüfen, was davon schon gebaut ist): ein Jahr ohne Verlust, alle Messen in einem Jahr, Wiederaufbau nach Brand, Eisroute im Winter, Kapitän von 1 auf 4 Sterne, großen Kredit in Raten tilgen.
+- Expeditionen: Handelsposten ausbauen (Lager, Wache, Werft), Seekarten als Ware, Kapitänsmerkmal „Navigator“, Logbuch-Bild zum Teilen.
 
-## Was in der vierten Sitzung fertig wurde
-- **Datum und Meldungen:** Datum als TT.MM.JJJJ ab 1400 (`dstr`), Fenster bei fertigen Dingen (`finMsg`, `<dialog id="fin">`).
-- **Werft dauert:** Neubau, Umbau und Meisterwerk brauchen Tage (`newDays`, `umbauDays`, `refitDays`, `S.orders`, `s.work`, `yardWork`). Schiffe in Arbeit fahren und handeln nicht. Werft zeigt nur das gewählte Schiff mit ◀ ▶.
-- **Miete:** fünf Stufen `RENT` (sehr niedrig bis sehr hoch), wirken auf Belegung und Ansehen (`rentMood`).
-- **Waffen:** begrenzter Vorrat je Stadt (`S.wst`, wöchentlich nachgefüllt), Werte als Balken, Gründe, warum etwas nicht passt (`armWhy`). Reichweiten größer. **Waffenschmiede** in der Stadt (Gebäude, Reiter `schmiede`): schmiedet aus eigenen oder gekauften Rohstoffen (Kauf dort 25 % teurer) ins Kontor.
-- **Entern:** Rammen startet Entern, Mannschaft und Messer (`KNIFE`) zählen, Angreifer gewinnt bei Gleichstand, Verluste auf beiden Seiten, Geschrei und Rauch im Gefecht. Entern = Schiff und Ladung gehören dir, Versenken = nur Ladung. Schaden sichtbar (Rauch, Schlagseite, langsamer nach `HPC`).
-- **Zustand und Mannschaft:** unter 15 % oder zu wenig Leute kein Auslaufen (`stuck`), zu wenig Leute auf See → nächster Hafen. Unter 5 % Warnung, ab 1 % sinkt das Schiff, Ladung treibt.
-- **Ausbessern** braucht Holz und Eisen (`repMat`), billiger in der Heimat (×0,6) und mit Kontor (×0,75), fremd ×1,2.
-- **Konvoi:** auch auf See bilden (Knopf beim Draufsteuern), handelt im Markt als gemeinsames Lager.
-- **Piraterie:** schwarze Flagge nur mit Kapitän, nur ungesehen (`SEEN`), höchstens 7 Tage, dann 3 Tage Pause. Zeugen → **Klage** im nächsten Hafen (Strafe plus Schaden). Bezahlen oder Richter **schmieren** (nur vor Ort mit Kapitän, guter Händler = billiger, höchstens doppelte Beute), sonst Ächtung 120 Tage.
-- **Leuchtturm** schützt nicht mehr vor echten Angriffen, halbiert nur zufällige Begegnungen.
-- **Kontor:** Lager ausbauen (`STOREMAX`), Kosten nur nach Angestellten (Träger, Verwalter), Verwalter-Modus „Halten“ (kaufen bis Max, verkaufen ab Min).
-- **Markt:** drei Spalten, Mengenleiste bleibt oben, Preis wird mit der Menge schlechter (`tradeQuote`), teuer und günstig als kleine Pfeile (rot hoch, grün runter, zwei Spitzen = sehr), Kurve entfernt.
-- **Kapitäne** sichtbarer: Gesicht in Flottenleiste und Schiffsblatt, Übersicht im Kontorbuch, Rückkehr nach der Lehre.
+## 7. Bilder machen
+- Bögen auf reinem Grün `#00FF00`, ein Prompt pro Nachricht, Kennung davor. Danach mit `werkzeug/ausschneiden_raster.py <bild> <spalten> <reihen> <zielordner> <namen,...> <breite>` schneiden, als webp nach `img/...`, Pfade in `sw.js` (`PIC`) eintragen.
+- Stil-Vorlage zum Anpassen:
+  ```
+  Sprite sheet for a 2D isometric medieval Hanseatic trading game (northern Europe, around 1400).
+  Hand-painted digital art, rich but soft colours, crisp clean outlines, high detail, sharp, no blur, no noise.
+  True isometric view (2:1, camera from the south-east, looking down about 30 degrees). Light from the upper left.
+  Every object complete, centered in its own grid cell, empty space around it, nothing touches the borders, nothing overlaps, same scale.
+  Plain flat pure green background (#00FF00) everywhere, no ground plane, no text, no labels, no grid lines, no frame.
+  Grid of N columns and M rows: ...
+  ```
+  Für Schiffe im Gefecht und Decks: „seen from straight above, ships pointing to the right“.
 
-## Nächstes großes Vorhaben: Karrieremodus
-Geplant ist ein Karrieremodus mit geführten Lernmissionen („Nächste Mission →“) und danach fortgeschrittenen Missionen. Der Entwurf kommt von einer anderen KI, der Auftrag dafür steht in `werkzeug/karriere-prompt.md`. Danach umsetzen (Missionen als Daten in `logic.js`, Prüfung im `tick`, Anzeige als Karte im Blatt).
-
-## Was als Nächstes kommt
-- Noch fehlende Bilder: G1–G8 im Sommer, T1 Möwen, M2–M8 (Laufrichtungen, Porträts für Kapitäne), T2 Tiere.
-- Porträts M7/M8 an den Kapitänskarten zeigen, sobald sie da sind.
-- **E. Umbenannt in „Kenilzia“** (Titel, Kopfzeile, Manifest, README, CLAUDE.md). Repo, Adresse und Speicherschlüssel `bernsteinkurs` bleiben, damit Spielstände und Links gelten. Repo umbenennen geht später in den GitHub-Einstellungen; GitHub leitet alte Links dann weiter, die Pages-Adresse ändert sich aber.
-- Feinschliff Iso-Stadt: Bodenrauten zeigen noch leichte Fugen am Kai, Gebäude dürfen größer/kleiner je Art, mehr Deko aus Bild 6 (Laternen, Banner, Bänke) an den Gassen.
-- Schiffe 1 hat noch ungenutzte Bilder (Kogge gold, Stadtwache, beschädigter Holk) und Karte 2 (Burg, Kloster, Ruine …), Karte 4 (Riff, Strudel, Nebel, Boje, Flaschenpost): für Ereignisse und Orte auf der Karte.
-
-## Ideen für später
-Belagerungen über mehrere Tage, Seeschlachten mit mehreren Gegnern, Handelsbündnisse, Städte ergänzen, Landwege.
-
-
-### Bilder Runde 3 (fertig)
-Gebäude und Häuser neu (Sommer und Winter `img/stadt/w/`), laufende Leute mit vier Richtungen, Tiere im Umland, Möwen, Schwäne, Enten, Tauben, Leute bei der Arbeit und am Hafen, 32 Kapitäns- und 48 Piratengesichter. Werkzeuge: `werkzeug/ausschneiden3.py`, `werkzeug/ausschneiden_piraten.py`.
+## 8. Werkzeuge in `werkzeug/`
+- `welt.py`: Weltkarte für Expeditionen (`js/welt.js`) aus Natural Earth.
+- `kueste.py`, `staedte.py`, `kartenbild.py`, `kartenkacheln.py`: Spielküste, Städte setzen, Kartenbild, Kacheln für die Nahansicht (Pfade in den Skripten anpassen, Daten liegen nicht im Repo).
+- `deckprofil.py`: Waffenplätze je Deckbild (`js/deckprof.js`), nach neuen Deckbildern laufen lassen (braucht scipy).
+- `schnee.py`: Schneebilder für Stadtbilder ohne eigenes Winterbild.
+- `ausschneiden.py`, `ausschneiden_raster.py`: Bögen freistellen und schneiden.
+- `bildbogen/`: Rohbögen zum Neuschneiden.
+- `stand.md`: Verlauf aller Änderungen.

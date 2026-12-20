@@ -1,5 +1,5 @@
 // Karrieremodus ohne DOM: Missionen, Fortschritt, Lohn, Mappe im Rathaus der Heimatstadt
-// Zähler kommen aus ev() in logic.js (S.car.c), Bedienhandlungen aus carUI(). Entwurf: werkzeug/karriere-entwurf.md
+// Zähler kommen aus ev() in logic.js (S.car.c), Bedienhandlungen aus carUI().
 // Ablauf: Aufgaben werden angeboten (offer) und angenommen (act, höchstens CARSLOTS). Vertiefungen (opt) laufen nebenbei ohne Platz.
 // Geschafftes kommt in news, die Oberfläche zeigt dafür nur ein kleines „!“ am Banner.
 // Figuren: Name, Rolle, Gesicht (img/kapitaene/p…, mit 1 dahinter x… wie bei Piraten)
@@ -39,7 +39,7 @@ const CARLEARN={
  22:["Wer kapert, ohne gesehen zu werden, bekommt keine Klage.","In St. Pauli fragt keiner, woher die Ware kommt.","Treue und Verrat haben beide ihren Preis."],
  14:["Gerüchte zeigen die Gegend eines Verstecks, sehen musst du es aus der Nähe.","Die Kanonen zeigen beide Seiten, dazu die Siegchance. Ab etwa 60 % wird es machbar.","Eine Orlogkogge entsteht durch Umbau einer Kogge."],
  2:["Kauf, wo eine Ware hergestellt wird, verkauf, wo sie gebraucht wird.","Günstige Waren sind im Markt hervorgehoben. Jedes Fass verschiebt den Preis ein wenig.","Über dem Markt wählst du die Menge: 1, 5, 10 oder alles. Gekauftes gibst du zum selben Preis zurück, solange das Schiff dort liegt.","Warenketten: Städte brauchen Zutaten, sonst wird ihre Ware knapp und teuer.","Aufträge nimmst du persönlich im Rathaus an und lieferst pünktlich. Briefe und Reisende bringen Geld nebenbei.","Im Kontorbuch unter Flotte steht der Gewinn jedes Schiffs."]};
-// Vorgeschichte „Der letzte Geleitzug“ (werkzeug/vorgeschichte.md), Bilder img/geschichte/g01…g20.webp, sobald sie da sind
+// Vorgeschichte „Der letzte Geleitzug“, Bilder img/geschichte/g01…g20.webp
 const CARSTORY=[
  ["Beckelü, Frühjahr 1399","Am Kai liegt der Seeadler, das Schiff deines Vaters Hinrich Valk. Im Kontor bringt er dir das Rechnen bei. „Und was du versprichst, das hältst du.“",1],
  ["Der letzte Geleitzug","Im Herbst hungert Talen. Dein Vater verspricht der Hanse, vier Getreideschiffe sicher dorthin zu bringen. Im November siehst du die fünf Segel im Nebel verschwinden.",5],
@@ -728,7 +728,7 @@ function taleBook(){
 }
 function taleAllowed(id){
  const m=TALES[id],c=S.car,b=c?.tales;
- return !!(c&&m&&!b?.runs[id]&&!b?.done[id]&&S.rank>=m.rank&&(!m.after||taleDone(m.after))&&(!m.wealth||S.gold>=m.wealth)&&(!m.when||m.when())&&
+ return !!(c&&m&&!b?.runs[id]&&!b?.done[id]&&S.rank>=m.rank&&(!m.after||taleDone(m.after))&&(!m.wealth||worth()>=m.wealth)&&(!m.when||m.when())&&
  (m.season==null||season()===m.season)&&(!m.beforeWinter||season()!==3)&&(!m.random||b?.ready[id]))
 }
 function taleStep(id,r){

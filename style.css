@@ -336,6 +336,7 @@ details.ctrl summary h3{margin:0}
 .fb{display:inline-flex;position:relative;width:46px;height:6px;border-radius:3px;background:#0002;overflow:hidden;vertical-align:middle;margin-left:6px}.fb i{display:block;height:100%}.fb b{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,#7a7a7a 0 2px,#a5a5a5 2px 4px)}
 .fb.big{display:flex;width:100%;height:9px;margin:4px 0 8px}#fleet .fb{display:block;width:100%;height:4px;margin:2px 0 0;background:#fff3}
 .bit{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:light-dark(#fffaf0,#153943);color:var(--ink)}.bit .go:disabled{opacity:1;color:var(--soft);background:var(--bg)}.bit>b{display:block;font-size:16px}.bit p{margin:4px 0}.bit.jz{background:light-dark(#f2f7f3,#123c39)}.bit .cargoal{margin:4px 0}
+.bit.gv{border:2px solid #b8892b;background:light-dark(#fff4d8,#2a3a2c)}.bit.gv.pirat{border-color:#5a2a2a;background:light-dark(#f4ebe6,#2b2426)}.bit.gv.see{border-color:#2b6a8a;background:light-dark(#eaf3f7,#16323d)}
 .fairs{list-style:none;padding:0;margin:4px 0 8px}.fairs li{padding:4px 0;border-bottom:1px solid #ffffff14}.fairs li small{display:block;opacity:.75}.fairs li.on b{color:#f0b429}
 .inf{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--pane)}.inf small{grid-column:1;opacity:.8}.inf button{grid-row:1/3;grid-column:2;min-height:40px}
 .pl small{opacity:.65;margin-left:6px;font-size:12px}

@@ -50,6 +50,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.sendfleet){fleetNote=fleetChosen.size?fleetOrder([...fleetChosen],fleetDest):["Wähle zuerst ein Schiff."];fleetChosen.clear()}
  if(d.filter)tradeFilter=d.filter;
  if(d.fav!=null){const g=+d.fav;S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g]}
+ if(d.gv){const e=gvTake(d.gv);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}
+ if(d.gvi){const e=gvTip(d.gvi);if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true);return}
  if(d.bit!=null){const e=bitTake(+d.bit);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}
  if(d.office){const ds=docked(t),v=ds.includes(s)?s:ds[0];part=d.office==="x"&&v?"x"+v.id:"k";tradeFilter="all";return open(t,"markt")}
  if(d.pt!=null&&!d.rp){part=d.pt;const sh=byId(d.pt.slice(1));if(sh)cur=S.ships.indexOf(sh)}

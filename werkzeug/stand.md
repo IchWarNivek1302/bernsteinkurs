@@ -1,12 +1,21 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-142
+- Vermögen statt Kasse: `worth()` zählt Schiffe, Kontore, Betriebe, Häuser, Waren und Waffen zum Marktwert, ein Kauf ändert das Vermögen kaum. Verkauf immer 30 % unter Marktwert (`SELLF`, `shipMarket`, `shipSale`). Geschichten mit Vermögensschwelle (`wealth`) prüfen jetzt das Vermögen statt der Kasse.
+- Großvorhaben (`GV`): Hanse offen (200.000 Rabenflotte, 400.000 Stadt zum Blühen, 600.000 Schwarzer Admiral, 1 Mio Krone der See, 1,5 Mio Hansebund), Piraten geheim (Route eines Hauses, Blockade einer Stadt, Silberflotte, Fall eines Hauses), Übersee geheim (Gold der Fieberküste, Weiße Flecken, bis zum fernsten Ort, Kaufmannsrepublik). Lohn 40 bis 55 % der Schwelle plus Meisterbriefe, Ansehen, Schiff. Je Gruppe eins, Frist, nach Scheitern 120 Tage Pause.
+- Informanten am Ecktisch der Heimat-Schenke (Einäugige Grete, Steuermann Okke) verraten geheime Vorhaben gegen Geld, sobald Vermögen und Rang reichen.
+- Piratenverstecke nur noch, wenn eine Aufgabe sie braucht (`nestWant`, ab Rang Kaufmann), 1,5 bis 2 mal so stark wie das beste Schiff. Festungen der Großvorhaben 2,2 bis 4 mal stärker. Piraten auf See kommen auch ohne Versteck. Stadtbitte „Das Nest vor der Tür“ erst ab Rang 3.
+- Hilfe ergänzt (Vermögen, Großvorhaben, Verstecke). README und CLAUDE.md nachgezogen.
+- Werkzeug aufgeräumt: alte Ausschneide-Skripte, Kartenvorlagen und alle alten Prompt- und Entwurfsdateien gelöscht (stehen in der Git-Geschichte). Neue, vollständige Übergabe in `UEBERGABE.md`.
+- 95 Tests.
+
 ## 20.12.2026 · bk-141
 - Expeditionen schneller und nach Lage: `XSLOW` 2,4 (etwa 38 km am Tag), dazu Wind und Strömung je Zelle (`xwf`/`xwindInit`: offene See schneller, Küsten, Kalmen am Äquator und Gegenwind im Indischen Ozean langsamer). Gemessen mit drei Schiffen: Ulisbo etwa 6 Monate hin und zurück, Mayaküste 13, Goldküste etwa 1,5 Jahre, Indien (Kalikut) 1,8, Malak knapp 2 Jahre.
 - Je weiter weg, desto mehr Ertrag (`xfar`): billigerer Einkauf, höhere Verkaufspreise daheim, mehr und wertvollere Raritäten. Reingewinn bei 100.000 Einsatz etwa: Ulisbo 23.000, Mayaküste 110.000, Goldküste 135.000, Kalikut 200.000, Malak 460.000.
 - Ohne Sterne sieht die Flotte immer mindestens 20 km.
 - Kapitänsfähigkeiten erklärt: „Was bringen die Sterne?“ in der Schenke und am Kapitän (`CHELP`/`capHelp`), Hilfe im Kontorbuch ergänzt.
-- Gesamtprüfung in `werkzeug/PRUEFUNG-bk-141.md`: Fehler behoben (fremde Händler zählten als eigene Ankünfte, Preisbuch-Mission nicht lösbar), Questtexte korrigiert (Kanonen statt Bomben, sechs Fähigkeiten, Bedienung, Ränge), Empfehlungen und Erweiterungsideen.
+- Gesamtprüfung (Bericht `werkzeug/PRUEFUNG-bk-141.md`, in bk-142 in `UEBERGABE.md` aufgegangen): Fehler behoben (fremde Händler zählten als eigene Ankünfte, Preisbuch-Mission nicht lösbar), Questtexte korrigiert (Kanonen statt Bomben, sechs Fähigkeiten, Bedienung, Ränge), Empfehlungen und Erweiterungsideen.
 - Aufgeräumt: 335 ungenutzte Bilder (3,3 MB), 10 tote Funktionen, alte Deck-, Geh- und Winterbildlogik, zwei alte Übergabedateien. Preisbuch jetzt im Kontorbuch unter Karte.
 - 94 Tests. Browser: alle 24 Städte in 12 Monaten ohne fehlende Bilder, alle Reiter und Gebäude bei 390 px ohne Fehler.
 

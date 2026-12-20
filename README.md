@@ -21,6 +21,9 @@ Neu in Version 2:
 - Güte jedes Schiffs von 50 bis 200: je besser, desto mehr glänzt es. Seltene Prachtschiffe lassen sich kapern.
 - Meisterwerk der Werft: Rezepte aus Waren, sechs Wagnisstufen. Misslingt es, sinkt die Güte, ein Meisterbrief aus schweren Aufträgen schützt davor.
 - Geleitzüge, Piratenflagge, Überfälle auf Städte, drei Speicherplätze.
+- Großvorhaben ab 200.000 Taler Vermögen: Festungen der Piraten ausheben, eine arme Stadt groß machen, die Krone der See. Geheime Aufträge verraten nur die Informanten am Ecktisch der Heimat-Schenke: Piratenaufträge gegen Handelshäuser und Städte oder Fahrten bis ans Ende der Weltkarte.
+- Vermögen zählt Besitz zum Marktwert, ein Kauf macht nicht ärmer. Wer verkauft, bekommt 30 % unter Marktwert.
+- Piratenverstecke gibt es nur, wenn eine Aufgabe sie verlangt, und sie sind stark.
 
 ## Auf GitHub bringen
 1. Auf github.com ein neues, leeres Repository `bernsteinkurs` anlegen (ohne README).
