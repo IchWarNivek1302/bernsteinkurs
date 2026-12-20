@@ -310,7 +310,6 @@ function convRepWhy(s){const ms=convFix(s),L=s.lead&&S.ships.find(x=>x.id===s.le
 function repairConvoy(s){if(convRepWhy(s))return false;const ms=convFix(s),end=S.t+convDays(ms),L=s.lead&&S.ships.find(x=>x.id===s.lead)||s;
  ms.forEach((m,i)=>{const p=Math.ceil(100-m.hp);postGold("Werft",-repCost(m,p));useRep(m,p);m.work={w:"repair",b:S.t,end,points:p,quiet:i>0,conv:i?0:ms.length}});ev("ausbessern",L.at);
  say(`Der Geleitzug der ${L.name} geht mit ${ms.length} Schiffen in die Werft. Fertig am ${dstr(end)}.`);return true}
-function repairOld(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;postGold("Werft",-(Math.ceil(p*per)));s.hp=Math.min(100,s.hp+p);return true}
 function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.max(0,Math.min(n,s.crew-s.knives,Math.floor(S.gold/KNIFEP),Math.floor(space(s))*10+(10-s.knives%10)%10)):Math.max(n,-s.knives);if(!m)return 0;if(m>0)ev("messer",s.at,null,m);s.knives+=m;postGold("Waffen",-(m>0?m*KNIFEP:Math.round(m*KNIFEP*.5)));return m}
 const handMoney=()=>taleDone("S32")?10:HIRE;
 function hire(s,n){if(s.at<0)return 0;const max=KINDS[s.k][6],m=n>0?Math.min(n,Math.max(0,Math.floor(space(s)*10+1e-6)),max-s.crew,Math.floor(S.sail[s.at]),Math.floor(S.gold/handMoney())):Math.max(n,-s.crew);if(!m)return 0;s.crew+=m;if(m>0){postGold("Personal",-(m*handMoney()));S.sail[s.at]-=m;ev("matrosen",s.at,null,m)}else S.sail[s.at]-=m;return m}
@@ -388,7 +387,7 @@ if(k===editingOffice)return;
 const HOUSE=[["Kate",1000,5,0],["Bürgerhaus",3000,12,1],["Giebelhaus",8000,28,3]];
 // Stiftung: Name, Preis, ab Rang, Wirkung
 const FOUND=[["Brunnen",2500,0,"Frisches Wasser: Die Stadt wächst schneller."],["Hafenkran",4000,1,"Ausbessern 30 % billiger, mehr Seeleute in der Schenke."],["Leuchtturm",5000,2,"Im Umkreis der Stadt keine Sturmschäden, und Piraten lauern hier seltener. Gegen einen Piraten, der wirklich angreift, hilft er nicht."],["Spital",6000,2,"Die Stadt schrumpft kaum, auch wenn Waren fehlen."],["Stadtmauer",12000,5,"Schützt vor Feuer und bringt großes Ansehen."]];
-const MAYOR=6,SALARY=60,SAFE=330;
+const SALARY=60,SAFE=330;
 // Bauplätze: fest verteilt in der Stadt, jeder trägt genau ein Bauwerk (Wohnhaus, Betrieb oder Spital)
 const plots=t=>Math.min(30,6+Math.floor(S.pop[t]/1200)+4*(S.wide[t]||0)),usedPlots=t=>(S.lots[t]||[]).filter(Boolean).length;
 const freeLot=t=>{const a=S.lots[t];for(let j=0;j<plots(t);j++)if(!a[j])return j;return -1};
@@ -1049,7 +1048,6 @@ function houseBuild(i){const h=S.houses[i],k=rivKind(h),c=rivCost(k);if(!h||h.w<
 // Die Bauzeit läuft erst, wenn alles da ist. Wer nach 120 Tagen nichts zusammenbekommt, gibt auf.
 function hbStock(b){const h=S.houses[b.h];for(const x of b.need){const n=Math.min(x[1],Math.floor(S.stock[b.t][x[0]]*.8));if(n>0){S.stock[b.t][x[0]]-=n;x[1]-=n;if(h)h.w-=Math.round(n*price(b.t,x[0]))}}
  b.need=b.need.filter(x=>x[1]>0);if(!b.need.length&&b.end==null)b.end=Math.floor(S.t)+newDays(b.k)}
-const hbWait=(i,t)=>(S.hbuild||[]).find(b=>b.h===i&&b.end==null&&(t==null||b.t===t));
 function trafficInit(){S.hbuild??=[];S.yup??=[];S.ylv??=T.map((_,t)=>t===S.hanse||S.pop[t]>=6500?3:S.pop[t]>=4500?2:1);
  for(const r of S.riv){r.id??=S.nid++;r.dmg??=0;r.crew=Math.max(r.crew||0,KINDS[r.k??1][5])}
  if(!S.trf&&S.houses?.length){S.trf=1;const want=Math.min(Math.max(RIVSTART,trafficGoal()),30),g=houseGoals();
@@ -1095,13 +1093,14 @@ function hullAlerts(){
  }
  return pending.sort((a,b)=>a.hp-b.hp)
 }
+// Bewegt eigene Schiffe und Händler (S.riv). Ankunftsfolgen (Ereignisse, Pest, besuchte Städte) nur für eigene Schiffe.
 function move(s,d){const w=wayOf(s),a=along(w,s.dist),st=inStorm(a.x,a.y)&&!safe(a.x,a.y),z=iceZone(a.x,a.y),dd=SPEED*eff(s)*windF(a.ang)*iceF(a.y)*(st?.55:1)*(z?.5:1)*d;s.dist+=dd;
  if(!s.lead&&S.ships.includes(s)){const sd=Math.hypot(a.x-SUND[0],a.y-SUND[1])<SUND[2];if(sd&&!s.sund){s.sund=1;sund(s)}}
  if(S.car&&s.hp!=null&&S.ships.includes(s)){if(st&&!s.inSt)ev("sturm");if(z&&!s.inIce)ev("eis");s.inSt=st?1:0;s.inIce=z?1:0}
  if(s.hp!=null){s.hp=Math.max(st?8:z?5:1,s.hp-hullWear(s,d,st,z?dd/z[2]:0))}
  // Eisberg gestreift: kostet Rumpf
  if(z&&s.hp!=null&&BERGS.some(b=>Math.hypot(b[0]-a.x,b[1]-a.y)<(b[3]?38:26))&&R()<d*.8){s.hp=Math.max(3,s.hp-2-R()*3);if(S.ships.includes(s)&&!(s.graze>S.t)){s.graze=S.t+3;say(`Die ${s.name} streift einen Eisberg. Der Rumpf ist beschädigt.`)}}
- if(s.dist<w.len)return false;if(s.to>=0&&s.jolly&&S.ships.includes(s)){intruder(s,s.to);s.anchor=w.p[Math.max(0,w.p.length-3)];s.from=s.to;s.to=-1}else if(s.to>=0){s.at=s.from=s.to;s.sund=0;beenAt(s.to);if(S.pest&&s.to===S.pest.t){for(const m of members(s)){m.pest=S.t+10;m.crew=Math.max(1,m.crew-Math.ceil(m.crew*.1))}say(`In ${T[s.to][0]} wütet die Pest. Die ${s.name} verliert Leute. Zehn Tage darf sie in keinen anderen Hafen.`)}else if(s.pest>S.t){for(const m of members(s))m.pest=0;ev("pestbruch",s.to);fame(s.to,-8);say(`Die ${s.name} läuft trotz Quarantäne in ${T[s.to][0]} ein! Die Leute fürchten die Pest, dein Ansehen leidet.`)}
+ if(s.dist<w.len)return false;if(s.to>=0&&s.jolly&&S.ships.includes(s)){intruder(s,s.to);s.anchor=w.p[Math.max(0,w.p.length-3)];s.from=s.to;s.to=-1}else if(s.to>=0){s.at=s.from=s.to;s.sund=0;if(!S.ships.includes(s)){s.w=null;s.dist=0;return true}beenAt(s.to);if(S.pest&&s.to===S.pest.t){for(const m of members(s)){m.pest=S.t+10;m.crew=Math.max(1,m.crew-Math.ceil(m.crew*.1))}say(`In ${T[s.to][0]} wütet die Pest. Die ${s.name} verliert Leute. Zehn Tage darf sie in keinen anderen Hafen.`)}else if(s.pest>S.t){for(const m of members(s))m.pest=0;ev("pestbruch",s.to);fame(s.to,-8);say(`Die ${s.name} läuft trotz Quarantäne in ${T[s.to][0]} ein! Die Leute fürchten die Pest, dein Ansehen leidet.`)}
  if(s.cast&&s.to===HOME){ev("heimgebracht",HOME,null,s.cast);fame(HOME,3);say(`Die ${s.name} bringt ${s.cast} Schiffbrüchige nach Hause. Am Kai wird geweint und gefeiert.`);s.cast=0}if(s.to===20&&S.car?.tales?.runs.S06)s.crew=Math.ceil(s.crew*.9);ev("ankunft",s.to)}else s.anchor=w.p[w.p.length-1];s.w=null;s.dist=0;return true}
 // Unter Piratenflagge lässt kein Hafen ein Schiff herein: die Wache erkennt es, die Türme feuern, es bleibt draußen liegen
 function intruder(s,t){const tw=towerStr(t),dmg=Math.round(4+tw/10+R()*6);for(const m of members(s))if(m.hp!=null)m.hp=Math.max(5,m.hp-dmg);fame(t,-3);ev("eindringling",t);
@@ -1680,8 +1679,10 @@ function blueWaterEstimate(s,days){
    (A* über das Raster, xway) und kehrt um, wenn der Proviant nur noch für den Heimweg reicht (Entfernungsfeld XHOME).
    Schiffe auf Reise: s.away und s.work w:"x", sie liegen offiziell in Donlon, werden dort aber nirgends gezählt. Täglich in xDay(). */
 // Tempo: auf der Hauptkarte sind etwa 1,2 Bildpunkte ein Kilometer, ein Schiff mit Tempo 1 schafft SPEED Bildpunkte am Tag (rund 90 km).
-// Expeditionen fahren XSLOW-mal langsamer (Gegenwind, Kreuzen, Strömung, Rasten an der Küste), Ereignisse auf See dafür seltener je Tag (XEVT).
-const XPORT=22,XSTART=[1.5,51],XSLOW=5,XKMDAY=Math.round(SPEED/1.2/XSLOW),XEVT=.4,XMINDAYS=90;
+// Expeditionen fahren XSLOW-mal langsamer, Ereignisse auf See dafür seltener je Tag (XEVT). Dazu Wind und Strömung je Zelle (xwf):
+// an der Küste vorsichtig und langsam, auf hoher See mit Passat und Monsun schneller, in den Kalmen vor Westafrika fast Stillstand.
+// Wege und Heimweg rechnen in „Fahrtkilometern“ (km geteilt durch xwf), daraus folgen die Tage.
+const XPORT=22,XSTART=[1.5,51],XSLOW=2.4,XKMDAY=Math.round(SPEED/1.2/XSLOW),XEVT=.6,XMINDAYS=90;
 const [XW0,XW1,XS0,XN0]=WELT.box,XC=WELT.cell,XNX=WELT.nx,XNY=WELT.ny;
 // Bekannt von Anfang an: Nord- und Ostsee, Biskaya (Rechtecke in Grad), dazu Spuren entlang Portugal und nach Island
 const XHOME0=[[-12,43,-1,66],[-1,47,31,66]],XSIGHT0=[[120,-9.5,43.5,-9.6,40,-9.3,38.5,-8.9,37],[150,-4,59,-10,62,-16,63.6,-22,64]];
@@ -1694,7 +1695,7 @@ const XPL=[
  ["Kabeljaukap",-70.2,41.8,[2,1],[["Biberfelle",650],["Muschelperlen",520]],[5,15,6],"Flache Buchten voller Fisch. Die Leute hier handeln mit Muschelschnüren.",1,-1,90000],
  ["Tabakbucht",-76.3,37,[1,18],[["Tabak",420]],[15,5,6,25],"Eine riesige Bucht mit hundert Flüssen. Die Leute rauchen getrocknete Blätter.",1,-1,100000],
  ["Guanahan",-74.5,24.1,[2],[["Hängematten",260],["Papageien",800]],[6,15,5],"Weißer Sand und helles Wasser. Freundliche Leute, aber kaum Waren.",1,4,70000],
- ["Mayaküste",-87.3,20.6,[9,33],[["Kakao",700],["Jade",2200]],[5,15,6],"Steinerne Tempel am Rand des Urwalds. Man zahlt mit Bohnen.",1,-1,130000],
+ ["Mayaküste",-87.3,20.6,[9,33],[["Kakao",900],["Jade",2600]],[5,15,6],"Steinerne Tempel am Rand des Urwalds. Man zahlt mit Bohnen.",1,-1,130000],
  ["Rotholzküste",-38.5,-13,[1],[["Rotholz",500],["Papageien",800]],[15,5,6],"Endlose Wälder mit rotem Holz, das Tuch prächtig färbt.",1,-1,120000],
  ["Ulisbo",-9.15,38.7,[13,3],[["Kork",120]],[0,23,1,14],"Eine große Stadt am Strom, voller Schiffe aus aller Welt.",1,-1,50000],
  ["Kadis",-6.3,36.5,[13,9],[["Safran",900]],[0,14,7,23],"Weiße Häuser, Salzgärten und Händler aus dem Süden.",1,-1,60000],
@@ -1708,21 +1709,21 @@ const XPL=[
  ["Bennin",3.4,6.4,[11,19],[["Bronzekopf",2200],["Elfenbein",1300]],[5,6,36,28],"Ein mächtiges Königreich hinter der Lagune. Seine Gießer sind berühmt.",0,-1,120000],
  ["Kongomund",12.3,-6,[11],[["Raphiatuch",350],["Elfenbein",1300]],[6,5,15,36],"Ein Strom so breit, dass das Meer weit draußen noch braun ist.",1,-1,110000],
  ["Sturmkap",18.45,-34.2,[18],[],[6,5],"Das Ende der Welt im Süden. Stürme, Strömung und ein guter Wasserplatz.",1,-1,80000],
- ["Sofal",34.8,-20.2,[28],[["Rohgold",2400]],[6,36,5],"Händler bringen Gold aus dem Landesinneren an die Küste.",1,-1,150000],
- ["Mombas",39.7,-4.05,[19,11],[["Elfenbein",1300],["Mangrovenholz",300]],[6,5,36,13],"Eine Inselstadt mit Korallenmauern und Schiffen aus fernen Häfen.",1,-1,140000],
- ["Adan",45,12.8,[19,28],[["Weihrauch",850],["Myrrhe",700]],[6,5,14,7],"Ein Hafen im Krater eines alten Vulkans. Hier riecht alles nach Harz.",1,-1,150000],
- ["Hurmus",56.3,27.1,[28,19],[["Perlen",1500],["Seide",1600]],[5,6,7,14],"Eine salzige Insel, auf der der Reichtum zweier Meere umgeschlagen wird.",0,-1,170000],
- ["Gova",73.8,15.5,[19,6],[["Diamanten",3500]],[5,7,14,13],"Ein Fluss, Palmen und Händler mit Steinen, die wie Eis funkeln.",1,-1,180000],
- ["Kalikut",75.8,11.25,[19,6],[["Ingwer",450],["Indigo",800]],[5,7,14,13,36],"Die Pfefferstadt. Für Gewürze kommen Schiffe aus der halben Welt.",1,-1,200000],
- ["Zeilan",79.85,6.9,[19,28],[["Zimt",900],["Saphire",2800]],[5,6,13],"Eine Insel voller Zimtwälder und Edelsteinflüsse.",1,-1,190000],
- ["Malak",102.25,2.2,[19,6],[["Muskat",1800],["Nelken",1600],["Porzellan",2000]],[5,6,7,14],"Die Enge zum fernen Osten. Wer sie hält, hält den Gewürzhandel.",1,-1,220000],
+ ["Sofal",34.8,-20.2,[28],[["Rohgold",3200]],[6,36,5],"Händler bringen Gold aus dem Landesinneren an die Küste.",1,-1,150000],
+ ["Mombas",39.7,-4.05,[19,11],[["Elfenbein",1300],["Mangrovenholz",600]],[6,5,36,13],"Eine Inselstadt mit Korallenmauern und Schiffen aus fernen Häfen.",1,-1,140000],
+ ["Adan",45,12.8,[19,28],[["Weihrauch",850],["Myrrhe",1300]],[6,5,14,7],"Ein Hafen im Krater eines alten Vulkans. Hier riecht alles nach Harz.",1,-1,150000],
+ ["Hurmus",56.3,27.1,[28,19],[["Perlen",2600],["Seide",1600]],[5,6,7,14],"Eine salzige Insel, auf der der Reichtum zweier Meere umgeschlagen wird.",0,-1,170000],
+ ["Gova",73.8,15.5,[19,6],[["Diamanten",5200]],[5,7,14,13],"Ein Fluss, Palmen und Händler mit Steinen, die wie Eis funkeln.",1,-1,180000],
+ ["Kalikut",75.8,11.25,[19,6],[["Ingwer",1300],["Indigo",1900]],[5,7,14,13,36],"Die Pfefferstadt. Für Gewürze kommen Schiffe aus der halben Welt.",1,-1,200000],
+ ["Zeilan",79.85,6.9,[19,28],[["Zimt",1800],["Saphire",4600]],[5,6,13],"Eine Insel voller Zimtwälder und Edelsteinflüsse.",1,-1,190000],
+ ["Malak",102.25,2.2,[19,6],[["Muskat",3200],["Nelken",2900],["Porzellan",3800]],[5,6,7,14],"Die Enge zum fernen Osten. Wer sie hält, hält den Gewürzhandel.",1,-1,220000],
  ["Jenua",8.9,44.4,[6,13,36],[["Korallen",700]],[14,7,23,26],"Steile Gassen, stolze Kaufleute und Banken.",1,-1,90000],
  ["Lagunenstadt",12.3,45.4,[19,36,6],[["Spiegelglas",900],["Seide",1600]],[14,7,5,26],"Eine Stadt auf Pfählen im Wasser, reicher als jeder Fürst.",1,-1,140000],
  ["Tunes",10.2,36.8,[3,11],[["Korallen",700]],[5,6,15],"Weiße Mauern und schnelle Galeeren. Korsaren nehmen hier jeden Fremden ins Visier.",1,-1,0],
  ["Iskandar",29.9,31.2,[19,36,28],[["Seide",1600],["Weihrauch",850]],[14,7,6,5,26],"Ein Hafen voller Sprachen. Pelze und Bernstein sind hier Gold wert.",1,1,120000]
 ];
 const XMODES=[["Mischreise","Handel, Erkundung und Kämpfe, wie es kommt"],["Erkundung","Schnell, wenig Rast, sieht weiter, weicht Korsaren aus, Prämie für neue Karten"],["Handel","Lange Rast in jedem Ort, bester Verkauf"],["Kapern","Sucht Korsaren und Prisen, gefährlich"]];
-const XEAT=150,XSIP=200,XSTAY=[20,10,30,14],XFOOD=[23,2,0,18,12],XDRINK=[4,13,29],XPURSE=[0,5000,20000,50000,100000],XMAXSTOP=8;
+const XEAT=150,XSIP=200,XSTAY=[20,10,30,14],XFOOD=[23,2,0,18,12],XDRINK=[4,13,29],XPURSE=[0,10000,25000,50000,100000,200000],XMAXSTOP=8;
 const xpl=i=>[XPL[i][1],XPL[i][2]];
 function xdist(p,q){const D=Math.PI/180,h=Math.sin((q[1]-p[1])*D/2)**2+Math.cos(p[1]*D)*Math.cos(q[1]*D)*Math.sin((q[0]-p[0])*D/2)**2;return 12742*Math.asin(Math.sqrt(Math.min(1,h)))}
 // Gefahren nach Lage: Sturm, Eis, Korsaren, Krankheit (0 bis etwa 1)
@@ -1731,7 +1732,7 @@ function xdng([lon,lat]){const al=Math.abs(lat),inn=(a,b,c,d)=>lon>=a&&lon<=b&&l
  const kor=inn(-11,16,30,38.5)?1:inn(-6,37,30,46)?.5:inn(32,78,5,30)?.6:inn(94,106,-3,8)?.7:inn(-90,-60,10,28)?.3:.1;
  const kr=(al<15?.8:al<25?.3:.08)+(inn(-20,15,-10,15)?.3:0);return{st,eis,kor,kr}}
 // Wasserraster und Wege
-let XWET=null,XHOME=null,XHC=-1;
+let XWET=null,XHOME=null,XHC=-1,XWF=null;
 function xwetInit(){if(XWET)return;const s=atob(WELT.water);XWET=new Uint8Array(XNX*XNY);for(let n=0;n<XNX*XNY;n++)XWET[n]=s.charCodeAt(n>>3)>>(7-(n&7))&1}
 const xwet=n=>{xwetInit();return n>=0&&XWET[n]===1};
 const xcell=([lon,lat])=>clamp(Math.floor((lat-XS0)/XC),0,XNY-1)*XNX+clamp(Math.floor((lon-XW0)/XC),0,XNX-1);
@@ -1739,28 +1740,41 @@ const xll=n=>[XW0+(n%XNX+.5)*XC,XS0+(Math.floor(n/XNX)+.5)*XC];
 function xsnap(p){const n=xcell(p);if(xwet(n))return n;const i0=n%XNX,j0=(n-i0)/XNX;for(let r=1;r<40;r++){let best=-1,bd=Infinity;for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){if(Math.max(Math.abs(i-i0),Math.abs(j-j0))!==r||i<0||j<0||i>=XNX||j>=XNY)continue;const m=j*XNX+i;if(xwet(m)){const d=xdist(p,xll(m));if(d<bd){bd=d;best=m}}}if(best>=0)return best}return xcell(XSTART)}
 function xheap(){const h=[];return{h,push(n,d){h.push([d,n]);let i=h.length-1;while(i){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},pop(){const t=h[0],e=h.pop();if(h.length){h[0]=e;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<h.length&&h[l][0]<h[m][0])m=l;if(r<h.length&&h[r][0]<h[m][0])m=r;if(m===i)break;[h[m],h[i]]=[h[i],h[m]];i=m}}return t}}}
 const XDIR=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-function xstep(n,f){const i=n%XNX,j=(n-i)/XNX,kx=XC*111.2*Math.cos((XS0+(j+.5)*XC)*Math.PI/180),ky=XC*111.2;
+// Wind und Strömung: Abstand zur Küste über das Wasser (km), daraus der Faktor
+function xwindInit(){if(XWF)return;xwetInit();const N=XNX*XNY,d=new Float64Array(N).fill(Infinity),q=xheap();
+ for(let n=0;n<N;n++){if(!XWET[n])continue;const i=n%XNX,j=(n-i)/XNX;let coast=false;for(const[di,dj]of XDIR){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<XNX&&b<XNY&&!XWET[b*XNX+a]){coast=true;break}}if(coast){d[n]=0;q.push(n,0)}}
+ while(q.h.length){const[x,n]=q.pop();if(x>d[n])continue;xstepRaw(n,(m,c)=>{const e=x+c;if(e<d[m]){d[m]=e;q.push(m,e)}})}
+ XWF=new Float32Array(N);for(let n=0;n<N;n++){if(!XWET[n])continue;const[lon,lat]=xll(n);let f=clamp(.5+d[n]/200,.5,2.4);
+  if(lat>-6&&lat<13&&lon>-35&&lon<15)f*=.5;else if(lon>35&&lat>-35)f*=2.5;else if(lat<-28)f*=1.7;XWF[n]=f}}
+const xwf=p=>{xwindInit();const n=xcell(p);return XWET[n]?XWF[n]:1};
+function xstep(n,f){xwindInit();xstepRaw(n,(m,c)=>f(m,c*2/(XWF[n]+XWF[m])))}
+function xstepRaw(n,f){const i=n%XNX,j=(n-i)/XNX,kx=XC*111.2*Math.cos((XS0+(j+.5)*XC)*Math.PI/180),ky=XC*111.2;
  for(const[di,dj]of XDIR){const a=i+di,b=j+dj;if(a<0||b<0||a>=XNX||b>=XNY)continue;const m=b*XNX+a;if(!xwet(m))continue;f(m,Math.hypot(di*kx,dj*ky))}}
 // Entfernung jeder Wasserzelle bis Donlon über das Meer
 function xhomeInit(){if(XHOME)return;XHC=xsnap(XSTART);XHOME=new Float64Array(XNX*XNY).fill(Infinity);const q=xheap();XHOME[XHC]=0;q.push(XHC,0);
  while(q.h.length){const[d,n]=q.pop();if(d>XHOME[n])continue;xstep(n,(m,c)=>{const e=d+c;if(e<XHOME[m]){XHOME[m]=e;q.push(m,e)}})}}
+// Fahrtkilometer bis Donlon
 function xhomeKm(p){xhomeInit();const v=XHOME[xsnap(p)];return isFinite(v)?v:xdist(p,XSTART)*1.5}
-function xastar(a,b){if(a===b)return[a];const g=new Map([[a,0]]),prev=new Map(),q=xheap(),B=xll(b);q.push(a,xdist(xll(a),B));let k=0;
- while(q.h.length&&k++<300000){const[,n]=q.pop();if(n===b)break;const d=g.get(n);xstep(n,(m,c)=>{const e=d+c;if(e<(g.get(m)??Infinity)){g.set(m,e);prev.set(m,n);q.push(m,e+xdist(xll(m),B))}})}
+function xastar(a,b){if(a===b)return[a];const g=new Map([[a,0]]),prev=new Map(),q=xheap(),B=xll(b),H=2.4;q.push(a,xdist(xll(a),B)/H);let k=0;
+ while(q.h.length&&k++<300000){const[,n]=q.pop();if(n===b)break;const d=g.get(n);xstep(n,(m,c)=>{const e=d+c;if(e<(g.get(m)??Infinity)){g.set(m,e);prev.set(m,n);q.push(m,e+xdist(xll(m),B)/H)}})}
  if(!prev.has(b))return null;const p=[b];for(let n=b;n!==a;){n=prev.get(n);p.push(n)}return p.reverse()}
 function xlos(p,q){const n=Math.ceil(xdist(p,q)/18);for(let k=1;k<n;k++){const t=k/n;if(!xwet(xcell([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t])))return false}return true}
-function xsmooth(cells){const pts=cells.map(xll),o=[pts[0]];let i=0;while(i<pts.length-1){let j=Math.min(pts.length-1,i+40);while(j>i+1&&!xlos(pts[i],pts[j]))j--;o.push(pts[j]);i=j}return o.map(([x,y])=>[Math.round(x*100)/100,Math.round(y*100)/100])}
+// Gerade Abkürzungen nur übers Wasser und nur, wenn sie nach Wind und Strömung nicht langsamer sind als der Rasterweg
+function xsmooth(cells){const pts=cells.map(xll),o=[pts[0]],pre=[0];for(let k=1;k<pts.length;k++)pre.push(pre[k-1]+xeff(pts[k-1],pts[k]));let i=0;
+ while(i<pts.length-1){let j=Math.min(pts.length-1,i+40);while(j>i+1&&!(xlos(pts[i],pts[j])&&xeff(pts[i],pts[j])<=(pre[j]-pre[i])*1.03))j--;o.push(pts[j]);i=j}return o.map(([x,y])=>[Math.round(x*100)/100,Math.round(y*100)/100])}
 // Seeweg von p nach q als Punktliste (null, wenn es keinen gibt)
 function xway(p,q){const c=xastar(xsnap(p),xsnap(q));return c?xsmooth(c):null}
 function xhomeWay(p){xhomeInit();let n=xsnap(p);const c=[n];for(let k=0;n!==XHC&&k<8000;k++){let best=n,bv=XHOME[n];xstep(n,m=>{if(XHOME[m]<bv){bv=XHOME[m];best=m}});if(best===n)break;n=best;c.push(n)}return xsmooth(c)}
-const xpathKm=(pos,path,i)=>{let d=0,a=pos;for(let k=i;k<path.length;k++){d+=xdist(a,path[k]);a=path[k]}return d};
+// Fahrtkilometer entlang einer Punktliste (km geteilt durch Wind und Strömung)
+function xeff(a,b){const d=xdist(a,b),n=Math.max(1,Math.ceil(d/150));let e=0;for(let j=0;j<n;j++){const t=(j+.5)/n;e+=d/n/xwf([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}return e}
+const xpathKm=(pos,path,i)=>{let d=0,a=pos;for(let k=i;k<path.length;k++){d+=xeff(a,path[k]);a=path[k]}return d};
 // Sicht: Abstand eines Punktes zu einer Spur (km, flach gerechnet, reicht für ein paar hundert km)
 function xsegKm(p,a,b){const k=Math.cos(p[1]*Math.PI/180)*111.32,ax=(a[0]-p[0])*k,ay=(a[1]-p[1])*111.32,bx=(b[0]-p[0])*k,by=(b[1]-p[1])*111.32,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?clamp(-(ax*dx+ay*dy)/l,0,1):0;return Math.hypot(ax+dx*t,ay+dy*t)}
 function xseen(p,extra=0){if(XHOME0.some(([a,b,c,d])=>p[0]>=a&&p[0]<=c&&p[1]>=b&&p[1]<=d))return true;
  for(const ch of S.exp.sight){const r=ch[0]+extra;if(Math.abs(p[1]-ch[2])>r/111+30)continue;for(let i=1;i<ch.length;i+=2){const a=[ch[i],ch[i+1]],b=i+3<ch.length?[ch[i+2],ch[i+3]]:a;if(xsegKm(p,a,b)<=r)return true}}return false}
-// Sichtweite in km: Weitsicht und Erkundung des Kapitäns, je 1 Stern 50 km bis 5 Sterne 150 km, ohne Sterne nur der Ausguck (15 km)
+// Sichtweite in km: Weitsicht und Erkundung des Kapitäns, je 1 Stern 50 km bis 5 Sterne 150 km, ohne Sterne immer mindestens 20 km
 const xstarKm=n=>n>=1?25+25*n:0;
-const xsight=ships=>{const L=ships[0];if(!L)return 15;return Math.max(15,xstarKm(sk(L,0))+xstarKm(capOf(L)?stars(capOf(L),5):0))};
+const xsight=ships=>{const L=ships[0];if(!L)return 20;return Math.max(20,xstarKm(sk(L,0))+xstarKm(capOf(L)?stars(capOf(L),5):0))};
 // Deckt um p mit Sichtweite r auf. Gibt zurück, ob p vorher unbekannt war, und neu gesichtete Orte
 function xreveal(c,p,r,ahead){const e=S.exp,fresh=!xseen(ahead||p),q=[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10];let ch=c&&e.sight[c.sc];
  if(!ch||ch[0]!==r||ch.length>=25){ch=[r,...q];e.sight.push(ch);if(c)c.sc=e.sight.length-1;e.sv=(e.sv||0)+1}
@@ -1781,13 +1795,15 @@ function xsupDays(ships,water=0){const crew=Math.max(1,xcrew(ships));return Math
 // Ziel eines Halts: Ort (p) oder Punkt auf dem Meer (at)
 const xat=st=>st.p!=null?xpl(st.p):st.at;
 const xname=st=>st.p!=null?XPL[st.p][0]:`Wegpunkt ${Math.abs(Math.round(st.at[1]))}° ${st.at[1]<0?"S":"N"}, ${Math.abs(Math.round(st.at[0]))}° ${st.at[0]<0?"W":"O"}`;
-// Einkaufspreis in Übersee: je weiter weg, desto billiger; Verkauf dort: je weiter, desto teurer
-const xbuyP=(p,g)=>Math.max(1,Math.round(G[g][1]*clamp(.75-xdist(XSTART,xpl(p))/22000,.3,.75)));
-const xsellF=p=>clamp(1.5+xdist(XSTART,xpl(p))/5000,1.5,3.6);
+// Je weiter weg, desto mehr lohnt es sich: billiger Einkauf, teurer Verkauf, mehr Raritäten (xrareN)
+const xfar=p=>xdist(XSTART,xpl(p));
+const xbuyP=(p,g)=>Math.max(1,Math.round(G[g][1]*clamp(.75-xfar(p)/15000,.22,.75)));
+const xsellF=p=>clamp(1.4+xfar(p)/3000,1.4,5.5);
+const xrareN=p=>Math.round(4+xfar(p)/300),xrareC=(p,val)=>Math.round(val*clamp(.45-xfar(p)/30000,.2,.45));
 // Schätzung für die Planung. Der Seeweg durch Unbekanntes ist nicht bekannt: Luftlinie mal 1,3
-function xrisk(stops,ships,mode){const pts=[XSTART,...stops.map(xat),XSTART];let km=0,danger=0,n=0;
- for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=xdist(a,b);km+=d*1.3;const k=Math.max(1,Math.ceil(d/500));for(let j=1;j<=k;j++){const z=xdng([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);danger+=z.st+z.eis*1.3+z.kor*(mode===3?1.6:mode===1?.6:1)+z.kr;n++}}
- const halts=stops.filter(s=>s.p!=null).length,days=Math.round(km/xkmday(ships)+halts*XSTAY[mode]),need=xneed(ships,days),have=xstock(ships),sup=xsupDays(ships);
+function xrisk(stops,ships,mode){const pts=[XSTART,...stops.map(xat),XSTART];let km=0,eff=0,danger=0,n=0;
+ for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=xdist(a,b);km+=d*1.3;eff+=xeff(a,b)*1.3;const k=Math.max(1,Math.ceil(d/500));for(let j=1;j<=k;j++){const z=xdng([a[0]+(b[0]-a[0])*j/k,a[1]+(b[1]-a[1])*j/k]);danger+=z.st+z.eis*1.3+z.kor*(mode===3?1.6:mode===1?.6:1)+z.kr;n++}}
+ const halts=stops.filter(s=>s.p!=null).length,days=Math.round(eff/xkmday(ships)+halts*XSTAY[mode]),need=xneed(ships,days),have=xstock(ships),sup=xsupDays(ships);
  const spare=Math.min(1,have.sail/Math.max(1,need.sail))*.5+Math.min(1,have.wood/Math.max(1,need.wood))*.5,short=sup>=days?0:Math.min(1,(days-sup)/days);
  const hp=ships.length?sum(ships.map(s=>s.hp))/ships.length:0,lead=ships[0],cap=lead?sk(lead,0)+sk(lead,1)+sk(lead,2):3,str=sum(ships.map(strength));
  const score=danger/Math.max(1,n)*Math.min(30,days/12)+short*25+(100-hp)*.35-(cap-3)*4-spare*8-Math.min(10,str/60);
@@ -1806,7 +1822,7 @@ function xlog(c,text){c.journal.push([Math.floor(S.t),text[0].toUpperCase()+text
 function xnext(c){const ships=xships(c);while(c.si<c.stops.length){const st=c.stops[c.si],w=xway(c.pos,xat(st));if(w){c.path=w;c.pi=1;c.home=0;xest(c,ships);return}xlog(c,`Kein Seeweg nach ${xname(st)}. Der Kapitän streicht das Ziel.`);c.si++}
  c.home=1;c.path=xhomeWay(c.pos);c.pi=1;xest(c,ships)}
 function xest(c,ships){const v=xkmday(ships);let km=xpathKm(c.pos,c.path,c.pi),at=c.path.at(-1)||c.pos,days=0;
- if(!c.home){for(let i=c.si+1;i<c.stops.length;i++){const b=xat(c.stops[i]);km+=xdist(at,b)*1.3;at=b;if(c.stops[i].p!=null)days+=XSTAY[c.mode]}km+=xhomeKm(at);if(c.stops[c.si]?.p!=null)days+=XSTAY[c.mode]}
+ if(!c.home){for(let i=c.si+1;i<c.stops.length;i++){const b=xat(c.stops[i]);km+=xeff(at,b)*1.3;at=b;if(c.stops[i].p!=null)days+=XSTAY[c.mode]}km+=xhomeKm(at);if(c.stops[c.si]?.p!=null)days+=XSTAY[c.mode]}
  c.est=Math.floor(S.t)+Math.max(c.stay-S.t,0)+Math.round(km/v+days);for(const s of ships)s.work.end=c.est}
 function xStart(ids,stops,mode=0,purse=0){const w=xWhy(ids,stops,mode,purse);if(w)return w;const ships=xfleet(ids);
  for(const x of S.ships)if(x.lead&&(ids.includes(x.lead)||ids.includes(x.id)))x.lead=null;
@@ -1847,14 +1863,14 @@ function xArrive(c,p,ships){const X=XPL[p],L=ships[0],post=!!S.exp.posts[p],st=c
  else xlog(c,`Ankunft in ${X[0]}.`);
  if(S.exp.treasure===p){const g=Math.round((8000+R()*17000)/100)*100;c.cash+=g;S.exp.treasure=null;xlog(c,`Die Schatzkarte stimmt! Unter einem Steinhaufen liegen ${g} Taler.`);say(`Expedition: Schatz gefunden, ${g} Taler.`)}
  const hf=(1+.04*(sk(L,3)-1))*(post?1.15:1)*(c.mode===2?1.1:1);
- if(c.mode!==1||st.buy?.length){let earn=0;for(const g of X[5]){const n=Math.min(xspare(c,ships,g),250);if(n<1)continue;const pr=G[g][1]*xsellF(p)*(.85+R()*.3)*hf;xtake(ships,[g],n);earn+=Math.round(n*pr);c.sold+=n}
+ if(c.mode!==1||st.buy?.length){let earn=0;for(const g of X[5]){const n=Math.min(xspare(c,ships,g),150+Math.round(xfar(p)/25));if(n<1)continue;const pr=G[g][1]*xsellF(p)*(.85+R()*.3)*hf;xtake(ships,[g],n);earn+=Math.round(n*pr);c.sold+=n}
   c.cash+=earn;if(earn)xlog(c,`Verkauft für ${earn} Taler.`)}
  // Einkaufsliste: genau das, was bestellt ist
  if(st.buy?.length){for(const[k,n]of st.buy){if(typeof k==="number"){if(!X[3].includes(k))continue;const unit=Math.round(xbuyP(p,k)/hf);const want=Math.min(n,Math.floor(c.cash/unit)),got=xput(ships,k,want,unit);c.cash-=got*unit;c.bought+=got;
     xlog(c,got>=n?`Einkauf: ${got} ${G[k][0]} für ${got*unit} Taler.`:`Einkauf: nur ${got} von ${n} ${G[k][0]}, ${want<n?"die Reisekasse reicht nicht":"der Laderaum ist voll"}.`)}
-   else{const r=X[4].find(x=>x[0]===k);if(!r)continue;const unit=Math.round(r[1]*.35),m=Math.min(n,Math.floor(c.cash/unit));if(m>0){c.cash-=m*unit;c.rare[k]=(c.rare[k]||0)+m}xlog(c,m>=n?`Einkauf: ${m} ${k}.`:`Einkauf: nur ${m} von ${n} ${k}, die Reisekasse reicht nicht.`)}}}
- else if(c.mode!==1){for(const[name,val]of X[4]){const n=Math.min(8,Math.floor(c.cash*.25/(val*.35)));if(n>0){c.cash-=Math.round(n*val*.35);c.rare[name]=(c.rare[name]||0)+n;xlog(c,`Eingekauft: ${n} ${name}.`)}}
-  for(const g of X[3]){const unit=xbuyP(p,g),n=Math.min(Math.floor(c.cash*.4/unit),300);if(n<1)continue;const got=xput(ships,g,n,unit);if(got){c.cash-=got*unit;c.bought+=got;xlog(c,`${got} ${G[g][0]} geladen.`)}}}
+   else{const r=X[4].find(x=>x[0]===k);if(!r)continue;const unit=xrareC(p,r[1]),m=Math.min(n,Math.floor(c.cash/unit));if(m>0){c.cash-=m*unit;c.rare[k]=(c.rare[k]||0)+m}xlog(c,m>=n?`Einkauf: ${m} ${k}.`:`Einkauf: nur ${m} von ${n} ${k}, die Reisekasse reicht nicht.`)}}}
+ else if(c.mode!==1){for(const[name,val]of X[4]){const n=Math.min(xrareN(p),Math.floor(c.cash*.25/xrareC(p,val)));if(n>0){c.cash-=n*xrareC(p,val);c.rare[name]=(c.rare[name]||0)+n;xlog(c,`Eingekauft: ${n} ${name}.`)}}
+  for(const g of X[3]){const unit=xbuyP(p,g),n=Math.min(Math.floor(c.cash*.45/unit),150+Math.round(xfar(p)/10));if(n<1)continue;const got=xput(ships,g,n,unit);if(got){c.cash-=got*unit;c.bought+=got;xlog(c,`${got} ${G[g][0]} geladen.`)}}}
  xresupply(c,p,ships);
  for(const s of ships){const q=Math.min(Math.ceil(100-s.hp),xhave([s],[1])*2.5,xhave([s],[17])*8);if(q>=1){xtake([s],[1],Math.ceil(q/2.5));xtake([s],[17],Math.ceil(q/8));s.hp=Math.min(100,s.hp+q)}}
  c.mor=Math.min(100,c.mor+8)}
@@ -1887,12 +1903,12 @@ function xDay(){const c=xcur();if(!c)return;let ships=xships(c);if(!ships.length
  ships=xships(c);if(!ships.length)return xEnd(c,false);
  if(c.mor<30&&R()<.05)xMutiny(c,ships);
  // Segeln
- const prev=c.pos.slice();if(!(c.calm>S.t)){let km=xkmday(ships)*(.75+R()*.5);c.km+=km;while(km>0&&c.pi<c.path.length){const q=c.path[c.pi],d=xdist(c.pos,q);if(d<=km){c.pos=q.slice();km-=d;c.pi++}else{const t=km/d;c.pos=[c.pos[0]+(q[0]-c.pos[0])*t,c.pos[1]+(q[1]-c.pos[1])*t];km=0}}
+ const prev=c.pos.slice();if(!(c.calm>S.t)){let km=xkmday(ships)*xwf(c.pos)*(.75+R()*.5);c.km+=km;while(km>0&&c.pi<c.path.length){const q=c.path[c.pi],d=xdist(c.pos,q);if(d<=km){c.pos=q.slice();km-=d;c.pi++}else{const t=km/d;c.pos=[c.pos[0]+(q[0]-c.pos[0])*t,c.pos[1]+(q[1]-c.pos[1])*t];km=0}}
   if(Math.floor(S.t)%10===0||c.pi>=c.path.length){c.trail.push([Math.round(c.pos[0]*10)/10,Math.round(c.pos[1]*10)/10]);if(c.trail.length>600)c.trail.splice(1,1)}}
  // Was die Flotte sieht, wird kartiert
  const R0=xsight(ships),dx=(c.pos[0]-prev[0])*Math.cos(c.pos[1]*Math.PI/180),dy=c.pos[1]-prev[1],dl=Math.hypot(dx,dy),k=dl?R0*.8/111/dl:0;
  const seen=xreveal(c,c.pos,R0,dl?[c.pos[0]+(c.pos[0]-prev[0])*k,c.pos[1]+dy*k]:null);
- if(seen.fresh&&!(c.calm>S.t)&&!c.stay){const km=xkmday(ships);c.newkm+=km;c.cash+=Math.round(km*(c.mode===1?.8:.4));learn(ships[0],5,.4);learn(ships[0],0,.08)}
+ if(seen.fresh&&!(c.calm>S.t)&&!c.stay){const km=xkmday(ships)*xwf(c.pos);c.newkm+=km;c.cash+=Math.round(km*(c.mode===1?.8:.4));learn(ships[0],5,.4);learn(ships[0],0,.08)}
  for(const p of seen.found){xlog(c,`Land in Sicht: ${XPL[p][0]}. ${XPL[p][6]}`);say(`Expedition: ${XPL[p][0]} entdeckt.`);fame(XPORT,2)}
  // Unterwegs Wasser fassen, wenn ein bekannter Wasserplatz nah ist und es knapp wird
  if(c.water<S.t+5&&S.t-c.land>12){const need=(c.home?xpathKm(c.pos,c.path,c.pi):xhomeKm(c.pos))/xkmday(ships)+10;

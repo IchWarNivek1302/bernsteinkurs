@@ -16,14 +16,11 @@ const HOUSEIMG=["haus/kate","haus/haus_fach","haus/patrizier"];
 const BIZIMG=["land/hof","haus/saege","haus/raeucherei","werk/salz","haus/brauerei","haus/schmiede","haus/weberei","werk/bernstein","land/schafe","werk/imker","haus/ziegelei","werk/gerber","werk/kaese","land/wein","werk/kuerschner","haus/werkstatt",
  "land/hanf","werk/pech","werk/metzger","haus/werkstatt","werk/mine","land/kuehe","werk/lehm","werk/hering","werk/seiler","werk/schneider","werk/kuerschner","werk/boettcher","werk/gold","werk/met","werk/flachs","werk/leinen","werk/schneider","werk/imker","werk/kerzen","werk/lehm","werk/glas"];
 const W3=new Set(["geb/bad","geb/brunnen","geb/kirche","geb/kontor","geb/kran","geb/lager","geb/leuchtturm","geb/markt","geb/pfand","geb/rathaus","geb/schenke","geb/schule","geb/tor","geb/werft","geb/zunft","haus/brauerei","haus/eck","haus/fischer","haus/haus_back","haus/haus_blau","haus/haus_creme","haus/haus_ocker","haus/haus_rot","haus/kate","haus/muehle","haus/patrizier","haus/schmiede","haus/weberei"]);
-const WINTER={"haus/haus_fach":"winter2/creme","haus/haus_back":"winter2/schmal","haus/haus_creme":"winter2/creme","haus/haus_ocker":"winter2/ocker","haus/haus_blau":"winter2/blau","haus/haus_rot":"winter2/rot","haus/kate":"winter2/kate","haus/patrizier":"winter2/eck",
- "geb/rathaus":"winter/w_rathaus","geb/kirche":"winter/w_kirche","geb/kontor":"winter/w_kontor","geb/schenke":"winter/w_schenke","bau/gras":"winter/w_gras","bau/pflaster":"winter/w_pflaster"};
+const WINTER={"haus/haus_fach":"winter2/creme"};
 // Bäume nach Jahreszeit, Leute aus Bildern
 const TREES=["eiche","buche","linde","birke","fichte","kiefer","tanne_k","apfel","weide","fichte","kirsche"],ctree=r=>"baum/"+TREES[Math.floor(r()*TREES.length)];
 // Figuren mit echten Laufbildern (4 Schritte je Richtung in img/stadt/lauf)
-const LAUF=new Set(["haendler","marktfrau","traeger","matrose","wache","magd","moench","junge","dame","bauer","zimmermann","fischer"]);
-const WALKERS=["haendler","marktfrau","traeger","matrose","wache","magd","moench","junge","dame","bauer","zimmermann","fischer"];
-const PEOPLE=["haendler","marktfrau","fischer","traeger","matrose","junge","gaensemagd","moench","ratsherr","wache","bauer","magd","schmied","zimmermann","dame","bettler"];
+const WALKERS=["haendler","marktfrau","matrose","magd","junge","dame","bauer","zimmermann","fischer"];
 
 const CP=new Map;let hideLots=false;
 function cityPlan(t){const ck=t+"_"+(S.wide[t]||0);if(CP.has(ck))return CP.get(ck);const r=seeded(t*977+31),n=(T[t][5]>=5000?18:16)+2*(S.wide[t]||0),g=Array.from({length:n},()=>Array(n).fill(null));
@@ -86,7 +83,7 @@ let pinLayer=null;
 // Am Handy stehen die wichtigen Gebäude immer klein und dezent angeschrieben (kein Drüberfahren möglich)
 const pin=(x,y,txt,cls="")=>{const sm=TOUCH&&cls.includes("key"),w=txt.length*(sm?9.4:7.4)+(sm?14:18),m=sm?`<g class="pin ${cls} sm" transform="translate(${x} ${y+2})"><rect x="${-w/2}" y="-15" width="${w}" height="25" rx="8"/><text y="4.5" text-anchor="middle">${txt}</text></g>`:`<g class="pin ${cls}" transform="translate(${x} ${y})"><rect x="${-w/2}" y="-13" width="${w}" height="24" rx="8"/><text y="4" text-anchor="middle">${txt}</text></g>`;if(pinLayer===null)return m;pinLayer+=m;return""};
 const hitBox=(go,label,x,y,w,h,inner,extra="")=>`<g class="hit" data-go="${go}" ${extra} role="button" tabindex="0" aria-label="${label}">${inner}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/></g>`;
-const person=(x,y,c,cls="",who,flip)=>{who??=PEOPLE[[...String(c)].reduce((a,ch)=>a+ch.charCodeAt(0),0)%PEOPLE.length];return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
+const person=(x,y,c,cls="",who,flip)=>{who??="moench";return`<g transform="translate(${x} ${y})${flip?" scale(-1 1)":""}"><g class="${cls}"><image href="img/stadt/leute/${who}.webp" x="-17" y="-58" width="34" height="60" preserveAspectRatio="xMidYMax meet"/></g></g>`};
 // Ansicht relativ zum Fußpunkt. Die beiden Dachachsen sollen mit den
 // Straßen laufen (TH/TW = 1/2), senkrechte Gebäudekanten bleiben senkrecht.
 // Pro Vorlage: Steigung links/rechts in Grad, Spiegelung, Breitenfaktor.
@@ -196,9 +193,9 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
  const im=(p,x,y,w,h,ex="")=>`<image href="img/stadt/${p}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${ex}/>`,pk=a=>a[Math.floor(r()*a.length)];
  const pav=[],kai=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=g[i]?.[j];if(!c||c.o)continue;if(c.k==="pflaster")pav.push([i,j]);else if(c.k==="kai")kai.push([i,j])}
  const paved=(i,j)=>{const c=g[i]?.[j];return c&&!c.o&&c.k==="pflaster"},ways=[];for(const[i,j]of pav)for(const dir of[1,-1])for(const ax of[1,0]){const di=ax?dir:0,dj=ax?0:dir;if(paved(i+di,j+dj)&&paved(i+2*di,j+2*dj))ways.push([i,j,dir,ax])}
- for(let k=0;k<Math.min(streetCrowd(t),ways.length/3);k++){const[i,j,dir,ax]=pk(ways),x=X(i,j),y=Y(i,j)+TH*.2,dx=dir*(ax?TW:-TW)/2,dy=dir*TH/2,f=pk(WALKERS.filter(n=>!["wache","traeger","moench"].includes(n))),d=dx>0?(dy>0?0:2):(dy>0?1:3);
-  const lf=LAUF.has(f),T0=r()*.9,steps=q=>[0,1,2,3].map(s=>im(`lauf/${f}_${q}_${s}`,x,y,30,58,` class="lf" style="animation-delay:-${((4-s)*.225+T0).toFixed(3)}s"`)).join(""),one=q=>lf?steps(q):`<g class="walk" style="animation-delay:-${(r()*.4).toFixed(2)}s">${im(`gehen/${f}_${q}`,x,y,30,56)}</g>`;
-  add(i,j,`<g class="istroll" style="--d:${lf?3+r()*2:7+r()*10}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${one(d)}</g><g class="bw">${one(3-d)}</g></g>`,dir>0?.6:-.4)}
+ for(let k=0;k<Math.min(streetCrowd(t),ways.length/3);k++){const[i,j,dir,ax]=pk(ways),x=X(i,j),y=Y(i,j)+TH*.2,dx=dir*(ax?TW:-TW)/2,dy=dir*TH/2,f=pk(WALKERS),d=dx>0?(dy>0?0:2):(dy>0?1:3);
+  const T0=r()*.9,steps=q=>[0,1,2,3].map(s=>im(`lauf/${f}_${q}_${s}`,x,y,30,58,` class="lf" style="animation-delay:-${((4-s)*.225+T0).toFixed(3)}s"`)).join(""),one=steps;
+  add(i,j,`<g class="istroll" style="--d:${3+r()*2}s;--dx:${dx}px;--dy:${dy}px"><g class="fw">${one(d)}</g><g class="bw">${one(3-d)}</g></g>`,dir>0?.6:-.4)}
  // Leute bei der Arbeit: am Markt und am Kai, dazu Tiere
  for(let k=0;k<Math.min(8,pav.length/6);k++){const[i,j]=pk(pav),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im("arbeit/"+pk(["stand","prediger","laute","handschlag","besen","reifen","trinker","wache","bank","waesche"]),x,y,40,62)),.25)}
  for(let k=0;k<Math.min(9,kai.length/2);k++){const[i,j]=pk(kai),x=X(i,j)+(r()-.5)*30,y=Y(i,j)+TH*.3;add(i,j,idle(im(pk(["hafen/kapitaen","hafen/steuermann","hafen/schiffsjunge","hafen/koch","hafen/seebaer","hafen/schreiber","hafen/traeger","hafen/fischfrau","hafen/winker","hafen/hafenmeister","hafen/truhe","arbeit/fass","arbeit/kiste","arbeit/netz","arbeit/seil","arbeit/fisch","arbeit/karre"]),x,y,40,62)),.25)}

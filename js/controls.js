@@ -22,7 +22,6 @@ function foeBox(X,Y,o,pir){carUI("feindinfo");const s=ship(),a=fleetStr(s),b=pir
 $("foe").addEventListener("click",e=>{if(e.target.closest("[data-foex]"))$("foe").hidden=true;const c=e.target.closest("[data-chase]");if(!c)return;
  const[k,v]=c.dataset.chase.split(":"),o=k==="p"?S.pir.find(x=>x.id===+v):S.riv.find(x=>x.id===+v),s=ship();if(!o||s.at>=0&&false)return;
  if(s.work){toast(`Die ${s.name} liegt in der Werft.`);return}chase(s,k,o);sfx("horn",.5);$("foe").hidden=true;toast(`Die ${s.name} nimmt die Verfolgung auf. Nach ${CHASEDAYS} Tagen gibt sie auf.`);if(!speed)setSpeed(last);save();draw(true)});
-const rivInfo=r=>`${r.rich?"Reicher Kauffahrer: ":""}Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines Handelshauses"}: ${KINDS[r.k??1][0]}, ${r.n?`geladen ${r.n} ${G[r.g][0]}`:"leer"}${r.to>=0&&T[r.to]?`, unterwegs nach ${T[r.to][0]}`:""}${r.esc?.length?`, mit ${r.esc.length} Begleitschiff${r.esc.length>1?"en":""}`:""}.`;
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
 let touchTown=null;

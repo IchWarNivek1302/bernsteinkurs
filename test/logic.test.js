@@ -852,7 +852,7 @@ new Function("assert",src+`
  // Versenken: Schiff ist weg, das Haus baut nach, nie in deiner Heimat, belegt einen Werftplatz
  const s=S.ships[0],r=S.riv[0],h=r.house,n0=S.riv.length;s.at=-1;s.w=null;s.anchor=[T[s.from][1]+30,T[s.from][2]];
  rivalWon(s,r,false);assert.equal(S.riv.length,n0-1);assert(!S.riv.includes(r));assert.equal(S.houses[h].lost,1);
- S.houses[h].w=1e6;S.stock.forEach(x=>{for(const g of[1,17,24,32])x[g]=1e4});assert(houseBuild(h));const b=S.hbuild.at(-1);assert(b.t!==HOME);assert.equal(yardJobs(b.t).length,1);
+ S.houses[h].w=1e6;S.stock.forEach(x=>{for(const g of[1,17,24,32])x[g]=1e4});assert(houseBuild(h));const b=S.hbuild.at(-1);assert(b.t!==HOME);assert(yardJobs(b.t).includes(b)&&yardJobs(b.t).length<=yardLv(b.t),"Neubau belegt einen freien Werftplatz");
  S.t=b.end;trafficDay();assert(!S.hbuild.includes(b));assert(S.riv.some(x=>x.house===h&&x.at===b.t));
  // Werftplätze: Stufe begrenzt deine Neubauten, Ausbau gibt einen Platz mehr
  s.at=s.from;S.gold=1e6;S.rank=6;const t=HOME;S.ylv[t]=1;assert(buyShip(t,0));assert(!buyShip(t,0),"Stufe 1: nur ein Neubau");
@@ -893,10 +893,10 @@ new Function("assert",src+`
  assert(/Kapitän/.test(xWhy([a.id,v.id],[L,K],0,0)));const cp=newCap(t);cp.sk=[3,3,3,3,1];cp.ship=a.id;S.caps.push(cp);
  assert(/drei Monate/.test(xWhy([a.id,v.id],[{at:[3,53]}],0,0)),"Expeditionen dauern mindestens drei Monate");assert(/Essen/.test(xWhy([a.id,v.id],[L,K],0,0)));
  // Sicht: je Fähigkeit 1 Stern 50 km bis 5 Sterne 150 km, 0 Sterne gibt es
- assert.equal(xstarKm(0),0);assert.equal(xstarKm(1),50);assert.equal(xstarKm(5),150);const sk0=cp.sk.slice();cp.sk[0]=5;cp.sk[5]=5;assert.equal(xsight([a]),300);cp.sk[0]=0;cp.sk[5]=0;assert.equal(stars(cp,0),0);assert.equal(xsight([a]),15);cp.sk=sk0;cp.sk[5]=2;
+ assert.equal(xstarKm(0),0);assert.equal(xstarKm(1),50);assert.equal(xstarKm(5),150);const sk0=cp.sk.slice();cp.sk[0]=5;cp.sk[5]=5;assert.equal(xsight([a]),300);cp.sk[0]=0;cp.sk[5]=0;assert.equal(stars(cp,0),0);assert.equal(xsight([a]),20);cp.sk=sk0;cp.sk[5]=2;
  // Karte: Unbekanntes ist verborgen, Heimatgewässer bekannt; Seewege um Afrika, kein Weg durch Land
  assert(xseen([3,55])&&!xseen([-1,5])&&!xseen([-30,40]),"Nebel über dem Unbekannten");assert(!S.exp.known.includes(17),"Goldküste ist noch unbekannt");
- const km=xhomeKm(xpl(26));assert(km>17000&&km<23000,"Indien nur um Afrika herum: "+km);assert(xhomeKm(xpl(9))<2600);
+ const wI=xway(XSTART,xpl(26));let km=0;for(let i=1;i<wI.length;i++)km+=xdist(wI[i-1],wI[i]);assert(km>17000&&km<25000,"Indien nur um Afrika herum: "+km);assert(xhomeKm(xpl(9))<3000&&xwf([-30,-10])>xwf([-1,4.5]),"Hochsee schneller als Küste in den Kalmen");
  const e=xrisk([L,K],[a,v],0);a.hold[23]=e.need.food+10;a.hold[4]=e.need.drink+10;a.hold[32]=8;a.hold[1]=20;a.hold[17]=8;v.hold[0]=30;v.hold[1]=40;
  assert.equal(e.ok+e.harm+e.loss,100);assert(e.days>=120,"Expeditionen dauern Monate");assert(xrisk([L,K],[a,v],0).sup>=e.days);
  const home=S.ships[0];home.at=t;assert(/zu Hause/.test(xWhy([a.id,v.id,home.id],[L,K],0,0)));
@@ -928,3 +928,12 @@ new Function("assert",src+`
  S.exp.visited.push(0);S.gold=1e6;assert.equal(xPost(0),"");assert(S.exp.posts[0]);const g2=S.gold;S.t=Math.ceil(S.t/90)*90;xPostDay();assert(S.gold>g2||!S.exp.posts[0]);
 `)(assert);
 ok("Expedition: Voraussetzungen, Nebel, echte Seewege, Einkaufsliste, Umkehr bei knappem Proviant, Speichern, alte Stände, fremde Bauweisen, Raritäten und Niederlassung");
+
+// Ankunft fremder Händler zählt nicht als eigene Ankunft
+new Function("assert",src+`
+ fresh();let n=0;const ob=bitEv;bitEv=(k,...a)=>{if(k==="ankunft")n++;return ob(k,...a)};
+ S.pest={t:9,end:S.t+30};for(let d=0;d<120;d++)advance(1);
+ assert.equal(n,0,"Händler lösen ankunft aus");assert.deepEqual(S.been,[S.ships[0].at]);
+ assert(S.riv.every(r=>!r.pest),"Händler bekommen Quarantäne");
+`)(assert);
+ok("Händler im Hafen zählen nicht als eigene Ankunft, keine Pest und keine besuchten Städte");

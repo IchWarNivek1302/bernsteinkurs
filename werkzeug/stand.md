@@ -1,6 +1,15 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-141
+- Expeditionen schneller und nach Lage: `XSLOW` 2,4 (etwa 38 km am Tag), dazu Wind und Strömung je Zelle (`xwf`/`xwindInit`: offene See schneller, Küsten, Kalmen am Äquator und Gegenwind im Indischen Ozean langsamer). Gemessen mit drei Schiffen: Ulisbo etwa 6 Monate hin und zurück, Mayaküste 13, Goldküste etwa 1,5 Jahre, Indien (Kalikut) 1,8, Malak knapp 2 Jahre.
+- Je weiter weg, desto mehr Ertrag (`xfar`): billigerer Einkauf, höhere Verkaufspreise daheim, mehr und wertvollere Raritäten. Reingewinn bei 100.000 Einsatz etwa: Ulisbo 23.000, Mayaküste 110.000, Goldküste 135.000, Kalikut 200.000, Malak 460.000.
+- Ohne Sterne sieht die Flotte immer mindestens 20 km.
+- Kapitänsfähigkeiten erklärt: „Was bringen die Sterne?“ in der Schenke und am Kapitän (`CHELP`/`capHelp`), Hilfe im Kontorbuch ergänzt.
+- Gesamtprüfung in `werkzeug/PRUEFUNG-bk-141.md`: Fehler behoben (fremde Händler zählten als eigene Ankünfte, Preisbuch-Mission nicht lösbar), Questtexte korrigiert (Kanonen statt Bomben, sechs Fähigkeiten, Bedienung, Ränge), Empfehlungen und Erweiterungsideen.
+- Aufgeräumt: 335 ungenutzte Bilder (3,3 MB), 10 tote Funktionen, alte Deck-, Geh- und Winterbildlogik, zwei alte Übergabedateien. Preisbuch jetzt im Kontorbuch unter Karte.
+- 94 Tests. Browser: alle 24 Städte in 12 Monaten ohne fehlende Bilder, alle Reiter und Gebäude bei 390 px ohne Fehler.
+
 ## 20.12.2026 · bk-140
 - Expeditionen 5-mal langsamer (`XSLOW`, etwa 18 km am Tag): Ulisbo hin und zurück rund 7 Monate, Goldküste etwa 2½ Jahre, Indien 5 bis 6 Jahre. Mindestens 3 Monate (`XMINDAYS`). Ereignisse auf See je Tag seltener (`XEVT` 0,4), Fieber halbiert, Skorbut erst nach 120 Tagen ohne Landgang.
 - Aufdecken kreisförmig entlang der Fahrspur (`S.exp.sight`) statt in Kästchen. Sichtweite = Weitsicht + Erkundung, je 1 Stern 50 km bis 5 Sterne 150 km, höchstens 300 km. Nur noch feine Küsten.
@@ -39,7 +48,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Aufgabenliste liegt bei geöffnetem Fenster dahinter. Doppeltipp-Schnellreise im Zahnrad auf 20× oder 50× einstellbar, Standard 20×, pro Gerät gespeichert. 90 Tests inklusive beider Geschwindigkeiten.
 - Rückmeldung: Performance und Zoom gut. Beim Bewegen Animationen weiterhin kurz pausieren. Später messen, ob durchlaufende Animationen flüssig bleiben.
 - Für später: Anschluss der Stadtmauer an die Ecktürme schließen. Alte Lernmission P01 nach Entfernen des Preisreiters überarbeiten.
-- Externe Prüfung und Projektübersicht in werkzeug/PRUEFUNG-bk-135.md.
+- Externe Prüfung und Projektübersicht damals in werkzeug/PRUEFUNG-bk-135.md (in bk-141 durch PRUEFUNG-bk-141.md ersetzt).
 
 ## 20.12.2026 · bk-134
 - Stadt mit fester SVG-Fläche und CSS-Transformation, pausierten Animationen während der Bewegung und vier geräteabhängigen Zoomstufen. Kameratest 360/1920 px, 500 Bewegungen ohne ViewBox-Wechsel. FPS auf echten Geräten noch prüfen.
@@ -181,7 +190,7 @@ Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: 
 - Eisenkauf, Rückgabe und Verkauf bei 360 und 1366 px geprüft. Musikwert bleibt nach eigener Änderung und Neuladen erhalten.
 
 ## 19.12.2026 · Handel, Stadt und Gefecht (bk-110)
-- Gesamte Übergabe mit Versionsvergleich, Steuerung, Speicherformat und Prüfungen in `werkzeug/UEBERGABE-bk-110.md`.
+- Gesamte Übergabe damals in `werkzeug/UEBERGABE-bk-110.md` (in bk-141 entfernt, siehe Git-Geschichte).
 
 - Stadtgrafiken beim Leerlauf vorladen, identische Motive teilen, erste Ansicht nach Dekodierung einblenden.
 

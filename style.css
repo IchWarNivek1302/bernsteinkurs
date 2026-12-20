@@ -77,8 +77,6 @@ ol.rank{margin:4px 0;padding:0;list-style:none;counter-reset:r}ol.rank li{displa
 .city .cryt,.city .plus{font:700 8px "Alegreya Sans",sans-serif;fill:#10272d;pointer-events:none}.city .plus{fill:#5c4b2a;font-size:12px}
 .city .smoke{animation:smoke 4s linear infinite;opacity:0}.city .s2{animation-delay:2s}
 @keyframes smoke{0%{opacity:.7;transform:translate(0,0)}100%{opacity:0;transform:translate(6px,-22px) scale(2.4)}}
-.city .walk{animation:walk 18s linear infinite alternate}.city .w1{animation-duration:23s;animation-delay:-7s}.city .w2{animation-duration:29s;animation-delay:-13s}
-@keyframes walk{from{transform:translateX(0)}to{transform:translateX(60px)}}
 .city .beam{animation:beam 2s ease-in-out infinite}@keyframes beam{50%{opacity:.25}}
 .city .drop{animation:drop 1.4s ease-in infinite}@keyframes drop{from{transform:translateY(-6px);opacity:1}to{transform:translateY(4px);opacity:0}}
 .city .cry{animation:cry 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}@keyframes cry{50%{transform:translateY(-3px)}}
@@ -130,7 +128,6 @@ summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:p
 #tsv .smoke{animation:csmoke 4s linear infinite;opacity:0;transform-box:fill-box}#tsv .s2{animation-delay:2s}
 @keyframes csmoke{0%{opacity:.75;transform:translate(0,0)}100%{opacity:0;transform:translate(16px,-60px) scale(2.6)}}
 #tsv .stroll{animation:stroll var(--d) linear infinite alternate}@keyframes stroll{to{transform:translateX(var(--dx))}}
-#tsv .walk{animation:walk 14s linear infinite alternate}#tsv .w1{animation-duration:19s}#tsv .w2{animation-duration:23s;animation-direction:alternate-reverse}
 #tsv .cloud{animation:stroll var(--d) linear infinite alternate;--dx:300px}
 #tsv .mill{animation:spin 9s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 #tsv .swing{animation:swing 3s ease-in-out infinite;transform-box:fill-box;transform-origin:top}@keyframes swing{50%{transform:translateY(14px)}}
@@ -156,11 +153,9 @@ b.up{color:light-dark(#17683e,#8be5ae)}b.down{color:light-dark(#a02614,#ffb3a6)}
 em.pb,em.ps{font-style:normal;font-weight:700;font-size:13px;margin-left:4px;border-radius:5px;padding:0 4px;background:#2f8a4b;color:#fff}em.ps{background:#b92f1d}
 
 input.num{flex:1;min-height:40px;border:1px solid var(--line);border-radius:9px;padding:4px 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
-/* Gefahr in Bomben und Kaper-Animation */
+/* Kaper-Animation */
 .danger{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 10px;border-radius:8px;background:#0001}
 .danger small{color:inherit}.danger b{margin-left:auto;color:#b92f1d}
-.bombs{font-size:20px;letter-spacing:1px;white-space:nowrap}.bombs i{font-style:normal;display:inline-block}
-.bombs i.no{filter:grayscale(1);opacity:.25}.bombs i.hb{width:.55em;overflow:hidden;vertical-align:bottom}
 .vs svg{width:64px;height:56px;display:block;margin:0 auto}
 .kaper{position:relative;height:84px;margin:10px 0;overflow:hidden;border-radius:10px;background:linear-gradient(#bfe0ea,#3d8aa0)}
 .kaper svg{width:84px;height:84px}
@@ -215,7 +210,7 @@ ul.need{list-style:none;padding:0;margin:6px 0}ul.need li{padding:2px 0;color:va
 #tsv image{pointer-events:none}#tsv .snow{filter:saturate(.55) brightness(1.18)}#tsv .fall{filter:hue-rotate(-28deg) saturate(.85)}
 #tsv .istroll{animation:istroll calc(var(--d)*2) cubic-bezier(.36,0,.64,1) infinite}@keyframes istroll{50%{transform:translate(var(--dx),var(--dy))}}#tsv .istroll .fw,#tsv .istroll .bw{animation:fwk calc(var(--d)*2) step-end infinite}#tsv .istroll .bw{animation-name:bwk}@keyframes fwk{0%{opacity:1}50%{opacity:0}}@keyframes bwk{0%{opacity:0}50%{opacity:1}}
 #tsv .glow{filter:drop-shadow(0 0 calc(var(--g)*14px) #ffd65a)}
-@media (prefers-reduced-motion:reduce){#tsv .istroll,#tsv .gull,#tsv .bob,#tsv .swim,#tsv .walk,#tsv .sway,#tsv .idle,#tsv .flap,#tsv .istroll .fw{animation:none}#tsv .istroll .bw{display:none}}
+@media (prefers-reduced-motion:reduce){#tsv .istroll,#tsv .gull,#tsv .bob,#tsv .swim,#tsv .sway,#tsv .idle,#tsv .flap,#tsv .istroll .fw{animation:none}#tsv .istroll .bw{display:none}}
 /* Übersichtskarte */
 #minibox{position:absolute;left:8px;top:64px;width:150px;z-index:4;padding-right:30px}@media(min-width:800px){#minibox{width:200px}}.intown #minibox{top:auto;bottom:86px}
 #mini{display:block;width:100%;height:auto;aspect-ratio:128/151;border:2px solid #10272d;border-radius:8px;box-shadow:0 2px 8px #0006;cursor:pointer;touch-action:none;background:#10272d}
@@ -238,7 +233,6 @@ table.cg td{padding:4px;border-top:1px solid var(--line);white-space:nowrap}tabl
 .mh .spark{width:46px!important;height:16px!important;max-width:46px;display:block}
 .cap-say{display:flex;gap:8px;align-items:center}.cap-say img{width:44px;height:44px;object-fit:contain;flex:none}
 /* Kleine Bewegungen in der Stadt: Schritte, Bäume im Wind, Tiere, Flügelschlag */
-#tsv .walk{animation:walk .42s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes walk{from{transform:translateY(0) rotate(-2.5deg)}to{transform:translateY(-2.5px) rotate(2.5deg)}}
 #tsv .sway{animation:sway 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes sway{from{transform:rotate(-.8deg)}to{transform:rotate(.8deg)}}
 #tsv .idle{animation:idle 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes idle{from{transform:scaleY(1)}to{transform:scaleY(.97) rotate(.6deg)}}
 #tsv .flap .f1{animation:f1 .5s steps(1) infinite}#tsv .flap .f2{animation:f2 .5s steps(1) infinite}@keyframes f1{0%{opacity:1}50%{opacity:0}}@keyframes f2{0%{opacity:0}50%{opacity:1}}

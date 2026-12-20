@@ -1,7 +1,7 @@
 # Übergabe an eine andere KI (Stand 19.12.2026, abends)
 
 ## Jetzt als Nächstes
-Rückblick und technische Hinweise zu bk-109 und bk-110 stehen in `werkzeug/UEBERGABE-bk-110.md`.
+Rückblick zu bk-109 und bk-110 steht nur noch in der Git-Geschichte (Datei `werkzeug/UEBERGABE-bk-110.md`, in bk-141 entfernt). Aktuelle Prüfung: `werkzeug/PRUEFUNG-bk-141.md`.
 Die Änderungen für bk-111 bis bk-115 stehen oben in `werkzeug/stand.md`.
 1. Die drei Warenketten sind eingebaut (bk-110). Für die ausführliche Warenkarte liegt nur ein Vorschlag vor. Keine taktische Pause oder Auftragsprognosen.
 2. Danach: Story-Missionen S01–S32 und E1–E4 (`werkzeug/story-missionen.md`), Stadtgeschichten.

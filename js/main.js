@@ -148,7 +148,7 @@ $("body").addEventListener("pointerup",e=>{if(!XDR||e.pointerId!==XDR.id)return;
  XP.stops.push({at:[Math.round(ll[0]*10)/10,Math.round(ll[1]*10)/10]});sfx("bell",.3);draw(true)});
 $("body").addEventListener("pointercancel",()=>{XDR=null});
 $("body").addEventListener("wheel",e=>{const svg=e.target.closest?.("svg.xmap");if(!svg)return;e.preventDefault();xzoom(e.deltaY>0?1.25:.8,xsvgPt(svg,e));svg.setAttribute("viewBox",xvb());clearTimeout(XWT);XWT=setTimeout(()=>draw(true),250)},{passive:false});
-$("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
+$("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d);if(d==="preisbuch"&&e.target.open&&!e.target.querySelector("p,table,button"))draw(true)},true);
 // Neues Spiel: frei oder als Karriere
 // Spielstand auf ein anderes Gerät bringen: Code zeigen, kopieren, teilen, als Datei; Code oder Datei einfügen
 const standOf=o=>`${date(o.t)} ${year(o.t)}, ${f(o.gold)} Taler`;
