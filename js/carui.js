@@ -163,7 +163,9 @@ function questDraw(){
   return dv(`<div class="questRow"><button data-quest="${id}"><b>${CARM[id].ti}</b><span>${step}${CARM[id].kap<=10&&!CARSTEPS[id]&&id!=="L22"?`<small>${CARM[id].hi}</small>`:""}${n>1?` <strong>${f(v)}/${f(n)}</strong>`:""}</span></button><button data-quest-hide="${id}" aria-label="Aufgabe ausblenden: ${CARM[id].ti}" title="Ausblenden">×</button></div>`)
  }).join("")+(ids.length+repairs.length+letters.length+jobs.length<3&&S.car&&Object.keys(S.car.act).length>ids.length?'<button data-quest-add>＋ Aufgabe auswählen</button>':""))
 }
+if(matchMedia("(max-width:799px), (pointer:coarse)").matches){$("questRows").hidden=true;$("questToggle").setAttribute("aria-expanded","false")}
 $("questToggle").onclick=()=>{
+ if(war)return;
  const rows=$("questRows");
  rows.hidden=!rows.hidden;
  $("questToggle").setAttribute("aria-expanded",String(!rows.hidden))
@@ -222,7 +224,7 @@ const questLayout=new ResizeObserver(()=>{
  const town=cityOn>=0,mini=$("minibox").getBoundingClientRect();
  const short=innerHeight<=500;
  const top=Math.ceil(short?64:(town?$("tbar").getBoundingClientRect().bottom:mini.bottom+65)+8);
- const end=town&&!short?mini.top:$("dock").getBoundingClientRect().top;
+ const end=town&&!short&&mini.width?mini.top:$("dock").getBoundingClientRect().top;
  const box=$("quests");
  box.style.setProperty("--miniRight",mini.right+"px");
  if(end-top<100&&!short){

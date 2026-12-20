@@ -166,7 +166,7 @@ fresh();{const t=S.ships[0].at;S.gold=1e5;const o=pawnOffers(t)[0];assert(lend(t
  S.gold=0;S.debt=0;S.t=Math.ceil(S.t/7+1)*7;tick();assert(S.debt===0&&S.unpaid>0,"leere Kasse macht keine Schulden von selbst");assert(borrow(700)&&S.debt===700,"Kredit gezielt aufnehmen")}
 ok("Pfandhaus: Kredite vergeben, pfänden, gezielt leihen");
 {fresh();const s=S.ships[0],t=s.at;s.hp=40;S.gold=100000;s.hold[1]=10;s.hold[5]=5;const c=fixCost(s);assert(repair(s,25)&&s.hold[1]<10&&s.hp===40&&S.gold>100000-c&&s.work.end===S.t+3,"Reparatur braucht Zeit");S.t=s.work.end;yardWork();assert(s.hp===65&&!s.work,"Teilweise ausbessern");S.gold=1;assert(!repair(s),"ohne Geld kein Ausbessern");S.gold=1e5;s.hold[1]=0;S.stock[t][1]=0;assert(!repair(s)&&/Holz/.test(repWhy(s)),"ohne Holz kein Ausbessern");
-S.gold=100000;S.ban[t]=S.t+50;assert(banned(t)&&bribe(t)&&!banned(t),"Im Badehaus Ächtung wegschmieren");const r0=S.rep[t];assert(rumor(t)&&S.rep[t]>r0,"Gerüchte bringen Ansehen")}
+S.gold=100000;S.ban[t]=S.t+50;assert(banned(t)&&bribe(t)&&!banned(t),"Im Badehaus Ächtung wegschmieren");const r0=S.rep[t];const h=rumorTarget();assert(rumor(t)&&S.rep[t]===r0&&houseRep(h)===47,"Gerüchte treffen die Konkurrenz")}
 ok("Ausbessern in Teilen, Badehaus");
 {fresh();const t=HOME,s=S.ships[0];S.gold=1e6;assert(!runFor(t),"ohne Verdienste keine Wahl");S.merit[t]=200;S.rep[t]=80;S.jobsDone[t]=3;S.rank=3;assert(runFor(t)&&S.vote[t],"Kandidatur");
  assert(buyVotes(t)!==false||!S.vote[t]);if(S.vote[t]){S.t=S.vote[t].end+.1;let won=false;for(let i=0;i<1;i++){elections()}won=mayor(t);assert(won||!S.vote[t],"Wahl wird ausgezählt")}
@@ -292,7 +292,7 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=12)c
 // Tresen: winziges Ansehen, einmal am Tag, mit Grund; während „Baurecht“ in Beckelü mehr
 fresh();{const s=S.ships[0],t=s.at;S.gold=1000;const r0=S.rep[t];assert(drink(t,2)&&Math.abs(S.rep[t]-r0-.05)<1e-9,"Runde gibt nur 0,05");assert(!drink(t,0)&&/morgen/i.test(drinkWhy(t,0)),"einmal am Tag, mit Grund");
  S.ships[0].at=-1;S.kon=S.kon.map(()=>null);assert(/Schiff/.test(drinkWhy(t,0)),"ohne Schiff oder Kontor: Grund");
- freshCareer();S.ships[0].at=HOME;carBegin("L57");const r1=S.rep[HOME];drink(HOME,0);assert(Math.abs(S.rep[HOME]-r1-.3)<1e-9,"Baurecht: Bier gibt 0,3");
+ freshCareer();S.ships[0].at=HOME;carBegin("L57");const r1=S.rep[HOME];drink(HOME,0);assert(Math.abs(S.rep[HOME]-r1-.01)<1e-9,"Auch für Baurecht kein Sonderbonus");
  ok("Tresen: wenig Ansehen, Grund bei Ablehnung, Ausnahme Baurecht")}
 // Piratenflagge: kein Einlaufen, Türme feuern, Schiff bleibt draußen
 fresh();{const s=S.ships[0],to=s.at===9?8:9;order(s,{t:to});s.jolly=true;s.jollyEnd=S.t+99;const h0=s.hp,r0=S.rep[to];let n=0;while(moving(s)&&n++<5000)move(s,.05);
@@ -417,7 +417,7 @@ ok("Deck mit Seiten")
 {CARAUTO=true;freshCareer();S.gold=1e6;for(const id of["F20e","F55h","F60v","F67p","F99k"])assert(CARM[id],"Aufgabe "+id);
  const s=S.ships[0];s.at=9;s.hold[15]=25;assert(give(9,15,20)===20&&s.hold[15]===5&&S.car.c["abgabe@9#15"]===20,"Ware abgegeben");
  const k0=!!S.kon[15];CARON.erbeAus();assert(S.kon[15]&&(sum(S.kon[15].hold)>0||S.gold>1e6),"Erbe: Kontor in Bire");
- CARON.hunger();assert(S.hunger.ts.length===3,"Hungerwinter");s.at=2;s.hold[0]=40;const r0=S.rep[2];assert(give(2,0,30)===30&&S.rep[2]>r0+5&&S.car.c.hunger===30&&S.car.c.gespendet===30,"Getreide gespendet: viel Ansehen");
+ CARON.hunger();assert(S.hunger.ts.length===3,"Hungerwinter");s.at=2;s.hold[0]=40;const r0=S.rep[2];assert(give(2,0,30)===30&&S.rep[2]>r0&&S.rep[2]<=r0+2.4&&S.car.c.hunger===30&&S.car.c.gespendet===30,"Getreide gespendet: viel Ansehen");
  S.stock[2][0]=0;trade(s,0,-10);assert(S.car.c.hunger===40,"verkaufen zählt auch");
  CARON.pest();s.at=-1;s.from=13;s.to=9;s.w=null;s.dist=0;let n=0;while(!move(s,.2)&&n++<5000);assert(s.pest>S.t,"Quarantäne");s.at=-1;s.from=9;s.to=11;s.w=null;s.dist=0;n=0;while(!move(s,.2)&&n++<5000);assert(S.car.c.pestbruch===1,"Quarantäne gebrochen");
  s.pest=S.t-1;pestDay();assert(S.car.c.quarantaene===1,"Quarantäne eingehalten");
@@ -724,7 +724,7 @@ new Function("assert",src+`
   S.gold=0;S.gold=500000;assert(!letterStep(i))
  }
  const s=S.ships[0];s.at=-1;s.anchor=[430,1930];S.rank=4;findLogbook(s);assert(!S.logbook);
- S.rank=5;s.anchor=[500,2010];findLogbook(s);assert(!S.logbook);
+ S.rank=7;findLogbook(s);assert(!S.logbook);S.mayor=[HOME];s.anchor=[500,2010];findLogbook(s);assert(!S.logbook);
  s.at=22;s.anchor=null;S.pir=[];S.storms=[];S.nests=[];
  order(s,{p:[430,1930]});assert(s.w.len>0);
  for(let i=0;i<1000&&moving(s);i++)advance(.1);
@@ -739,12 +739,13 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
  const map=js("mapview"),ctl=js("controls");
  new Function("assert",src+`
  fresh();let sheet=false,dirty=false,mark=null,cur=0,speed=0,mode="",view=-1,tab="";
+ let timer,entered=-1;const setTimeout=fn=>timer=fn,clearTimeout=()=>{},enterTown=t=>entered=t;
  const ship=()=>S.ships[cur],V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
  S.pir=[];S.riv=[];
  `+map.slice(map.indexOf("const wide="),map.indexOf("// Liegt ein Schiff"))+
  ctl.slice(ctl.indexOf("const HOLD="),ctl.indexOf("const rivName="))+
  ctl.slice(ctl.indexOf("const world="),ctl.indexOf("const seaAt="))+
- ctl.slice(ctl.indexOf("const press="),ctl.indexOf('cv.addEventListener("wheel"'))+`
+ ctl.slice(ctl.indexOf("let touchTown="),ctl.indexOf('cv.addEventListener("wheel"'))+`
  for(const width of [360,1920]){
   V.w=width;V.z=1;V.x=100;V.y=100;
   const before=world(150,150);zoom(10,150,150);assert.equal(V.z,6);assert.deepEqual(world(150,150),before);
@@ -754,6 +755,11 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
  click(430,1930);assert(moving(ship()));assert.equal(speed,.1);assert.deepEqual(ship().w.p.at(-1),[430,1930]);
  const [,x,y]=T[13];portHits.push([x,y,0]);click(x,y);assert.equal(ship().to,13);assert.equal(speed,.1);
  press(...T[20].slice(1,3));assert.equal(ship().to,20);assert.equal(speed,5);
+ const touch={pointerType:"touch",pointerId:5,button:0,offsetX:x,offsetY:y};
+ cv.onpointerdown(touch);cv.onpointerup(touch);assert.equal(entered,-1);assert.equal(ship().to,20);
+ cv.onpointerdown(touch);cv.onpointerup(touch);assert.equal(ship().to,13);assert.equal(speed,2);
+ const holdCity={...touch,offsetX:T[20][1],offsetY:T[20][2]};
+ cv.onpointerdown(holdCity);timer();cv.onpointerup(holdCity);assert.equal(entered,20);assert.equal(ship().to,13);
  `)(assert)
 }
 ok("Seekarte mit 360 und 1920 Pixeln, Zoomanker, Linksklick und Zeitraffer");
@@ -798,3 +804,32 @@ ok("Seltene Schiffstypen mit 1 % Gesamtchance, echten Kapazitäten, Forschung, R
  `)(assert)
 }
 ok("Werft verrät unbekannte Schiffstypen nicht und veröffentlicht nur fertige Baupläne");
+{
+ const js=fs.readFileSync(path.join(__dirname,"../js/city.js"),"utf8");
+ new Function("assert",`
+ const TW=128,clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),cityOn=1,cityPlan=()=>({bx:[-200,2300],by:[80,1600]}),CV={keys:{}};
+ let writes=0,frame,hoverPoint=null;
+ const tsv={style:{},setAttribute(){writes++},classList:{contains:()=>true,remove(){}}},requestAnimationFrame=f=>{frame=f;return 1},setTimeout=()=>0;
+ const $=()=>({getBoundingClientRect:()=>({width:CV.width,height:CV.height,left:0,top:0})});
+ `+js.slice(js.indexOf("const vbW="),js.indexOf("function prosperity"))+js.slice(js.indexOf("function cityZoom("),js.indexOf("// Treffer"))+`
+ for(const [w,h] of [[360,800],[1920,1080]]){
+  CV.width=w;CV.height=h;CV.level=2;camSize();assert.equal(new Set(CV.levels).size,4);
+  const old=writes;CV.x=400;CV.y=100;const anchor=CV.x+100/CV.base;
+  cityZoom(1,100,200);frame();assert(Math.abs(CV.x+100/(CV.z*CV.base)-anchor)<1e-6);
+  for(let i=0;i<500;i++){CV.x+=1;camClamp()}
+  for(let i=0;i<5;i++){cityZoom(-1,100,100);frame()}
+  assert.equal(CV.level,0);assert.equal(writes,old);assert(!tsv.style.transform.includes("NaN"));assert(vbH()<=1520.001)
+ }
+ `)(assert)
+}
+ok("Stadtkamera bei 360 und 1920 px mit vier Stufen, Zoomanker und festem SVG-Ausschnitt");
+new Function("assert",src+`
+ fresh();S.gold=1e6;const t=HOME,initial=S.rep[t],highPrice=rumorCost(t),s=S.ships[0],c=capOf(s);
+ assert(donate(t,patronCost(2000)));const a=S.rep[t];assert(a>initial);
+ donate(t,10000);assert.equal(S.rep[t],a);
+ for(let i=0;i<5;i++){S.t+=90;donate(t,20000)}
+ assert.equal(S.rep[t],initial+10);assert.equal(civicLeft(t),0);S.gold=10000;assert(rumorCost(t)<highPrice);
+ c.sk[0]=2.499;c.tr=4;c.voyages=0;for(let i=0;i<499;i++)arriveCaptain(s,t);assert.equal(watchStars(s),2);
+ arriveCaptain(s,t);assert.equal(watchStars(s),2.5);
+`)(assert);
+ok("Wohltaten gedeckelt, Wartefrist, Vermögenskosten und halber Stern erst bei Fahrt 500");

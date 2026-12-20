@@ -4,7 +4,7 @@ const wide=()=>V.w>=800,pad=()=>sheet?(wide()?[398,0]:[0,$("sheet").offsetHeight
 const clampAxis=(v,vis,world)=>vis>=world?(world-vis)/2:Math.min(world-vis,Math.max(0,v));
 const mapScale=z=>clamp(z,Math.min(6,Math.max(V.w/W,V.h/H*.68)),6);
 const limit=()=>{const[a,b]=pad();V.z=mapScale(V.z);V.x=clampAxis(V.x,(V.w-a)/V.z,W);V.y=clampAxis(V.y,(V.h-b)/V.z,H);dirty=true};
-const zoom=(k,x=(V.w-pad()[0])/2,y=(V.h-pad()[1])/2)=>{if(!Number.isFinite(k)||k<=0)return;carUI(k>1?"zoomrein":"zoomraus");const a=V.x+x/V.z,b=V.y+y/V.z;V.z=mapScale(V.z*k);V.x=a-x/V.z;V.y=b-y/V.z;limit()};
+const zoom=(k,x=(V.w-pad()[0])/2,y=(V.h-pad()[1])/2)=>{if(!Number.isFinite(k)||k<=0)return;carUI(k>1?"zoomrein":"zoomraus");const a=V.x+x/V.z,b=V.y+y/V.z;V.z=mapScale(V.z*k);V.x=a-x/V.z;V.y=b-y/V.z;limit();if(k<1&&V.z===mapScale(0))carUI("weltkarte")};
 // Liegt ein Schiff still, zeigt es weiter in seine letzte Fahrtrichtung
 const pos=s=>{if(moving(s)){const p=along(wayOf(s),s.dist);s.ang=p.ang;return p}return{x:here(s)[0],y:here(s)[1],ang:s.at>=0?0:s.ang||0}};
 const spots=()=>{const n={};return S.ships.map(s=>{const p={...pos(s)};if(s.at>=0){const k=n[s.at]=(n[s.at]||0)+1;p.x+=(k-1)%3*34*(p.x>W/2?-1:1);p.y+=((k-1)/3|0)*26}return p})};
@@ -128,6 +128,10 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const P=spots();S.ships.forEach((v,i)=>{if(v.at>=0)return;if(v.lead!=null&&S.ships.some(o=>o.id===v.lead))return;aura(v,P[i],BS[v.k]);if(i===cur){cx.strokeStyle="#f0b429";cx.lineWidth=3;cx.beginPath();cx.ellipse(P[i].x,P[i].y+10,38*BS[v.k],13*BS[v.k],0,0,7);cx.stroke()}boat(boats[v.k],P[i],BS[v.k],i+9,v.jolly&&!foreign(v.k)?"pirat":MAPSHIP[v.k],v,true);badge(P[i],1+flock(v).length,BS[v.k]);capHat(v,P[i],BS[v.k])});
  mini();cx.setTransform(r,0,0,r,0,0);
  if(mark){const x=(mark[0]-V.x)*V.z,y=(mark[1]-V.y)*V.z;cx.strokeStyle="#ffe08a";cx.lineWidth=3;cx.beginPath();cx.arc(x,y,11,0,7);cx.moveTo(x-4,y-4);cx.lineTo(x+4,y+4);cx.moveTo(x+4,y-4);cx.lineTo(x-4,y+4);cx.stroke()}
+ if(!S.mayor?.length&&V.z>=.85&&on(425,1930)){
+  const x=clamp((425-V.x)*V.z,116,V.w-116),y=(1930-V.y)*V.z;
+  cx.save();cx.fillStyle="#132b34e8";cx.fillRect(x-112,y-17,224,34);cx.textAlign="center";cx.fillStyle="#fff0c8";cx.font="bold 12px system-ui";cx.fillText("Durchfahrt erst möglich, sobald",x,y-3);cx.fillText("du mindestens Bürgermeister bist.",x,y+11);cx.restore()
+ }
  // Ortsschilder in fester Größe, Überlappungen fallen weg
  cx.font='700 13px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";const used=[],sel=sheet?view:-1;
  const order=T.map((_,i)=>i).sort((a,b)=>(b===sel)-(a===sel)||(b===s.at)-(a===s.at)||(b===s.to)-(a===s.to));

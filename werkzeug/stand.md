@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-134
+- Stadt mit fester SVG-Fläche und CSS-Transformation, pausierten Animationen während der Bewegung und vier geräteabhängigen Zoomstufen. Kameratest 360/1920 px, 500 Bewegungen ohne ViewBox-Wechsel. FPS auf echten Geräten noch prüfen.
+- Gerenderte Natursteinmauern und Rundtürme im Sommer und Winter. Freie Eckfelder, Werft und zusätzliche Wehrtürme eingerückt. Bisherige Tore bleiben. 32 alte Mauermotive und sechs ungenutzte Screenshots entfernt.
+- Touch am Stadtbild, Namen oder Hafenpunkt: Doppeltipp 20×, Halten öffnet die Stadt ohne Fahrt. Einzelaktion nach 320 ms. Kleine Karte mobil und Kartensymbol allgemein entfernt. Aufgaben mobil kleiner, transparent und anfangs eingeklappt. Preisreiter entfernt. Waffen im Kontor sichtbar.
+- Geldspenden wirken höchstens alle 90 Tage. Spenden, Stiftung, Hungerhilfe und Tresen zusammen höchstens +10 je Stadt. Kosten abhängig vom Vermögen. Gerüchte senken das Ansehen des reichsten nicht verbündeten Hauses und bremsen dessen Wachstum. Normale Fahrten erhöhen Weitsicht, Handel und Segeln erst nach jeweils 500 Ankünften um einen halben Stern. Lehrgänge separat.
+- Meerenge bei Donlon mit Amtsprüfung, Rang allein reicht nicht. Fernreisen weiterhin nur Planung nach dem geheimen Fund. Schiffsporträts entsprechen dem Entwurf, Drehmodelle bleiben vereinfacht.
+- 90 Tests. Keine neuen Häfen. Kein Endbalancing.
+
 ## 20.12.2026 · bk-133
 - Sechs verborgene, eigenständige Schiffstypen mit unterschiedlichen Rümpfen, Segeln, Kapazitäten und Waffenplätzen. Freigestellte gemalte Porträts nach dem bisherigen Entwurf für Werft, Flotte und Stadthafen; jeweils 72 aus räumlicher Geometrie projizierte Ansichten auf der Seekarte und im Gefecht, auch im klassischen Kartenmodus. Keine Einzelbilder pro Winkel oder Sammlung im UI. 
 - Bei einer gelungenen Kaperung mit Platz in der Flotte insgesamt höchstens 1 % Chance auf einen dieser Typen, gleichmäßig auf die Typen verteilt. Auch ohne aktive Reise möglich. Typ und Bauweise werden nur bei tatsächlichem Fund sichtbar; unbekannte Typen fehlen in der Werftliste.

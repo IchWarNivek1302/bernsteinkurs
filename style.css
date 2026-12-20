@@ -504,3 +504,18 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 .needs{display:flex;flex-wrap:wrap;gap:4px 10px}.needs span{display:inline-flex;align-items:center;gap:3px;font-size:14px}
 .taleChart{display:block;width:100%;border:2px solid #91683d;border-radius:8px;margin:5px 0}
 #tsv .cityBrick{filter:saturate(.82) brightness(.98)}
+#tsv{transform-origin:0 0;will-change:transform;contain:layout paint}
+#tsv.moving *{animation-play-state:paused!important;transition:none!important}
+#tsv.moving .hit:hover{filter:none}
+#sp20:not([aria-pressed=true]){display:none}
+@media(max-width:799px),(pointer:coarse){
+ #minibox #mini,#minibox #mzoom,#minibox #mgrip{display:none}
+ #minibox{padding:0;width:auto!important;pointer-events:none}
+ #minibox #car{pointer-events:auto}
+ #quests:not([hidden]),.sheeton #quests:not([hidden]){display:block;z-index:15;left:8px!important;background:rgba(8,47,57,.25);text-shadow:0 1px 3px #000;max-height:38dvh!important}
+ #quests:has(#questRows[hidden]){width:auto}
+ #quests #questToggle{background:rgba(8,47,57,.25)}
+ #quests button,#questRows b{font-size:11px;text-shadow:0 1px 2px #001c26,0 0 3px #001c26;padding:4px 7px}
+ body:has(#war:not([hidden])) #quests{display:none!important}
+ #speed:has(#sp20[aria-pressed=true]) button{min-width:28px;padding:0 2px;font-size:12px}
+}
