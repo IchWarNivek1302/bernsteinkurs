@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-131
+- Klick oder Tipp aufs Wasser startet direkt mit 1×. Hafenpunkte haben Vorrang bei überlappenden Schiffen. Rechtsklick und Halten bleiben Zeitraffer.
+- Seekarte bis 6×, Mausrad normalisiert und Zoomtasten zentrieren auf der freien Fläche.
+- Stadt bündelt Kamera und Mausabfragen pro Bild. Transparenzmasken und Mauerbilder werden wiederverwendet, weniger Bäume bewegen sich gleichzeitig.
+- Steuerung bei 360 und 1920 Pixeln im automatisierten Test. Bildrate auf Endgeräten noch offen.
+
 ## 20.12.2026 · bk-130
 - Zwei verdeckte Geschichten mit eigenen Etappen, Teillieferungen und fester Einmalzahlung in Karriere und freiem Spiel. Keine normalen Auftragsplätze belegt. Fortschritt und ausgeblendete Briefe bleiben gespeichert.
 - Verborgene Reiseplanung mit Vergleich von Fahrtzeiten, Vorräten und Risiken. Nur Vorschau, noch keine Abfahrt. Keine unbekannten Inhalte in Hilfe, Statistik, Listen oder Vorschau verraten.

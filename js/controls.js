@@ -35,18 +35,20 @@ cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mou
 cv.onpointerleave=()=>{if(mouse)tip(-1)};cv.onpointercancel=e=>{drop();pts.delete(e.pointerId)};
 cv.oncontextmenu=e=>{e.preventDefault();if(mouse)press(e.offsetX,e.offsetY)};
 cv.onpointerup=e=>{drop();$("foe").hidden=true;if(!pts.delete(e.pointerId)||moved>9)return;const X=e.offsetX,Y=e.offsetY,[x,y]=world(X,Y),now=performance.now(),dbl=now-lastTap[0]<320&&Math.hypot(X-lastTap[1],Y-lastTap[2])<40;lastTap=[dbl?0:now,X,Y];
+ // Der sichtbare Zielpunkt liegt vor Schiffen und der überlappenden Stadtgrafik.
+ const d0=dotAt(X,Y);if(d0>=0)return sailTo({t:d0},false);
  const ph=portHits.find(h=>Math.hypot(h[0]-X,h[1]-Y)<12);if(ph&&ph[2]>=0){cur=ph[2];open(-1);return}
  const lb=labHits.find(([a,b,w])=>X>=a&&X<=a+w&&Y>=b&&Y<=b+20);
  const t=lb?lb[3]:townHit(X,Y),P=spots(),i=P.findIndex((p,k)=>S.ships[k].at<0&&Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z));
  if(!lb&&i>=0){cur=i;carUI("sichtkreis");open(-1);return}
  const pi=S.pir.find(p=>sighted(p)&&Math.hypot(p.x-x,p.y-14-y)<Math.max(30,24/V.z));if(pi&&t<0){foeBox(X,Y,pi,true);seeShow={id:pi.id,until:performance.now()+7000};dirty=true;return}
  const rv=S.riv.find(r=>{if(r.at>=0)return false;const p=pos(r);return Math.hypot(p.x-x,p.y-10-y)<Math.max(20,18/V.z)});if(rv&&t<0){foeBox(X,Y,rv,false);return}
- const d0=lb?-1:dotAt(X,Y);if(d0>=0){sailTo({t:d0});return}
  if(t>=0){const own=S.ships.findIndex(v=>v.at===t);if(own>=0&&ship().at!==t)cur=own;if(sheet)shut();enterTown(t);return}
  if(dbl){mark=null;zoom(1.7,X,Y);draw(true);return}
- if(sheet){shut();return}
- const sp=seaAt(X,Y);if(sp&&moving(ship())){carUI("umlenken");return sailTo({p:sp})}mark=ship().route?null:sp;draw(true)};
-cv.addEventListener("wheel",e=>{e.preventDefault();tip(-1);zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+ const sp=seaAt(X,Y);
+ if(sp){if(moving(ship()))carUI("umlenken");return sailTo({p:sp},false)}
+ if(sheet)shut();else toast("Dort ist Land. Wähle einen Hafenpunkt oder das Meer.")};
+cv.addEventListener("wheel",e=>{e.preventDefault();tip(-1);zoom(Math.exp(clamp(-e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?300:1)*.002,-.7,.7)),e.offsetX,e.offsetY)},{passive:false});
 $("zi").onclick=()=>zoom(1.35);$("zo").onclick=()=>zoom(1/1.35);
 let placed=false;
 const size=new ResizeObserver(()=>{const b=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!b.width)return;V.w=b.width;V.h=b.height;cv.width=b.width*d;cv.height=b.height*d;if(!placed){placed=true;V.z=b.width<800?.72:Math.max(.5,b.width/1700);limit();centre(pos(ship()))}limit()});

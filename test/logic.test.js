@@ -714,3 +714,26 @@ new Function("assert",src+`
  assert(blueWaterEstimate(s,360).rations>e.rations);
 `)(assert);
 ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
+{
+ const js=n=>fs.readFileSync(path.join(__dirname,"../js/"+n+".js"),"utf8");
+ const map=js("mapview"),ctl=js("controls");
+ new Function("assert",src+`
+ fresh();let sheet=false,dirty=false,mark=null,cur=0,speed=0,mode="",view=-1,tab="";
+ const ship=()=>S.ships[cur],V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
+ S.pir=[];S.riv=[];
+ `+map.slice(map.indexOf("const wide="),map.indexOf("// Liegt ein Schiff"))+
+ ctl.slice(ctl.indexOf("const HOLD="),ctl.indexOf("const rivName="))+
+ ctl.slice(ctl.indexOf("const world="),ctl.indexOf("const seaAt="))+
+ ctl.slice(ctl.indexOf("const press="),ctl.indexOf('cv.addEventListener("wheel"'))+`
+ for(const width of [360,1920]){
+  V.w=width;V.z=1;V.x=100;V.y=100;
+  const before=world(150,150);zoom(10,150,150);assert.equal(V.z,6);assert.deepEqual(world(150,150),before);
+ }
+ V.z=1;V.x=V.y=0;
+ const click=(offsetX,offsetY)=>{const e={pointerType:"mouse",pointerId:1,button:0,offsetX,offsetY};cv.onpointerdown(e);cv.onpointerup(e)};
+ click(430,1930);assert(moving(ship()));assert.equal(speed,.1);assert.deepEqual(ship().w.p.at(-1),[430,1930]);
+ const [,x,y]=T[13];portHits.push([x,y,0]);click(x,y);assert.equal(ship().to,13);assert.equal(speed,.1);
+ press(...T[20].slice(1,3));assert.equal(ship().to,20);assert.equal(speed,5);
+ `)(assert)
+}
+ok("Seekarte mit 360 und 1920 Pixeln, Zoomanker, Linksklick und Zeitraffer");

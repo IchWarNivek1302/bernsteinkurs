@@ -2,8 +2,9 @@
 /* Kartenansicht. Das offene Blatt verdeckt einen Teil, darum zählt nur die freie Fläche. */
 const wide=()=>V.w>=800,pad=()=>sheet?(wide()?[398,0]:[0,$("sheet").offsetHeight]):[0,0];
 const clampAxis=(v,vis,world)=>vis>=world?(world-vis)/2:Math.min(world-vis,Math.max(0,v));
-const limit=()=>{const[a,b]=pad();V.z=Math.min(2,Math.max(V.w/W,V.h/H*.68,V.z));V.x=clampAxis(V.x,(V.w-a)/V.z,W);V.y=clampAxis(V.y,(V.h-b)/V.z,H);dirty=true};
-const zoom=(k,x=V.w/2,y=V.h/2)=>{carUI(k>1?"zoomrein":"zoomraus");const a=V.x+x/V.z,b=V.y+y/V.z;V.z=Math.min(2,Math.max(V.w/W,V.h/H*.68,V.z*k));V.x=a-x/V.z;V.y=b-y/V.z;limit()};
+const mapScale=z=>clamp(z,Math.min(6,Math.max(V.w/W,V.h/H*.68)),6);
+const limit=()=>{const[a,b]=pad();V.z=mapScale(V.z);V.x=clampAxis(V.x,(V.w-a)/V.z,W);V.y=clampAxis(V.y,(V.h-b)/V.z,H);dirty=true};
+const zoom=(k,x=(V.w-pad()[0])/2,y=(V.h-pad()[1])/2)=>{if(!Number.isFinite(k)||k<=0)return;carUI(k>1?"zoomrein":"zoomraus");const a=V.x+x/V.z,b=V.y+y/V.z;V.z=mapScale(V.z*k);V.x=a-x/V.z;V.y=b-y/V.z;limit()};
 // Liegt ein Schiff still, zeigt es weiter in seine letzte Fahrtrichtung
 const pos=s=>{if(moving(s)){const p=along(wayOf(s),s.dist);s.ang=p.ang;return p}return{x:here(s)[0],y:here(s)[1],ang:s.at>=0?0:s.ang||0}};
 const spots=()=>{const n={};return S.ships.map(s=>{const p={...pos(s)};if(s.at>=0){const k=n[s.at]=(n[s.at]||0)+1;p.x+=(k-1)%3*34*(p.x>W/2?-1:1);p.y+=((k-1)/3|0)*26}return p})};

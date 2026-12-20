@@ -126,7 +126,7 @@ function estateArt(img,x,y,w,stage){
 }
 function spr(p,x,y,w){const sn=snowy(),own=/^(baum|turm|mauer)\//.test(p),win=sn&&(W3.has(p)?"w/"+p:WINTER[p]);const src=own?(sn?p.replace("/","/w_"):p.startsWith("baum/")&&season()===2?p.replace("/","/h_"):p):win?win:sn&&/^bau\//.test(p)?"schnee/"+p.replace("/","_"):p;const h=w*1.7,frost=sn&&!own&&!win&&!/^bau\//.test(p);
  const img=`<image href="img/stadt/${src}.webp" x="${x-w/2}" y="${y-h}" width="${w}" height="${h}" preserveAspectRatio="xMidYMax meet"${frost?' class="frost"':/^(geb|haus)\/(patrizier|rathaus|markt|kirche|haus_rot|haus_blau)$/.test(src)?' class="cityBrick"':""}${cityFace(src,x,y)}/>`;
- return p.startsWith("baum/")?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
+ return p.startsWith("baum/")&&(x+y)%5===0?`<g class="sway" style="animation-delay:-${((x*7+y*3)%50/10).toFixed(1)}s">${img}</g>`:img}
 // Ersatz, falls ein Bild fehlt: einfacher Iso-Körper (liegt unter dem Bild)
 const block=(x,y,w,h,c)=>`<path d="M${x} ${y}l${-w/2} ${-w/4}v${-h}l${w/2} ${-w/4}l${w/2} ${w/4}v${h}z" fill="${c}" opacity=".0"/>`;
 function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>isoX(P,i,j),Y=(i,j)=>isoY(P,i,j),r=seeded(P.seed),sea=season(),iced=snowy()&&ICY.includes(t);
@@ -175,7 +175,7 @@ function cityScene(t){pinLayer="";snowT=t;const P=cityPlan(t),{n,g}=P,X=(i,j)=>i
   const hh=o.big?TW*1.6:o.deco?TW*.5:TW*1.15,hw=o.big?TW*1.6:o.deco?TW*.55:TW*.85;
   add(o.i,o.j,hitBox(o.go,o.name,x-hw/2,y-hh,hw,hh,art,extra)+(o.pin?pin(x,y-hh-14,name,(o.kontor&&S.kon[t]?"own ":"")+"key"):""))}
  const wall=has(t,4),tw=S.tow[t];
- if(wall){s+=stoneDef(sn);stoneWall(P,X,Y,add,sn)}
+ if(wall)stoneWall(P,X,Y,add,sn,wallTile);
  if((S.fwork[t]||[]).some(f=>f.i===4))s+=pin(X(P.mi,P.a-1),Y(P.mi,P.a-1)-TW*1.2,"Stadtmauer im Bau","site");
  // Wehrtürme (Stufen) an der Mauer
  const tpos=[[P.a-1,P.mj-3],[P.b+1,P.mj-3],[P.mi+3,P.a-1],[P.a-1,P.Q-2],[P.b+1,P.Q-2]];
@@ -220,6 +220,10 @@ let cityOn=-1,citySig="",buildAt=-1,CSHIP={};
 const CV={x:0,y:0,z:1,w:1,h:1,base:1,keys:{},drag:0};
 const tsv=$("tsv");
 const vbW=()=>CV.w/(CV.base*CV.z),vbH=()=>CV.h/(CV.base*CV.z);
+let cityFrame=0;
+function moveCity(){
+ if(!cityFrame)cityFrame=requestAnimationFrame(()=>{cityFrame=0;camClamp()})
+}
 function camClamp(){if(cityOn<0)return;const P=cityPlan(cityOn),bw=P.bx[1]-P.bx[0],bh=P.by[1]-P.by[0];CV.z=Math.max(CV.z,CV.w/(CV.base*bw),CV.h/(CV.base*bh));const vw=vbW(),vh=vbH();CV.x=clamp(CV.x,P.bx[0],P.bx[1]-vw);CV.y=clamp(CV.y,P.by[0],P.by[1]-vh);tsv.setAttribute("viewBox",`${CV.x} ${CV.y} ${vw} ${vh}`)}
 function camSize(){const b=$("town").getBoundingClientRect();if(!b.width||cityOn<0)return;const P=cityPlan(cityOn);CV.w=b.width;CV.h=b.height;CV.base=Math.max(b.width/(TW*(b.width<700?6.5:9)),b.height/P.H*.9);camClamp()}
 function prosperity(t){
@@ -251,29 +255,33 @@ function cityAct(el){const go=el.dataset.go,t=cityOn;
  if(go==="ship"){const v=byId(el.dataset.id);if(v){cur=S.ships.indexOf(v);part="s"+v.id}open(-1,"ladung");return}
  if(go==="stadt")buildAt=-1;if(el.dataset.say&&go==="bad")toast(el.dataset.say);open(t,go)}
 const cityTap=el=>cityAct(el);
-function cityZoom(k,cx,cy){const b=tsv.getBoundingClientRect(),px=cx-b.left,py=cy-b.top,ax=CV.x+px/(CV.base*CV.z),ay=CV.y+py/(CV.base*CV.z);CV.z=clamp(CV.z*k,.4,2.4);CV.x=ax-px/(CV.base*CV.z);CV.y=ay-py/(CV.base*CV.z);CV.drag=performance.now();camClamp()}
+function cityZoom(k,cx,cy){const b=tsv.getBoundingClientRect(),px=cx-b.left,py=cy-b.top,ax=CV.x+px/(CV.base*CV.z),ay=CV.y+py/(CV.base*CV.z);CV.z=clamp(CV.z*k,.4,2.4);CV.x=ax-px/(CV.base*CV.z);CV.y=ay-py/(CV.base*CV.z);CV.drag=performance.now();moveCity()}
 // Treffer nur auf sichtbaren Pixeln: Bilder haben durchsichtige Ränder, die sonst Nachbarn verdecken
 const ALPHA=new Map;
 function alphaAt(img,cx,cy){const r=img.getBoundingClientRect();if(cx<r.left||cx>r.right||cy<r.top||cy>r.bottom)return 0;const src=img.getAttribute("href");let c=ALPHA.get(src);
- if(!c){const im=new Image();im.src=src;if(!im.complete||!im.naturalWidth){ALPHA.set(src,null);im.onload=()=>ALPHA.delete(src);return 255}try{const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);c={x,w:cv.width,h:cv.height};ALPHA.set(src,c)}catch{return 255}}
- const s=Math.min(r.width/c.w,r.height/c.h),ox=r.left+(r.width-c.w*s)/2,oy=r.bottom-c.h*s,px=(cx-ox)/s,py=(cy-oy)/s;if(px<0||py<0||px>=c.w||py>=c.h)return 0;return c.x.getImageData(px|0,py|0,1,1).data[3]}
+ if(!c){const im=townCache.get(src)?.img||new Image();if(!im.src)im.src=src;if(!im.complete||!im.naturalWidth){ALPHA.set(src,null);im.onload=()=>ALPHA.delete(src);return 255}try{const cv=document.createElement("canvas");cv.width=im.naturalWidth;cv.height=im.naturalHeight;const x=cv.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const rgba=x.getImageData(0,0,cv.width,cv.height).data,mask=new Uint8Array(cv.width*cv.height);for(let i=0;i<mask.length;i++)mask[i]=rgba[4*i+3];c={mask,w:cv.width,h:cv.height};if(ALPHA.size>=100)ALPHA.delete(ALPHA.keys().next().value);ALPHA.set(src,c)}catch{return 255}}
+ const s=Math.min(r.width/c.w,r.height/c.h),ox=r.left+(r.width-c.w*s)/2,oy=r.bottom-c.h*s,px=(cx-ox)/s,py=(cy-oy)/s;if(px<0||py<0||px>=c.w||py>=c.h)return 0;return c.mask[(py|0)*c.w+(px|0)]}
 function pickHit(cx,cy){const seen=new Set,list=[];for(const e of document.elementsFromPoint(cx,cy)){const h=e.closest?.("#tsv [data-go]");if(h&&!seen.has(h)){seen.add(h);list.push(h)}}
  for(const h of list){const im=h.querySelectorAll("image");if(!im.length||[...im].some(i=>alphaAt(i,cx,cy)>60))return h}return null}
 // Namen nur beim Drüberfahren, Gebäude mit Fenster leuchten
-let hovEl=null;
-function hover(cx,cy){const h=cx==null?null:pickHit(cx,cy);if(h===hovEl&&h?.isConnected)return;hovEl?.classList.remove("hov");tsv.querySelectorAll(".pin.show").forEach(p=>p.classList.remove("show"));hovEl=h;tsv.style.cursor=h&&h.dataset.go!=="info"?"pointer":"";if(!h)return;h.classList.add("hov");
+let hovEl=null,hoverFrame=0,hoverPoint=null;
+function queueHover(x,y){
+ hoverPoint=[x,y];
+ if(!hoverFrame)hoverFrame=requestAnimationFrame(()=>{hoverFrame=0;if(cityOn>=0&&hoverPoint)hover(...hoverPoint)})
+}
+function hover(cx,cy){const h=cx==null?null:pickHit(cx,cy);if(h===hovEl&&(!h||h.isConnected))return;hovEl?.classList.remove("hov");tsv.querySelectorAll(".pin.show").forEach(p=>p.classList.remove("show"));hovEl=h;tsv.style.cursor=h&&h.dataset.go!=="info"?"pointer":"";if(!h)return;h.classList.add("hov");
  const b=h.getBoundingClientRect();let best=null,bd=1e9;for(const p of tsv.querySelectorAll(".pin")){const q=p.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;if(x<b.left||x>b.right||y<b.top-60||y>b.top+b.height*.6)continue;const d=Math.abs(x-(b.left+b.width/2))+Math.abs(y-b.top);if(d<bd){bd=d;best=p}}best?.classList.add("show")}
 {const pts=new Map;let moved=0;
- tsv.addEventListener("pointerdown",e=>{tsv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size===1?0:99});
- tsv.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mouse")hover(e.clientX,e.clientY);return}const n=[e.clientX,e.clientY],k=CV.base*CV.z;
-  if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();camClamp()}}
+ tsv.addEventListener("pointerdown",e=>{hoverPoint=null;hover();tsv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);moved=pts.size===1?0:99});
+ tsv.addEventListener("pointermove",e=>{const o=pts.get(e.pointerId);if(!o){if(e.pointerType==="mouse")queueHover(e.clientX,e.clientY);return}const n=[e.clientX,e.clientY],k=CV.base*CV.z;
+  if(pts.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(moved>8){CV.x-=(n[0]-o[0])/k;CV.y-=(n[1]-o[1])/k;CV.drag=performance.now();moveCity()}}
   else{const m=[...pts].find(p=>p[0]!==e.pointerId)[1];cityZoom(Math.hypot(n[0]-m[0],n[1]-m[1])/(Math.hypot(o[0]-m[0],o[1]-m[1])||1),(n[0]+m[0])/2,(n[1]+m[1])/2)}pts.set(e.pointerId,n)});
  tsv.addEventListener("pointerup",e=>{if(!pts.delete(e.pointerId)||moved>8)return;const hit=pickHit(e.clientX,e.clientY);if(hit)return cityTap(hit);if(cityCall(e))return;if(sheet)shut()});
  tsv.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
  // Rechtsklick ins Hafenwasser: das gewählte Schiff verholt sich dorthin (nur fürs Auge)
  tsv.addEventListener("contextmenu",e=>{e.preventDefault();if(cityCall(e))return;const{P,ax,ay,j}=cityXY(e);
   const s=ship(),g=s.at===cityOn?tsv.querySelector(`[data-cs="${s.id}"]`):null;if(!g)return toast("Wähle unten ein Schiff, das hier im Hafen liegt.");if(j<P.WT+.3)return toast("Das Schiff bleibt im Wasser. Klick rechts aufs Hafenbecken.");
-  const h=g.querySelector("[data-fx]"),dx=ax-+h.dataset.fx,dy=ay-+h.dataset.fy;CSHIP[s.id]={dx,dy};g.style.transition="transform 3.5s ease-in-out";g.style.transform=`translate(${dx}px,${dy}px)`;sfx("sail",.5)});tsv.addEventListener("pointerleave",()=>hover());
+  const h=g.querySelector("[data-fx]"),dx=ax-+h.dataset.fx,dy=ay-+h.dataset.fy;CSHIP[s.id]={dx,dy};g.style.transition="transform 3.5s ease-in-out";g.style.transform=`translate(${dx}px,${dy}px)`;sfx("sail",.5)});tsv.addEventListener("pointerleave",()=>{hoverPoint=null;hover()});
  tsv.addEventListener("wheel",e=>{e.preventDefault();cityZoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
  tsv.addEventListener("keydown",e=>{const el=e.target.closest?.("[data-go]");if(el&&(e.key==="Enter"||e.key===" ")){e.preventDefault();e.stopPropagation();cityTap(el)}})}
 $("tleave").onclick=leaveTown;
@@ -348,14 +356,28 @@ function stoneTower(x,y,end,snow){
  for(let i=0;i<5;i++){const w=38-i*7,z=-85-i*10;s+=`<path transform="translate(0 ${z})" fill="url(#slate)" stroke="#303637" d="M-${w} 0L0 -${54-i*10} ${w} 0Q0 ${w*.86} -${w} 0Z"/>`}
  return s+`<path stroke="#443e2e" stroke-width="2" d="M0 -137v-21"/><path fill="#1e5266" stroke="#d9b469" d="M0 -157l24 5-24 6Z"/><circle cy="-158" r="2.5" fill="#f3cb70"/></g>`
 }
-function stoneWall(P,X,Y,add,sn){
+function stoneWall(P,X,Y,add,sn,tile){
  for(const [i,j,ax] of P.wall){
   const x=X(i,j),y=Y(i,j)+9,gate=P.gates.some(([a,b])=>a===i&&b===j);
   const corner=j===P.a-1&&(i===P.a-1||i===P.b+1),end=j===P.Q-1;
   // Enden nur bis zur Turmachse führen.
   const shift=end||corner?(end||i===P.a-1?16:-16):0,dir=ax==="y"?-1:1;
-  const bay=stoneBay(x,y,dir,gate,sn,(i-j)*64);
+  const bay=tile?tile(x,y,dir,gate,sn,(i-j)&1):stoneBay(x,y,dir,gate,sn,(i-j)*64);
   add(i,j,shift?`<g transform="translate(${x+shift} ${y+dir*shift/2}) matrix(.5 ${-dir*.25} 0 1 0 0) translate(${-x} ${-y})">${bay}</g>`:bay);
-  if(corner||end)add(i,j,stoneTower(x,y,end,sn),1.2)
+  if(corner||end)add(i,j,tile?tile(x,y,0,end,sn,0):stoneTower(x,y,end,sn),1.2)
  }
+}
+
+// Pro Saison und Form ein gemeinsames Bild statt Tausender animierter SVG-Nachbarn.
+const wallTiles=new Map();
+function wallTile(x,y,dir,detail,snow,odd){
+ const key=[dir,detail,snow,odd].join("/");
+ let url=wallTiles.get(key);
+ if(!url){
+  const shape=dir?stoneBay(0,0,dir,detail,snow,odd*64):stoneTower(0,0,detail,snow);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="660" viewBox="-50 -190 100 220">${stoneDef(snow)}${shape}</svg>`;
+  url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  wallTiles.set(key,url)
+ }
+ return `<image href="${url}" x="${x-50}" y="${y-190}" width="100" height="220" pointer-events="none"/>`
 }
