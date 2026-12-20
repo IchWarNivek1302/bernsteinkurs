@@ -1,4 +1,4 @@
-# Übergabe: Kenilzia (Stand bk-142, 20.12.2026)
+# Übergabe: Kenilzia (Stand bk-143, 20.12.2026)
 
 Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
 
@@ -13,9 +13,9 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Antworten auf Deutsch, locker und kurz. Fehler offen sagen. Einfache Dinge selbst entscheiden, bei sehr großen Umbauten kurz fragen. Sagt der Spieler „mach alles“, am Stück bauen.
 - Keine persönlichen Daten in Commits oder Anfragen nach außen.
 - In einem eigenen Branch bauen, vor jedem Commit `npm test`, dann Fast-Forward nach `main` und pushen. Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
-- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `bk-142`, nächste `bk-143`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
+- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `bk-143`, nächste `bk-144`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
 - `werkzeug/stand.md` oben um einen Eintrag ergänzen.
-- Wenig testen: `npm test` (95 Prüfungen, nur Node) und höchstens ein kurzer Playwright-Blick bei 390 px. Lokal: `python3 -m http.server 8765` im Projektordner.
+- Wenig testen (Wunsch des Spielers): `npm test` und höchstens ein kurzer Playwright-Blick bei 390 px. Keine zusätzlichen Testsysteme bauen. Lokal: `python3 -m http.server 8765` im Projektordner.
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen. Texte für Handy und PC verschieden: `{{Handy|PC}}`.
 - **Geheime Schiffstypen nie vor dem Fund nennen** (in Oberfläche und Texten): Sturmschwalbe, Eisenkrone, Sonnenfalke, Walrücken, Seegurke, Nachtrochen. In Aufgaben nur „ein Schiff fremder Bauweise“.
 - Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Eigene Städte gründen und Mehrspieler kommen später.
@@ -47,20 +47,24 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - **Piratenverstecke nur für Aufgaben** (Karriere, Bitten, Geschichten, ab Rang Kaufmann) und stärker (1,5 bis 2 mal das beste Schiff). Festungen der Großvorhaben 2,2 bis 4 mal. Piraten auf See gibt es weiter, auch ohne Versteck.
 - Hilfe, README, CLAUDE.md ergänzt. `werkzeug/` aufgeräumt: alte Ausschneide-Skripte, Kartenvorlagen, alle alten Prompt-, Entwurfs- und Übergabedateien gelöscht (in der Git-Geschichte).
 
+**bk-143**
+- Großvorhaben in Stufen nach Vermögen, alle freiwillig (Übersicht in `werkzeug/stand.md`): 200.000, 500.000, 1, 1,5, 2, 5 Millionen und bei 10 Millionen „Die Schwarze Armada“ (4 Festungen, 4 Flaggschiffe, Sperre vor der Heimat, jeden Monat Plünderung, Getreide für hungernde Städte, Geleitzug 15, Ansehen 80 in 20 Städten; Lohn 5 Mio, Kriegsholk Güte 200, Titel „Herr der See“, zollfrei am Sund). Neue offene Gruppe „Die Zünfte“ (Heringskönig, Tuchstraße, Messe der Welt, Bank der Hanse). Neue geheime: „Die Bruderschaft“ (Piratenkönig), „Die Welt in einer Truhe“.
+- Wegweiser-Ringe um Zielstädte, Gewinnvorschau im Markt, Silberflotte markiert, Festungen mit Burgbild.
+- Bilder aus den Bögen eingebaut: Siegel, Gegenstände, Orte, Seezeichen als Kartenschmuck.
+- Chrome meldet den Spielstand als dauerhaft an (Browser löscht ihn dann nicht beim Aufräumen).
+
 ## 5. Was noch zu tun ist (Reihenfolge nach Nutzen)
-1. **Großvorhaben nachschärfen**: Silberflotte auf der Karte markieren (eigenes Zeichen oder Gerücht mit Gegend), Festungen im Gefecht „Festung“ statt „Versteck“ nennen, Bild für Festungen auf der Karte.
-2. **Sicherungs-Erinnerung**: alle paar Spielmonate oder nach großen Erfolgen „Jetzt als Datei sichern?“ (Spielstand-Code gibt es schon unter ⚙). Safari löscht Webseitendaten nach sieben Tagen ohne Besuch.
-3. **Wegweiser**: Bei Aufgaben mit Ziel (Stadt, Gebäude) die Stelle auf Karte oder in der Stadt kurz markieren.
-4. **Gewinnvorschau beim Verkauf**: Gewinn gegenüber Einstand neben dem Knopf, auch im Kontor.
-5. **Browser-Rauchtest ins Repo**: kleines Playwright-Skript (alle Reiter, alle Gebäude, fehlende Bilder), läuft vor dem Veröffentlichen.
-6. **Überseekarte**: Zwei-Finger-Zoom fehlt noch.
-7. **Preisverlauf** `S.ph` wird gespeichert, aber nicht gezeigt: Kurve im Markt einbauen oder Aufzeichnung streichen.
-8. **Bilder einbauen, die schon als Bögen da sind** (`werkzeug/bildbogen/`): K3 Urkunden, F3 Siegel (Ehrentafel), B1 neue Orte, B2 Seezeichen. Optional neu: Seegefecht streng von oben, weitere Stadtgebäude mit Winterfassung, Galionsfiguren, Tiere auf der Karte, Festung und Silberflotte.
-9. **Handy-Messung**: Bildrate in großer Winterstadt und mit 60+ Händlern auf einem Mittelklasse-Handy.
-10. **Neue Häfen** nach Zeitplan (nur nach Rückfrage).
-11. **Eigene Städte gründen** (später, braucht viele Funktionen: Bauplan, Einwohner, Zuzug, Verteidigung, Handel).
-12. **Mehrspieler** (später): erst Koop (eine Familie), dann zwei Familien. Plan: kostenloser Vermittler (z. B. Cloudflare Worker mit Durable Object und WebSocket), erst ein Gastgeber rechnet die Welt, später der Server. Eigenes Repo als Klon, Bernsteinkurs bleibt Einzelspieler. Neue Knöpfe so bauen, dass jeder genau eine Logik-Funktion mit einfachen Werten aufruft.
-13. **Ganz am Ende Balancing**: Startgeld je Schwierigkeit, Piraten erst ab Krämer, Miete der Häuser, Kontor-Preis, Verwalter-Menge, Lohn der Aufgaben im Verhältnis zum Vermögen, Großvorhaben (Lohn, Stärke der Festungen, Fristen), Expeditionen gegen normalen Handel, Jahreszeit-Aufgaben, Bürgermeistergehalt. Vorher ein Node-Skript, das viele Jahre mit einfachen Regeln spielt und Vermögen, Rang und Gewinn je Monat aufschreibt.
+1. **Bilder für Silberflotte und Flaggschiffe** der Armada (eigene Kartenschiffe), Bild der Schwarzen Armada für die Quest-Karte.
+2. **Sicherung**: Chrome behält den Stand (dauerhaft angemeldet). Für Safari oder Gerätewechsel später vielleicht eine Online-Sicherung (z. B. privates Gist mit eigenem Schlüssel des Spielers, nie im öffentlichen Repo).
+3. **Wegweiser in der Stadt**: das Gebäude einer Aufgabe kurz leuchten lassen (auf der Karte gibt es die Ringe schon).
+4. **Überseekarte**: Zwei-Finger-Zoom fehlt noch.
+5. **Preisverlauf** `S.ph` wird gespeichert, aber nicht gezeigt: Kurve im Markt einbauen oder Aufzeichnung streichen.
+6. **Bilder optional**: Seegefecht streng von oben, weitere Stadtgebäude mit Winterfassung, Galionsfiguren, Tiere auf der Karte.
+7. **Handy-Messung**: Bildrate in großer Winterstadt und mit 60+ Händlern auf einem Mittelklasse-Handy.
+8. **Neue Häfen** nach Zeitplan (nur nach Rückfrage).
+9. **Eigene Städte gründen** (später, braucht viele Funktionen: Bauplan, Einwohner, Zuzug, Verteidigung, Handel).
+10. **Mehrspieler** (später): erst Koop (eine Familie), dann zwei Familien. Plan: kostenloser Vermittler (z. B. Cloudflare Worker mit Durable Object und WebSocket), erst ein Gastgeber rechnet die Welt, später der Server. Eigenes Repo als Klon, Bernsteinkurs bleibt Einzelspieler. Neue Knöpfe so bauen, dass jeder genau eine Logik-Funktion mit einfachen Werten aufruft.
+11. **Ganz am Ende Balancing**: Startgeld je Schwierigkeit, Piraten erst ab Krämer, Miete der Häuser, Kontor-Preis, Verwalter-Menge, Lohn der Aufgaben im Verhältnis zum Vermögen, Großvorhaben (Lohn, Stärke der Festungen, Fristen), Expeditionen gegen normalen Handel, Jahreszeit-Aufgaben, Bürgermeistergehalt. Vorher ein Node-Skript, das viele Jahre mit einfachen Regeln spielt und Vermögen, Rang und Gewinn je Monat aufschreibt.
 
 ## 6. Ideen für später
 **Mehr Großvorhaben**

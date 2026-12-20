@@ -21,7 +21,8 @@ Neu in Version 2:
 - Güte jedes Schiffs von 50 bis 200: je besser, desto mehr glänzt es. Seltene Prachtschiffe lassen sich kapern.
 - Meisterwerk der Werft: Rezepte aus Waren, sechs Wagnisstufen. Misslingt es, sinkt die Güte, ein Meisterbrief aus schweren Aufträgen schützt davor.
 - Geleitzüge, Piratenflagge, Überfälle auf Städte, drei Speicherplätze.
-- Großvorhaben ab 200.000 Taler Vermögen: Festungen der Piraten ausheben, eine arme Stadt groß machen, die Krone der See. Geheime Aufträge verraten nur die Informanten am Ecktisch der Heimat-Schenke: Piratenaufträge gegen Handelshäuser und Städte oder Fahrten bis ans Ende der Weltkarte.
+- Großvorhaben, freiwillig, gestaffelt nach Vermögen von 200.000 bis 10 Millionen: Festungen ausheben, eine arme Stadt groß machen, Warenketten der Zünfte, die Krone der See, bis zur Schwarzen Armada. Geheime Aufträge verraten nur die Informanten am Ecktisch der Heimat-Schenke: Piratenaufträge gegen Handelshäuser und Städte, die Krone der Bruderschaft oder Fahrten bis ans Ende der Weltkarte.
+- Goldene Ringe auf der Karte zeigen Zielstädte laufender Aufgaben, der Markt zeigt den Gewinn vor dem Verkauf. Ehrentafel mit Siegeln, Kartenschmuck von Robben bis Zollturm.
 - Vermögen zählt Besitz zum Marktwert, ein Kauf macht nicht ärmer. Wer verkauft, bekommt 30 % unter Marktwert.
 - Piratenverstecke gibt es nur, wenn eine Aufgabe sie verlangt, und sie sind stark.
 

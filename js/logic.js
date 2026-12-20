@@ -705,7 +705,7 @@ const members=s=>[s,...flock(s)];
 const hurt=(s,a,b,base,spread,crew)=>{for(const m of members(s)){m.hp=Math.round(m.hp-(base+spread*R()*b/(a+b))/tough(m));m.crew=Math.max(0,m.crew-Math.ceil(m.crew*crew*R()));loseArm(m)}};
 // Schwer beschädigt geht ab und zu eine Waffe verloren
 function loseArm(m){if(!(m.guns>0)||m.hp>=35||R()>(35-m.hp)/70)return;const i=pick(m.arms.map((n,i)=>n>0?i:-1).filter(i=>i>=0));m.arms[i]--;m.guns=sum(m.arms);say(`Auf der ${m.name} geht eine ${WPN[i][0]} über Bord.`)}
-function pirateWon(s,p,take){if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(fits(s,g),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
+function pirateWon(s,p,take){gvPir(p);if(p.block!=null){ev("blockade",p.block);say(`Die Blockade vor ${T[p.block][0]} ist gebrochen! Die Stadt atmet auf.`);fame(p.block,8)}const pz=take?prize(s,p):null;ev("sieg");if(p.name==="Der Graue Abt")ev("abt");if(pz)ev("prise");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(p.bounty));S.bounty+=p.bounty;S.wins++;const g=Math.floor(R()*NG),n=Math.max(0,Math.min(fits(s,g),Math.round(80/G[g][1]*(1+R()*2)*(take?2:1))));if(n>0)s.hold[g]+=n;
  learn(s,2,.25);const t=nearest(here(s));fame(t,4);fame(HOME,2);sinkPirate(p);const r=`Sieg! ${pz?`Die ${s.name} entert ${p.name}. Das Schiff gehört jetzt dir: die ${pz.name} (${label(pz)}), schwer beschädigt, im Geleit der ${s.name}`:take?`Die ${s.name} entert ${p.name}, aber für ein weiteres Schiff fehlt dir der Rang, ihr versenkt es`:`Die ${s.name} versenkt ${p.name}`}. Kopfgeld ${f0(p.bounty)} Taler${n>0?`, erbeutet: ${n} ${G[g][0]}`:""}.`;say(r);return r}
 function pirateLost(s,p){p.hp=Math.max(20,(p.hp??70)-10-R()*20);let n=0;for(const m of members(s))n+=loot(m,.7);p.cool=S.t+5;if(p.guns<14){p.arms[1]++;p.guns++}
  const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} wurde von ${p.name} gekapert.`);lose(m)});
@@ -719,7 +719,7 @@ function yieldTo(s,p){p.cool=S.t+6;let n=0;for(const m of members(s))n+=loot(m,.
 // Versteck ausheben: stärker bewacht als ein Schiff, aber reiche Beute
 function nestWon(s,n){if(n.rescue)ev("befreit");ev("versteck");if(n.gv){const a=S.gv?.act.find(a=>a.id===n.gv);if(a)gvHit(a,"festung");ev("festung")}if(n.name==="Nebelschlund")ev("nebelschlund");for(const m of members(s))m.hp=Math.max(5,m.hp);postGold("Kopfgeld",+(n.loot));S.bounty+=n.loot;S.wins++;S.nests=S.nests.filter(o=>o!==n);award("für das ausgehobene Versteck");
  const t=nearest([n.x,n.y]);fame(t,8);fame(HOME,5);T.forEach((_,i)=>fame(i,1));S.offers=S.offers.filter(o=>o.nid!==n.id);const j=S.jobs.find(o=>o.nid===n.id);if(j)done(j);
- const r=`Das Versteck ${n.name} ist ausgehoben! Die ${s.name} bringt ${f0(n.loot)} Taler Beute heim. Von hier läuft kein Pirat mehr aus.`;say(r);return r}
+ const r=`${n.gv?"Die Festung":"Das Versteck"} ${n.name} ist ausgehoben! Die ${s.name} bringt ${f0(n.loot)} Taler Beute heim. Von hier läuft kein Pirat mehr aus.`;say(r);return r}
 function nestLost(s,n){for(const m of members(s))loot(m,.5);n.cool=S.t+6;n.crew+=4;const gone=members(s).filter(m=>m.hp<=0);for(const m of members(s))m.hp=Math.max(m.hp,1);gone.forEach(m=>{say(`Die ${m.name} ist vor ${n.name} gesunken.`);lose(m)});
  const r=gone.includes(s)?`Die ${s.name} ist vor ${n.name} gesunken.`:`Angriff auf ${n.name} abgeschlagen. Die ${s.name} zieht sich schwer beschädigt zurück.`;say(r);return r}
 function raid(s,n){const a=fleetStr(s),b=pstr(n),win=R()<winChance(a,b);S.fights++;if(win){hurt(s,a,b,8,30,.15);return nestWon(s,n)}hurt(s,a,b,30,35,.35);return nestLost(s,n)}
@@ -1365,10 +1365,17 @@ function bitDay(){if(!S.bit)return;const B=S.bit;if(B.sn!==season()){B.sn=season
  for(const t in B.off)if(B.off[t].end<=S.t)delete B.off[t];
  if(S.t>20)T.forEach((_,t)=>{if(!B.off[t]&&!B.act.some(b=>b.t===t)&&(B.nx[t]||0)<=S.t&&R()<.05){const b=bitMake(t);if(b)B.off[t]=b;B.nx[t]=S.t+15}})}
 
+// Wegweiser: Städte, in denen eine laufende Aufgabe etwas verlangt (Karte zeigt einen goldenen Ring)
+function goalTowns(){const o=new Set(),add=t=>{if(typeof t==="number"&&t>=0&&t<T.length)o.add(t)};
+ for(const j of S.jobs||[])add(dest(j));
+ for(const b of S.bit?.act||[])for(const g of b.go)if(!(bitHave(g)>=g.x))(g.ts||[]).forEach(add);
+ const c=S.car;if(c?.act&&typeof CARM!=="undefined")for(const id of Object.keys(c.act)){const m=CARM[id];if(!m)continue;add(m.town);for(const g of m.go||[])add(g.t)}
+ if(c?.tales?.runs&&typeof taleStep!=="undefined")for(const[id,r]of Object.entries(c.tales.runs))add(taleStep(id,r)?.t);
+ for(const a of S.gv?.act||[])add(a.t);return o}
 // ---------- Großvorhaben: schwere Aufgaben ab einem Vermögen, Lohn in Prozent der Schwelle ----------
 // Drei Gruppen: "hanse" steht offen im Kontorbuch (Lage), "pirat" und "see" sind geheim: Davon erzählen erst die Informanten
 // in der Schenke der Heimatstadt (gvTip). Je Gruppe läuft höchstens eins. Festungen sind starke Verstecke (n.gv), die nur dafür entstehen.
-const GVRETRY=120,GVWHO={hanse:"Der Rat der Hanse",pirat:"Einäugige Grete",see:"Steuermann Okke"};
+const GVRETRY=120,GVWHO={hanse:"Der Rat der Hanse",gilde:"Die Zünfte",pirat:"Einäugige Grete",see:"Steuermann Okke"};
 const gvConv=()=>Math.max(0,...S.ships.filter(s=>!s.lead&&capOf(s)).map(s=>members(s).length));
 const gvTown=()=>{const c=T.map((_,t)=>t).filter(t=>t!==HOME&&!ICY.includes(t)&&(S.found[t]||[]).length<=FOUND.length-2);return c.sort((a,b)=>S.pop[a]-S.pop[b])[0]??T.findIndex((_,t)=>t!==HOME)};
 const gvRich=()=>S.houses.map((h,i)=>[h.w,i]).filter(([,i])=>!S.houses[i].ally).sort((a,b)=>b[0]-a[0])[0]?.[1]??0;
@@ -1378,22 +1385,29 @@ const gvHit=(a,k,n=1)=>{a.c[k]=(a.c[k]||0)+n};
 const GOLDR=["Goldstaub","Rohgold","Elfenbein"];
 const gvFar=()=>{const c=XPL.map((x,p)=>p).filter(p=>XPL[p][4].length);const n=c.filter(p=>!S.exp?.visited?.includes(p));return(n.length?n:c).sort((a,b)=>xfar(b)-xfar(a))[0]};
 function gvSilver(a){const h=a.h,r=newRival(h,HOUSEX[h][0],true);r.until=S.t+5000;r.chest=60000;r.silver=1;r.esc=rivConvoy(S.houses[h],true).concat(rivConvoy(S.houses[h],true));r.arms=r.arms.map(x=>Math.ceil(x*1.5));r.guns=sum(r.arms);a.rid=r.id;return r}
+const TUCH=[8,6,25,30,31,32];
+// Benannte Piraten eines Vorhabens (p.gv): sind sie weg, kommen sie wieder, bis sie versenkt sind
+function gvBoss(a,names,k){const left=names.length-(a.c.boss||0),have=S.pir.filter(p=>p.gv===a.id&&p.block==null).length;for(let i=have;i<left;i++){const p=spawnPirate();if(!p)break;const nm=names.find(n=>!S.pir.some(q=>q.name===n))||names[0];
+ Object.assign(p,{name:nm,gv:a.id,n:3,arms:p.arms.map(x=>Math.ceil(x*k)),crew:Math.round(p.crew*k),hp:90});p.guns=sum(p.arms);p.bounty=Math.round(p.bounty*k/10)*10;p.hint=hintOf(p)}a.bn=names;a.bk=k}
+// Sperre vor der Heimatstadt (Schwarze Armada)
+function gvBlock(a){if(a.c.sperre||S.pir.some(p=>p.gvb===a.id))return;const p=spawnPirate();if(!p)return;const[x,y]=xy(PORT[HOME]);Object.assign(p,{name:"Die Sperre der Armada",gvb:a.id,block:HOME,n:3,x,y,w:null,hp:95,cool:0,arms:p.arms.map(v=>Math.ceil(v*4)),crew:Math.round(p.crew*4)});p.guns=sum(p.arms);p.hint=hintOf(p);say(`Die Schwarze Armada sperrt ${T[HOME][0]}. Kein Schiff kommt mehr hinein oder hinaus.`)}
+function gvPir(p){for(const a of S.gv?.act||[]){if(p.gv===a.id)gvHit(a,"boss");if(p.gvb===a.id)a.c.sperre=1}}
 const GV=[
  // Hanse: offen, Rang nötig
  {id:"g1",grp:"hanse",need:200000,rank:4,days:540,ti:"Die Rabenflotte",tx:a=>"Jarl Rabe hat zwei Festungen an abgelegenen Küsten gebaut. Von dort laufen seine Kaperschiffe aus, und die Versicherer zahlen nicht mehr. Der Rat bittet die reichen Häuser: Spürt die Festungen auf und hebt sie aus. Allein schafft das kein Schiff.",
   nests:[2,2.2],fort:["Rabenhorst","Krähennest"],pay:{g:80000,j:2,rall:5},
   goals:a=>[["Festungen der Rabenflotte ausheben",a.c.festung||0,2],["Gefechte gewinnen",a.c.sieg||0,8],["Geleitzug mit mindestens 3 Schiffen unter einem Kapitän",gvConv(),3]]},
- {id:"g2",grp:"hanse",need:400000,rank:5,days:720,ti:"Eine Stadt zum Blühen bringen",tx:a=>`${T[a.t][0]} ist klein und arm, die jungen Leute ziehen weg. Wer die Stadt groß macht, dem schuldet die ganze Küste Dank: Betriebe, Häuser, Stiftungen, volle Speicher.`,
-  pay:{g:180000,j:2,rall:4},setup:a=>{a.t=gvTown();a.p=Math.round(S.pop[a.t]);a.f=(S.found[a.t]||[]).length},win:a=>{fame(a.t,15);merit(a.t,40)},
+ {id:"g2",grp:"hanse",need:500000,rank:5,days:720,ti:"Eine Stadt zum Blühen bringen",tx:a=>`${T[a.t][0]} ist klein und arm, die jungen Leute ziehen weg. Wer die Stadt groß macht, dem schuldet die ganze Küste Dank: Betriebe, Häuser, Stiftungen, volle Speicher.`,
+  pay:{g:220000,j:2,rall:4},setup:a=>{a.t=gvTown();a.p=Math.round(S.pop[a.t]);a.f=(S.found[a.t]||[]).length},win:a=>{fame(a.t,15);merit(a.t,40)},
   goals:a=>[[`Kontor in ${T[a.t][0]}`,S.kon[a.t]?1:0,1],[`Betriebe in ${T[a.t][0]}`,S.kon[a.t]?sum(S.kon[a.t].biz):0,3],[`Häuser in ${T[a.t][0]}`,sum(S.homes[a.t]||[]),4],[`Neue Stiftungen in ${T[a.t][0]}`,(S.found[a.t]||[]).length-a.f,2],[`Einwohner in ${T[a.t][0]}`,Math.round(S.pop[a.t]),Math.round(a.p*1.3)],[`Ansehen in ${T[a.t][0]}`,Math.floor(S.rep[a.t]),70]]},
- {id:"g3",grp:"hanse",need:600000,rank:5,days:720,ti:"Der Schwarze Admiral",tx:a=>"Drei Festungen unter dem Schwarzen Admiral sperren die Seewege. Die Hanse macht dich zum Flottenführer: Heb die Festungen aus, schütze die Städte mit Türmen und zeig auf See, wer hier herrscht.",
-  nests:[3,2.8],fort:["Schwarzfels","Admiralsklippe","Sturmburg"],pay:{g:300000,j:3,rall:8},
+ {id:"g3",grp:"hanse",need:1000000,rank:6,days:720,ti:"Der Schwarze Admiral",tx:a=>"Drei Festungen unter dem Schwarzen Admiral sperren die Seewege. Die Hanse macht dich zum Flottenführer: Heb die Festungen aus, schütze die Städte mit Türmen und zeig auf See, wer hier herrscht.",
+  nests:[3,2.8],fort:["Schwarzfels","Admiralsklippe","Sturmburg"],pay:{g:480000,j:3,rall:8},
   goals:a=>[["Festungen des Admirals ausheben",a.c.festung||0,3],["Gefechte gewinnen",a.c.sieg||0,15],["Städte mit Wachturm ab Stufe 3",T.filter((_,t)=>(S.tow[t]?.lv||0)>=3).length,2],["Geleitzug mit mindestens 6 Schiffen unter einem Kapitän",gvConv(),6]]},
- {id:"g4",grp:"hanse",need:1000000,rank:6,days:900,ti:"Die Krone der See",tx:a=>"Der Admiral lebt. Er hat sich in einer Zitadelle verschanzt, stärker als alles, was je auf dieser See lag. Wer ihn schlägt und zugleich das größte Handelshaus der Küste führt, dem gehört die Krone der See.",
-  nests:[1,4],fort:["Zitadelle des Admirals"],pay:{g:550000,j:5,rall:10,ship:10},
+ {id:"g4",grp:"hanse",need:1500000,rank:7,days:900,ti:"Die Krone der See",tx:a=>"Der Admiral lebt. Er hat sich in einer Zitadelle verschanzt, stärker als alles, was je auf dieser See lag. Wer ihn schlägt und zugleich das größte Handelshaus der Küste führt, dem gehört die Krone der See.",
+  nests:[1,4],fort:["Zitadelle des Admirals"],pay:{g:780000,j:5,rall:10,ship:10},
   goals:a=>[["Die Zitadelle ausheben",a.c.festung||0,1],["Bürgermeisterämter",S.mayor.length,3],["Städte mit Ansehen ab 50",T.filter((_,t)=>S.rep[t]>=50).length,12],["Fass verkaufen seit Beginn",a.c.verkauf||0,4000],["Kontore",kontors().length,7]]},
- {id:"g5",grp:"hanse",need:1500000,rank:7,days:1080,ti:"Der Hansebund",tx:a=>`Die Städte streiten, jede kocht ihr eigenes Süppchen. Der Rat will einen Bund, der mit einer Stimme spricht, und jemanden an der Spitze, dem alle trauen. Werde Eldermann in ${T[S.hanse??HOME][0]}, sammle die Bürgermeisterämter und bring die Gesetze durch.`,
-  pay:{g:800000,j:5,rall:15},
+ {id:"g5",grp:"hanse",need:2000000,rank:7,days:1080,ti:"Der Hansebund",tx:a=>`Die Städte streiten, jede kocht ihr eigenes Süppchen. Der Rat will einen Bund, der mit einer Stimme spricht, und jemanden an der Spitze, dem alle trauen. Werde Eldermann in ${T[S.hanse??HOME][0]}, sammle die Bürgermeisterämter und bring die Gesetze durch.`,
+  pay:{g:1050000,j:5,rall:15},
   goals:a=>[["Eldermann der Hanse",S.elder?.me?1:0,1],["Bürgermeisterämter",S.mayor.length,5],["Gesetze nach deiner Stimme",a.c.gesetz||0,3],["Städte mit Ansehen ab 60",T.filter((_,t)=>S.rep[t]>=60).length,15]]},
  // Piraten: geheim (Grete), Kapitän mit Piraterie nötig, schaden Ansehen und Handelshäusern
  {id:"p1",grp:"pirat",need:200000,rank:0,days:240,req:gvPirCap,ti:a=>`Die Route von ${HOUSES[a.h]}`,
@@ -1401,55 +1415,90 @@ const GV=[
   tx:a=>`Grete schiebt dir einen Zettel hin: „${HOUSES[a.h]} ist zu fett geworden. Jemand zahlt gut, wenn ihre Schiffe nicht mehr ankommen. Versenken oder kapern, ist mir gleich. Aber lass dich nicht sehen.“`,
   pay:{g:80000},setup:a=>{a.h=gvRich()},riv:(a,r)=>{if((r.house||0)===a.h)gvHit(a,"h")},win:a=>mood(a.h,-30),
   goals:a=>[[`Schiffe von ${HOUSES[a.h]} versenken oder kapern`,a.c.h||0,6]]},
- {id:"p2",grp:"pirat",need:400000,rank:0,days:300,req:gvPirCap,ti:a=>`Blockade von ${T[a.t][0]}`,
+ {id:"p2",grp:"pirat",need:500000,rank:0,days:300,req:gvPirCap,ti:a=>`Blockade von ${T[a.t][0]}`,
   tip:"Eine Stadt soll hungern, bis ihr Rat einknickt. Wer die Händler abfängt, wird reich.",
   tx:a=>`„${T[a.t][0]} hat sich mit den falschen Leuten angelegt“, sagt Grete. „Kein Schiff soll dort ankommen oder auslaufen, bis der Rat zahlt. Du fängst sie ab, wir teilen.“`,
-  pay:{g:170000},setup:a=>{const h=gvRich();a.t=HOUSEX[h][0]===HOME?T.map((_,t)=>t).filter(t=>t!==HOME&&!ICY.includes(t)).sort((x,y)=>S.pop[y]-S.pop[x])[0]:HOUSEX[h][0]},
+  pay:{g:210000},setup:a=>{const h=gvRich();a.t=HOUSEX[h][0]===HOME?T.map((_,t)=>t).filter(t=>t!==HOME&&!ICY.includes(t)).sort((x,y)=>S.pop[y]-S.pop[x])[0]:HOUSEX[h][0]},
   riv:(a,r)=>{if(r.to===a.t||r.from===a.t||r.at===a.t)gvHit(a,"t")},win:a=>{fame(a.t,-12);S.ban[a.t]=Math.max(S.ban[a.t]||0,S.t+60)},
   goals:a=>[[`Händler von oder nach ${T[a.t][0]} aufbringen`,a.c.t||0,8],["Gefechte gewinnen",a.c.sieg||0,4]]},
- {id:"p3",grp:"pirat",need:600000,rank:0,days:360,req:gvPirCap,ti:"Die Silberflotte",
+ {id:"p3",grp:"pirat",need:1000000,rank:0,days:360,req:gvPirCap,ti:"Die Silberflotte",
   tip:"Ein Handelshaus schickt eine Truhe voller Silber über die See, schwer bewacht.",
   tx:a=>`„${HOUSES[a.h]} schickt ihr Silber auf die Reise“, flüstert Grete. „Ein reicher Kauffahrer mit doppelter Wache, Heimathafen ${T[HOUSEX[a.h][0]][0]}. Entern musst du ihn, versenkt ist das Silber weg.“`,
-  pay:{g:280000},setup:a=>{a.h=gvRich()},start:gvSilver,
+  pay:{g:450000},setup:a=>{a.h=gvRich()},start:gvSilver,
   riv:(a,r,take)=>{if(r.id===a.rid){if(take)gvHit(a,"silber");else a.sunk=1}else if(r.rich)gvHit(a,"rich")},
   goals:a=>[["Die Silberflotte entern",a.c.silber||0,1],["Weitere reiche Kauffahrer aufbringen",a.c.rich||0,2]]},
- {id:"p4",grp:"pirat",need:1000000,rank:0,days:540,req:gvPirCap,ti:a=>`Der Fall von ${HOUSES[a.h]}`,
+ {id:"p4",grp:"pirat",need:1500000,rank:0,days:540,req:gvPirCap,ti:a=>`Der Fall von ${HOUSES[a.h]}`,
   tip:"Die Freibeuter wollen ein ganzes Handelshaus in die Knie zwingen. Wer das schafft, ist ein gemachter Mann, oder ein toter.",
   tx:a=>`Grete legt ein Messer auf den Tisch. „${HOUSES[a.h]} soll fallen. Ihre Schiffe, ihre reichen Kauffahrer, ihr Vermögen. Wenn sie nur noch die Hälfte haben, zahlen wir.“`,
-  pay:{g:500000,j:3},setup:a=>{a.h=gvRich();a.w0=Math.max(1,S.houses[a.h].w)},riv:(a,r)=>{if((r.house||0)===a.h){gvHit(a,"h");if(r.rich)gvHit(a,"rich")}},
+  pay:{g:750000,j:3},setup:a=>{a.h=gvRich();a.w0=Math.max(1,S.houses[a.h].w)},riv:(a,r)=>{if((r.house||0)===a.h){gvHit(a,"h");if(r.rich)gvHit(a,"rich")}},
   win:a=>{mood(a.h,-100);S.houses[a.h].w=Math.round(S.houses[a.h].w*.7)},
   goals:a=>[[`Schiffe von ${HOUSES[a.h]} versenken oder kapern`,a.c.h||0,15],[`Reiche Kauffahrer von ${HOUSES[a.h]}`,a.c.rich||0,2],["Vermögen des Hauses gebrochen (%)",Math.round(100*(1-S.houses[a.h].w/a.w0)),50]]},
  // Übersee: geheim (Okke), Expeditionen nötig
- {id:"x1",grp:"see",need:600000,rank:5,days:900,req:gvExpOk,ti:"Das Gold der Fieberküste",
+ {id:"x1",grp:"see",need:500000,rank:5,days:900,req:gvExpOk,ti:"Das Gold der Fieberküste",
   tip:"An der Fieberküste im Süden liegt Gold im Sand, sagt man. Die Hanse zahlt jeden Preis dafür.",
   tx:a=>"„Gold und Elfenbein“, sagt Okke und klopft auf die Seekarte. „Im Süden, wo die Küste nach Osten knickt. Das Fieber holt jeden Dritten. Bring vierzig Stück heim, und der Rat lässt dich in Gold baden.“",
-  pay:{g:270000,rall:3},xend:(a,c)=>{for(const n of GOLDR)gvHit(a,"gold",c.rare[n]||0)},
+  pay:{g:230000,rall:3},xend:(a,c)=>{for(const n of GOLDR)gvHit(a,"gold",c.rare[n]||0)},
   goals:a=>[["Goldstaub, Rohgold oder Elfenbein heimbringen",a.c.gold||0,40]]},
  {id:"x2",grp:"see",need:1000000,rank:6,days:1080,req:gvExpOk,ti:"Weiße Flecken",
   tip:"Die Kartenmacher der Hanse zahlen für jede Küste, die noch niemand gezeichnet hat.",
   tx:a=>"„Auf den Karten ist mehr Weiß als Farbe“, sagt Okke. „Die Kartenmacher zahlen für jede Küste, die noch keiner gesehen hat. Fahr dahin, wo keiner war, und geh an Land.“",
   pay:{g:480000,j:2,rall:5},xend:(a,c)=>{gvHit(a,"neu",c.found.length);gvHit(a,"km",Math.round(c.newkm||0))},
   goals:a=>[["Neue Orte in Übersee betreten",a.c.neu||0,4],["Kilometer durch unbekannte Gewässer",a.c.km||0,3000]]},
- {id:"x3",grp:"see",need:1000000,rank:6,days:1200,req:gvExpOk,ti:a=>`Bis nach ${XPL[a.p][0]}`,
+ {id:"x3",grp:"see",need:1500000,rank:6,days:1200,req:gvExpOk,ti:a=>`Bis nach ${XPL[a.p][0]}`,
   tip:"Der fernste Hafen, von dem je ein Seemann erzählt hat. Wer dort war und heimkehrt, wird unsterblich.",
   tx:a=>`„${XPL[a.p][0]}“, sagt Okke leise. „${XPL[a.p][6]} Weiter weg war keiner von uns. Fahr hin, kauf, was sie dort haben, und komm heim.“`,
-  pay:{g:520000,j:4,rall:6},setup:a=>{a.p=gvFar()},xend:(a,c)=>{if(S.exp.visited.includes(a.p))a.c.ziel=1;for(const[n]of XPL[a.p][4])gvHit(a,"rar",c.rare[n]||0)},
+  pay:{g:750000,j:4,rall:6},setup:a=>{a.p=gvFar()},xend:(a,c)=>{if(S.exp.visited.includes(a.p))a.c.ziel=1;for(const[n]of XPL[a.p][4])gvHit(a,"rar",c.rare[n]||0)},
   goals:a=>[[`${XPL[a.p][0]} erreichen und heimkehren`,a.c.ziel||0,1],[`Raritäten von dort heimbringen`,a.c.rar||0,10]]},
- {id:"x4",grp:"see",need:1500000,rank:7,days:1440,req:gvExpOk,ti:"Die Kaufmannsrepublik",
+ {id:"x4",grp:"see",need:2000000,rank:7,days:1440,req:gvExpOk,ti:"Die Kaufmannsrepublik",
   tip:"Ein Handelsreich jenseits des Meeres, mit eigenen Niederlassungen und fremden Schiffen.",
   tx:a=>"„Die Alten haben Kontore an der Ostsee gebaut“, sagt Okke. „Du baust sie an den Rändern der Welt. Niederlassungen, Raritäten, die keiner kennt, und ein Schiff, wie es hier keiner bauen kann.“",
-  pay:{g:750000,j:5,rall:10},sell:(a,n)=>gvHit(a,"rv",n),
-  goals:a=>[["Niederlassungen in Übersee",Object.keys(S.exp?.posts||{}).length,4],["Raritäten verkaufen (Taler)",a.c.rv||0,300000],["Ein Schiff fremder Bauweise in der Flotte",S.ships.some(s=>foreign(s.k))?1:0,1]]}];
-const gvDef=id=>GV.find(g=>g.id===id),gvPct=g=>Math.round(g.pay.g/g.need*100),gvTi=(g,a)=>typeof g.ti==="function"?g.ti(a):g.ti;
+  pay:{g:1000000,j:5,rall:10},sell:(a,n)=>gvHit(a,"rv",n),
+  goals:a=>[["Niederlassungen in Übersee",Object.keys(S.exp?.posts||{}).length,4],["Raritäten verkaufen (Taler)",a.c.rv||0,300000],["Ein Schiff fremder Bauweise in der Flotte",S.ships.some(s=>foreign(s.k))?1:0,1]]},
+ // Zünfte: offen, Handel und Warenketten
+ {id:"z1",grp:"gilde",need:200000,rank:4,days:360,ti:"Der Heringskönig",tx:a=>"Die Fischerzunft sucht jemanden, der die Küste satt macht: Fisch, Salzhering und das Salz dafür, in großen Mengen, und eigene Salzereien, damit es nicht wieder knapp wird.",
+  pay:{g:90000,j:1,rall:3},ev:(a,k,t,g,n)=>{if(k==="verkauf"){if(g===2||g===23)gvHit(a,"fisch",n);if(g===3)gvHit(a,"salz",n)}},
+  goals:a=>[["Fisch und Salzhering verkaufen",a.c.fisch||0,1500],["Salz verkaufen",a.c.salz||0,800],["Betriebe für Salzhering",sum(kontors().map(k=>k.biz[23]||0)),2]]},
+ {id:"z2",grp:"gilde",need:1000000,rank:6,days:540,ti:"Die Tuchstraße",tx:a=>"Die Tuchmacher wollen, dass ein Haus die ganze Kette hält: Wolle und Flachs, Tuch und Leinen, Segeltuch und Kleidung. Wer das schafft, kleidet die halbe Welt.",
+  pay:{g:480000,j:2,rall:5},ev:(a,k,t,g,n)=>{if(!TUCH.includes(g))return;if(k==="produziert")gvHit(a,"prod",n);if(k==="verkauf")gvHit(a,"vk",n)},
+  goals:a=>[["Betriebe in der Tuchkette",sum(kontors().map(k=>sum(TUCH.map(g=>k.biz[g]||0)))),8],["Tuchwaren selbst hergestellt",a.c.prod||0,3000],["Tuchwaren verkaufen",a.c.vk||0,2500]]},
+ {id:"z3",grp:"gilde",need:2000000,rank:7,days:720,ti:"Die Messe der Welt",tx:a=>"Fünf Messen gibt es im Jahr, und überall will man dich sehen. Die Zünfte machen dich zum Messeherrn, wenn du auf jeder verkaufst und dabei richtig verdienst.",
+  pay:{g:1000000,j:3,rall:8},ev:(a,k,t,g,n)=>{if(k==="messe"){const i=FAIRS.findIndex(f=>f[0]===t);if(i>=0)a.c["f"+i]=1}if(k==="messegewinn")gvHit(a,"mg",n)},
+  goals:a=>[["Auf jeder der fünf Messen verkaufen",FAIRS.filter((_,i)=>a.c["f"+i]).length,5],["Gewinn auf Messen (Taler)",a.c.mg||0,400000],["Kontore",kontors().length,8]]},
+ {id:"z4",grp:"gilde",need:5000000,rank:7,days:1080,ti:"Die Bank der Hanse",tx:a=>"Geld ist Macht, sagen die Zünfte, aber nur, wenn es arbeitet. Werde der Geldgeber der Küste: Häuser, Kredite an Bürger, Stiftungen überall, und ein Vermögen, das keiner mehr einholt.",
+  pay:{g:2500000,j:5,rall:10},ev:(a,k)=>{if(k==="verleihen")gvHit(a,"kr");if(k==="kreditende")gvHit(a,"ke")},
+  goals:a=>[["Wohnhäuser",sum(S.homes.map(h=>sum(h))),60],["Kredite an Bürger vergeben",a.c.kr||0,40],["Städte mit eigener Stiftung",S.found.filter(f=>f.length).length,12],["Vermögen in Millionen",Math.floor(worth()/1e6),8]]},
+ // Piraten 2 Mio: die Bruderschaft
+ {id:"p5",grp:"pirat",need:2000000,rank:0,days:540,req:gvPirCap,ti:"Die Bruderschaft",
+  tip:"Die Bruderschaft der Freibeuter sucht einen König. Drei Kapitäne wollen es werden, und nur einer überlebt.",
+  tx:a=>"Grete lacht leise. „Drei Kapitäne streiten um die Krone der Bruderschaft: der Rote Hinnerk, Witwe Graumantel und der Stille Jon. Versenk alle drei, und die Bruderschaft gehört dir. Dann zahlen sie dir Anteil an jeder Beute.“",
+  pay:{g:1000000,j:3},start:a=>gvBoss(a,["Der Rote Hinnerk","Witwe Graumantel","Der Stille Jon"],3),win:a=>{S.gv.king=1},
+  goals:a=>[["Kapitäne der Bruderschaft versenken",a.c.boss||0,3],["Händler kapern oder versenken",a.c.kap||0,12]],ev:(a,k)=>{if(k==="kapern")gvHit(a,"kap")}},
+ // 5 Mio
+ {id:"g6",grp:"hanse",need:5000000,rank:7,days:1080,ti:"Die große Armada",tx:a=>"Der Rat will eine Flotte, wie sie die Ostsee noch nicht gesehen hat. Ein Geleitzug von zwölf Schiffen, Türme in den Häfen, und zwei Seefestungen der Piraten, die bisher keiner knacken konnte.",
+  nests:[2,3.5],fort:["Eisenhorst","Nebelburg"],pay:{g:2500000,j:5,rall:12},
+  goals:a=>[["Geleitzug mit mindestens 12 Schiffen unter einem Kapitän",gvConv(),12],["Gefechte gewinnen",a.c.sieg||0,40],["Städte mit Wachturm Stufe 5",T.filter((_,t)=>(S.tow[t]?.lv||0)>=5).length,4],["Seefestungen ausheben",a.c.festung||0,2]]},
+ {id:"x5",grp:"see",need:5000000,rank:7,days:1440,req:gvExpOk,ti:"Die Welt in einer Truhe",
+  tip:"Ein Fürst sammelt Wunder aus aller Welt. Er zahlt, was du verlangst, für eine Truhe, in der alles liegt, was die Meere kennen.",
+  tx:a=>"Okke breitet alle Karten aus, die er hat. „Ein Fürst will eine Truhe mit allem, was die Welt kennt. Jede Rarität eine andere, von jedem Ende der Karte. Dazu Niederlassungen, damit es weiter fließt.“",
+  pay:{g:2500000,j:5,rall:10},xend:(a,c)=>{a.k??=[];for(const n of Object.keys(c.rare))if(c.rare[n]>0&&!a.k.includes(n))a.k.push(n)},
+  goals:a=>[["Verschiedene Raritäten heimgebracht",(a.k||[]).length,15],["Orte in Übersee besucht",S.exp?.visited?.length||0,18],["Niederlassungen in Übersee",Object.keys(S.exp?.posts||{}).length,6]]},
+ // 10 Mio: die ganz große Sache
+ {id:"g7",grp:"hanse",need:10000000,rank:7,days:1440,ti:"Die Schwarze Armada",tx:a=>`Aus dem Nebel im Norden kommt eine Flotte, wie sie noch keiner gesehen hat. Hundert Segel, sagen die Fischer. Vier Flaggschiffe, drei Seefestungen und ein Thron aus Stein, und vor ${T[HOME][0]} liegt ihre Sperre. Jeden Monat brennen sie die Speicher einer Stadt aus, und die Leute hungern. Die Hanse legt alles in deine Hand.`,
+  nests:[4,5],fort:["Nebelburg","Eisenhorst","Schwarzer Fels","Thron der Armada"],pay:{g:5000000,j:10,rall:30,ship:10,q:100},
+  start:a=>{gvBoss(a,["Die Rabenkrone","Der Eiserne Hai","Schwarzes Segel","Die Witwenmacherin"],4.5);gvBlock(a)},
+  win:a=>{S.gv.crown=1},
+  ev:(a,k,t,g,n)=>{if(k==="verkauf"&&g===0)gvHit(a,"korn",n)},
+  goals:a=>[["Seefestungen der Armada ausheben",a.c.festung||0,4],["Flaggschiffe der Armada versenken",a.c.boss||0,4],[`Sperre vor ${T[HOME][0]} brechen`,a.c.sperre||0,1],["Getreide für die hungernden Städte",a.c.korn||0,5000],["Geleitzug mit mindestens 15 Schiffen",gvConv(),15],["Städte mit Ansehen ab 80",T.filter((_,t)=>S.rep[t]>=80).length,20]]}];
+const gvOpen=g=>g.grp==="hanse"||g.grp==="gilde",gvDef=id=>GV.find(g=>g.id===id),gvPct=g=>Math.round(g.pay.g/g.need*100),gvTi=(g,a)=>typeof g.ti==="function"?g.ti(a):g.ti;
 const gvGoals=a=>gvDef(a.id).goals(a).map(([l,h,x])=>({l,h:Math.max(0,h),x}));
 const gvMet=a=>gvGoals(a).every(o=>o.h>=o.x);
 const gvPreview=g=>{const a={id:g.id,c:{}};g.setup?.(a);return a};
-const gvPayText=g=>[`${f0(g.pay.g)} Taler (${gvPct(g)} % der Schwelle)`,g.pay.j?`${g.pay.j} Meisterbriefe`:"",g.pay.rall?`Ansehen überall +${g.pay.rall}`:"",g.pay.ship!=null?`eine ${KINDS[g.pay.ship][0]} der Güte 150`:""].filter(Boolean).join(", ");
+const gvPayText=g=>[`${f0(g.pay.g)} Taler (${gvPct(g)} % der Schwelle)`,g.pay.j?`${g.pay.j} Meisterbriefe`:"",g.pay.rall?`Ansehen überall +${g.pay.rall}`:"",g.pay.ship!=null?`eine ${KINDS[g.pay.ship][0]} der Güte ${100+(g.pay.q??50)}`:"",g.id==="g7"?"den Titel „Herr der See“ und für immer zollfrei am Sund":"",g.id==="p5"?"die Krone der Bruderschaft":""].filter(Boolean).join(", ");
 function gvWhy(g){const G0=S.gv;if(G0.act.some(a=>gvDef(a.id).grp===g.grp))return"Erst das laufende Vorhaben dieser Art beenden.";if(G0.done[g.id])return"Schon erfüllt.";
- if(g.grp!=="hanse"&&!G0.tip[g.id])return`Davon weiß nur jemand in der Schenke von ${T[HOME][0]}.`;if(S.rank<g.rank)return`Erst ab Rang ${RANKS[g.rank][0]}.`;
+ if(!gvOpen(g)&&!G0.tip[g.id])return`Davon weiß nur jemand in der Schenke von ${T[HOME][0]}.`;if(S.rank<g.rank)return`Erst ab Rang ${RANKS[g.rank][0]}.`;
  if(worth()<g.need)return`Erst ab ${f0(g.need)} Taler Vermögen.`;if((G0.fail[g.id]??-1e9)+GVRETRY>S.t)return`Wieder ab ${dstr(G0.fail[g.id]+GVRETRY)}.`;return g.req?.()||""}
 function gvFort(a,k){const g=gvDef(a.id);let n=null;for(let i=0;i<5&&!n;i++)n=newNest();if(!n)return null;
- const f=g.nests[1];n.arms=n.arms.map(x=>Math.ceil(x*f));n.guns=sum(n.arms);n.crew=Math.round(n.crew*f);n.loot=Math.round(n.loot*f*2/100)*100;n.gv=a.id;
+ const f=g.nests[1]*(g.fort.length>2&&k===g.fort.length-1?1.6:1);n.arms=n.arms.map(x=>Math.ceil(x*f));n.guns=sum(n.arms);n.crew=Math.round(n.crew*f);n.loot=Math.round(n.loot*f*2/100)*100;n.gv=a.id;
  n.name=g.fort[k%g.fort.length];if(!S.tipNest.includes(n.id))S.tipNest.push(n.id);return n}
 function gvTake(id){const g=gvDef(id),w=gvWhy(g);if(w)return w;const a={id,start:Math.floor(S.t),end:Math.floor(S.t)+g.days,c:{}};g.setup?.(a);S.gv.act.push(a);g.start?.(a);
  if(g.nests)for(let k=0;k<g.nests[0];k++)gvFort(a,k);
@@ -1462,22 +1511,24 @@ function gvTip(grp){if(!present(HOME))return`Nur in der Schenke von ${T[HOME][0]
  if(worth()<g.need||S.rank<g.rank)return`${who}: „Da gibt es was, aber nicht für jemanden wie dich. Komm wieder mit ${f0(g.need)} Talern Vermögen${S.rank<g.rank?` und dem Rang ${RANKS[g.rank][0]}`:""}.“`;
  const c=gvTipCost(grp);if(S.gold<c)return"Zu wenig Geld.";postGold("Informanten",-c);S.gv.tip[g.id]=1;ev("informant",HOME);
  say(`${who}: „${g.tip}“ Das Vorhaben steht jetzt im Kontorbuch unter Lage.`);return""}
-function gvEv(k,t,g,n){for(const a of S.gv?.act||[])if(k==="sieg"||k==="verkauf"||k==="gesetz")gvHit(a,k,n)}
+function gvEv(k,t,g,n){for(const a of S.gv?.act||[]){if(k==="sieg"||k==="verkauf"||k==="gesetz")gvHit(a,k,n);gvDef(a.id).ev?.(a,k,t,g,n)}}
 function gvRival(r,take){for(const a of S.gv?.act||[])gvDef(a.id).riv?.(a,r,take)}
 function gvXEnd(c){for(const a of S.gv?.act||[])gvDef(a.id).xend?.(a,c)}
 function gvSold(n){for(const a of S.gv?.act||[])gvDef(a.id).sell?.(a,n)}
-function gvEnd(a,ok){const G0=S.gv,g=gvDef(a.id),ti=gvTi(g,a);G0.act=G0.act.filter(x=>x!==a);S.nests=S.nests.filter(n=>n.gv!==a.id);S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id));
+function gvEnd(a,ok){const G0=S.gv,g=gvDef(a.id),ti=gvTi(g,a);G0.act=G0.act.filter(x=>x!==a);S.nests=S.nests.filter(n=>n.gv!==a.id);S.pir=S.pir.filter(p=>p.gv!==a.id&&p.gvb!==a.id);S.tipNest=S.tipNest.filter(id=>S.nests.some(n=>n.id===id));
  if(!ok){G0.fail[a.id]=Math.floor(S.t);finMsg(`Das Großvorhaben „${ti}“ ist gescheitert${a.sunk?": Die Silberflotte ist gesunken, ihr Silber liegt auf dem Grund":", die Zeit ist um"}. In ${GVRETRY} Tagen kannst du es noch einmal versuchen.`);return}
  G0.done[a.id]=Math.floor(S.t);const p=g.pay;postGold("Großvorhaben",p.g);if(p.j)S.jokers=(S.jokers||0)+p.j;if(p.rall)T.forEach((_,t)=>fame(t,p.rall));g.win?.(a);
- let extra="";if(p.ship!=null){if(S.ships.length<maxShips()){const v=newShip(p.ship,HOME,50);S.ships.push(v);extra=` Im Hafen von ${T[HOME][0]} liegt die ${v.name} für dich bereit.`}else{postGold("Großvorhaben",shipPrice(p.ship,50));extra=" Für das Prachtschiff fehlt dir der Platz, du bekommst seinen Wert in Talern."}}
+ let extra="";if(p.ship!=null){if(S.ships.length<maxShips()){const v=newShip(p.ship,HOME,p.q??50);S.ships.push(v);extra=` Im Hafen von ${T[HOME][0]} liegt die ${v.name} für dich bereit.`}else{postGold("Großvorhaben",shipPrice(p.ship,p.q??50));extra=" Für das Prachtschiff fehlt dir der Platz, du bekommst seinen Wert in Talern."}}
  ev("grossvorhaben");finMsg(`Großvorhaben erfüllt: ${ti}! Lohn: ${gvPayText(g)}.${extra}`)}
 function gvDay(){const G0=S.gv;if(!G0)return;
  for(const a of[...G0.act]){const g=gvDef(a.id);
   if(g.nests&&S.nests.filter(n=>n.gv===a.id).length<g.nests[0]-(a.c.festung||0))gvFort(a,a.c.festung||0);
-  if(g.start&&!a.c.silber&&!a.sunk&&!S.riv.some(r=>r.id===a.rid))g.start(a);
+  if(a.rid!=null&&!a.c.silber&&!a.sunk&&!S.riv.some(r=>r.id===a.rid))gvSilver(a);
+  if(a.bn&&(a.c.boss||0)<a.bn.length)gvBoss(a,a.bn,a.bk);
+  if(a.id==="g7"){if(!a.c.sperre)gvBlock(a);if(S.t>=(a.burn??a.start+30)){a.burn=S.t+30;const t=pick(T.map((_,i)=>i).filter(i=>i!==HOME));for(let k=0;k<NG;k++)S.stock[t][k]*=.6;fame(t,-2);say(`Die Schwarze Armada hat die Speicher von ${T[t][0]} geplündert. Die Leute dort hungern.`)}}
   if(gvMet(a))gvEnd(a,true);else if(a.end<=S.t||a.sunk)gvEnd(a,false)}
  for(const g of GV){if(G0.off[g.id]||G0.done[g.id]||worth()<g.need||S.rank<g.rank)continue;
-  if(g.grp==="hanse"){if(!gvWhy(g)){G0.off[g.id]=1;finMsg(`Ein Großvorhaben wartet: „${gvTi(g,gvPreview(g))}“. Lohn ${gvPayText(g)}. Im Kontorbuch unter Lage annehmen.`)}}
+  if(gvOpen(g)){if(!gvWhy(g)){G0.off[g.id]=1;finMsg(`Ein Großvorhaben wartet: „${gvTi(g,gvPreview(g))}“. Lohn ${gvPayText(g)}. Im Kontorbuch unter Lage annehmen.`)}}
   else if(!G0.tip[g.id]&&!G0.act.some(a=>gvDef(a.id).grp===g.grp)&&!(g.req?.())){G0.off[g.id]=1;say(`In der Schenke von ${T[HOME][0]} hat ${GVWHO[g.grp]} nach dir gefragt. Es soll um etwas Großes gehen.`)}}}
 // ---------- Messen: feste Termine im Jahr, dort zahlen Händler aus aller Welt mehr ----------
 // [Stadt, Monat, Waren, Name]; Monat wie month(), eine Messe dauert die erste Monatshälfte
@@ -1493,7 +1544,7 @@ function fairDay(){const d=Math.floor(S.t);FAIRS.forEach((f,i)=>{const a=fairSta
 // ---------- Sundzoll: wer den Sund bei Kobenhavn passiert, zahlt auf die Ladung ----------
 const SUND=[1190,1430,46],SUNDT=14,ZOLL=.04,SMUGP=.35;
 const cargoV=s=>sum(members(s).map(m=>sum(m.hold.map((n,g)=>n*G[g][1]))));
-const zollF=()=>(S.mayor.includes(SUNDT)||S.elder?.me?.5:1)*(S.zoll??1)*(lawOn("zoll")?.5:1);
+const zollF=()=>(S.gv?.crown?0:1)*(S.mayor.includes(SUNDT)||S.elder?.me?.5:1)*(S.zoll??1)*(lawOn("zoll")?.5:1);
 function sund(s){if(taleDone("S10"))return;if(S.car&&!S.car.sund&&!S.car.pir)return;const v=cargoV(s),fee=Math.round(v*ZOLL*zollF());if(fee<5)return;
  if(s.smug){const risk=Math.max(.08,SMUGP-.06*(sk(s,4)-1)-.03*(sk(s,0)-1));
   if(R()<risk){let n=0;for(const m of members(s))m.hold.forEach((h,g)=>{const k=Math.floor(h/2);if(k){m.paid[g]-=m.paid[g]/h*k;m.hold[g]-=k;n+=k}});

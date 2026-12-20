@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-143
+- Großvorhaben gestaffelt: 200.000 (Rabenflotte, Route eines Hauses, neu Heringskönig), 500.000 (Stadt zum Blühen, Blockade, Gold der Fieberküste), 1 Mio (Schwarzer Admiral, Silberflotte, Weiße Flecken, neu Tuchstraße), 1,5 Mio (Krone der See, Fall eines Hauses, bis zum fernsten Ort), 2 Mio (Hansebund, Kaufmannsrepublik, neu Bruderschaft, neu Messe der Welt), 5 Mio (neu Große Armada, Welt in einer Truhe, Bank der Hanse), 10 Mio (neu Schwarze Armada: 4 Festungen, 4 Flaggschiffe, Sperre vor der Heimat, monatliche Plünderung, Lohn 5 Mio, Kriegsholk Güte 200, Titel und zollfrei am Sund). Neue offene Gruppe „Die Zünfte“.
+- Wegweiser (goldene Ringe um Zielstädte), Gewinnvorschau im Markt, Silberflotte auf der Karte markiert, Festungen heißen überall Festung und haben ein Burgbild.
+- Bilder eingebaut: Siegel in der Ehrentafel, Gegenstände als Zeichen der Großvorhaben und der Rangkarte, Orte (Festung, Messezelte, Zollturm, Walfang, Fischerdorf, Kapelle) und Seezeichen (Robben, Vogelfelsen, Wale, Wrack, Tonne, Leuchtfeuer, Ruderboot) als Kartenschmuck.
+- Chrome: Spielstand wird als dauerhaft angemeldet (`navigator.storage.persist`).
+
 ## 20.12.2026 · bk-142
 - Vermögen statt Kasse: `worth()` zählt Schiffe, Kontore, Betriebe, Häuser, Waren und Waffen zum Marktwert, ein Kauf ändert das Vermögen kaum. Verkauf immer 30 % unter Marktwert (`SELLF`, `shipMarket`, `shipSale`). Geschichten mit Vermögensschwelle (`wealth`) prüfen jetzt das Vermögen statt der Kasse.
 - Großvorhaben (`GV`): Hanse offen (200.000 Rabenflotte, 400.000 Stadt zum Blühen, 600.000 Schwarzer Admiral, 1 Mio Krone der See, 1,5 Mio Hansebund), Piraten geheim (Route eines Hauses, Blockade einer Stadt, Silberflotte, Fall eines Hauses), Übersee geheim (Gold der Fieberküste, Weiße Flecken, bis zum fernsten Ort, Kaufmannsrepublik). Lohn 40 bis 55 % der Schwelle plus Meisterbriefe, Ansehen, Schiff. Je Gruppe eins, Frist, nach Scheitern 120 Tage Pause.

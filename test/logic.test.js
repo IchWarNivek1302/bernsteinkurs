@@ -961,10 +961,16 @@ new Function("assert",src+`
  const a=S.gv.act.find(x=>x.id==="p1");let n=0;for(const r of S.riv.filter(r=>(r.house||0)===a.h).slice(0,6)){rivalWon(s,r,false);n++}
  if(n<6)for(let k=n;k<6;k++)gvRival({house:a.h},false);advance(1);assert(S.gv.done.p1,"Route zerstört");
  // Silberflotte: muss geentert werden
- S.gv.tip.p3=1;S.gold=700000;S.rank=5;assert.equal(gvTake("p3"),"");const b=S.gv.act.find(x=>x.id==="p3"),sil=S.riv.find(r=>r.id===b.rid);
+ S.gv.tip.p3=1;S.gold=1200000;S.rank=6;assert.equal(gvTake("p3"),"");const b=S.gv.act.find(x=>x.id==="p3"),sil=S.riv.find(r=>r.id===b.rid);
  assert(sil&&sil.silver&&sil.chest===60000&&sil.esc.length>=6,"Silberflotte mit doppelter Wache");gvRival(sil,false);advance(1);assert(S.gv.fail.p3,"versenkt ist das Silber weg");
  // Übersee: Gold heimbringen zählt bei der Rückkehr
  S.logbook=1;S.mayor=[HOME];S.gv.tip.x1=1;assert.equal(gvTake("x1"),"");gvXEnd({rare:{Goldstaub:25,Elfenbein:15,Kork:9},found:[],newkm:0});advance(1);assert(S.gv.done.x1,"Gold der Fieberküste");
  S.gv.tip.x3=1;S.gold=2e6;S.rank=6;S.mayor=[HOME];assert.equal(gvTake("x3"),"");const c=S.gv.act.find(x=>x.id==="x3");assert(XPL[c.p][4].length,"Ziel hat Raritäten");
+ // Zünfte zählen Verkäufe je Ware; die Schwarze Armada (10 Mio) legt Festungen, Flaggschiffe und eine Sperre vor der Heimat an
+ S.gold=12e6;S.rank=7;assert.equal(gvTake("z1"),"");ev("verkauf",2,2,1500);ev("verkauf",3,3,800);assert.equal(gvGoals(S.gv.act.find(x=>x.id==="z1")).filter(o=>o.h>=o.x).length,2);
+ for(const id of["g1","g2","g3","g4","g5","g6"])S.gv.done[id]=1;assert.equal(gvTake("g7"),"");
+ assert(S.nests.filter(n=>n.gv==="g7").length===4&&S.pir.filter(p=>p.gv==="g7").length===4&&S.pir.some(p=>p.gvb&&p.block===HOME),"Armada vollständig");
+ const bs=S.pir.find(p=>p.gvb);pirateWon(s,bs,false);assert(S.gv.act.find(x=>x.id==="g7").c.sperre===1,"Sperre gebrochen");
+ S.t=S.gv.act.find(x=>x.id==="g7").end;advance(1);assert(S.gv.fail.g7&&!S.pir.some(p=>p.gv==="g7")&&!S.nests.some(n=>n.gv==="g7"),"Armada verschwindet nach Frist");
 `)(assert);
 ok("Vermögen statt Kasse, Verkauf 30 % unter Marktwert, Großvorhaben der Hanse, geheime Piraten- und Übersee-Vorhaben über Informanten, Verstecke nur für Aufgaben");
