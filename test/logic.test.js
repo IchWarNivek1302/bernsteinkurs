@@ -739,6 +739,7 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
  const map=js("mapview"),ctl=js("controls");
  new Function("assert",src+`
  fresh();let sheet=false,dirty=false,mark=null,cur=0,speed=0,mode="",view=-1,tab="";
+ let stored=null;const localStorage={getItem:()=>stored,setItem:(key,v)=>{assert.equal(key,"bk-schnellreise");stored=v}};
  let timer,entered=-1;const setTimeout=fn=>timer=fn,clearTimeout=()=>{},enterTown=t=>entered=t;
  const ship=()=>S.ships[cur],V={x:0,y:0,w:360,h:760,z:1},cv={addEventListener(){},setPointerCapture(){}},$=()=>({}),tip=()=>{},draw=()=>{},save=()=>{},learned=()=>{},toast=()=>{},sfx=()=>{},setSpeed=v=>speed=v,trip=()=>"",portHits=[],labHits=[],townHit=()=>-1,spots=()=>[],seaAt=(x,y)=>world(x,y);
  S.pir=[];S.riv=[];
@@ -760,6 +761,9 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
  cv.onpointerdown(touch);cv.onpointerup(touch);assert.equal(ship().to,13);assert.equal(speed,2);
  const holdCity={...touch,offsetX:T[20][1],offsetY:T[20][2]};
  cv.onpointerdown(holdCity);timer();cv.onpointerup(holdCity);assert.equal(entered,20);assert.equal(ship().to,13);
+ assert.equal(readTravelSpeed(),20);setTravelSpeed(50);assert.equal(readTravelSpeed(),50);
+ for(let i=0;i<2;i++){cv.onpointerdown(holdCity);cv.onpointerup(holdCity)}
+ assert.equal(ship().to,20);assert.equal(speed,5);setTravelSpeed(7);assert.equal(readTravelSpeed(),20);
  `)(assert)
 }
 ok("Seekarte mit 360 und 1920 Pixeln, Zoomanker, Linksklick und Zeitraffer");

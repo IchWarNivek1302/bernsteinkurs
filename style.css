@@ -519,3 +519,6 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
  body:has(#war:not([hidden])) #quests{display:none!important}
  #speed:has(#sp20[aria-pressed=true]) button{min-width:28px;padding:0 2px;font-size:12px}
 }
+
+/* Geöffnete Fenster liegen vor der Aufgabenliste, der freie Teil bleibt bedienbar. */
+body.sheeton #quests:not([hidden]){z-index:2}

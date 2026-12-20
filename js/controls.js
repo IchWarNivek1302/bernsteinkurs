@@ -26,11 +26,17 @@ const rivInfo=r=>`Kapitän ${rivName(r)} vom Haus ${S.houses[r.house]?.n||"eines
 const world=(x,y)=>[V.x+x/V.z,V.y+y/V.z];
 const seaAt=(x,y)=>{const p=world(x,y),l=S.loot.find(l=>lootSeen(l)&&Math.hypot(l.x-p[0],l.y-p[1])<Math.max(26,24/V.z));if(l)return[l.x,l.y];const c=xy(nearFree(p));return Math.hypot(c[0]-p[0],c[1]-p[1])<45?(isFree(p)?p:c):null};
 let touchTown=null;
+const readTravelSpeed=()=>{try{return localStorage.getItem("bk-schnellreise")==="50"?50:20}catch{return 20}};
+let travelSpeed=readTravelSpeed();
+function setTravelSpeed(value){
+ travelSpeed=value===50?50:20;
+ try{localStorage.setItem("bk-schnellreise",String(travelSpeed))}catch{}
+}
 const townTarget=(x,y)=>{const dot=dotAt(x,y);return dot>=0?dot:labHits.find(([a,b,w])=>x>=a&&x<=a+w&&y>=b&&y<=b+20)?.[3]??townHit(x,y)};
 function clearTownTap(){if(touchTown)clearTimeout(touchTown.timer);touchTown=null}
 function touchPort(t,dot){
  const dbl=touchTown?.t===t;clearTownTap();
- if(dbl){lastTap[0]=0;return sailTo({t},20)}
+ if(dbl){lastTap[0]=0;return sailTo({t},travelSpeed)}
  touchTown={t,timer:setTimeout(()=>{touchTown=null;if(dot)sailTo({t},false);else{if(sheet)shut();enterTown(t)}},320)}
 }
 const press=(x,y)=>{const d0=dotAt(x,y),t=d0>=0?d0:townHit(x,y);if(t>=0)return sailTo({t},true);const p=seaAt(x,y);p?sailTo({p},true):toast("Dort ist Land. Wähle eine Stadt oder das Meer.")};

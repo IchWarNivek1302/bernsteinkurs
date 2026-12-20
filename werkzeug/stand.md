@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-135
+- Aufgabenliste liegt bei geöffnetem Fenster dahinter. Doppeltipp-Schnellreise im Zahnrad auf 20× oder 50× einstellbar, Standard 20×, pro Gerät gespeichert. 90 Tests inklusive beider Geschwindigkeiten.
+- Rückmeldung: Performance und Zoom gut. Beim Bewegen Animationen weiterhin kurz pausieren. Später messen, ob durchlaufende Animationen flüssig bleiben.
+- Für später: Anschluss der Stadtmauer an die Ecktürme schließen. Alte Lernmission P01 nach Entfernen des Preisreiters überarbeiten.
+- Externe Prüfung und Projektübersicht in werkzeug/PRUEFUNG-bk-135.md.
+
 ## 20.12.2026 · bk-134
 - Stadt mit fester SVG-Fläche und CSS-Transformation, pausierten Animationen während der Bewegung und vier geräteabhängigen Zoomstufen. Kameratest 360/1920 px, 500 Bewegungen ohne ViewBox-Wechsel. FPS auf echten Geräten noch prüfen.
 - Gerenderte Natursteinmauern und Rundtürme im Sommer und Winter. Freie Eckfelder, Werft und zusätzliche Wehrtürme eingerückt. Bisherige Tore bleiben. 32 alte Mauermotive und sechs ungenutzte Screenshots entfernt.
