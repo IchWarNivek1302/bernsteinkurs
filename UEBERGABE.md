@@ -1,6 +1,6 @@
 # Übergabe: Kenilzia (Stand bk-146, 20.12.2026)
 
-Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
+Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md` (mit Arbeitsweise Suchen und Ersetzen). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
 
 **Für ein neues Chatfenster** diesen Satz als erste Nachricht schicken:
 > Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/bernsteinkurs. Lies zuerst `UEBERGABE.md` und `CLAUDE.md` und arbeite genau nach Abschnitt 2 der Übergabe. Sag mir dann kurz, wo wir stehen, und frag, womit wir weitermachen.
