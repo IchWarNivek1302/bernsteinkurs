@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-136
+- Vergleichstest: Stadtanimationen laufen beim Ziehen, Zoomen und Verschieben per Tastatur weiter. Vier Zoomstufen, Kameratechnik und reduzierte Bewegung unverändert. Vergleich mit bk-135 auf dem Endgerät offen.
+- Testfahrt zum Logbuch mit stabilem Ansehen im Bürgermeisteramt, damit eine Abwahl nicht zufällig den Zugangstest verändert. Spielregel unverändert.
+
 ## 20.12.2026 · bk-135
 - Aufgabenliste liegt bei geöffnetem Fenster dahinter. Doppeltipp-Schnellreise im Zahnrad auf 20× oder 50× einstellbar, Standard 20×, pro Gerät gespeichert. 90 Tests inklusive beider Geschwindigkeiten.
 - Rückmeldung: Performance und Zoom gut. Beim Bewegen Animationen weiterhin kurz pausieren. Später messen, ob durchlaufende Animationen flüssig bleiben.

@@ -505,7 +505,7 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 .taleChart{display:block;width:100%;border:2px solid #91683d;border-radius:8px;margin:5px 0}
 #tsv .cityBrick{filter:saturate(.82) brightness(.98)}
 #tsv{transform-origin:0 0;will-change:transform;contain:layout paint}
-#tsv.moving *{animation-play-state:paused!important;transition:none!important}
+#tsv.moving *{transition:none!important}
 #tsv.moving .hit:hover{filter:none}
 #sp20:not([aria-pressed=true]){display:none}
 @media(max-width:799px),(pointer:coarse){

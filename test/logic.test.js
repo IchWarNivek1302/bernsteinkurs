@@ -724,7 +724,7 @@ new Function("assert",src+`
   S.gold=0;S.gold=500000;assert(!letterStep(i))
  }
  const s=S.ships[0];s.at=-1;s.anchor=[430,1930];S.rank=4;findLogbook(s);assert(!S.logbook);
- S.rank=7;findLogbook(s);assert(!S.logbook);S.mayor=[HOME];s.anchor=[500,2010];findLogbook(s);assert(!S.logbook);
+ S.rank=7;findLogbook(s);assert(!S.logbook);S.mayor=[HOME];S.rep[HOME]=80;s.anchor=[500,2010];findLogbook(s);assert(!S.logbook);
  s.at=22;s.anchor=null;S.pir=[];S.storms=[];S.nests=[];
  order(s,{p:[430,1930]});assert(s.w.len>0);
  for(let i=0;i<1000&&moving(s);i++)advance(.1);

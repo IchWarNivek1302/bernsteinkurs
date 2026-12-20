@@ -225,9 +225,9 @@ const vbW=()=>CV.w/(CV.base*CV.z),vbH=()=>CV.h/(CV.base*CV.z);
 // Feste Zeichenfläche: beim Ziehen nur die bereits gezeichnete Ebene verschieben.
 let cityFrame=0,cityRest=0,cityPinch=0;
 function movingCity(){
- if(!tsv.classList.contains("moving")){tsv.classList.add("moving");tsv.pauseAnimations?.()}
+ if(!tsv.classList.contains("moving")){tsv.classList.add("moving")}
  clearTimeout(cityRest);
- cityRest=setTimeout(()=>{tsv.classList.remove("moving");tsv.unpauseAnimations?.()},180)
+ cityRest=setTimeout(()=>{tsv.classList.remove("moving")},180)
 }
 function moveCity(){
  if(!cityFrame)cityFrame=requestAnimationFrame(()=>{cityFrame=0;if(cityOn>=0){movingCity();camClamp()}})
