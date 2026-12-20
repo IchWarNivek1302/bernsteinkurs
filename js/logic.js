@@ -4,11 +4,35 @@ const NG=G.length;
 // Schiffstyp: Name, Laderaum, Tempo, Preis, Farbe, Mannschaft mindestens, höchstens, Waffenplätze, ab Rang, Rumpf, Rolle. Nur hinten anhängen.
 const KINDS=[["Schnigge",40,1.15,900,"#b92f1d",5,14,2,0,.8,"Kleiner, flinker Händler"],["Kogge",90,1,2600,"#1d6b74",10,26,0,0,1,"Solides Arbeitspferd für Handel und Wehr"],["Holk",170,.85,6500,"#6b3a7a",16,40,4,2,1.1,"Großer Frachter mit Platz für Geschütze"],["Kraweel",260,1.05,14000,"#2d6a3a",22,60,8,4,1.2,"Groß und trotzdem schnell"],["Karacke",380,.8,26000,"#8a6a1d",30,80,12,5,1.5,"Schwimmende Festung mit riesigem Laderaum"],
  ["Ewer",60,.9,1400,"#7a7f3a",4,10,0,0,.7,"Billiger Lastkahn, fast nur für den Handel"],["Kaperjolle",30,1.3,3200,"#30343a",12,30,6,1,1,"Schnelles Kampfschiff, kaum Laderaum"],["Hulk",320,.7,9000,"#8b5a2b",14,30,0,2,.8,"Riesiger, träger Frachter, fast wehrlos"],["Orlogkogge",70,1,9000,"#3b4f8a",25,60,12,3,1.5,"Kriegsschiff, ideal als Geleitschutz"],["Windläufer",140,1.25,16000,"#2a8a8a",18,40,4,4,1,"Schnell und geräumig, für eilige Fracht"],["Kriegsholk",120,.85,20000,"#5a1d1d",40,100,20,5,1.9,"Das stärkste Kriegsschiff der See"]];
+// Unbekannte Risse erscheinen erst nach einer Bergung in der Werft.
+// Vorlage für die Bauzeit und Deckform, Lehrzeit in Tagen, Preis der Vermessung.
+const foreignHulls=[
+ ["Sturmschwalbe",55,1.85,48000,"#168983",7,20,2,0,1,"Flacher Rumpf und zwei große Lateinersegel",6,210,220000],
+ ["Eisenkrone",456,.72,155000,"#82282a",60,140,40,0,2.4,"Zwei Geschützdecks und ein gepanzerter Heckaufbau",10,360,600000],
+ ["Sonnenfalke",340,1.29,95000,"#213a71",25,78,16,0,1.7,"Schneller, schwer bewaffneter Fernhändler",3,300,380000],
+ ["Walrücken",760,.68,128000,"#ae5625",30,72,0,0,1.5,"Bauchiger Frachter ohne Waffenplätze",7,330,450000],
+ ["Seegurke",14,.35,500,"#7c7941",2,4,0,0,.4,"Die Eimer gehören zur Lenzpumpe. Das Huhn ist der Erste Offizier.",5,180,120000],
+ ["Nachtrochen",185,1.45,78000,"#202449",12,40,4,0,1.2,"Zwei schmale Rümpfe, ideal für Entdeckungsfahrten",9,270,300000]
+];
+const nativeCount=KINDS.length;
+KINDS.push(...foreignHulls);
+const foreign=k=>k>=nativeCount&&k<KINDS.length;
+const yardPlan=k=>S.rigs?.[k];
+const trained=k=>foreign(k)&&!!yardPlan(k)&&yardPlan(k).end<=S.t;
+const repairFactor=s=>foreign(s.k)&&!trained(s.k)?2:1;
+const repairDays=(s,p)=>Math.ceil(p/FIXDAY)*repairFactor(s);
+function teachYard(s,t){
+ if(!s||!S.ships.includes(s)||s.at!==t||t<0||!foreign(s.k)||s.work||s.route||s.lead||flock(s).length||yardPlan(s.k)||banned(t))return false;
+ const k=s.k,K=KINDS[k];if(S.gold<K[13])return false;
+ postGold("Werft",-K[13]);S.rigs??={};
+ S.rigs[k]={t,end:S.t+K[12]};say(`Die Werft in ${T[t][0]} vermisst die ${K[0]}. Dein Schiff kann wieder auslaufen.`);return true
+}
+function rarePrize(roll){return roll<.01?nativeCount+Math.floor(roll*100*foreignHulls.length):-1}
 // Bonus eines Schiffs: +0 bis +100 auf Laderaum, Rumpf oder Tempo. Je höher, desto seltener.
 const TRAIT={cap:"Laderaum",hull:"Rumpf",spd:"Tempo",arm:"Waffenplätze"};
 // Waffenplätze: Grundzahl des Schiffstyps plus Geschützdeck aus dem Meisterwerk
 // Waffenplätze je Seite: KINDS[k][7] ist der Anfang (beide Seiten zusammen), SLOTX das Höchste je Seite nach Ausbau (Geschützdeck: je 10 Punkte +1 je Seite)
-const SLOTX=[2,6,10,12,15,1,5,4,8,6,15],SLOTCAP=30,slotTop=k=>2*SLOTX[k],slotMax=(s,k=s.k)=>Math.min(SLOTCAP,slotTop(k),KINDS[k][7]+2*Math.floor(Math.max(0,s.up?.arm||0)/10));
+const SLOTX=[2,6,10,12,15,1,5,4,8,6,15,1,20,12,0,0,4],SLOTCAP=40,slotTop=k=>2*SLOTX[k],slotMax=(s,k=s.k)=>Math.min(SLOTCAP,slotTop(k),KINDS[k][7]+2*Math.floor(Math.max(0,s.up?.arm||0)/10));
 const rollQ=()=>R()<.35?0:Math.max(1,Math.round(100*R()**4.5)),rollTr=()=>pick(["cap","hull","spd"]);
 const shipPrice=(k,q=0)=>Math.round(KINDS[k][3]*(1+q/100*.8)/50)*50;
 // Gesamtbonus eines Merkmals: Bonus ab Werft plus Veredelungen, höchstens +100
@@ -197,7 +221,7 @@ const refitGain=r=>r[2];
 function stuff(s,need){const k=S.kon[s.at];return need.every(([g,n])=>s.hold[g]+(k?k.hold[g]:0)>=n)}
 function useStuff(s,need){const k=S.kon[s.at];for(const[g,n]of need){let m=n;const take=x=>{const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}};take(s);if(m&&k)take(k)}}
 // Meisterbrief: Joker für schwere Aufträge, schützt bei einem Fehlschlag vor dem Güteverlust
-function upgradeShip(s,i,r,joker=false){const F=REFIT[i],fee=refitFee(s,i);if(grade(s)>=200||s.at<0||s.work||s.route||s.lead||flock(s).length||!stuff(s,F[2])||S.gold<fee||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-fee);
+function upgradeShip(s,i,r,joker=false){const F=REFIT[i],fee=refitFee(s,i);if(grade(s)>=200||foreign(s.k)&&F[1]==="arm"&&slotMax(s)>=slotTop(s.k)||s.at<0||s.work||s.route||s.lead||flock(s).length||!stuff(s,F[2])||S.gold<fee||(joker&&!S.jokers))return null;useStuff(s,F[2]);postGold("Werft",-fee);
  const end=Math.floor(S.t)+refitDays(r);s.work={w:"r",i,r,j:joker,b:Math.floor(S.t),end};const x=`Der Meister beginnt mit ${F[0]} an der ${s.name}. Fertig am ${dstr(end)}, bis dahin bleibt das Schiff in der Werft.`;say(x);return{start:true,text:x}}
 function refitRoll(s,i,r,joker){const F=REFIT[i],Rk=RISK[r];s.up??={};const tr=F[1],step=refitStep(s,tr);s.mastery??={};s.mastery[tr]=step-1;if(joker&&!S.jokers)joker=false;ev("meisterwerk",null,i);if(joker)ev("brief");
  if(R()<Rk[1]){s.mastery[tr]=step;const g=Math.min(refitGain(Rk,i),100-plus(s));s.up[tr]=(s.up[tr]||0)+g;refit(s);const x=`Meisterwerk! ${F[0]} an der ${s.name}: Güte ${grade(s)}.`;finMsg(x);return{ok:true,text:x}}
@@ -225,11 +249,15 @@ function doUmbau(s,k){const old=KINDS[s.k][0];s.k=k;refit(s);s.val=Math.round(sh
  finMsg(`Die Werft hat die ${s.name} umgebaut: aus der ${old} wurde eine ${KINDS[k][0]}.`);return true}
 function stockYard(t){const big=S.pop[t]>=4500,ks=BASE.filter(k=>big||KINDS[k][3]<=9000);S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:rollQ(),tr:rollTr()}))}
 function buyOffer(t,id){const o=(S.yard[t]||[]).find(x=>x.id===id);if(!o)return null;const n=buyShip(t,o.k,o.q,o.tr);if(n)S.yard[t]=S.yard[t].filter(x=>x!==o);return n}
-function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k],c=shipPrice(k,q);if(S.gold<c||fleetFull()||S.rank<K[8])return null;postGold("Schiffbau",-(c));useUp(t,shipMat(k));const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
+function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k];if(!K)return null;const c=shipPrice(k,q);if(foreign(k)&&!trained(k)||S.gold<c||fleetFull()||S.rank<K[8])return null;postGold("Schiffbau",-(c));useUp(t,shipMat(k));const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
 /* Werftarbeit braucht Zeit: Neubau je nach Preis sehr lange, Umbau und Meisterwerk Wochen. Solange liegt das Schiff fest. */
-const newDays=(k,q=0)=>Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauCost(s,k)/150)),refitDays=r=>14+r*6;
+const newDays=(k,q=0)=>foreign(k)?2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauCost(s,k)/150)),refitDays=r=>14+r*6;
 const fleetFull=()=>S.ships.length+S.orders.length>=maxShips();
-function yardWork(){S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
+function yardWork(){
+ for(const [k,p] of Object.entries(S.rigs||{})){
+  if(foreign(+k)&&p.end<=S.t&&!p.told){p.told=true;finMsg(`Die Werft in ${T[p.t][0]} hat die Pläne der ${KINDS[k][0]} fertiggestellt. Neubau und normale Reparaturen sind nun in allen Werften möglich.`)}
+ }
+ S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
  for(const s of S.ships)if(s.work&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);finMsg(`${s.name} ist ausgebessert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else refitRoll(s,w.i,w.r,w.j)}}
 function sellShip(s){if(s.lead||flock(s).length||s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;postGold("Schiffsverkauf",Math.round(s.val*(.4+.6*s.hp/100))+Math.round(armVal(s)*.6));S.ships.splice(S.ships.indexOf(s),1);S.jobs=S.jobs.filter(j=>j.ship!==s.id);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft.`);return true}
 // Ausbessern: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
@@ -245,7 +273,7 @@ function repWhy(s){if(s.route)return"Für manuelle Reparaturen erst die Route be
 function useRep(s,p){const k=S.kon[s.at];for(const[g,n]of repMat(s,p)){let m=n;for(const x of[s,k].filter(Boolean)){const u=Math.min(m,x.hold[g]);if(u){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}}S.stock[s.at][g]=Math.max(0,S.stock[s.at][g]-m)}}
 function repair(s,pts=100,automatic=false){if(s.work||s.at<0||(!automatic&&s.route))return false;let p=Math.min(Math.ceil(100-s.hp),pts,repMax(s));while(p>0&&repCost(s,p)>S.gold)p--;if(p<1)return false;const own=S.car&&repMat(s,p).every(([g,n])=>s.hold[g]+(S.kon[s.at]?.hold[g]||0)>=n);postGold("Werft",-(repCost(s,p)));useRep(s,p);
  if(automatic){s.hp=Math.min(100,s.hp+p);ev("ausbessern",s.at)}
- else s.work={w:"repair",b:S.t,end:S.t+Math.ceil(p/FIXDAY),points:p};
+ else s.work={w:"repair",b:S.t,end:S.t+repairDays(s,p),points:p};
  if(own)ev("eigenholz",s.at);return true}
 function repairOld(s,pts=100){if(s.at<0)return false;const per=fixPer(s),p=Math.min(100-s.hp,pts,Math.floor(S.gold/per));if(p<1)return false;postGold("Werft",-(Math.ceil(p*per)));s.hp=Math.min(100,s.hp+p);return true}
 function knives(s,n){if(s.at<0)return 0;s.knives??=0;const m=n>0?Math.max(0,Math.min(n,s.crew-s.knives,Math.floor(S.gold/KNIFEP),Math.floor(space(s))*10+(10-s.knives%10)%10)):Math.max(n,-s.knives);if(!m)return 0;if(m>0)ev("messer",s.at,null,m);s.knives+=m;postGold("Waffen",-(m>0?m*KNIFEP:Math.round(m*KNIFEP*.5)));return m}
@@ -489,7 +517,8 @@ const judgeCost=c=>{const k=judgeCap(c.t),g=c.gain??c.amt;return Math.round(Math
 function bribeJudge(id){const c=S.suits?.find(x=>x.id===id);if(!c||!judgeCap(c.t)||S.gold<judgeCost(c))return null;postGold("Bestechung",-(judgeCost(c)));if(R()<bribeP(c)){S.suits=S.suits.filter(x=>x!==c);ev("klageende",c.t);say(`Der Richter in ${T[c.t][0]} hat ein Auge zugedrückt. Die Klage ist vom Tisch.`);return"ok"}
  c.amt=Math.round(c.amt*1.3/50)*50;fame(c.t,-5);say(`Der Richter in ${T[c.t][0]} ist empört über den Bestechungsversuch. Die Strafe steigt auf ${f0(c.amt)} Taler.`);return"bad"}
 function suitsDue(){for(const c of[...(S.suits||[])])if(c.due<=S.t){S.suits=S.suits.filter(x=>x!==c);S.ban[c.t]=Math.max(S.ban[c.t]||0,S.t+120);fame(c.t,-15);T.forEach((_,i)=>fame(i,-3));finMsg(`Du hast die Strafe in ${T[c.t][0]} nicht bezahlt. Die Stadt ächtet dich für vier Monate, überall spricht man schlecht über dich.`)}}
-function prize(s,foe){if(fleetFull())return null;const n=newShip(foe.k??1,-1,foe.q||0,foe.tr||"cap");n.at=-1;n.anchor=here(s);n.from=nearest(n.anchor);n.hp=30;const c=Math.min(KINDS[n.k][5],Math.max(1,Math.floor(s.crew*.35)));n.crew=c;s.crew-=c;n.arms=WPN.map((_,i)=>Math.floor((foe.arms?.[i]||0)/2));while(slotsUsed(n)>KINDS[n.k][7]){const i=n.arms.findIndex(x=>x>0);n.arms[i]--}n.guns=sum(n.arms);refit(n);n.cap=Math.max(n.cap,armRoom(n)+5);n.lead=s.id;Object.assign(n,{at:s.at,from:s.from,to:s.to,w:s.w,anchor:s.anchor,dist:s.dist});S.ships.push(n);return n}
+function prize(s,foe,roll=R()){if(fleetFull())return null;const found=rarePrize(roll),n=found>=0?newShip(found,-1):newShip(foe.k??1,-1,foe.q||0,foe.tr||"cap");
+ if(found>=0)finMsg(`Deine Mannschaft hat eine ${KINDS[found][0]} erbeutet! Bring sie in eine Werft, um ihre Bauweise zu erlernen.`);n.at=-1;n.anchor=here(s);n.from=nearest(n.anchor);n.hp=30;const c=Math.max(0,Math.min(KINDS[n.k][5],s.crew-1,Math.max(1,Math.floor(s.crew*.35))));n.crew=c;s.crew-=c;n.arms=WPN.map((_,i)=>Math.floor((foe.arms?.[i]||0)/2));while(slotsUsed(n)>KINDS[n.k][7]||armRoom(n)+n.crew/10+1>n.cap){const i=n.arms.findIndex(x=>x>0);n.arms[i]--}n.guns=sum(n.arms);refit(n);n.lead=s.id;Object.assign(n,{at:s.at,from:s.from,to:s.to,w:s.w,anchor:s.anchor,dist:s.dist});S.ships.push(n);return n}
 const freshRival=r=>{const a=Math.floor(R()*T.length);Object.assign(r,{at:a,from:a,to:a,dist:0,n:0,w:null,anchor:null,k:pick([0,1,2,5,7]),q:R()<.4?-Math.round(40*R()):rollQ(),tr:rollTr(),crew:6+Math.floor(R()*10),arms:kit(R()*14,4),cool:S.t+5,esc:R()<.3?Array.from({length:R()<.3?2:1},()=>({k:pick([1,6]),arms:kit(4+R()*10,6),crew:8+Math.floor(R()*10)})):[]});r.guns=sum(r.arms)};
 const rstr=r=>armPow(r)+r.crew+sum((r.esc||[]).map(e=>armPow(e)+e.crew));
 // Händler werfen manchmal Ladung über Bord, um schneller zu sein: sie treibt als Treibgut
@@ -688,8 +717,8 @@ const FIXDEF=60,FIXDAY=10,fixAtOf=s=>s.fixAt??FIXDEF;
 const fixPerAt=(s,t)=>KINDS[s.k][3]/260*(has(t,1)?.7:1)*yardF(t);
 function fixPorts(s,stops=s.route.stops){const ts=[...new Set(stops.map(x=>x.t))];if(s.fixT>=0&&ts.includes(s.fixT))return[s.fixT];if(ts.includes(HOME))return[HOME];const k=ts.filter(t=>S.kon[t]);return k.length?k:ts}
 function routeFix(s,to){const r=s.route,at=fixAtOf(s);if(!r||!at||s.at<0)return false;const here=fixPorts(s).includes(s.at),ms=members(s).filter(m=>m.hp<at&&(here||m.hp<25));if(!ms.length)return false;
- let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,m.hp-h);cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost);r.fixC=(r.fixC||0)+cost;
- const days=Math.max(1,Math.ceil(most/FIXDAY)),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
+ let most=0,cost=0;for(const m of ms){const h=m.hp,g0=S.gold;if(repair(m,100,true)){most=Math.max(most,repairDays(m,m.hp-h));cost+=g0-S.gold}}if(!most)return false;r.earn-=cost;routeEntry(s,-cost);r.fixC=(r.fixC||0)+cost;
+ const days=Math.max(1,most),end=Math.floor(S.t)+days;s.work={w:"f",to,b:Math.floor(S.t),end};ev("routenwerft",s.at);
  say(`Die ${s.name} geht in ${T[s.at][0]} für ${days} Tag${days>1?"e":""} in die Werft (${cost} Taler). Danach fährt sie ihre Route weiter.`);return true}
 // Runden zählen: nach so vielen Halten, wie die Route hat, ist eine Runde um. Gewinn je Runde für Anzeige und Aufgaben.
 function lapStep(s){const r=s.route;r.n=(r.n||0)+1;if(r.n<r.stops.length)return;r.n=0;const lap=Math.round(r.earn-(r.lap0||0));r.lap0=r.earn;r.laps=(r.laps||0)+1;r.last=lap;r.best=Math.max(r.best??-1e9,lap);
@@ -875,7 +904,7 @@ function expandGoods(){
   }
  })
 }
-function defaults(){S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=10;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);S.skim??={};S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
+function defaults(){S.rankSince??=S.rank?Math.floor(S.t):0;expandGoods();cashBook(S);S.home??=10;houseInit();S.laws??={};slotFix();S.inf??=[];S.been??=[...new Set([S.home,...S.ships.filter(s=>s.at>=0).map(s=>s.at),...S.kon.map((k,t)=>k?t:-1).filter(t=>t>=0)])];S.bit??=bitNew();HOME=S.home;S.tot??={};S.hon??={};S.chron??=[];S.yr??=yrNew();newMap();S.shady??={o:{},j:[],k:{}};S.car??=null;if(S.car)carFix();S.suits??=[];S.rentLv??=T.map(()=>2);S.orders??=[];if(S.tav&&!S.tav3){S.tav3=1;const n=S.tav.filter(c=>!c.pir).slice(0,3),p=S.tav.filter(c=>c.pir).slice(0,1);S.tav=[...n,...p]}S.drink??={};S.diff??={kampf:1,pir:1,kost:1};if(S.pop)S.hanse??=T.reduce((b,_,t)=>S.pop[t]>S.pop[b]?t:b,0);S.elder??={me:false,name:"Hinrik Westphal"};S.tipT??={};S.tipNest??=[];S.caps??=[];S.tav??=[];if(!S.capInit){S.capInit=1;for(const v of S.ships){const c=newCap(v.at>=0?v.at:HOME);c.sk=c.sk.map(x=>Math.min(x,2.6));c.sk[3]=Math.max(c.sk[3],2.1);c.sk[4]=1.3;c.tr=0;delete c.until;c.ship=v.id;S.caps.push(c)}for(let k=0;k<10;k++)S.tav.push(newCap(Math.floor(R()*T.length)))}S.merit??=T.map(()=>0);S.mayor??=[];S.vote??={};S.jobsDone??=T.map(()=>0);S.skim??={};S.nests??=[];for(const r of S.riv){r.k??=pick([0,1,2,5,7]);r.q??=(R()<.4?-Math.round(40*R()):rollQ());r.tr??=rollTr();r.crew??=6+Math.floor(R()*10);r.arms??=kit(R()*14,4);r.guns=sum(r.arms);r.house??=Math.floor(R()*HOUSES.length)}for(const p of S.pir){p.k??=1;p.q??=0;p.tr??="cap"}S.jokers??=0;S.ban??=T.map(()=>0);S.yard??=T.map(()=>[]);for(const s of S.ships){s.q??=0;s.tr??="cap";s.lead??=null;s.up??={}}const padA=a=>{while(a.length<WPN.length)a.push(0);return a};for(const s of S.ships){s.arms=padA(s.arms??[0,s.guns||0,0]);s.guns=sum(s.arms)}for(const p of[...S.pir,...S.nests])p.arms=padA(p.arms??[0,p.guns||0,0]);S.tow??=T.map(()=>({lv:0,b:0,bl:0}));S.wide??=T.map(()=>0);S.fest??=T.map(()=>0);S.homes??=T.map(()=>[0,0,0]);for(const p of S.pir??[])p.hint??=hintOf(p);S.found??=T.map(()=>[]);if(!S.pirNerf){S.pirNerf=1;for(const p of S.pir){p.hp=Math.round(55+R()*30);p.crew=Math.max(6,Math.round(p.crew*.6));p.arms=p.arms.map(n=>Math.floor(n*.6));p.guns=sum(p.arms)}}if(!S.wallInit){S.wallInit=1;T.forEach((x,t)=>{if(x[5]>=5500&&!S.found[t].includes(4))S.found[t].push(4)})}S.rigs??={};S.loot??=[];S.lootNext??=S.t+DRIFT_WAIT;
  // Alte Suchgebiete können Questfunde sein. Im Zweifel erhalten.
  for(const l of S.loot)if(!l.quest&&!l.annual){if(l.tip||l.cast||l.reimar)l.quest=true;else{l.end=S.t+360;l.annual=true}}
  S.storms??=[];S.pir??=[];S.offers??=[];S.jobs??=[];S.hist??=[];S.pawn??=T.map(()=>null);S.loans??=[];S.fwork??=T.map(()=>[]);S.lots??=T.map((_,t)=>{const a=[];HOUSE.forEach((_,i)=>{for(let k=0;k<S.homes[t][i];k++)a.push({w:"h",i})});S.kon[t]?.biz.forEach((n,g)=>{for(let k=0;k<n;k++)a.push({w:"b",i:g})});if(S.found[t].includes(3))a.push({w:"f",i:3});return a})}
@@ -1511,7 +1540,7 @@ function findLogbook(s){
 }
 function blueWaterEstimate(s,days){
  const k=KINDS[s.k],crew=s.crew||0,rations=Math.ceil(crew*days/60),sails=sk(s,1);
- const score=30+20*k[9]+.38*(s.hp-70)+.12*(grade(s)-100)+5*sails+Math.min(10,(s.guns||0)*1.5)-(days-180)/15;
+ const score=30+(k[0]==="Nachtrochen"?12:0)+20*k[9]+.38*(s.hp-70)+.12*(grade(s)-100)+5*sails+Math.min(10,(s.guns||0)*1.5)-(days-180)/15;
  const chance=clamp(Math.round(score),5,97);
  const loss=clamp(Math.round((100-chance)*(s.hp<50?.65:k[9]<1?.35:.12)),1,100-chance);
  return {rations,chance,loss,damage:100-chance-loss,ready:crew>=k[5]&&!s.work&&s.hold[23]>=rations}

@@ -28,8 +28,8 @@ const SVIEW=[[0,0],[1,0],[2,0],[1,1],[0,1],[3,1],[4,0],[3,0]];
 const shipView=a=>{const t=((a%6.2832)+6.2832)%6.2832/(Math.PI/4),s=Math.round(t)%8;return[...SVIEW[s],(t-Math.round(t))*Math.PI/4]};
 function picDraw(c,p,x,y,w,ax=.5,ay=1){const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
 // Schiffsbilder je Typ (Reihenfolge wie KINDS)
-const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk"];
-const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","holk","orlog","windlaeufer","kriegsholk"];
+const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
+const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","holk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
 // Ort auf der Karte nach Größe und Lage
 const townImg=i=>i===HOME?"heimat":ICY.includes(i)?"schneestadt":[19,20,21].includes(i)?"flussstadt":T[i][5]>=6000?"grossstadt":T[i][5]>=4400?"mauerstadt":T[i][5]>=3000?"hafen":"dorf";
 // Treibgut: Bernstein, Pelz und Kostbares bekommen eigene Bilder
@@ -69,6 +69,7 @@ function drawHullView(ctx,name,angle,width,tier=0){
  const k=width/110;ctx.drawImage(img,-68*k,-115*k,144*k,160*k)
 }
 function projectHull(c,name,angle,tier=0){
+ if(RARE_MODELS[name])return projectRareHull(c,name,angle,tier);
  const [masts,cloth,cross,lateen,castle,beam,guns]=HULL_MODELS[name]||HULL_MODELS.kogge;
  const tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a);
  const project=([x,y,z])=>[x*co-y*si,(x*si+y*co)*tilt-z*.88];
@@ -163,4 +164,118 @@ function projectHull(c,name,angle,tier=0){
   }])
  }
  pieces.sort((u,v)=>(u[0]-v[0])*si).forEach(([,draw])=>draw())
+}
+
+// Sechs eigenständige Risse nach den Entwürfen; die Geometrie wird in 5°-Schritten projiziert.
+const RARE_MODELS={
+ sturmschwalbe:{beam:9,depth:8,colors:["#391d17","#694124","#926138"],trim:"#e6bf64",sail:["#124f56","#2d9d9a","#65c8bc"],rig:"lateen",masts:[[-18,77],[19,61]]},
+ eisenkrone:{beam:20,depth:20,colors:["#18191d","#323036","#44434b"],trim:"#e9b64d",sail:["#581c23","#a32c31","#ce5042"],rig:"square",masts:[[-29,79],[0,102],[29,76]],guns:10,castle:24},
+ sonnenfalke:{beam:16,depth:14,colors:["#162443","#214a87","#416395"],trim:"#f8cc62",sail:["#bfa67d","#e9d8b1","#fff3d3"],rig:"square",masts:[[-25,78],[7,96],[32,61]],guns:4,castle:16},
+ walruecken:{beam:24,depth:18,colors:["#382a24","#654934","#8e623a"],trim:"#cf8640",sail:["#8f351c","#d66b28","#f3a24b"],rig:"junk",masts:[[-25,72],[5,91],[32,66]],castle:18},
+ seegurke:{beam:10,depth:7,length:.69,colors:["#384034","#69593a","#887446"],trim:"#967a47",sail:["#807352","#b6a17b","#d8caab"],rig:"rag",masts:[[0,62]]},
+ nachtrochen:{beam:6,depth:9,colors:["#382f31","#5e4d44","#8b7555"],trim:"#e2c888",sail:["#10182e","#243356","#3e4d79"],rig:"crab",masts:[[-21,79],[18,72]],double:true}
+};
+const rareNames=Object.keys(RARE_MODELS);
+function rarePortrait(k){return "img/schiffe/fremd/"+rareNames[k-nativeCount]+".webp"}
+function projectRareHull(c,name,angle,tier=0){
+ const m=RARE_MODELS[name],tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a),len=m.length||1;
+ const P=([x,y,z])=>[x*co-y*si,(x*si+y*co)*tilt-z*.88],D=([x,y,z])=>(x*si+y*co)*.88+z*tilt;
+ const ink="#30251c",rope="#60432e",trim=m.trim,cloth=m.sail,faces=[];
+ function poly(p,fill,stroke=ink,w=.65,bias=0){
+  p=p.map(([x,y,z])=>[x*len,y,z]);faces.push({p,fill,stroke,w,d:p.reduce((s,v)=>s+D(v),0)/p.length+bias})
+ }
+ const line=(u,v,color=rope,w=.65,bias=0)=>poly([u,v],null,color,w,bias);
+ const ring=(y,b,z,scale=1)=>[[-47,-.5],[-36,-.87],[-14,-1],[12,-.98],[34,-.67],[51,0],[34,.67],[12,.98],[-14,1],[-36,.87],[-47,.5]].map(([x,t])=>[x*scale,y+b*t*scale,z+Math.pow(Math.abs(x)/51,4)*(name==="seegurke"?3:6)]);
+ function hull(y,b){
+  const n=6,h=m.depth;
+  for(let j=0;j<n;j++){
+   const lo=ring(y,b,h*j/n,.72+.28*j/n),hi=ring(y,b,h*(j+1)/n,.72+.28*(j+1)/n);
+   for(let i=0;i<lo.length;i++){
+    const k=(i+1)%lo.length;
+    poly([lo[i],lo[k],hi[k],hi[i]],m.colors[Math.min(2,Math.floor(j/2))],j%2?ink:"#ac835a",.55);
+    if(j===1||j===4){line(hi[i],hi[k],trim,j===4?1.1:.7,.2)}
+   }
+  }
+  const deck=ring(y,b,h);poly(deck,"#c09358",trim,1.3);
+  for(let v=-b*.65;v<=b*.65;v+=3)line([-36,y+v,h+1],[34,y+v,h+1],"#7e512f",.52,.4);
+  for(let i=0;i<deck.length;i++){const u=deck[i],v=deck[(i+1)%deck.length];const q=u.map((x,j)=>j===2?x+2:x),r=v.map((x,j)=>j===2?x+2:x);poly([u,v,r,q],m.colors[1],trim,.75,.3)}
+ }
+ function box(x,y,z,l,b,h,color="#925d35",roof="#b17f4b"){
+  const p=[[x,y-b/2,z],[x+l,y-b/2,z],[x+l,y+b/2,z],[x,y+b/2,z]],q=p.map(([x,y,z])=>[x,y,z+h]);
+  for(let i=0;i<4;i++){const j=(i+1)%4;poly([p[i],p[j],q[j],q[i]],color,trim,.65)}
+  poly(q,roof,trim,.9);return q
+ }
+ if(m.double){hull(-17,m.beam);hull(17,m.beam);for(const x of [-32,-5,25])box(x,-0,10,5,39,2,"#8d643b");box(-19,0,12,36,19,2,"#c09258")}
+ else hull(0,m.beam);
+ const deck=m.depth;
+ // Pforten und Ornamente verfolgen die Rumpfkontur; Eisenkrone mit zwei Reihen.
+ if(m.guns)for(const d of [-1,1])for(let row=0;row<(name==="eisenkrone"?2:1);row++)for(let i=0;i<m.guns;i++){
+  const x=-35+(i+.5)*68/m.guns,z=(name==="eisenkrone"?4+row*7:5),y=d*m.beam*(.72+.28*z/m.depth)*(.98-.00015*x*x);
+  poly([[x-2,y,z],[x+2,y,z],[x+2,y*1.04,z+3.4],[x-2,y*1.04,z+3.4]],"#121318",trim,.75,1);
+ }
+ if(name==="eisenkrone"||name==="sonnenfalke"){
+  box(-44,0,deck,19,m.beam*1.2,m.castle*.55,m.colors[1],trim);box(-43,0,deck+m.castle*.55,13,m.beam*.95,m.castle*.45,m.colors[0],trim);
+  for(const d of [-1,1])for(let i=0;i<4;i++){const x=-41+i*3;poly([[x,d*m.beam*.61,deck+3],[x+1.6,d*m.beam*.61,deck+3],[x+1.6,d*m.beam*.61,deck+9],[x,d*m.beam*.61,deck+9]],"#d29a39",trim,.4,1)}
+  // Figurkopf aus vergoldeten geometrischen Federn oder Löwenmähne.
+  for(const d of [-1,1])for(let i=0;i<5;i++)poly([[45-i*2,d*(1+i),deck+3],[53-i*2,d*(2+i),deck+9],[51-i*2,d*(4+i),deck+4]],trim,ink,.5,1);
+ }
+ if(name==="walruecken"){
+  // Pagodenheck, geschwungene Dächer und Fracht.
+  for(let j=0;j<3;j++){const z=deck+j*8,w=21-j*5,x=-46+j*3;box(x,0,z,17-j*4,w,6,"#9d3621","#e7ae4b");
+   const q=[[x-3,-w*.64,z+6],[x+21-j*4,-w*.64,z+6],[x+21-j*4,w*.64,z+6],[x-3,w*.64,z+6]],r=[[x+2,-w*.28,z+10],[x+15-j*4,-w*.28,z+10],[x+15-j*4,w*.28,z+10],[x+2,w*.28,z+10]];
+   for(let i=0;i<4;i++)poly([q[i],q[(i+1)%4],r[(i+1)%4],r[i]],"#275b54","#cc9c42",.8);
+  }
+  for(const x of [-18,-6,9,24])for(const y of [-12,11])box(x,y,deck+1,8,7,5,"#86613c","#d2b185");
+ }
+ if(name==="nachtrochen"){
+  box(-18,0,15,28,14,9,"#7e5634","#b69c67");
+  for(const d of [-1,1])poly([[-22,0,32],[12,0,32],[16,d*10,24],[-26,d*10,24]],"#a78b59",trim,1);
+  for(const d of [-1,1]){line([34,d*17,13],[53,d*17,25],trim,2);line([-45,d*17,12],[-48,d*17,34],trim,2)}
+ }
+ if(name==="seegurke"){
+  box(-29,0,deck,18,14,12,"#756244","#94483a");poly([[-33,-9,deck+12],[-8,-9,deck+12],[-6,0,deck+16],[-34,0,deck+16]],"#8b4937",ink);
+  for(const i of [-1,1]){line([32,i*8,deck+5],[34,i*13,1],rope,1);box(32,i*13,1,5,5,5,"#766448","#30251c")}
+  // Das Huhn: auch auf dem Drehmodell steht es am Bug.
+  const x=28,y=-3,z=deck+3;for(const dx of [-1,1])line([x+dx,y,z],[x+dx,y,z+3],"#c5802e",.9);
+  poly([[x-5,y,z+4],[x-2,y-2,z+2],[x+3,y,z+3],[x+2,y+2,z+6],[x-2,y,z+9]],"#e6c068","#764524",.6,2);
+  poly([[x+2,y,z+5],[x+4,y,z+10],[x+8,y,z+9],[x+5,y,z+6]],"#f2db9e","#a75c24",.6,2);poly([[x+3,y,z+10],[x+4,y,z+12],[x+6,y,z+10]],"#c12d21",null,0,3);
+  line([32,1,deck],[54,15,-9],"#99703e",2.5);
+ }
+ line([35,0,deck+3],[60,0,deck+16],ink,2.1);line([35,0,deck+4],[60,0,deck+17],trim,.7,.5);
+ for(const [mi,[x,h]] of m.masts.entries()){
+  const b=m.rig==="junk"?m.beam*.78:m.rig==="square"?m.beam*.98:m.beam+7;
+  const mastY=m.double?(mi?3:-3):0;
+  line([x,mastY,deck],[x,mastY,h],ink,2.6,.5);line([x-.7,mastY,deck],[x-.7,mastY,h],trim,.7,1);
+  for(const d of [-1,1])line([x,mastY,h-7],[x-8,d*(m.double?22:m.beam*.8),deck+3],rope,.7);
+  const flag=name==="sonnenfalke"?"#254c8e":name==="sturmschwalbe"?"#208f88":name==="seegurke"?"#738344":name==="nachtrochen"?"#273661":"#b63c22";
+  poly([[x,mastY,h],[x-8,mastY+2,h+1],[x-16,mastY,h-3],[x-8,mastY+1,h-5],[x,mastY,h-3]],flag,trim,.65,2);
+  function sail(top,depth,width,emblem){
+   const special=m.rig==="lateen"||m.rig==="crab"||m.rig==="rag",junk=m.rig==="junk";
+   const S=(u,v)=>special?[x+(u-.5)*width*(m.rig==="rag"?.9:1.55)*(m.rig==="lateen"?1:.92)+(1-v)*(-12),mastY+width*.28*Math.sin(Math.PI*u)*Math.sin(Math.PI*v),top-depth*v-(m.rig==="lateen"?u*depth*.67:m.rig==="crab"?Math.pow(u,1.4)*depth*.44:u*5)]:[x+width*.25*Math.sin(v*Math.PI)+(u-.5)*width*.9,mastY+width*(u-.5)*2*(1-(junk?.24:.12)*v),top-depth*v-(junk?u*8:u*u*3)];
+   for(let i=0;i<10;i++){let p=[];const u=i/10,v=(i+1)/10;for(let j=0;j<=7;j++)p.push(S(u,j/7));for(let j=7;j>=0;j--)p.push(S(v,j/7));
+    poly(p,cloth[i===0||i===9?0:i<4?2:1],"#59432d88",.32,.2);
+   }
+   for(const u of [0,1])poly(Array.from({length:8},(_,j)=>S(u,j/7)),null,trim,.8,.9);
+   for(let j=0;j<=(junk?6:1);j++)line(S(0,j/(junk?6:1)),S(1,j/(junk?6:1)),rope,junk?1.2:1.7,1);
+   const motif=(pts,color,edge=null)=>poly(pts.map(([u,v])=>S(u,v)),color,edge,.6,3);
+   if(emblem&&name==="sturmschwalbe"){motif([[.05,.34],[.95,.34],[.95,.68],[.05,.68]],"#e7e2ca");motif([[.18,.44],[.44,.50],[.29,.34],[.55,.47],[.70,.41],[.86,.51],[.64,.55],[.43,.68],[.46,.56]],"#143e4a")}
+   if(emblem&&name==="eisenkrone"){motif([[.24,.42],[.31,.64],[.69,.64],[.76,.42],[.61,.53],[.5,.32],[.39,.53]],"#e8bd54","#f6d677");motif([[.31,.67],[.69,.67],[.66,.72],[.34,.72]],"#f9d775")}
+   if(emblem&&name==="sonnenfalke"){motif(Array.from({length:24},(_,i)=>[.5+Math.cos(i*Math.PI/12)*(i%2?.13:.24),.48+Math.sin(i*Math.PI/12)*(i%2?.16:.26)]),"#d79b26","#f6dd8c");motif([[.16,.37],[.37,.52],[.5,.44],[.63,.52],[.84,.37],[.72,.60],[.5,.73],[.28,.6]],"#ae6e1d")}
+   if(name==="nachtrochen"){for(const [u,v] of [[.2,.3],[.65,.25],[.38,.68],[.78,.65],[.54,.48],[.16,.78]])motif([[u-.045,v],[u,v-.07],[u+.045,v],[u,v+.07]],"#f8d782");if(emblem)motif([[.42,.25],[.35,.35],[.36,.51],[.47,.60],[.62,.56],[.53,.67],[.39,.64],[.28,.53],[.28,.38]],"#eadcb9")}
+   if(name==="seegurke"){motif([[.24,.35],[.44,.3],[.48,.57],[.28,.62]],"#907351",rope);motif([[.68,.64],[.85,.61],[.83,.81],[.64,.85]],"#6c593e",rope)}
+  }
+  if(m.rig==="square"){sail(h-8,20,b*.68,false);sail(h-30,Math.max(14,h-deck-34),b,true)}
+  else sail(h-8,Math.max(22,h-deck-(m.rig==="lateen"?31:m.rig==="crab"?26:16)),m.rig==="lateen"?36:m.rig==="crab"?35:m.rig==="rag"?31:b,mi===0||mi===1);
+ }
+ if(tier)line([-36,0,deck+4],[-36,0,deck+18],trim,2,1);
+ faces.sort((u,v)=>u.d-v.d);
+ c.lineJoin="round";c.lineCap="round";
+ for(const o of faces){c.beginPath();o.p.forEach((v,i)=>{const [x,y]=P(v);i?c.lineTo(x,y):c.moveTo(x,y)});if(o.fill){c.closePath();c.fillStyle=o.fill;c.fill()}if(o.stroke){c.strokeStyle=o.stroke;c.lineWidth=o.w;c.stroke()}}
+}
+function rareDeck(k){
+ const m=RARE_MODELS[MAPSHIP[k]],col=m.colors[1],t=m.trim,deck=m.double?
+ '<path d="M12 17Q120 0 285 17L305 25Q145 43 12 33Z M12 67Q145 52 305 75L285 86Q130 100 12 83Z" fill="#b68e59"/><rect x="45" y="27" width="211" height="46" rx="8" fill="#ad8150"/>':
+ '<path d="M11 13Q75 4 200 9Q267 14 310 50Q267 86 200 91Q75 96 11 87Z" fill="#b68e59"/>';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 100"><g stroke="'+t+'" stroke-width="5">'+deck+'</g><g stroke="#6b482a" stroke-width="1" opacity=".7">'+Array.from({length:8},(_,i)=>'<path d="M25 '+(15+i*10)+'H274"/>').join('')+'</g><rect x="18" y="30" width="45" height="40" rx="4" fill="'+col+'" stroke="'+t+'" stroke-width="2"/>'+m.masts.map(([x])=>'<circle cx="'+(155+x*1.7)+'" cy="50" r="6" fill="#67462a" stroke="'+t+'"/>').join('')+'</svg>';
+ return "data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,"%27")
 }

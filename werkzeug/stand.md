@@ -1,6 +1,13 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-133
+- Sechs verborgene, eigenständige Schiffstypen mit unterschiedlichen Rümpfen, Segeln, Kapazitäten und Waffenplätzen. Freigestellte gemalte Porträts nach dem bisherigen Entwurf für Werft, Flotte und Stadthafen; jeweils 72 aus räumlicher Geometrie projizierte Ansichten auf der Seekarte und im Gefecht, auch im klassischen Kartenmodus. Keine Einzelbilder pro Winkel oder Sammlung im UI. 
+- Bei einer gelungenen Kaperung mit Platz in der Flotte insgesamt höchstens 1 % Chance auf einen dieser Typen, gleichmäßig auf die Typen verteilt. Auch ohne aktive Reise möglich. Typ und Bauweise werden nur bei tatsächlichem Fund sichtbar; unbekannte Typen fehlen in der Werftliste.
+- Vermessung in einer Werft mit dem eigenen erbeuteten Schiff im Hafen: 120.000 bis 600.000 Taler, je Typ 180–360 Tage. Danach ist die Bauweise in allen Werften bekannt; das vermessene Schiff bleibt während der Forschung verfügbar. Exotische Bauweisen brauchen vorher doppelte Reparaturzeit, danach normale. Neubau dauerhaft doppelte Bauzeit gegenüber der jeweils gewählten normalen Vergleichsbauweise. 
+- Desktop-Browsertest zu bk-132: Hafen per Linksklick mit 1× angefahren; Stadt geöffnet, verschoben und verlassen. Automatisierte Steuerungstests bei 360/1920 px. Noch keine Messung der tatsächlichen Bildrate auf dem Endgerät.
+- 88 Prüfungen: u. a. Fundwahrscheinlichkeit, Schiffskapazität, 72 Ansichten, Forschungsdauer, Reparaturzeit, Spielstand und Geheimhaltung der Werftliste. Als Nächstes: eigentliche Weltreise/Expeditionen. Keine neuen Häfen und kein Endbalancing.
+
 ## 20.12.2026 · bk-132
 - Weltweit 42 Spieltage Mindestabstand zwischen neuen gewöhnlichen Treibgut-Funden, auch bei Gerüchten, Wracks, abgeworfener Ladung, Schätzen und beim Ortswechsel. Maximal zwei gewöhnliche und ein besonderer Nicht-Quest-Fund gleichzeitig. Questfunde einschließlich des Lernauftrags L44 sind ausgenommen. Der Cooldown bleibt im Spielstand erhalten.
 - Sichtweite bei 2,5 Sternen Weitsicht: 115 statt rund 178 Karten-Einheiten für Schiffe, 54 statt 126 für Treibgut (ohne Glückspilz). Halbe Sterne wirken mit, Sichtkreise nutzen dieselben Radien. Bereits sichtbare Funde bleiben wie zuvor markiert.

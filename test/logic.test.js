@@ -155,7 +155,7 @@ for(let i=0;i<7;i++){
 }
 ok("Alle sieben Rangaufstiege brauchen Mindestzeit, auch nach dem Laden");
 fresh();{const s=S.ships[0];S.gold=1e5;S.rank=2;assert(!umbau(s,4),"Schnigge wird nicht direkt zur Karacke");const c0=s.cap;assert(umbau(s,6)&&s.work&&(S.t=s.work.end,yardWork(),1)&&s.k===6&&s.cap<c0,"Kaperjolle: schneller, weniger Laderaum");
- assert(umbau(s,0)&&(S.t=s.work.end,yardWork(),1)&&s.k===0,"zurück zur Schnigge");s.hold[0]=s.cap;assert(!umbau(s,6),"Ladung muss passen");assert(!KINDS.some((_,k)=>!BASE.includes(k)&&!Object.values(UMBAU).some(o=>o.some(x=>x[0]===k))),"jeder Sondertyp entsteht durch Umbau")}
+ assert(umbau(s,0)&&(S.t=s.work.end,yardWork(),1)&&s.k===0,"zurück zur Schnigge");s.hold[0]=s.cap;assert(!umbau(s,6),"Ladung muss passen");assert(!KINDS.some((_,k)=>!foreign(k)&&!BASE.includes(k)&&!Object.values(UMBAU).some(o=>o.some(x=>x[0]===k))),"jeder Sondertyp entsteht durch Umbau")}
 ok("Umbau: Grundtypen werden zu Sonderschiffen, mit Vor- und Nachteil");
 fresh();{const s=S.ships[0],t=s.at,g=T[t][3][0];S.gold=1e5;const q1=quote(s,g,12),g0=S.gold;trade(s,g,12);assert(g0-S.gold===q1[1],"Vorab-Preis im Korb stimmt");
  const q2=quote(s,g,-12),g1=S.gold;trade(s,g,-12);assert(S.gold-g1===q2[1],"Verkaufspreis im Korb stimmt");
@@ -610,7 +610,7 @@ ok("Alle 24 Stadtgeschichten mit 72 Etappen, Zuzug und lokaler Produktion");
  const art=fs.readFileSync(path.join(__dirname,"../js/art.js"),"utf8");
  new Function("assert",art.slice(art.indexOf("const HULL_MODELS="))+`
  const c=new Proxy({},{get:()=> (...args)=>assert(!args.some(v=>typeof v==="number"&&!Number.isFinite(v)))});
- for(const name in HULL_MODELS)for(let i=0;i<72;i++)for(let lv=0;lv<=4;lv++)projectHull(c,name,i*Math.PI/36,lv);
+ for(const name of [...Object.keys(HULL_MODELS),...rareNames])for(let i=0;i<72;i++)for(let lv=0;lv<=4;lv++)projectHull(c,name,i*Math.PI/36,lv);
  const s={};easedCourse(s,Math.PI-.02,1,false);
  assert(Math.abs(easedCourse(s,-Math.PI+.02,17,false)-Math.PI-.02)<1e-6);
  assert.equal(easedCourse(s,0,18,true),0);
@@ -757,3 +757,44 @@ ok("Verborgene Geschichten, Fortschritt, Einmalzahlung und Reiseplanung");
  `)(assert)
 }
 ok("Seekarte mit 360 und 1920 Pixeln, Zoomanker, Linksklick und Zeitraffer");
+new Function("assert",src+`
+ fresh();S.gold=2e6;S.rank=7;
+ assert.equal(foreignHulls.length,6);
+ const hits=Array(6).fill(0);
+ for(let i=0;i<60000;i++){const k=rarePrize((i+.5)/60000);if(k>=0)hits[k-nativeCount]++}
+ assert.deepEqual(hits,[100,100,100,100,100,100]);assert.equal(rarePrize(.01),-1);
+ assert(KINDS[nativeCount][2]>Math.max(...KINDS.slice(0,nativeCount).map(k=>k[2])));
+ assert.equal(KINDS[nativeCount+1][1],456);assert.equal(KINDS[nativeCount+3][1],760);
+ const t=S.ships[0].at;
+ const normal=newShip(1,t);assert.equal(repairDays(normal,21),Math.ceil(21/FIXDAY));
+ for(let k=nativeCount;k<KINDS.length;k++){
+  const leader=S.ships[0],K=KINDS[k];assert(!trained(k,t));assert(!buyShip(t,k));assert.equal(newDays(k),2*newDays(K[11]));
+  const s=prize(leader,{k:1,arms:WPN.map(()=>5)},(k-nativeCount+.5)/600);
+  assert.equal(s.k,k);assert.equal(s.cap,K[1]);assert.equal(slotMax(s),K[7]);assert(load(s)<=s.cap);
+  assert(!teachYard(s,t));s.lead=null;s.at=t;S.stock[t]=G.map(()=>1e5);S.gold=2e6;
+  assert.equal(repairDays(s,21),2*Math.ceil(21/FIXDAY));assert(repair(s,21));assert.equal(s.work.end-S.t,repairDays(s,21));S.t=s.work.end;yardWork();
+  const money=S.gold;assert(teachYard(s,t));assert.equal(S.gold,money-K[13]);assert(!teachYard(s,t));assert(!trained(k,t));assert(!buyShip(t,k));
+  const until=yardPlan(k).end;upgrade(JSON.parse(JSON.stringify(S)));S.t=until-1;assert(!trained(k,t));S.t=until;yardWork();
+  assert(trained(k,0));const a=S.ships.find(v=>v.k===k);assert.equal(repairDays(a,21),Math.ceil(21/FIXDAY));
+  const built=buyShip(0,k);assert(built);assert.equal(S.orders.at(-1).end-S.t,newDays(k));S.t=S.orders.at(-1).end;yardWork();
+  S.ships=S.ships.filter(v=>!foreign(v.k));S.ships[0].crew=14;
+ }
+`)(assert);
+ok("Seltene Schiffstypen mit 1 % Gesamtchance, echten Kapazitäten, Forschung, Reparatur- und Bauzeiten");
+{
+ const panels=fs.readFileSync(path.join(__dirname,"../js/panels.js"),"utf8");
+ new Function("assert",src+`
+ {const docked=()=>[],ship=()=>null,carUI=()=>{},shipPic=k=>'<i>'+KINDS[k][0]+'</i>',gradeTag=()=>'',f=String,ySwitch=()=>'',bar=()=>'',dstr=String;
+ `+panels.slice(panels.indexOf("function yardLesson("),panels.indexOf("const openD="))+`
+ fresh();S.gold=1e7;S.rank=7;
+ const t=HOME,initial=yardTab(t);assert(!initial.includes('Fremde Bauweise'));
+ for(const k of foreignHulls)assert(!initial.includes(k[0]));
+ assert.equal(yardLesson(S.ships[0],t),"");
+ const s=newShip(nativeCount,t);S.ships.push(s);assert(yardLesson(s,t).includes('doppelte Reparaturzeit'));
+ assert(teachYard(s,t));assert(!yardTab(t).includes(KINDS[nativeCount][0]));
+ S.t=yardPlan(nativeCount).end;yardWork();
+ assert(yardTab(t).includes(KINDS[nativeCount][0]));assert(yardLesson(s,t).includes("normale Reparaturzeit"));
+ for(const k of foreignHulls.slice(1))assert(!yardTab(t).includes(k[0]));}
+ `)(assert)
+}
+ok("Werft verrät unbekannte Schiffstypen nicht und veröffentlicht nur fertige Baupläne");
