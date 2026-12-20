@@ -50,6 +50,8 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.sendfleet){fleetNote=fleetChosen.size?fleetOrder([...fleetChosen],fleetDest):["Wähle zuerst ein Schiff."];fleetChosen.clear()}
  if(d.filter)tradeFilter=d.filter;
  if(d.fav!=null){const g=+d.fav;S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g]}
+ if(d.mat){const e=maTake(d.mat);toast(e||"Meisterauftrag angenommen.");if(!e)sfx("page",.6);save();draw(true);return}
+ if(d.mag){const e=maGive(d.mag);toast(e||"Das Schiff ist übergeben.");save();draw(true);return}
  if(d.gv){const e=gvTake(d.gv);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}
  if(d.gvi){const e=gvTip(d.gvi);if(e)toast(e);else{sfx("coin",.6);toast(S.log[0][1])}save();draw(true);return}
  if(d.bit!=null){const e=bitTake(+d.bit);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}

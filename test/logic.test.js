@@ -1027,3 +1027,36 @@ new Function("assert",src+`
  assert.equal(S.yup[0].lv,4);
 `)(assert);
 ok("Neue Ränge 8 bis 10 mit Meisterbriefen, Rangsold, Sundzoll, Ehren und Werftstufe 4 und 5");
+new Function("assert",src+`
+ fresh();S.pir=[];assert.equal(MA.length,15);assert.equal(MA.filter(m=>m.x).length,7);
+ assert(MA.every(m=>m.j===1||m.j===2));
+ S.gold=5e5;assert(/1\\.000\\.000/.test(maWhy(maDef("M11"))));
+ S.gold=3e6;S.hanse=S.hanse??HOME;const hs=S.hanse;S.ships[0].at=hs;assert.equal(maWhy(maDef("M11")),"");
+ assert(/Logbuch/.test(maWhy(maDef("M1"))),"Übersee braucht Logbuch");
+ const pre=maPre("M11");assert.deepEqual(maPre("M11"),pre,"Aushang bleibt gleich");
+ assert.equal(maTake("M11"),"");assert.equal(maTake("M13"),"");assert(/Höchstens 2/.test(maTake("M15")));
+ const a=S.ma.act[0];assert.deepEqual(a.ts,pre.ts);assert.equal(a.pay,lohn(MAG,4));
+ for(const t of a.ts)ev("verkauf",t,0,400);const j=S.jokers||0,g=S.gold;maDay();
+ assert.equal(S.ma.act.length,1);assert.equal(S.jokers,j+1);assert.equal(S.gold-g,a.pay);assert.equal(S.ma.n.M11,1);
+ assert(/Wieder ab/.test(maWhy(maDef("M11"))));S.t+=MAWAIT;assert.equal(maWhy(maDef("M11")),"");assert.equal(maPre("M11").k,1.15,"15 % schwerer");
+ // Messe: Gewinn auf einer Messe zählt
+ const b=S.ma.act[0];ev("messegewinn",3,1,100000);ev("messegewinn",4,1,100000);assert(!maMet(b));ev("messegewinn",3,1,60000);assert(maMet(b));maDay();assert.equal(S.ma.act.length,0);
+ // Scheitern: kein Lohn, 60 Tage Pause
+ assert.equal(maTake("M15"),"");const c=S.ma.act[0];const g2=S.gold;S.t=c.end;maDay();assert.equal(S.gold,g2);assert(S.ma.fail.M15!=null);assert(/Scheitern/.test(maWhy(maDef("M15"))));S.t+=MAFAILWAIT;assert.equal(maWhy(maDef("M15")),"");
+ // Kopfgeld: Gesuchter wird erzeugt und zählt beim Sieg
+ assert.equal(maTake("M9"),"");const d=S.ma.act[0];const p=S.pir.find(x=>x.ma==="M9");assert(p&&p.name===d.nm);maPir(p);assert.equal(d.c.boss,1);
+ for(let i=0;i<3;i++)ev("sieg");maDay();assert(!S.ma.act.length&&!S.pir.some(x=>x.ma==="M9"));
+ // Festung im Fels: stärker als das beste Schiff
+ assert.equal(maTake("M8"),"");const n=S.nests.find(x=>x.ma==="M8");assert(n&&n.guns>=2*Math.max(1,maBest())-1);maNest(n);maDay();assert(!S.ma.act.length);
+ // Prachtschiff: nur mit Güte, Schiff ist danach weg
+ assert.equal(maTake("M14"),"");const e=S.ma.act[0];const v=newShip(4,hs,0);v.up={};S.ships.push(v);const why14=maGive("M14");assert(/Güte/.test(why14),why14);
+ v.q=70;const cnt=S.ships.length;assert(grade(v)>=maGrade(e));{assert.equal(maGive("M14"),"");assert.equal(S.ships.length,cnt-1);assert(!S.ma.act.length)}
+ // Übersee-Haken: lange Fahrt, Niederlassung, Richtung
+ S.ma.act=[];const L={id:"M7",n:0,k:1,c:{},start:S.t,end:S.t+999,pay:1};S.ma.act.push(L);maXEnd({b:S.t-499,lost:[],rare:{},trail:[XSTART]});assert(!L.c.ok);maXEnd({b:S.t-500,lost:[],rare:{},trail:[XSTART]});assert(L.c.ok);
+ const P={id:"M6",n:0,k:1,c:{},start:S.t,end:S.t+999,pay:1};S.ma.act=[P];S.exp??={};S.exp.posts={3:{b:0}};maArrive({},3,200);maArrive({},4,200);assert.equal(P.c.f,200);
+ const D={id:"M2",n:0,k:1,c:{},dir:"Westen",start:S.t,end:S.t+999,pay:1};S.ma.act=[D];maXEnd({b:0,lost:[],rare:{},newkm:1600,trail:[XSTART,[-50,52]]});assert.equal(D.c.km,1600);
+ D.c={};D.dir="Süden";maXEnd({b:0,lost:[],rare:{},newkm:1600,trail:[XSTART,[-50,52]]});assert(!D.c.km);
+ // Speichern
+ S.ma.act=[];assert.equal(maTake("M12"),"");upgrade(JSON.parse(JSON.stringify(S)));assert.equal(S.ma.act[0].id,"M12");
+`)(assert);
+ok("Meisteraufträge: Brett ab 1 Mio, höchstens zwei, Sperrzeiten, +15 % je Wiederholung, Lohn A5 und Meisterbriefe, Haken für Übersee und Kämpfe");
