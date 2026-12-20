@@ -110,7 +110,7 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
   }
   if(mine){cx.fillStyle="#f0b429";cx.strokeStyle="#5b3a12";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-2,-41);cx.lineTo(10,-38);cx.lineTo(-2,-35);cx.closePath();cx.fill();cx.stroke()}cx.restore()};
  const jolly=S.ships.filter(v=>v.jolly&&!v.lead);
- S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)){aura(v,p,.55);boat(foe,p,.8,i,MAPSHIP[v.k??1],v);badge(p,1+(v.esc?.length||0),.8);
+ S.riv.forEach((v,i)=>{if(v.at<0){const p=pos(v);if(on(p.x,p.y)){aura(v,p,.55);if(v.rich){cx.strokeStyle="#f0c040";cx.lineWidth=2.5/V.z;cx.setLineDash([6/V.z,4/V.z]);cx.beginPath();cx.arc(p.x,p.y-8,24,0,7);cx.stroke();cx.setLineDash([])}boat(foe,p,.8,v.id??i,MAPSHIP[v.k??1],v);badge(p,1+(v.esc?.length||0),.8);
   // Unter schwarzer Flagge: Stärke der Händler in der Nähe als Bomben
   const j=jolly.find(o=>{const q=pos(o);return Math.hypot(q.x-p.x,q.y-p.y)<320});if(j){const n=Math.round(winChance(fleetStr(j),rstr(v))*100);cx.font=`700 ${13/V.z}px "Alegreya Sans",system-ui,sans-serif`;cx.textAlign="center";cx.fillStyle="#fff";cx.strokeStyle="#111";cx.lineWidth=3/V.z;cx.strokeText(`Sieg ${n} %`,p.x,p.y-48);cx.fillText(`Sieg ${n} %`,p.x,p.y-48)}}}});
  const hunt=new Set(S.jobs.filter(j=>j.type==="jagd").map(j=>j.pid));

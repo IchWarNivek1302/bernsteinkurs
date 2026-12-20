@@ -62,7 +62,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.bz!=null){const up=+d.d>0;if((up?buildBiz:sellBiz)(t,+d.bz)){sfx(up?"build":"coin");if(up)toast(S.log[0][1])}else if(up)toast(whyNot(t,"b",+d.bz)||"Das geht gerade nicht.")}
  const own=byId(d.rp??d.cr??d.gn??d.sl);
  if(d.rp&&own&&!repair(own,+(d.pt||100)))toast(repWhy(own)||"Dafür fehlt das Geld.");if(d.bribe!=null){if(bribe(+d.bribe)){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")}if(d.rumor!=null){const r0=S.rep[t];if(rumor(+d.rumor)){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")}if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
- if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}}
+ if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`)}
+ if(d.rc){const v=byId(d.rc);if(v&&repairConvoy(v)){sfx("build");toast(S.log[0][1])}else if(v)toast(convRepWhy(v)||"Das geht gerade nicht.")}
+ if(d.yu!=null){const w=yardUp(+d.yu);if(w)toast(w);else{sfx("build");toast(S.log[0][1])}}
  if(d.houseSale!=null)sellHouse(t,+d.houseSale);
  if(d.growbiz!=null){if(improveBiz(t,+d.growbiz)){sfx("build");toast(S.log[0][1])}else toast(bizUpgradeBlock(t,S.lots[t][+d.growbiz]))}
  if(d.improve!=null&&!improveHouse(t,+d.improve))toast("Baurecht, Rang oder Geld fehlt.");
@@ -107,7 +109,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=j?.type==="jagd"&&p?recentReport(p):p?.found?p:p?.hint;if(!h)toast("Frag in der Schenke nach Sichtungen.");if(h){shut();centre({x:h.x,y:h.y});return}}
  if(d.teach){const v=byId(d.teach);if(v&&foreign(v.k))return askBox(`Die Werft in ${T[t][0]} für ${f(KINDS[v.k][13])} Taler ausbilden?`,()=>{toast(teachYard(v,t)?"Bauplan in Arbeit.":"Vermessung nicht möglich.");save();draw(true)},"Abbrechen","Ausbilden")}
- if(d.k){const n=buyShip(t,+d.k);if(n){sfx("build");toast(S.log[0][1])}}
+ if(d.k){const n=buyShip(t,+d.k);if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`)}
  if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
  if(d.sponsor){const [port,stage]=d.sponsor.split(":").map(Number);if(port===t)toast(sponsorArc(t,stage))}
  if(d.arc!=null&&+d.arc===t)toast(arcAction(t));

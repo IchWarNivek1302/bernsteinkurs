@@ -1,6 +1,14 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-137
+- Schiffsverkehr: Handelshäuser betreiben eigene Flotten. Anfangs 20 Händler, nach einem Jahr 30, nach drei 45, nach fünf 60, langfristig bis 80 (`trafficGoal`). Jedes Haus strebt außerdem etwa die Hälfte deiner Flotte an (Geschick `HOUSESK`, Vermögen), höchstens 16 je Haus (`houseGoals`).
+- Häuser bauen verlorene Schiffe nach (`houseBuild`, `S.hbuild`): kostet Geld, dauert die normale Bauzeit, belegt einen Werftplatz, nie in deiner Heimatstadt. Piraten versenken oder beschädigen Händler, beschädigte Verbände bessern im Hafen ganz aus (ohne Werftplatz).
+- Werften mit Stufe 1 bis 3 (`S.ylv`, `yardLv`): so viele Neubauten gleichzeitig, deine und die der Häuser. Ausbau im Werftbereich (25.000 / 70.000 Taler, 60 / 120 Tage), reiche Häuser bauen ihre Heimatwerft selbst aus. Ganzer Geleitzug geht auf einmal in die Werft, Dauer nach Gesamtschaden (`repairConvoy`).
+- Verbände unterschiedlich groß (Frachter fliehen im Gefecht, Wachen kämpfen), mehr Verkehr um wohlhabende Städte, Händler rechnen ein, was andere schon zum Ziel bringen. Gelegentlich reiche, schwer bewachte Kauffahrer (goldener Ring auf der Karte, Truhe beim Entern).
+- Behoben: Händler mit zu wenig Mannschaft lagen dauerhaft im Hafen fest und handelten dort im Kreis. Flieht der Händler im Gefecht, zählt das nicht mehr als Sieg, nur weil eine Wache sank. Verfolgung und Gegnerfenster nutzen feste Kennungen statt Listenplätze.
+- Gemessen: 6,5 Spieljahre in Node in 4,4 s, Desktop-Browser (headless) 60 Bilder/s mit 46 Händlern. Handy-Bildrate offen. 91 Tests.
+
 ## 20.12.2026 · bk-136
 - Vergleichstest: Stadtanimationen laufen beim Ziehen, Zoomen und Verschieben per Tastatur weiter. Vier Zoomstufen, Kameratechnik und reduzierte Bewegung unverändert. Vergleich mit bk-135 auf dem Endgerät offen.
 - Testfahrt zum Logbuch mit stabilem Ansehen im Bürgermeisteramt, damit eine Abwahl nicht zufällig den Zugangstest verändert. Spielregel unverändert.

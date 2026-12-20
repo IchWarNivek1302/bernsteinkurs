@@ -13,7 +13,7 @@ function startBattle(kind,s,foe){speed=.1;const W=S.wind,us=[s,...flock(s)].map(
  if(kind==="pirat")them=pirs(foe);
  // Der Vorstoß: drei Piraten weit rechts, zwei Händler der Hanse in der Mitte fliehen nach links aus dem Bild
  if(kind==="vorstoss"){them=pirs(foe,1300);for(const [i,k,nm] of [[0,7,"Hulk Margarethe"],[1,1,"Kogge Anna"]])us.push(Object.assign(unitOf({k,name:nm,arms:NOARMS(),crew:KINDS[k][5],hp:100},0),{x:640+i*40,y:470+i*200,a:Math.PI,ally:true}))}
- if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i)=>Object.assign(unitOf({...e,name:"Begleitschiff"},1),{x:1080,y:400+i*280,a:Math.PI}))];
+ if(kind==="handel")them=[Object.assign(unitOf(foe,1),{x:1150,y:540,a:Math.PI,flee:true}),...(foe.esc||[]).map((e,i,a)=>Object.assign(unitOf({...e,name:e.cargo?"Frachter":"Begleitschiff",hp:100-(e.dmg||0)},1),{x:1080,y:400+i*(a.length>2?220:280),a:Math.PI,flee:!!e.cargo}))];
  if(kind==="nest"){land=160;const parts=[NOARMS(),NOARMS(),NOARMS()];foe.arms.forEach((c,i)=>{for(let k=0;k<c;k++)parts[k%3][i]++});them=parts.map((a,i)=>battery(500+i*330,150,a,"Schanze"));if(foe.crew>30)them.push(Object.assign(unitOf({k:6,arms:kit(foe.crew*.4,6),crew:Math.round(foe.crew*.5),q:0},1),{x:1100,y:420,a:Math.PI,name:"Wachschiff"}))}
  if(kind==="stadt"){land=160;const t=foe,lv=S.tow[t].lv;for(let i=0;i<lv;i++){const a=NOARMS();a[1]=2+i*2;a[2]=1+i;a[4]=i;them.push(battery(300+i*(1000/Math.max(1,lv-1||1)),150,a,TOWER[lv][0]))};them.push(Object.assign(unitOf(guard(t),1),{x:1150,y:480,a:Math.PI}))}
  {const dx=(AW-1600)/2,dy=land?0:(AH-1100)/2;for(const u of[...us,...them]){u.x+=dx;u.y+=dy}}
@@ -115,7 +115,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
  const foes=war.units.filter(u=>u.side===1),left=foes.filter(alive);
  if(m&&m.dead&&!m.gone){const n=war.units.find(u=>u.side===0&&!u.ally&&alive(u));if(n){m.me=false;n.me=true;war.sel=null;war.msg=`Die ${m.name} sinkt! Die ${n.name} führt jetzt.`;return}}
  if(war.kind==="vorstoss"&&!war.units.some(u=>u.ally&&alive(u)))return end(war.units.some(u=>u.ally&&u.safe)?"won":"lost");
- if(!m||m.dead>1.2)return end("lost");if(m.gone)return end("fled");if(!left.length)return end(foes.some(u=>u.taken)?"taken":foes.every(u=>u.fled)?"escaped":"won")}
+ if(!m||m.dead>1.2)return end("lost");if(m.gone)return end("fled");if(!left.length)return end(foes.some(u=>u.taken)?"taken":foes.every(u=>u.fled)||war.kind==="handel"&&foes[0]?.fled?"escaped":"won")}
 
 // Jedes Schiff als drei Kreise längs der Achse. Überlappen zwei, werden sie auseinander geschoben und bremsen.
 const hullPts=u=>[-.55,0,.55].map(f=>[u.x+Math.cos(u.a)*u.len*f,u.y+Math.sin(u.a)*u.len*f]);
@@ -147,7 +147,7 @@ if(kind==="pirat"&&(res==="won"||take))ev("selbstsieg");
  if(kind==="pirat")r=res==="won"||take?pirateWon(sl,foe,take):res==="lost"?pirateLost(sl,foe):res==="escaped"?(foe.cool=S.t+4,`${foe.name} ist entkommen.`):(foe.cool=S.t+3,`Die ${sl.name} ist entkommen.`);
  if(kind==="nest")r=res==="won"||take?nestWon(sl,foe):res==="lost"?nestLost(sl,foe):(foe.cool=S.t+3,`Die ${sl.name} zieht sich vor ${foe.name} zurück.`);
  if(kind==="stadt")r=res==="won"||take||res==="escaped"?townWon(sl,foe):res==="lost"?townLost(sl,foe):(S.ban[foe]=S.t+90,fame(foe,-15),`Der Überfall auf ${T[foe][0]} ist abgebrochen. Man hat dich erkannt.`);
- if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):rivalLost(sl,foe);
+ if(kind==="handel")r=res==="won"||take?rivalWon(sl,foe,take):res==="escaped"?(foe.cool=S.t+4,`Die Händler sind der ${sl.name} entkommen.`):rivalLost(sl,foe);
  if(r&&sunk.length){const gone=sunk.filter(x=>S.ships.includes(x));gone.forEach(x=>lose(x));if(gone.length)r+=` Verloren: ${gone.map(x=>"die "+x.name).join(", ")}.`}
  if(r)say(r);save();$("warend").innerHTML=`<h2>${/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)&&res!=="lost"?"Gefecht vorbei":"Bitter"}</h2>${kind==="handel"&&/entert/.test(r)?kaperAnim(s,foe.k??1,/gehört jetzt dir/.test(r)):""}<p>${r}</p>${capHtml(sl,res==="lost"?"lose":/Sieg|ausgehoben|plündert|kapert|entert|versenkt|gehört|entkommen\.$/.test(r)?"win":"lose")}<div class="row"><button class="go" id="warok">Weiter</button></div>`;$("warend").hidden=false;$("warok").focus()}
 function closeWar(){war=null;$("war").hidden=true;$("warend").hidden=true;draw(true);dirty=true}

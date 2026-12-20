@@ -837,3 +837,34 @@ new Function("assert",src+`
  arriveCaptain(s,t);assert.equal(watchStars(s),2.5);
 `)(assert);
 ok("Wohltaten gedeckelt, Wartefrist, Vermögenskosten und halber Stern erst bei Fahrt 500");
+new Function("assert",src+`
+ fresh();S.pir=[];
+ assert.equal(S.riv.length,RIVSTART);assert.equal(new Set(S.riv.map(r=>r.id)).size,S.riv.length);
+ assert(S.riv.every(r=>r.crew>=KINDS[r.k][5]),"Händler haben genug Leute zum Auslaufen");
+ assert.deepEqual([0,360,1080,1800].map(trafficGoal),[20,30,45,60]);assert(trafficGoal(360*40)<=RIVMAX&&trafficGoal(360*40)>=78);
+ for(let i=0;i<19;i++)S.ships.push(newShip(1,HOME));
+ const g=houseGoals();assert(sum(g)<=RIVMAX&&g.every(x=>x>=1&&x<=HOUSECAP));assert(sum(g)/g.length>=7&&sum(g)/g.length<=13,"bei 20 eigenen Schiffen etwa 10 je Haus");
+ S.ships.length=1;
+ // Händler laufen wirklich aus und handeln zwischen verschiedenen Häfen
+ const seen=new Set();for(let i=0;i<120;i++){advance(.125);for(const r of S.riv)if(r.at<0)seen.add(r.id)}
+ assert(seen.size>=S.riv.length*.8,"fast alle Händler sind unterwegs gewesen");
+ assert(S.riv.every(r=>r.at>=0||r.to!==r.from),"kein Händler fährt im Kreis im selben Hafen");
+ // Versenken: Schiff ist weg, das Haus baut nach, nie in deiner Heimat, belegt einen Werftplatz
+ const s=S.ships[0],r=S.riv[0],h=r.house,n0=S.riv.length;s.at=-1;s.w=null;s.anchor=[T[s.from][1]+30,T[s.from][2]];
+ rivalWon(s,r,false);assert.equal(S.riv.length,n0-1);assert(!S.riv.includes(r));assert.equal(S.houses[h].lost,1);
+ S.houses[h].w=1e6;assert(houseBuild(h));const b=S.hbuild.at(-1);assert(b.t!==HOME);assert.equal(yardJobs(b.t).length,1);
+ S.t=b.end;trafficDay();assert(!S.hbuild.includes(b));assert(S.riv.some(x=>x.house===h&&x.at===b.t));
+ // Werftplätze: Stufe begrenzt deine Neubauten, Ausbau gibt einen Platz mehr
+ s.at=s.from;S.gold=1e6;S.rank=6;const t=HOME;S.ylv[t]=1;assert(buyShip(t,0));assert(!buyShip(t,0),"Stufe 1: nur ein Neubau");
+ assert.equal(yardUp(t),"");assert(yardUpWhy(t));S.t=S.yup.at(-1).end;trafficDay();assert.equal(yardLv(t),2);assert(buyShip(t,0));
+ for(let k=0;k<50;k++){S.houses.forEach((_,i)=>S.houses[i].w=1e6);houseBuild(k%6)}assert(!S.hbuild.some(x=>x.t===HOME),"Häuser bauen nie in deiner Heimatstadt");
+ assert(T.every((_,x)=>yardJobs(x).length<=yardLv(x)),"nie mehr Neubauten als Plätze");
+ // Ganzer Geleitzug geht zusammen in die Werft, Dauer nach dem Gesamtschaden
+ S.orders=[];const a=S.ships[0],v=newShip(1,a.at);S.ships.push(v);v.lead=a.id;a.hp=60;v.hp=50;S.stock[a.at]=S.stock[a.at].map(x=>Math.max(x,500));
+ const days=convDays(convFix(a));assert.equal(days,Math.ceil(90/FIXDAY));assert(repairConvoy(v));assert(a.work.end===v.work.end&&a.work.end-S.t===days);
+ S.t=a.work.end;yardWork();assert(a.hp===100&&v.hp===100);
+ // Reicher Kauffahrer: schwer bewacht, Truhe beim Entern
+ const rich=newRival(0,a.at,true);assert(rich.rich&&rich.esc.filter(e=>!e.cargo).length>=3&&rstr(rich)>rstr(S.riv[0]));
+ const g0=S.gold;a.at=-1;a.anchor=[T[a.from][1]+30,T[a.from][2]];rivalWon(a,rich,true);assert.equal(S.gold-g0,rich.chest);assert(!S.riv.includes(rich));
+`)(assert);
+ok("Schiffsverkehr wächst, Häuser bauen nach, Werftplätze, Geleitzug in der Werft und reiche Kauffahrer");
