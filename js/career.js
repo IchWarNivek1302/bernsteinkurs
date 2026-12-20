@@ -35,7 +35,7 @@ const CARLEARN={
  18:["Stiftungen wie Stadtmauer, Leuchtturm und Spital schützen die Stadt.","Türme baut der Bürgermeister, Stufe um Stufe.","Niedrige Miete bringt auf Dauer viel Ansehen."],
  19:["Schätze treiben bei Eisbergen und Verstecken und sind nur ganz nah zu sehen.","Weitsicht der Kapitäne lässt dich mehr finden.","Lange Routen über die ganze See laufen von allein."],
  20:["Der Eldermann wird in der Hauptstadt gewählt: zwei Ämter, Rang Ratsherr, Ansehen 70 und Verdienste 120 dort.","Aufträge der Hauptstadt zahlen mehr.","Wissen ist eine Waffe: Gerüchte können eine Wahl entscheiden."],
- 21:["Bundesvogt ist der höchste Rang.","Eine Flotte, viele Kontore und Betriebe: das Haus steht.","Ohne Verstecke ist die See sicher, aber nicht für lange."],
+ 21:["Bundesvogt ist der höchste Rang, den der Rat ohne Meisterbriefe vergibt.","Eine Flotte, viele Kontore und Betriebe: das Haus steht.","Ohne Verstecke ist die See sicher, aber nicht für lange."],
  22:["Wer kapert, ohne gesehen zu werden, bekommt keine Klage.","In St. Pauli fragt keiner, woher die Ware kommt.","Treue und Verrat haben beide ihren Preis."],
  14:["Gerüchte zeigen die Gegend eines Verstecks, sehen musst du es aus der Nähe.","Die Kanonen zeigen beide Seiten, dazu die Siegchance. Ab etwa 60 % wird es machbar.","Eine Orlogkogge entsteht durch Umbau einer Kogge."],
  2:["Kauf, wo eine Ware hergestellt wird, verkauf, wo sie gebraucht wird.","Günstige Waren sind im Markt hervorgehoben. Jedes Fass verschiebt den Preis ein wenig.","Über dem Markt wählst du die Menge: 1, 5, 10 oder alles. Gekauftes gibst du zum selben Preis zurück, solange das Schiff dort liegt.","Warenketten: Städte brauchen Zutaten, sonst wird ihre Ware knapp und teuer.","Aufträge nimmst du persönlich im Rathaus an und lieferst pünktlich. Briefe und Reisende bringen Geld nebenbei.","Im Kontorbuch unter Flotte steht der Gewinn jedes Schiffs."]};
@@ -310,7 +310,7 @@ const CAR=[
  {id:"F103",kap:21,who:"grote",ti:"Die Festung",tx:"Eine Stadt mit Turmstufe 5. Davor zittert jeder Pirat.",go:[cH("towmax",5,"Turmstufe")],hi:"Als Bürgermeister den Turm Stufe um Stufe ausbauen.",pay:{g:20000,j:2}},
  {id:"F104",kap:21,who:"holt",ti:"Prachtflotte",tx:"Drei Schiffe mit Güte 160.",go:[cH("g160",3,"Schiffe mit Güte 160")],hi:"Meisterwerke, Meisterbriefe, gute Werften.",pay:{g:20000,j:2}},
  {id:"F105",kap:21,who:"tamm",ti:"Das reichste Haus",tx:"Platz 1 unter den Häusern, mit doppeltem Vermögen des Zweiten.",go:[cH("twicehouses",1,"Doppelt so reich wie das zweitreichste Haus")],hi:"Kontorbuch → Lage zeigt die Vermögen.",pay:{g:25000,j:2}},
- {id:"F106",kap:21,who:"westphal",ti:"Bundesvogt",tx:"Der Bund hört auf dein Wort.",go:[cH("rank",7,"Rang Bundesvogt")],hi:"Der höchste Rang.",pay:{g:50000,j:3},pre:()=>S.rank>=7},
+ {id:"F106",kap:21,who:"westphal",ti:"Bundesvogt",tx:"Der Bund hört auf dein Wort.",go:[cH("rank",7,"Rang Bundesvogt")],hi:"Darüber stehen nur noch drei Ränge, und die kosten Meisterbriefe.",pay:{g:50000,j:3},pre:()=>S.rank>=7},
  {id:"F107",kap:21,who:"wessel",ti:"Ohm Wessels letzte Fahrt",tx:"Bring mich heim nach Talen. Ich will das Meer von meinem Fenster aus sehen.",go:[cN("auftrag.wessel",null,null,1,"Ohm Wessel nach Talen bringen")],hi:"Im Rathaus von Beckelü liegt der Reisenden-Auftrag nach Talen.",on:"wessel",pay:{g:5000,rall:3}},
  {id:"F99k",kap:21,who:"westphal",opt:1,ti:"Die Flotte des Königs",tx:"Der König will zehn Kriegsschiffe. Keine Kähne: jedes mit mindestens fünf Kanonen Kampfkraft und Güte 110. Liefer sie in den Hafen der Hauptstadt. Er zahlt, wie nur Könige zahlen.",go:[cH("koenig",10,"Kriegsschiffe bereit in der Hauptstadt")],endf:"koenig",payx:"die zehn Schiffe gehen an den König",hi:"Kriegsholk, Orlogkogge oder Karacke, voll bewaffnet, Güte über die Werft. Alle zehn gleichzeitig im Hafen der Hauptstadt, ohne Route. Die Schiffe gehen danach an den König.",pay:{g:250000,rall:3,j:2}},
  // Kette 22: Mettes Netz (freiwillig, nach Kapitel 9 auf der dunklen Seite, läuft nebenbei)
@@ -380,7 +380,11 @@ const carOpen=id=>{const c=S.car;return!c.done[id]&&!c.shelf.includes(id)&&!c.ac
 const carDay=()=>Math.floor(S.t)+1;
 function carUI(n){ev("ui."+n)}
 // Aufgabe beginnen: Zählerstand merken, damit nur zählt, was ab jetzt passiert
-function carBegin(id){const m=CARM[id],c=S.car;if(!m||!c)return;const b={};for(const g of m.go)if(!g.h){const k=carKey(g);b[k]=c.c[k]||0}if(m.fail)b[m.fail]=c.c[m.fail]||0;c.act[id]={b,t:S.t,origin:m.town};if(m.pay?.g>0)(c.rewards??={})[id]=scaledReward(m.pay.g);c.offer=c.offer.filter(x=>x!==id);if(m.on)CARON[m.on]?.()}
+// Aufwand je Karriereauftrag: nach Grundlohn, +1 bei Frist mit Verlust; schwere Kämpfe von Hand eine Stufe höher
+const CARTIER={F62:3,F86w:3,F95b:4,F112:4};
+const carTier=m=>Math.min(4,CARTIER[m.id]??aufwand(m.pay?.g||0)+(m.frist&&m.lose?1:0));
+const carBriefe=m=>S.car?.briefe?.[m.id]??(S.car?.act[m.id]||S.car?.done[m.id]||!(m.pay?.g>0)?0:lohnBriefe(carTier(m),m.pay.g));
+function carBegin(id){const m=CARM[id],c=S.car;if(!m||!c)return;const b={};for(const g of m.go)if(!g.h){const k=carKey(g);b[k]=c.c[k]||0}if(m.fail)b[m.fail]=c.c[m.fail]||0;c.act[id]={b,t:S.t,origin:m.town};if(m.pay?.g>0){const a=carTier(m),n=lohnBriefe(a,m.pay.g);(c.rewards??={})[id]=lohn(m.pay.g,a);if(n)(c.briefe??={})[id]=n}c.offer=c.offer.filter(x=>x!==id);if(m.on)CARON[m.on]?.()}
 // Angebote auffüllen (der Reihe nach, bis alle Plätze vergeben sind), gibt die neuen zurück.
 // Vertiefungen eines Kapitels starten still, sobald dort eine Pflichtaufgabe angeboten oder begonnen ist.
 function carFill(){const c=S.car,add=[];if(!c||c.quick&&c.act.L22)return add;
@@ -410,9 +414,9 @@ function carAcceptAll(){for(const id of[...(S.car?.offer||[])])carAccept(id)}
 function carProg(id){const m=CARM[id],a=S.car?.act[id];if(!m)return[];return m.go.map(g=>[g.h?Math.floor(CARHAT[g.h]()):a?(S.car.c[carKey(g)]||0)-(a.b[carKey(g)]||0):0,g.x||1,g.l])}
 const carMet=id=>!CARM[id]?.choice&&carProg(id).every(p=>p[0]>=p[1]);
 // Lohn: Taler, Ansehen, Schiff (liegt im Heimathafen, die Flotte gilt dafür nie als voll)
-function carPay(m,half){const p=m.pay||{};if(half){if(p.r)fame(p.r[0],Math.ceil(p.r[1]/2));return}if(p.g)postGold("Karriere",S.car.rewards?.[m.id]??p.g);if(p.r)fame(p.r[0],p.r[1]);if(p.rall)T.forEach((_,t)=>fame(t,p.rall));if(p.j)S.jokers=(S.jokers||0)+p.j;if(p.kon!=null&&!S.kon[p.kon]){S.kon[p.kon]=newKontor(p.kon);see(p.kon)}if(p.house&&S.houses[p.house[0]])S.houses[p.house[0]].w=Math.round(S.houses[p.house[0]].w*p.house[1]);
+function carPay(m,half){const p=m.pay||{};if(half){if(p.r)fame(p.r[0],Math.ceil(p.r[1]/2));return}if(p.g)postGold("Karriere",S.car.rewards?.[m.id]??p.g);if(p.r)fame(p.r[0],p.r[1]);if(p.rall)T.forEach((_,t)=>fame(t,p.rall));if(p.j)S.jokers=(S.jokers||0)+p.j;if(S.car.briefe?.[m.id])S.jokers=(S.jokers||0)+S.car.briefe[m.id];if(p.kon!=null&&!S.kon[p.kon]){S.kon[p.kon]=newKontor(p.kon);see(p.kon)}if(p.house&&S.houses[p.house[0]])S.houses[p.house[0]].w=Math.round(S.houses[p.house[0]].w*p.house[1]);
  if(p.ship!=null){const s=newShip(p.ship,HOME,p.q||0);S.ships.push(s);say(`Die ${s.name} (${KINDS[p.ship][0]}) liegt jetzt für dich in ${T[HOME][0]}.`)}}
-const carPayText=m=>{const p=m.pay||{};return[m.payx||"",p.g>0?`${(S.car.rewards?.[m.id]??(S.car.act[m.id]||S.car.done[m.id]?p.g:scaledReward(p.g))).toLocaleString("de-DE")} Taler`:p.g<0?`du zahlst ${(-p.g).toLocaleString("de-DE")} Taler`:"",p.j?`${p.j} Meisterbrief${p.j>1?"e":""}`:"",p.kon!=null?`Kontor in ${T[p.kon][0]}`:"",p.r?`Ansehen in ${T[p.r[0]][0]} ${p.r[1]>0?"+":"−"}${Math.abs(p.r[1])}`:"",p.rall?`Ansehen überall +${p.rall}`:"",p.house?`${HOUSES[p.house[0]]} verliert ${Math.round((1-p.house[1])*100)} % Vermögen`:"",p.ship!=null?`eine ${KINDS[p.ship][0]}`:""].filter(Boolean).join(", ")};
+const carPayText=m=>{const p=m.pay||{};return[m.payx||"",p.g>0?`${(S.car.rewards?.[m.id]??(S.car.act[m.id]||S.car.done[m.id]?p.g:lohn(p.g,carTier(m)))).toLocaleString("de-DE")} Taler`:p.g<0?`du zahlst ${(-p.g).toLocaleString("de-DE")} Taler`:"",(p.j||0)+carBriefe(m)?`${(p.j||0)+carBriefe(m)} Meisterbrief${(p.j||0)+carBriefe(m)>1?"e":""}`:"",p.kon!=null?`Kontor in ${T[p.kon][0]}`:"",p.r?`Ansehen in ${T[p.r[0]][0]} ${p.r[1]>0?"+":"−"}${Math.abs(p.r[1])}`:"",p.rall?`Ansehen überall +${p.rall}`:"",p.house?`${HOUSES[p.house[0]]} verliert ${Math.round((1-p.house[1])*100)} % Vermögen`:"",p.ship!=null?`eine ${KINDS[p.ship][0]}`:""].filter(Boolean).join(", ")};
 // Kapitel geschafft, wenn keine Pflichtaufgabe daraus mehr offen ist (abgelegte zählen nicht)
 const carKapDone=k=>CAR.filter(m=>m.kap===k&&!m.opt).every(m=>S.car.done[m.id]||S.car.shelf.includes(m.id));
 function carFinish(id){const c=S.car,m=CARM[id];delete c.act[id];c.done[id]=carDay();if(m.endf)CARON[m.endf]?.();carPay(m);say(`${m.opt?"Vertiefung":"Aufgabe"} geschafft: ${m.ti}. Lohn: ${carPayText(m)}.`);
@@ -717,9 +721,9 @@ const TALES=(()=>{
  S31:plan(0,0,[choice(["Jarre im Kampf stellen"],["Dreimal entkommen"],["Freikaufen · 40 Ansehen",5000,0,0,2])],{when:()=>(S.car.c.kapern||0)>=10}),
  S32:plan(3,0,[test("Ein Bürgerhaus in Beckelü bereitstellen",()=>S.homes[10][1]>0),goods(10,[0,50],[6,30])],{rep:[10,15]}),
  E1:plan(0,0,[roll(17),fight,talk(8,"Gerücht kaufen",500),goods(8,[2,20]),visit(2,"Bademeister bestechen","bad",1200),sea("An der Schäre ankern"),count("befreit",1,"Das Versteck Falkenschäre ausheben")],{wealth:600000,point:"rescue",all:10,j:2}),
- E2:plan(0,0,[... [10,13,20].map(t=>visit(t,"Bücher vergleichen","kontor")),talk(13,"Wer hatte Zugang? Der Schreiber trug den einzigen Schlüssel."),talk(20,"Die Wache bestätigt das Alibi des Verwalters."),choice(["Schreiber beschuldigen",0,80000,5],["Verwalter beschuldigen",0,0,-8])],{wealth:1000000}),
+ E2:plan(0,0,[... [10,13,20].map(t=>visit(t,"Bücher vergleichen","kontor")),talk(13,"Wer hatte Zugang? Der Schreiber trug den einzigen Schlüssel."),talk(20,"Die Wache bestätigt das Alibi des Verwalters."),choice(["Schreiber beschuldigen",0,80000,5],["Verwalter beschuldigen",0,0,-8])],{wealth:1000000,j:1}),
  E3:plan(6,0,[goods(0,[0,120]),pay(2,15000,"Bündnis finanzieren"),nest],{all:5,j:1}),
- E4:plan(0,0,[choice(["Wucherpreise verlangen",0,30000,-15],["Zu normalen Preisen verteilen",0,0,15]),...[0,3,5,20].map(t=>goods(t,[0,125]))],{season:3,random:true})
+ E4:plan(0,0,[choice(["Wucherpreise verlangen",0,30000,-15],["Zu normalen Preisen verteilen",0,0,15]),...[0,3,5,20].map(t=>goods(t,[0,125]))],{season:3,random:true,j:1})
  }
 })();
 const taleDone=id=>!!S.car?.tales?.done[id];
@@ -751,9 +755,11 @@ function taleCircle(id,r){
  const [x,y]=talePoint(id),z=taleStep(id,r).sea||taleStep(id,r).key==="befreit"?65:Math.max(85,600/2**r.i);
  return [x+z*.28,y-z*.24,z]
 }
+// Geschichten zahlen nach der Lohnregel, Aufwand nach Grundlohn
+const taleLohn=m=>m.reward?lohn(m.reward):0;
 function taleFinish(id,r){
  const m=TALES[id],b=taleBook();
- if(m.reward)postGold("Geschichten",m.reward);
+ const gain=taleLohn(m);if(gain)postGold("Geschichten",gain);
  if(m.rep)fame(...m.rep);
  if(m.all)T.forEach((_,t)=>fame(t,m.all));
  if(id==="S04"||id==="S14"){
@@ -767,7 +773,7 @@ function taleFinish(id,r){
  if(id==="E1")S.houses[0].w=0;
  if(id==="S30")say("Die Siegel der Städte liegen vor dir. Als Bundesvogt führst du den Bund. Deine Reise geht weiter.");
  b.done[id]={day:S.t,log:r.log,choice:r.choice};delete b.runs[id];
- say("Geschafft: "+TALE_TEXT[id][0]+(m.reward?" · "+m.reward+" Taler":"")+(m.j?` · ${m.j} Meisterbrief${m.j>1?"e":""}`:""))
+ say("Geschafft: "+TALE_TEXT[id][0]+(gain?" · "+gain.toLocaleString("de-DE")+" Taler":"")+(m.j?` · ${m.j} Meisterbrief${m.j>1?"e":""}`:""))
 }
 function taleAdvance(id,r){
  r.i++;r.paid={};r.since=S.t;r.days=0;delete r.extra;

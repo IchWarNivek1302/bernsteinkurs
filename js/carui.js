@@ -287,7 +287,7 @@ function warnHull(){
 
 function taleCard(id,r,local=false){
  const m=TALES[id],[name,intro]=TALE_TEXT[id],q=r&&taleStep(id,r);
- const text=`${kzBild(id)}<b>${name}</b><p>${intro}</p>${m.limit?`<small>${r?due(r.start+m.limit):m.limit+" Tage ab Annahme"}</small>`:""}${m.reward||m.j?`<small>Lohn · ${[m.reward?f(m.reward)+" Taler":"",m.j?m.j+" Meisterbrief"+(m.j>1?"e":""):""].filter(Boolean).join(", ")}</small>`:""}`;
+ const text=`${kzBild(id)}<b>${name}</b><p>${intro}</p>${m.limit?`<small>${r?due(r.start+m.limit):m.limit+" Tage ab Annahme"}</small>`:""}${m.reward||m.j?`<small>Lohn · ${[m.reward?f(taleLohn(m))+" Taler":"",m.j?m.j+" Meisterbrief"+(m.j>1?"e":""):""].filter(Boolean).join(", ")}</small>`:""}`;
  if(!r)return `<div class="card">${text}<button data-tbegin="${id}">Beginnen</button></div>`;
  const chart=["S24","E1"].includes(id)?taleChart(id,r):"";
  const action=(label,i=0)=>`<button class="go" data-tact="${id}:${r.i}:${i}">${label}</button>`;

@@ -346,7 +346,7 @@ freshCareer();assert(HOME===10,"Karriere in Beckelü");S.kon[13]=newKontor(13);a
 ok("Heimatstadt wählbar, fernes zweites Kontor")
 // Bitten der Städte und Jahreszeit-Aufgaben
 fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if(b[4]&&!b[4](t))continue;const m=b[3](t);assert(m.go.length&&m.d>0,"Vorlage "+b[0])}
- S.bit.off[t]={...bitMake(t),n:0,go:[bitV(t,2,20)],pay:500,mer:4,rep:2};const promised=scaledReward(500);assert(bitTake(t)===null&&S.bit.act.length===1,"Bitte angenommen");assert.equal(S.bit.act[0].pay,promised);S.gold=2000;const g0=S.gold;
+ S.bit.off[t]={...bitMake(t),n:0,go:[bitV(t,2,20)],pay:500,ware:0,mer:4,rep:2};const promised=scaledReward(500);assert(bitTake(t)===null&&S.bit.act.length===1,"Bitte angenommen");assert.equal(S.bit.act[0].pay,promised);S.gold=2000;const g0=S.gold;
  ev("verkauf",t,2,12);bitDay();assert(S.bit.act.length===1,"noch nicht genug");ev("verkauf",t,2,8);bitDay();assert(!S.bit.act.length&&S.gold===g0+promised,"Auch nach Vermögensänderung gilt der vereinbarte Lohn");
  S.bit.sn=-1;S.t=Math.max(S.t,10);bitDay();const j=S.bit.act.filter(b=>b.jz);assert(j.length===3&&j.every(b=>b.due>S.t),"drei Aufgaben der Jahreszeit");
  let made=0;for(let i=0;i<400;i++){S.t+=1;bitDay();made=Math.max(made,Object.keys(S.bit.off).length)}assert(made>0,"Städte bitten von selbst");}
@@ -780,15 +780,16 @@ new Function("assert",src+`
  const t=S.ships[0].at;
  const normal=newShip(1,t);assert.equal(repairDays(normal,21),Math.ceil(21/FIXDAY));
  for(let k=nativeCount;k<KINDS.length;k++){
-  const leader=S.ships[0],K=KINDS[k];assert(!trained(k,t));assert(!buyShip(t,k));assert.equal(newDays(k),2*newDays(K[11]));
+  const leader=S.ships[0],K=KINDS[k];assert(!trained(k,t));assert(!buyShip(t,k));assert.equal(newDays(k),K[14]);assert(newDays(k)>=300&&newDays(k)<=540);assert(K[12]>=90&&K[12]<=120);assert.equal(foreignBriefs(k),K[0]==="Seegurke"?1:["Eisenkrone","Sonnenfalke"].includes(K[0])?5:2);
   const s=prize(leader,{k:1,arms:WPN.map(()=>5)},(k-nativeCount+.5)/600);
   assert.equal(s.k,k);assert.equal(s.cap,K[1]);assert.equal(slotMax(s),K[7]);assert(load(s)<=s.cap);
   assert(!teachYard(s,t));s.lead=null;s.at=t;S.stock[t]=G.map(()=>1e5);S.gold=2e6;
   assert.equal(repairDays(s,21),2*Math.ceil(21/FIXDAY));assert(repair(s,21));assert.equal(s.work.end-S.t,repairDays(s,21));S.t=s.work.end;yardWork();
-  const money=S.gold;assert(teachYard(s,t));assert.equal(S.gold,money-K[13]);assert(!teachYard(s,t));assert(!trained(k,t));assert(!buyShip(t,k));
+  const money=S.gold;assert(teachYard(s,t));assert.equal(S.gold,money-K[13]);assert.equal(s.work.w,"lern");assert(stuck(s));assert(!teachYard(s,t));assert(!trained(k,t));assert(!buyShip(t,k));
   const until=yardPlan(k).end;upgrade(JSON.parse(JSON.stringify(S)));S.t=until-1;assert(!trained(k,t));S.t=until;yardWork();
-  assert(trained(k,0));const a=S.ships.find(v=>v.k===k);assert.equal(repairDays(a,21),Math.ceil(21/FIXDAY));
-  S.stock[0]=G.map(()=>1e5);const built=buyShip(0,k);assert(built);assert.equal(S.orders.at(-1).end-S.t,newDays(k));S.t=S.orders.at(-1).end;yardWork();
+  assert(trained(k,0));const a=S.ships.find(v=>v.k===k);assert(!a.work);assert.equal(repairDays(a,21),Math.ceil(21/FIXDAY));
+  S.stock[0]=G.map(()=>1e5);S.ylv={};S.jokers=foreignBriefs(k);assert.match(buildWhy(0,k),/Stufe 3/);S.ylv[0]=3;S.jokers=foreignBriefs(k)-1;assert.match(buildWhy(0,k),/Meisterbrief/);S.jokers=foreignBriefs(k)+9;
+  const built=buyShip(0,k);assert(built);assert.equal(S.jokers,9);assert.match(buildWhy(0,k),/schon ein Schiff fremder/);assert.equal(S.orders.at(-1).end-S.t,newDays(k));S.t=S.orders.at(-1).end;yardWork();
   S.ships=S.ships.filter(v=>!foreign(v.k));S.ships[0].crew=14;
  }
 `)(assert);
@@ -905,23 +906,23 @@ new Function("assert",src+`
  assert.equal(xWhy([a.id,v.id],[L,WP,K],0,20000),"");const g0=S.gold;assert.equal(xStart([a.id,v.id],[L,WP,K],0,20000),"");assert.equal(g0-S.gold,20000);
  assert(a.away&&v.away&&a.work.w==="x");assert(!deliverySources(t).includes(a)&&judgeCap(t)!==cp,"Schiffe auf Reise liegen nicht im Hafen");assert(/Expedition/.test(stuck(a)));
  assert(!sellShip(a));S.t=a.work.end+1;yardWork();assert(a.away,"Werft gibt Expeditionsschiffe nicht frei");S.t-=a.work.end+1-Math.floor(S.t);
- const food0=xhave([a,v],XFOOD);for(let i=0;i<30;i++){S.t++;xDay()}assert(xhave([a,v],XFOOD)<food0,"Proviant wird gegessen");assert(xdist(S.exp.cur.pos,XSTART)>200,"Flotte segelt");
+ const food0=xhave([a,v],XFOOD);for(let i=0;i<30;i++){S.t++;xDay()}assert(xhave([a,v],XFOOD)<food0,"Proviant wird gegessen");assert(xdist(xruns()[0].pos,XSTART)>200,"Flotte segelt");
  // Speichern mitten in der Reise
- upgrade(JSON.parse(JSON.stringify(S)));assert(S.exp.cur&&S.exp.cur.path.length);
- let d=0;while(S.exp.cur&&d<4000){S.t++;xDay();d++}assert(!S.exp.cur,"Expedition endet");assert(d>=XMINDAYS);
+ upgrade(JSON.parse(JSON.stringify(S)));assert(xruns()[0]&&xruns()[0].path.length);
+ let d=0;while(xruns()[0]&&d<4000){S.t++;xDay();d++}assert(!xruns()[0],"Expedition endet");assert(d>=XMINDAYS);
  const l=S.exp.log[0];assert(l&&l.journal.length>2&&l.trail.length>5);
  const back=S.ships.filter(s=>s.id===a.id||s.id===v.id);assert(back.every(s=>!s.away&&!s.work&&s.at===t),"heimgekehrte Schiffe liegen wieder in Donlon");
  if(back.length&&!S.exp.log[0].journal.some(([,x])=>/wenden|Meuterei/.test(x))){assert(S.exp.visited.includes(12)&&S.exp.known.includes(12)&&xseen(xpl(12))&&xseen([-20,30]),"Holzinsel entdeckt, Weg kartiert");assert(xhave(back,[1])>=1,"Reparaturholz wird nicht verkauft")}
  const sight=JSON.stringify(S.exp.sight);upgrade(JSON.parse(JSON.stringify(S)));assert.equal(JSON.stringify(S.exp.sight),sight,"Karte bleibt aufgedeckt");
  // Zu wenig Proviant: der Kapitän kehrt rechtzeitig um
  const b2=newShip(4,t);S.ships.push(b2);b2.crew=KINDS[4][5]+4;const c2=newCap(t);c2.sk=[2,2,2,2,1];c2.ship=b2.id;S.caps.push(c2);b2.hold[23]=Math.ceil(b2.crew*120/XEAT);b2.hold[4]=Math.ceil(b2.crew*120/XSIP);
- S.exp.posts={};assert.equal(xStart([b2.id],[{p:26,buy:[]}],1,0),"");d=0;while(S.exp.cur&&d<3000){S.t++;xDay();d++}
+ S.exp.posts={};assert.equal(xStart([b2.id],[{p:26,buy:[]}],1,0),"");d=0;while(xruns()[0]&&d<3000){S.t++;xDay();d++}
  assert(S.exp.log[0].journal.some(([,x])=>/wenden/.test(x))||S.exp.log[0].lost.length,"Umkehr bei knappem Proviant");
  // Alter Spielstand mit Gebieten statt Karte
  const old=JSON.parse(JSON.stringify(S));old.exp={seen:[0,4,9,7],visited:[4,7],posts:{7:{b:1}},rare:{Kork:2},rs:{},log:[{b:1,e:9,stops:[4,7],lost:[],journal:[]}],cur:null,treasure:8};
  const ox=newShip(2,t);ox.crew=KINDS[2][5]+2;ox.hold[23]=200;ox.hold[4]=150;ox.away=77;ox.work={w:"x",b:0,end:S.t+100};old.ships.push(JSON.parse(JSON.stringify(ox)));
  old.exp.cur={id:77,ships:[ox.id],stops:[4,8],mode:0,purse:0,cash:500,route:[[0,0],[4,1],[7,0],[8,1],[0,0],[-1,0]],i:2,next:S.t+5,stay:0,b:0,est:S.t+100,mor:80,eat:0,drink:0,water:0,sold:0,bought:0,rare:{},found:[4],prizes:0,lost:[],journal:[[0,"Los"]]};
- upgrade(old);{const c=S.exp.cur;assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);for(let i=0;i<20&&S.exp.cur;i++){S.t++;xDay()}assert(S.exp.cur?xdist(S.exp.cur.pos,[-10,40])>30:S.log.some(l=>/Expedition/.test(l[1])),"fährt weiter (oder unterwegs untergegangen)");S.exp.cur=null;S.ships=S.ships.filter(s=>!s.away)}
+ upgrade(old);{const c=xruns()[0];assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);for(let i=0;i<20&&xruns()[0];i++){S.t++;xDay()}assert(xruns()[0]?xdist(xruns()[0].pos,[-10,40])>30:S.log.some(l=>/Expedition/.test(l[1])),"fährt weiter (oder unterwegs untergegangen)");xruns()[0]=null;S.ships=S.ships.filter(s=>!s.away)}
  assert(S.exp.visited.includes(9)&&S.exp.posts[12]&&S.exp.treasure===17&&S.exp.log[0].stops[0]==="Korkküste"&&xseen([-9.5,38.7])&&!S.exp.seen);
  // Fremde Bauweisen kommen in ihrer Gegend vor
  S.rank=RANKS.length-1;const c={id:1,ships:[],mode:3,est:S.t+50,journal:[],prizes:0};let nf=0;for(let i=0;i<60;i++){const n=xPrize(c,[-6,36]);if(n){if(foreign(n.k))nf++;S.ships.splice(S.ships.indexOf(n),1)}}assert(nf>=5,"Die Enge im Süden bringt fremde Bauweisen");
@@ -981,3 +982,48 @@ new Function("assert",src+`
  assert(GV.every(g=>g.pay.j>=1&&g.pay.j<=10)&&gvDef("g7").pay.j===10,"Meisterbriefe 1 bis 10");
 `)(assert);
 ok("Vermögen statt Kasse, Verkauf 30 % unter Marktwert, Großvorhaben der Hanse, geheime Piraten- und Übersee-Vorhaben über Informanten, Verstecke nur für Aufgaben");
+new Function("assert",src+`
+ fresh();S.pir=[];S.gold=1e6;S.rank=6;const t=XPORT;S.logbook=true;S.mayor=[HOME];
+ const mk=()=>{const a=newShip(4,t);S.ships.push(a);a.crew=KINDS[4][5]+6;const c=newCap(t);c.sk=[3,3,3,3,1,2];c.ship=a.id;S.caps.push(c);a.hold[23]=300;a.hold[4]=300;a.hold[1]=40;a.hold[17]=10;a.hold[32]=10;return a};
+ const a=mk(),b=mk(),c=mk();
+ assert.equal(xMaxRuns(),2);
+ assert.equal(xStart([a.id],[{p:9,buy:[]}],0,0),"");assert.equal(xStart([b.id],[{p:12,buy:[]}],0,0),"");
+ assert(/Höchstens 2/.test(xStart([c.id],[{p:9,buy:[]}],0,0)),"Grenze nach Rang");
+ assert.equal(xruns().length,2);assert(a.away&&b.away&&a.away!==b.away);
+ for(let i=0;i<20;i++){S.t++;xDay()}assert(xruns().every(r=>xdist(r.pos,XSTART)>100),"beide Flotten segeln");
+ upgrade(JSON.parse(JSON.stringify(S)));assert.equal(xruns().length,2,"beide bleiben beim Speichern");
+ const old=JSON.parse(JSON.stringify(S));old.exp.cur=old.exp.runs[0];delete old.exp.runs;upgrade(old);assert.equal(xruns().length,1,"alter Stand mit einer Expedition");
+`)(assert);
+ok("Mehrere Expeditionen gleichzeitig, Anzahl nach Rang, alte Stände");
+new Function("assert",src+`
+ fresh();const setV=v=>{S.gold=v;S.ships.forEach(s=>s.hold=s.hold.map(()=>0))};
+ assert.equal(rechenwert(1e6),1e6);assert.equal(rechenwert(6e6),3e6);assert.equal(rechenwert(-5),0);
+ assert.deepEqual([400,1500,5000,10000,20000].map(aufwand),[0,1,2,3,4]);
+ setV(1e6);const V=worth();assert.equal(lohn(20000),Math.round(Math.max(80000,.06*rechenwert(V))/10)*10);assert(lohn(400)>=Math.round(.002*V/10)*10-10);
+ setV(30e6);assert(lohn(20000)>=5e5&&lohn(20000)<1e6,"ohne Deckel, aber langsam");assert.equal(lohn(50),50);
+ assert.deepEqual([0,1,2,3,4].map(a=>lohnBriefe(a,25000)),[0,0,0,1,3]);assert.equal(lohnBriefe(4,15000),2);
+ // Karriere: Aufwand, Meisterbriefe, Lohn wird beim Annehmen festgelegt
+ assert.equal(carTier(CARM.F62),3);assert.equal(carTier(CARM.F106),4);assert.equal(carTier(CARM.L01),0);
+ setV(2e6);S.car=carNew();carBegin("F106");assert.equal(S.car.rewards.F106,lohn(50000,4));assert.equal(S.car.briefe.F106,3);
+ const j0=S.jokers||0,g0=S.gold;carPay(CARM.F106);assert.equal(S.jokers,j0+3+(CARM.F106.pay.j||0));assert.equal(S.gold-g0,S.car.rewards.F106);
+ // Lieferauftrag: Warenwert wächst nicht mit dem Vermögen, nur einer je 30 Tage
+ setV(5e6);S.offers=[];let o;for(let i=0;i<300&&!o;i++){const x=newOffer0(HOME);if(x?.type==="lief"&&x.to===HOME)o=x}assert(o&&o.ware>0);
+ assert.equal(orderReward(o),o.ware+scaledReward(o.pay-o.ware));assert(orderReward(o)<=o.ware+4*(o.pay-o.ware)+10);
+ const o2={...o,id:S.nid++};S.offers.push(o,o2);S.jobs=[];assert.equal(accept(o),null);assert(/30 Tage/.test(accept(o2)),"Sperre");
+ S.t+=30;assert.equal(accept(o2),null);
+ // Ehrenaufgaben zahlen nach der Lohnregel plus Meisterbrief
+ S.rank=5;S.hon={};const h=HONA[0];const j1=S.jokers;S.ships.length=0;for(let i=0;i<18;i++)S.ships.push(newShip(1,HOME));const g1=lohn(h[4]),before=S.gold;honDay();assert(S.hon.e01);assert(S.jokers>=j1+1&&S.gold>=before+g1-10);
+`)(assert);
+ok("Lohnregel: Aufwand A1 bis A5, Rechenwert über 2 Mio, Meisterbriefe, Lieferaufträge je 30 Tage");
+new Function("assert",src+`
+ fresh();assert.equal(RANKS.length,11);assert.deepEqual(RANKS.slice(8).map(r=>[r[1],r[2],r[3]]),[[15e5,85,3],[3e6,90,5],[6e6,95,8]]);
+ S.rank=7;S.rankSince=0;S.t=2000;S.gold=2e6;S.rep[HOME]=90;S.jokers=2;assert(!checkRank(),"Meisterbriefe fehlen");
+ S.jokers=4;assert(checkRank());assert.equal(S.rank,8);assert.equal(S.jokers,1);assert.equal(maxShips(),20);assert.equal(maxKontor(),9);
+ assert.equal(costPlan().pay,300+SALARY*S.mayor.length);const z=zollF();S.rank=7;assert(Math.abs(z/zollF()-.9)<1e-9,"Sundzoll 10 % billiger");
+ S.rank=10;assert.equal(nextRank(),undefined);assert(!checkRank());
+ assert(HON.some(h=>h[0]==="h50")&&HON.filter(h=>/der höchste Rang/.test(h[2])).length===1);
+ // Werft Stufe 4 und 5 kosten Meisterbriefe
+ const t=HOME;S.ylv={[t]:3};S.yup=[];S.gold=1e6;S.jokers=1;assert(/Meisterbriefe/.test(yardUpWhy(t)));S.jokers=2;assert.equal(yardUp(t),"");assert.equal(S.jokers,0);
+ assert.equal(S.yup[0].lv,4);
+`)(assert);
+ok("Neue Ränge 8 bis 10 mit Meisterbriefen, Rangsold, Sundzoll, Ehren und Werftstufe 4 und 5");

@@ -68,7 +68,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.rc){const v=byId(d.rc);if(v&&repairConvoy(v)){sfx("build");toast(S.log[0][1])}else if(v)toast(convRepWhy(v)||"Das geht gerade nicht.")}
  if(d.xr!=null){xToggle(+d.xr)}if(d.xrm!=null)XP.stops.splice(+d.xrm,1);
  if(d.xb){const[i,j,n]=d.xb.split(":").map(Number),st=XP.stops[i];if(st?.p!=null){const X=XPL[st.p],k=[...X[3],...X[4].map(r=>r[0])][j],e=st.buy.find(x=>x[0]===k);if(e)e[1]=Math.max(0,e[1]+n);else if(n>0)st.buy.push([k,n]);st.buy=st.buy.filter(x=>x[1]>0)}}
- if(d.xz){const z=d.xz;if(z==="in")xzoom(1/1.6);else if(z==="out")xzoom(1.6);else if(z==="home")xlook(XSTART,900);else if(z==="fleet"&&xcur())xlook(xcur().pos)}if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
+ if(d.xz){const z=d.xz;if(z==="in")xzoom(1/1.6);else if(z==="out")xzoom(1.6);else if(z==="home")xlook(XSTART,900);else if(z==="fleet"&&xcur())xlook(xcur().pos)}if(d.xsel!=null){S.exp.sel=+d.xsel<0?null:+d.xsel;XP.ships=XP.ships.filter(id=>!S.ships.find(x=>x.id===id)?.away)}if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
  if(d.xs!=null){const id=+d.xs,i=XP.ships.indexOf(id);if(i>=0)XP.ships.splice(i,1);else XP.ships.push(id)}
  if(d.xgo!=null){const w=xStart(XP.ships,XP.stops,XP.mode,XPURSE[XP.purse]);if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}}
  if(d.xback!=null&&xcur()){xBack(xcur());xlog(xcur(),"Befehl aus der Heimat: umkehren.");toast("Die Expedition kehrt um.")}
@@ -118,7 +118,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.sv){const ok=saveSlot(+d.sv);if(ok)carUI("sichern");toast(ok?`Spielstand auf Platz ${d.sv} gesichert.`:"Sichern hat nicht geklappt.")}
  if(d.ld&&loadSlot(+d.ld)){if(cityOn>=0)leaveTown();toast(`Spielstand von Platz ${d.ld} geladen.`);cur=0;draft={};enc=[];shut();centre(pos(ship()));return}
  if(d.hunt){const j=S.jobs.find(x=>x.id===+d.hunt),p=j&&(j.type==="jagd"?S.pir.find(x=>x.id===j.pid):S.nests.find(x=>x.id===j.nid)),h=j?.type==="jagd"&&p?recentReport(p):p?.found?p:p?.hint;if(!h)toast("Frag in der Schenke nach Sichtungen.");if(h){shut();centre({x:h.x,y:h.y});return}}
- if(d.teach){const v=byId(d.teach);if(v&&foreign(v.k))return askBox(`Die Werft in ${T[t][0]} für ${f(KINDS[v.k][13])} Taler ausbilden?`,()=>{toast(teachYard(v,t)?"Bauplan in Arbeit.":"Vermessung nicht möglich.");save();draw(true)},"Abbrechen","Ausbilden")}
+ if(d.teach){const v=byId(d.teach);if(v&&foreign(v.k))return askBox(`„Lern das, hier hast du mein Schiff.“ Die ${v.name} bleibt ${KINDS[v.k][12]} Tage in der Werft von ${T[t][0]}. Lohn für den Werftmeister: ${f(KINDS[v.k][13])} Taler.`,()=>{toast(teachYard(v,t)?"Der Werftmeister macht sich an die Arbeit.":"Das geht gerade nicht.");save();draw(true)},"Abbrechen","Lern das")}
  if(d.k){const n=buyShip(t,+d.k);if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`)}
  if(d.ac){const o=S.offers.find(x=>x.id===+d.ac);if(o){const err=accept(o,s);if(err)toast(err)}}
  if(d.sponsor){const [port,stage]=d.sponsor.split(":").map(Number);if(port===t)toast(sponsorArc(t,stage))}

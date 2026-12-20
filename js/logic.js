@@ -7,12 +7,12 @@ const KINDS=[["Schnigge",40,1.15,900,"#b92f1d",5,14,2,0,.8,"Kleiner, flinker Hä
 // Unbekannte Risse erscheinen erst nach einer Bergung in der Werft.
 // Vorlage für die Bauzeit und Deckform, Lehrzeit in Tagen, Preis der Vermessung.
 const foreignHulls=[
- ["Sturmschwalbe",55,1.85,48000,"#168983",7,20,2,0,1,"Flacher Rumpf und zwei große Lateinersegel",6,210,220000],
- ["Eisenkrone",456,.72,155000,"#82282a",60,140,40,0,2.4,"Zwei Geschützdecks und ein gepanzerter Heckaufbau",10,360,600000],
- ["Sonnenfalke",340,1.29,95000,"#213a71",25,78,16,0,1.7,"Schneller, schwer bewaffneter Fernhändler",3,300,380000],
- ["Walrücken",760,.68,128000,"#ae5625",30,72,0,0,1.5,"Bauchiger Frachter ohne Waffenplätze",7,330,450000],
- ["Seegurke",14,.35,500,"#7c7941",2,4,0,0,.4,"Die Eimer gehören zur Lenzpumpe. Das Huhn ist der Erste Offizier.",5,180,120000],
- ["Nachtrochen",185,1.45,78000,"#202449",12,40,4,0,1.2,"Zwei schmale Rümpfe, ideal für Entdeckungsfahrten",9,270,300000]
+ ["Sturmschwalbe",55,1.85,48000,"#168983",7,20,2,0,1,"Flacher Rumpf und zwei große Lateinersegel",6,100,220000,360,2],
+ ["Eisenkrone",456,.72,155000,"#82282a",60,140,40,0,2.4,"Zwei Geschützdecks und ein gepanzerter Heckaufbau",10,120,600000,540,5],
+ ["Sonnenfalke",340,1.29,95000,"#213a71",25,78,16,0,1.7,"Schneller, schwer bewaffneter Fernhändler",3,115,380000,500,5],
+ ["Walrücken",760,.68,128000,"#ae5625",30,72,0,0,1.5,"Bauchiger Frachter ohne Waffenplätze",7,110,450000,440,2],
+ ["Seegurke",14,.35,500,"#7c7941",2,4,0,0,.4,"Die Eimer gehören zur Lenzpumpe. Das Huhn ist der Erste Offizier.",5,90,120000,300,1],
+ ["Nachtrochen",185,1.45,78000,"#202449",12,40,4,0,1.2,"Zwei schmale Rümpfe, ideal für Entdeckungsfahrten",9,105,300000,400,2]
 ];
 const nativeCount=KINDS.length;
 KINDS.push(...foreignHulls);
@@ -25,7 +25,7 @@ function teachYard(s,t){
  if(!s||!S.ships.includes(s)||s.at!==t||t<0||!foreign(s.k)||s.work||s.route||s.lead||flock(s).length||yardPlan(s.k)||banned(t))return false;
  const k=s.k,K=KINDS[k];if(S.gold<K[13])return false;
  postGold("Werft",-K[13]);S.rigs??={};
- S.rigs[k]={t,end:S.t+K[12]};say(`Die Werft in ${T[t][0]} vermisst die ${K[0]}. Dein Schiff kann wieder auslaufen.`);return true
+ const end=Math.floor(S.t)+K[12];S.rigs[k]={t,end};s.work={w:"lern",b:Math.floor(S.t),end};say(`Der Werftmeister in ${T[t][0]} übernimmt die ${s.name} und lernt ihre Bauweise. Das Schiff bleibt bis ${dstr(end)} in der Werft.`);return true
 }
 function rarePrize(roll){return roll<.01?nativeCount+Math.floor(roll*100*foreignHulls.length):-1}
 // Bonus eines Schiffs: +0 bis +100 auf Laderaum, Rumpf oder Tempo. Je höher, desto seltener.
@@ -50,7 +50,10 @@ const FXT={crew:"tötet Mannschaft",sails:"bremst",fire:"setzt in Brand"};
 const KNIFE=.6,KNIFEP=12,NOARMS=()=>WPN.map(()=>0),armRoom=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][2]))+Math.ceil((s.knives||0)/10),armPow=x=>x.arms?sum(x.arms.map((n,i)=>n*WPN[i][6])):(x.guns||0)*6,armVal=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][1])),slotsUsed=s=>sum((s.arms||[]).map((n,i)=>n*WPN[i][7]));
 const NAMES=["Möwe","Seestern","Nordlicht","Alma","Sturmvogel","Frieda","Walross","Morgenrot","Bernsteinherz","Graugans","Silberling","Hoffnung","Tide","Kranich","Abendstern","Lotte","Seebär","Brise","Margarete","Austernfischer"];
 // Rang: Titel, nötiges Vermögen, nötiges Ansehen in der Heimatstadt
-const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80]];
+const RANKS=[["Hausierer",0,0],["Krämer",4000,8],["Händler",12000,15],["Kaufmann",35000,25],["Großkaufmann",90000,35],["Ratsherr",200000,50],["Ratsältester",400000,65],["Bundesvogt",800000,80],
+ // Ab hier: Vermögen, Ansehen und Meisterbriefe [3]. Jeder Rang bringt +1 Kontor, +2 Schiffe, 10 % weniger Sundzoll und Rangsold (RANKPAY).
+ ["Herr der Ostsee",1500000,85,3],["Fürst der Kaufleute",3000000,90,5],["Erster der Hanse",6000000,95,8]];
+const RANKPAY=[0,0,0,0,0,0,0,0,300,600,1000],rankBriefe=r=>r?.[3]||0;
 const SEASON=["Frühling","Sommer","Herbst","Winter"],FARM=[0,8,9,13,16,21,30];
 // Heimatstadt: im freien Spiel wählbar (S.home), die Karriere spielt immer in Beckelü
 let HOME=10;const GUN=250,GUNROOM=4,HIRE=15,WAGE=.4,KONTOR=3000,STOREUP=1500,MAXBIZ=8;
@@ -101,7 +104,7 @@ const matText=(t,list)=>matShort(t,list).map(([g,,,buy])=>`${buy-Math.floor(S.st
 function matTake(t,list){for(const[g,,own,buy]of matPlan(t,list)){let m=own;for(const x of[...S.ships.filter(v=>v.at===t&&!v.away),S.kon[t]].filter(Boolean)){const u=Math.min(m,x.hold[g]);if(u>0){x.paid[g]-=x.paid[g]/x.hold[g]*u;x.hold[g]-=u;m-=u}}S.stock[t][g]=Math.max(0,S.stock[t][g]-buy)}}
 const shipWage=(k,q=0)=>Math.round(Math.max(shipPrice(k,q)*.4,shipPrice(k,q)-sum(shipMat(k).map(([g,n])=>n*G[g][1])))/50)*50;
 const buildCost=(t,k,q=0)=>shipWage(k,q)+matBuy(t,shipMat(k));
-function buildWhy(t,k,q=0){const K=KINDS[k];if(foreign(k)&&!trained(k))return"Diese Bauweise kennt die Werft nicht.";if(S.rank<K[8])return`Erst ab Rang ${RANKS[K[8]][0]}.`;if(fleetFull())return"Deine Flotte ist voll.";
+function buildWhy(t,k,q=0){const K=KINDS[k];if(foreign(k)){if(!trained(k))return"Diese Bauweise kennt die Werft nicht.";if(yardLv(t)<3)return"Fremde Bauweisen baut nur eine Werft der Stufe 3.";if((S.orders||[]).some(o=>o.t===t&&foreign(o.s.k)))return"Diese Werft baut schon ein Schiff fremder Bauweise.";if((S.jokers||0)<foreignBriefs(k))return`Der Bau braucht ${foreignBriefs(k)} Meisterbrief${foreignBriefs(k)>1?"e":""}.`}if(S.rank<K[8])return`Erst ab Rang ${RANKS[K[8]][0]}.`;if(fleetFull())return"Deine Flotte ist voll.";
  if(!yardFree(t))return`Alle Neubauplätze sind belegt.${isFinite(yardNext(t))?` Der nächste wird am ${dstr(yardNext(t))} frei.`:""}`;const m=matText(t,shipMat(k));if(m)return`Es fehlen Baustoffe: ${m}. Bring sie mit dem Schiff oder ins Kontor.`;if(S.gold<buildCost(t,k,q))return"Zu wenig Geld.";return""}
 const price=(t,g,s=S.stock[t][g])=>G[g][1]*(2.08*Math.exp(-.78*Math.max(0,s)/baseT(t,g))+1.85*Math.max(0,1-s/25)**1.5);
 // Eisige Städte: eigene Ware billiger, alles andere bringt dort mehr
@@ -223,9 +226,9 @@ const worth=()=>S.gold-S.debt+sum((S.orders||[]).map(o=>shipPrice(o.s.k,o.s.q||0
 const nextRank=()=>RANKS[S.rank+1];
 const rankDays=()=>30*(S.rank+2),rankLeft=()=>Math.max(0,rankDays()-(Math.floor(S.t)-S.rankSince));
 function checkRank(){const nx=nextRank();
- if(!nx||rankLeft()>0||worth()<nx[1]||S.rep[HOME]<nx[2])return false;
- S.rank++;S.rankSince=Math.floor(S.t);
- say(`Der Rat von ${T[HOME][0]} ernennt dich zum ${RANKS[S.rank][0]}. Du darfst jetzt ${maxShips()} Schiffe und ${maxKontor()} Kontore haben.`);return true}
+ if(!nx||rankLeft()>0||worth()<nx[1]||S.rep[HOME]<nx[2]||(S.jokers||0)<rankBriefe(nx))return false;
+ S.rank++;S.rankSince=Math.floor(S.t);if(rankBriefe(nx))S.jokers-=rankBriefe(nx);
+ say(`Der Rat von ${T[HOME][0]} ernennt dich zum ${RANKS[S.rank][0]}. Du darfst jetzt ${maxShips()} Schiffe und ${maxKontor()} Kontore haben.${RANKPAY[S.rank]?` Rangsold ${RANKPAY[S.rank]} Taler am Tag, Sundzoll ${(S.rank-7)*10} % billiger. ${rankBriefe(nx)} Meisterbriefe gehen an die Zunft.`:""}`);return true}
 
 // Geleitzug: im selben Hafen oder auf See dicht beieinander
 const closeTo=(s,L)=>s.at<0&&L.at<0&&Math.hypot(here(s)[0]-here(L)[0],here(s)[1]-here(L)[1])<40;
@@ -277,16 +280,18 @@ function doUmbau(s,k){const old=KINDS[s.k][0];s.k=k;refit(s);s.val=Math.round(sh
  finMsg(`Die Werft hat die ${s.name} umgebaut: aus der ${old} wurde eine ${KINDS[k][0]}.`);return true}
 function stockYard(t){const big=S.pop[t]>=4500,ks=BASE.filter(k=>big||KINDS[k][3]<=9000);S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:rollQ(),tr:rollTr()}))}
 function buyOffer(t,id){const o=(S.yard[t]||[]).find(x=>x.id===id);if(!o)return null;const n=buyShip(t,o.k,o.q,o.tr);if(n)S.yard[t]=S.yard[t].filter(x=>x!==o);return n}
-function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k];if(!K)return null;if(buildWhy(t,k,q))return null;const c=buildCost(t,k,q);postGold("Schiffbau",-(c));matTake(t,shipMat(k));const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
+function buyShip(t,k,q=0,tr="cap"){const K=KINDS[k];if(!K)return null;if(buildWhy(t,k,q))return null;const c=buildCost(t,k,q);postGold("Schiffbau",-(c));matTake(t,shipMat(k));if(foreign(k))S.jokers-=foreignBriefs(k);const n=newShip(k,t,q,tr),end=Math.floor(S.t)+newDays(k,q);S.orders.push({s:n,t,b:Math.floor(S.t),end});ev("bestellt",t);say(`In ${T[t][0]} wird der Kiel für die ${n.name} (${K[0]}) gelegt. Stapellauf am ${dstr(end)}.`);return n}
 /* Werftarbeit braucht Zeit: Neubau je nach Preis sehr lange, Umbau und Meisterwerk Wochen. Solange liegt das Schiff fest. */
-const newDays=(k,q=0)=>foreign(k)?2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauWage(s,k)/150)),refitDays=r=>14+r*6;
+/* Fremde Bauweise: [12] Lerntage (Schiff liegt so lange in der Werft), [14] Bautage, [15] Meisterbriefe je Neubau. Nur Werftstufe 3, je Werft ein fremder Neubau. */
+const foreignBriefs=k=>foreign(k)?KINDS[k][15]||2:0;
+const newDays=(k,q=0)=>foreign(k)?KINDS[k][14]||2*newDays(KINDS[k][11],q):Math.round(15+shipPrice(k,q)/120),umbauDays=(s,k)=>Math.max(14,Math.round(10+umbauWage(s,k)/150)),refitDays=r=>14+r*6;
 const fleetFull=()=>S.ships.length+S.orders.length>=maxShips();
 function yardWork(){
  for(const [k,p] of Object.entries(S.rigs||{})){
   if(foreign(+k)&&p.end<=S.t&&!p.told){p.told=true;finMsg(`Die Werft in ${T[p.t][0]} hat die Pläne der ${KINDS[k][0]} fertiggestellt. Neubau und normale Reparaturen sind nun in allen Werften möglich.`)}
  }
  S.orders=S.orders.filter(o=>{if(o.end>S.t)return true;o.s.at=o.t;S.ships.push(o.s);finMsg(`Die ${o.s.name} (${KINDS[o.s.k][0]}) läuft in ${T[o.t][0]} vom Stapel und liegt dort im Hafen, mit Mannschaft an Bord.`);return false});
- for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Geleitzug der ${s.name} ist ausgebessert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist ausgebessert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else refitRoll(s,w.i,w.r,w.j)}}
+ for(const s of S.ships)if(s.work&&s.work.w!=="x"&&s.work.end<=S.t){const w=s.work;delete s.work;if(w.w==="repair"){s.hp=Math.min(100,s.hp+w.points);ev("ausbessern",s.at);if(!w.quiet)finMsg(w.conv?`Der Geleitzug der ${s.name} ist ausgebessert: ${w.conv} Schiffe sind wieder einsatzbereit.`:`${s.name} ist ausgebessert und wieder einsatzbereit.`)}else if(w.w==="f"){if(s.route&&s.at>=0)depart(s,w.to)}else if(w.w==="u")doUmbau(s,w.k);else if(w.w==="lern")finMsg(`Der Werftmeister gibt die ${s.name} zurück. Sie kann wieder auslaufen.`);else refitRoll(s,w.i,w.r,w.j)}}
 const shipSale=s=>Math.round(shipMarket(s)*SELLF);
 function sellShip(s){if(s.lead||flock(s).length||s.work||S.ships.length<2||s.at<0||load(s)||s.route)return false;postGold("Schiffsverkauf",shipSale(s));S.ships.splice(S.ships.indexOf(s),1);S.jobs=S.jobs.filter(j=>j.ship!==s.id);ev("schiffverkauf",s.at);say(`Die ${s.name} ist verkauft.`);return true}
 // Ausbessern: Heimatstadt am billigsten, mit Kontor billiger, fremde Stadt 20 % teurer
@@ -604,24 +609,36 @@ function grandOrder(day){
  S.offers.push({type:"lief",bulk:n,id:S.nid++,t:HOME,to,g,n,pay,end:day+30,due:day+120});
  say(`Großauftrag im Rathaus von ${T[HOME][0]}! ${n} ${G[g][0]} nach ${T[to][0]} für ${pay} Taler. Teillieferungen möglich.`)
 }
-const orderReward=o=>o.bulk?o.pay:scaledReward(o.pay);
-function newOffer(t){const o=newOffer0(t);if(o&&(t===S.hanse||S.elder?.me)){o.pay=Math.round(o.pay*(t===S.hanse?1.5:1)*(S.elder?.me?1.2:1)/10)*10;if(t===S.hanse)o.hanse=true}return o}
+// Lieferauftrag: Warenwert × 1,15–1,4 plus (100 + 30 je Reisetag) × F. Der Warenwert wächst nicht mit dem Vermögen.
+const orderReward=o=>o.bulk?o.pay:o.ware!=null?o.ware+scaledReward(o.pay-o.ware):scaledReward(o.pay);
+// Höchstens ein Lieferauftrag je 30 Tage (Großaufträge, Briefe und Gäste zählen nicht)
+const LIEFGAP=30,liefWait=()=>S.liefT==null?0:Math.max(0,Math.ceil(S.liefT+LIEFGAP-S.t));
+function newOffer(t){const o=newOffer0(t);if(o&&(t===S.hanse||S.elder?.me)){const x=(t===S.hanse?1.5:1)*(S.elder?.me?1.2:1);if(o.ware!=null)o.ware=Math.round(o.ware*x/10)*10;o.pay=Math.round(o.pay*x/10)*10;if(t===S.hanse)o.hanse=true}return o}
 function newOffer0(t){const r=R(),id=S.nid++;
  if(r<.12&&S.nests.length){const n=pick(S.nests);if(!S.offers.some(o=>o.nid===n.id)&&!S.jobs.some(o=>o.nid===n.id))return{id,type:"nest",t,nid:n.id,name:n.name,pay:Math.round((1500+n.guns*150)/100)*100,rep:8,due:S.t+150,end:S.t+30}}
  if(r<.3&&S.pir.length){const p=pick(S.pir);if(!S.offers.some(o=>o.pid===p.id)&&!S.jobs.some(o=>o.pid===p.id))return{id,type:"jagd",t,pid:p.id,name:p.name,pay:Math.round((500+p.guns*160+p.crew*20)/50)*50,due:S.t+90,end:S.t+25}}
  // Lieferauftrag: für die eigene Stadt oder ausgeschrieben für eine andere
  if(r<.65){const to=R()<.6?pick(T.map((_,i)=>i).filter(i=>i!==t)):t,g=pick(T[to][4]),n=clamp(Math.round(G[g][2]*popK(to)*(.25+R()*.35)/5)*5,10,120),d=to===t?0:eta(t,to,1),eil=R()<.2;
-  const pay=Math.round((n*G[g][1]*(1.35+R()*.35)+100+d*30)*(eil?1.4:1)/10)*10;
-  return{id,type:"lief",t,to,g,n,eil,pay,rep:pay>2500?20:pay>1300?8:0,due:S.t+(eil?Math.ceil(d*1.3)+10:25+d+Math.floor(R()*20)),end:S.t+20}}
+  const ware=Math.round(n*G[g][1]*(1.15+R()*.25)*(eil?1.4:1)/10)*10,pay=ware+Math.round((100+d*30)*(eil?1.4:1)/10)*10;
+  return{id,type:"lief",t,to,g,n,eil,ware,pay,rep:pay>2500?20:pay>1300?8:0,due:S.t+(eil?Math.ceil(d*1.3)+10:25+d+Math.floor(R()*20)),end:S.t+20}}
  let to;do to=Math.floor(R()*T.length);while(to===t);const d=eta(t,to,1);
  return{id,type:R()<.5?"brief":"gast",t,to,pay:Math.round((120+d*45+(R()*80))/10)*10,due:S.t+Math.ceil(d*1.7)+4,end:S.t+15}}
 // Aufträge gibt es nur persönlich im Rathaus: mit einem Schiff im Hafen oder über das eigene Kontor
 const present=t=>!banned(t)&&(S.ships.some(s=>s.at===t)||!!S.kon[t]);
-const scaledReward=pay=>pay>=100?Math.round(pay*clamp(Math.sqrt(Math.max(0,worth())/6000),1,4)/10)*10:pay;
-function accept(o,sel){if(S.jobs.length>=4)return"Du hast schon vier offene Aufträge.";if(!present(o.t))return`Aufträge holst du persönlich im Rathaus von ${T[o.t][0]} ab: Leg dort mit einem Schiff an oder eröffne ein Kontor.`;
+/* Lohnregel: Lohn = max(Grundlohn × F, Anteil × Rechenwert). F wächst mit dem Vermögen bis 4.
+   Anteil nach Aufwand A1–A5 (0,2 / 0,5 / 1,5 / 3 / 6 %). Über 2 Mio zählt das Vermögen nur zu einem Viertel, ohne Deckel.
+   A4 bringt 1 Meisterbrief, A5 2 oder 3. Gilt für Karriere, Geschichten, Stadtgeschichten Stufe 3 und Ehrenaufgaben, nicht für Großvorhaben. */
+const AUFWAND=[.002,.005,.015,.03,.06],lohnF=()=>clamp(Math.sqrt(Math.max(0,worth())/6000),1,4);
+const rechenwert=(V=worth())=>{V=Math.max(0,V);return V<=2e6?V:2e6+(V-2e6)/4};
+const aufwand=g=>g<500?0:g<2000?1:g<6000?2:g<15000?3:4;
+const lohn=(pay,a=aufwand(pay))=>pay>=100?Math.round(Math.max(pay*lohnF(),AUFWAND[clamp(a,0,4)]*rechenwert())/10)*10:pay;
+const lohnBriefe=(a,g=0)=>a>=4?(g>=20000?3:2):a===3?1:0;
+// Kleine Aufträge (Kopfgeld, Briefe, Gäste) und der Lohnanteil von Lieferungen und Bitten: nur Grundlohn × F
+const scaledReward=pay=>pay>=100?Math.round(pay*lohnF()/10)*10:pay;
+function accept(o,sel){if(S.jobs.length>=4)return"Du hast schon vier offene Aufträge.";if(o.type==="lief"&&!o.bulk&&liefWait())return`Einen Lieferauftrag nimmst du höchstens alle ${LIEFGAP} Tage an. Der nächste geht in ${liefWait()} Tag${liefWait()>1?"en":""}.`;if(!present(o.t))return`Aufträge holst du persönlich im Rathaus von ${T[o.t][0]} ab: Leg dort mit einem Schiff an oder eröffne ein Kontor.`;
  if(S.rep[o.t]<(o.rep||0))return`Der Rat von ${T[o.t][0]} vertraut dir so einen großen Auftrag noch nicht an. Dein Ansehen dort muss erst wachsen.`;const ship=(o.type==="brief"||o.type==="gast")?(sel&&sel.at===o.t?sel:S.ships.find(s=>s.at===o.t)):null;
  if((o.type==="brief"||o.type==="gast")&&!ship)return"Dafür muss ein Schiff von dir im Hafen liegen.";
- S.offers=S.offers.filter(x=>x!==o);S.jobs.push({...o,pay:orderReward(o),ship:ship?.id});ev("annahme",o.t);ev("annahme."+o.type,o.t);say(`Auftrag angenommen: ${jobText(o)}.`);return null}
+ S.offers=S.offers.filter(x=>x!==o);if(o.type==="lief"&&!o.bulk)S.liefT=Math.floor(S.t);S.jobs.push({...o,pay:orderReward(o),ship:ship?.id});ev("annahme",o.t);ev("annahme."+o.type,o.t);say(`Auftrag angenommen: ${jobText(o)}.`);return null}
 const dest=j=>j.type==="lief"?j.to??j.t:j.type==="jagd"||j.type==="nest"?-1:j.to;
 const jobText=o=>o.type==="nest"?`Hebe das Versteck ${o.name} aus`:o.type==="lief"?`${o.bulk?"Großauftrag · noch ":""}${o.n} ${G[o.g][0]} nach ${T[dest(o)][0]}`:o.type==="jagd"?`Kopfgeld auf ${o.name}`:o.type==="brief"?`Brief nach ${T[o.to][0]}`:`Reisende nach ${T[o.to][0]}`;
 // Lieferung aus einem Schiff oder Kontor in der Auftragsstadt
@@ -1040,13 +1057,14 @@ function sinkRival(r){const i=S.riv.indexOf(r);if(i>=0)S.riv.splice(i,1);const h
 // Schaden an Händlern (Piraten, Gefecht). Wachen und Frachter nehmen mit.
 function hurtRival(r,x){r.dmg=Math.min(90,(r.dmg||0)+x);for(const e of r.esc||[])e.dmg=Math.min(90,(e.dmg||0)+x*(.4+R()*.6))}
 /* Werften: Ausbaustufe 1 bis 3 = so viele Neubauten gleichzeitig (deine und die der Häuser). Ausbessern zählt nicht. */
-const YARDUP=[0,0,25000,70000],YARDDAYS=[0,0,60,120];
+// Stufe 4 und 5 kosten zusätzlich Meisterbriefe (YARDBRIEF), Handelshäuser bauen nur bis 3
+const YARDUP=[0,0,25000,70000,200000,500000],YARDDAYS=[0,0,60,120,180,240],YARDBRIEF=[0,0,0,0,2,4],YARDMAX=5;
 const yardLv=t=>S.ylv?.[t]||1;
 const yardJobs=t=>[...(S.orders||[]).filter(o=>o.t===t),...(S.hbuild||[]).filter(b=>b.t===t)];
 const yardFree=t=>yardJobs(t).length<yardLv(t);
 const yardNext=t=>Math.min(...yardJobs(t).map(j=>j.end??Infinity));
-function yardUpWhy(t){const lv=yardLv(t);if(lv>=3)return"Die Werft ist voll ausgebaut.";if((S.yup||[]).some(u=>u.t===t))return"Der Ausbau läuft schon.";if(S.gold<YARDUP[lv+1])return`Der Ausbau kostet ${YARDUP[lv+1]} Taler.`;return""}
-function yardUp(t){const w=yardUpWhy(t);if(w)return w;const lv=yardLv(t)+1,end=Math.floor(S.t)+YARDDAYS[lv];postGold("Werft",-YARDUP[lv]);S.yup.push({t,lv,end,me:1});fame(t,2);merit(t,5);say(`Die Werft in ${T[t][0]} wird auf Stufe ${lv} ausgebaut. Fertig am ${dstr(end)}.`);return""}
+function yardUpWhy(t){const lv=yardLv(t);if(lv>=YARDMAX)return"Die Werft ist voll ausgebaut.";if((S.yup||[]).some(u=>u.t===t))return"Der Ausbau läuft schon.";if(S.gold<YARDUP[lv+1])return`Der Ausbau kostet ${YARDUP[lv+1]} Taler.`;if((S.jokers||0)<YARDBRIEF[lv+1])return`Der Ausbau braucht ${YARDBRIEF[lv+1]} Meisterbriefe.`;return""}
+function yardUp(t){const w=yardUpWhy(t);if(w)return w;const lv=yardLv(t)+1,end=Math.floor(S.t)+YARDDAYS[lv];postGold("Werft",-YARDUP[lv]);S.jokers=(S.jokers||0)-YARDBRIEF[lv];S.yup.push({t,lv,end,me:1});fame(t,2);merit(t,5);say(`Die Werft in ${T[t][0]} wird auf Stufe ${lv} ausgebaut. Fertig am ${dstr(end)}.`);return""}
 // Haus lässt ein Schiff bauen: zuerst in der eigenen Heimat, sonst in der nächsten freien Werft, nie in deiner Heimatstadt
 function houseBuild(i){const h=S.houses[i],k=rivKind(h),c=rivCost(k);if(!h||h.w<c*2)return false;const home=HOUSEX[i]?.[0]??0,ok=t=>t!==HOME&&yardFree(t);
  const t=ok(home)?home:T.map((_,b)=>b).filter(ok).sort((a,b)=>townGap(home,a)-townGap(home,b))[0];if(t==null)return false;
@@ -1247,7 +1265,7 @@ const HON=[
  ["h27","Drei Rathäuser","3 Ämter zugleich",()=>(S.mayor||[]).length>=3],
  ["h28","Eldermann der Hanse","zum Eldermann gewählt",()=>!!S.elder?.me],
  ["h29","Ratsherr","Rang Ratsherr",()=>S.rank>=5],
- ["h30","Bundesvogt","der höchste Rang",()=>S.rank>=7],
+ ["h30","Bundesvogt","Rang Bundesvogt",()=>S.rank>=7],
  ["h31","Liebling der Heimat","Ansehen 80 in der Heimatstadt",()=>S.rep[HOME]>=80],
  ["h32","Bekannt an allen Küsten","Ansehen 50 in 12 Städten",()=>S.rep.filter(r=>r>=50).length>=12],
  ["h33","Prachtschiff","ein Schiff mit Güte 150",()=>S.ships.some(s=>grade(s)>=150)],
@@ -1261,7 +1279,13 @@ const HON=[
  ["h41","Freibeuter","ein Schiff gekapert",()=>tot("kapern")>=1],
  ["h42","Kriegsholk","einen Kriegsholk in der Flotte",()=>S.ships.some(s=>s.k===10)],
  ["h43","Alter Hase","fünf Jahre gehandelt",()=>S.t>=1800],
- ["h44","Lehrbrief","alle Lernkapitel der Karriere",()=>typeof carBrief==="function"&&carBrief()]];
+ ["h44","Lehrbrief","alle Lernkapitel der Karriere",()=>typeof carBrief==="function"&&carBrief()],
+ ["h45","Zwei Millionen","Vermögen zwei Millionen Taler",()=>worth()>=2e6],
+ ["h46","Fünf Millionen","Vermögen fünf Millionen Taler",()=>worth()>=5e6],
+ ["h47","Zehn Millionen","Vermögen zehn Millionen Taler",()=>worth()>=1e7],
+ ["h48","Herr der Ostsee","Rang Herr der Ostsee",()=>S.rank>=8],
+ ["h49","Fürst der Kaufleute","Rang Fürst der Kaufleute",()=>S.rank>=9],
+ ["h50","Erster der Hanse","der höchste Rang",()=>S.rank>=10]];
 // Ehrenaufgaben ab Rang Ratsherr: wie Ehren, aber mit Lohn (6. Feld) und Ehrentitel
 const anyBiz=g=>kontors().some(k=>k.biz[g]>0),yrMax=k=>Math.max(S.yr?.c[k]||0,...(S.chron||[]).map(r=>r.c[k]||0));
 const HONA=[
@@ -1284,7 +1308,7 @@ const HONA=[
 const honaOpen=()=>S.rank>=5;
 // Täglich prüfen, neue Ehren melden (der Text beginnt mit „Ehrentafel“, die Oberfläche blendet das oben ein)
 function honDay(){if(!S.hon)return;const quiet=!S.honOk;S.honOk=1;for(const[id,ti,tx,ok]of HON)if(!S.hon[id]&&ok()){S.hon[id]=Math.floor(S.t)+1;if(!quiet)say(`Ehrentafel: „${ti}“ (${tx}).`)}
- if(honaOpen())for(const[id,ti,tx,ok,pay]of HONA)if(!S.hon[id]&&ok()){S.hon[id]=Math.floor(S.t)+1;postGold("Ehrungen",+(pay));ev("ehrenaufgabe");say(`Ehrentafel: Ehrenaufgabe „${ti}“ geschafft (${tx}). Ehrentitel und ${f0(pay)} Taler.`)}}
+ if(honaOpen())for(const[id,ti,tx,ok,pay]of HONA)if(!S.hon[id]&&ok()){S.hon[id]=Math.floor(S.t)+1;const g=lohn(pay);postGold("Ehrungen",g);S.jokers=(S.jokers||0)+1;ev("ehrenaufgabe");say(`Ehrentafel: Ehrenaufgabe „${ti}“ geschafft (${tx}). Ehrentitel, ${f0(g)} Taler und ein Meisterbrief.`)}}
 
 /* Bitten der Städte und Jahreszeit-Aufgaben (ohne Karriere spielbar). S.bit: off {Stadt: Angebot}, act [laufende], nx {Stadt: Tag}, sn Jahreszeit
    Ziel: {k Zähler oder Liste, ts Städte, gs Waren, x Menge, l Text, c erreicht}; k "hold": Ware im eigenen Kontor der Stadt, k "worth": Vermögen */
@@ -1345,12 +1369,14 @@ const bitHave=o=>o.k==="hold"?(S.kon[o.ts[0]]?.hold[o.gs[0]]||0):o.k==="holdall"
 const bitMet=b=>b.go.every(o=>bitHave(o)>=o.x);
 const bitPayText=b=>[b.pay?`${f0(b.pay)} Taler`:"",b.mer?`Verdienste +${b.mer}`:"",b.rep?`Ansehen +${b.rep}`:"",b.joker?"ein Meisterbrief":"",b.pop?"die Stadt wächst":""].filter(Boolean).join(", ");
 // Angebot für Stadt t: Lohn nach Warenwert und Rang
+// Bitte: Warenwert × 1,4 plus 300 × (Rang + 1) × F
+const bitReward=b=>b.ware!=null?b.ware+scaledReward(b.pay-b.ware):scaledReward(b.pay);
 function bitMake(t){const ok=BIT.map((v,i)=>i).filter(i=>!BIT[i][4]||BIT[i][4](t));if(!ok.length)return null;const i=pick(ok),[ti,who,tx,mk]=BIT[i],m=mk(t);
- const val=sum(m.go.filter(o=>o.k==="verkauf"||o.k==="hold").map(o=>o.x*G[(o.gs||[0])[0]][1]));const pay=m.cash===0?0:Math.round((val*1.4*(m.x||1)+300*(S.rank+1))/10)*10;
- return{id:S.nid++,n:i,t,ti,who,tx,go:m.go,d:m.d,pay,mer:m.mer||4,rep:m.rep||2,joker:m.joker||0,pop:m.pop||0,on:m.on,end:S.t+30}}
+ const val=sum(m.go.filter(o=>o.k==="verkauf"||o.k==="hold").map(o=>o.x*G[(o.gs||[0])[0]][1]));const ware=m.cash===0?0:Math.round(val*1.4*(m.x||1)/10)*10,pay=m.cash===0?0:ware+300*(S.rank+1);
+ return{id:S.nid++,n:i,t,ti,who,tx,go:m.go,d:m.d,pay,ware,mer:m.mer||4,rep:m.rep||2,joker:m.joker||0,pop:m.pop||0,on:m.on,end:S.t+30}}
 // Annehmen im Rathaus, persönlich
 function bitTake(t){const b=S.bit?.off[t];if(!b)return"Hier gibt es gerade keine Bitte.";if(!present(t))return`Bitten nimmst du persönlich an: Leg in ${T[t][0]} an oder eröffne ein Kontor.`;if(S.bit.act.filter(x=>!x.jz).length>=BITMAX)return`Du hilfst schon in ${BITMAX} Städten. Erst eine Bitte erfüllen.`;
- delete S.bit.off[t];b.pay=scaledReward(b.pay);b.due=S.t+b.d;S.bit.act.push(b);if(b.on==="loot")bitLoot(t);if(b.on==="brief"||b.on==="gast"){const o=bitFar(t);S.offers.push({id:S.nid++,type:b.on,t,to:o,pay:Math.round(150+Math.hypot(T[o][1]-T[t][1],T[o][2]-T[t][2])/4),due:S.t+b.d,end:S.t+b.d,car:"bitte"})}
+ delete S.bit.off[t];b.pay=bitReward(b);b.due=S.t+b.d;S.bit.act.push(b);if(b.on==="loot")bitLoot(t);if(b.on==="brief"||b.on==="gast"){const o=bitFar(t);S.offers.push({id:S.nid++,type:b.on,t,to:o,pay:Math.round(150+Math.hypot(T[o][1]-T[t][1],T[o][2]-T[t][2])/4),due:S.t+b.d,end:S.t+b.d,car:"bitte"})}
  ev("bitte",t);say(`Bitte angenommen in ${T[t][0]}: ${b.ti}.`);return null}
 function bitLoot(t){const[cx,cy]=[T[t][1],T[t][2]];for(let i=0;i<200;i++){const a=R()*6.283,d=40+R()*90,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!isFree([x,y]))continue;const g=pick(T[t][4]);S.loot.push({x,y,g,n:8+Math.floor(R()*10),quest:true,tip:{x:x+(R()-.5)*50,y:y+(R()-.5)*50}});return}}
 // Jahreszeit beginnt: die drei Aufgaben dieser Jahreszeit laufen bis zu ihrem Ende
@@ -1560,7 +1586,7 @@ function fairDay(){const d=Math.floor(S.t);FAIRS.forEach((f,i)=>{const a=fairSta
 // ---------- Sundzoll: wer den Sund bei Kobenhavn passiert, zahlt auf die Ladung ----------
 const SUND=[1190,1430,46],SUNDT=14,ZOLL=.04,SMUGP=.35;
 const cargoV=s=>sum(members(s).map(m=>sum(m.hold.map((n,g)=>n*G[g][1]))));
-const zollF=()=>(S.gv?.crown?0:1)*(S.mayor.includes(SUNDT)||S.elder?.me?.5:1)*(S.zoll??1)*(lawOn("zoll")?.5:1);
+const zollF=()=>(S.gv?.crown?0:1)*(1-.1*Math.max(0,S.rank-7))*(S.mayor.includes(SUNDT)||S.elder?.me?.5:1)*(S.zoll??1)*(lawOn("zoll")?.5:1);
 function sund(s){if(taleDone("S10"))return;if(S.car&&!S.car.sund&&!S.car.pir)return;const v=cargoV(s),fee=Math.round(v*ZOLL*zollF());if(fee<5)return;
  if(s.smug){const risk=Math.max(.08,SMUGP-.06*(sk(s,4)-1)-.03*(sk(s,0)-1));
   if(R()<risk){let n=0;for(const m of members(s))m.hold.forEach((h,g)=>{const k=Math.floor(h/2);if(k){m.paid[g]-=m.paid[g]/h*k;m.hold[g]-=k;n+=k}});
@@ -1685,7 +1711,7 @@ const recentReport=p=>p.report&&S.t<p.report.d+7?p.report:null;
 const fixedCosts={crew:"Matrosen",hulls:"Schiffsunterhalt",kon:"Kontore und Betriebe",homes:"Hausunterhalt",caps:"Kapitäne",inf:"Informanten",htag:"Flottenabgabe"};
 const fixedSum=L=>sum(Object.keys(fixedCosts).map(k=>L[k]));
 function costPlan(){
- const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/120)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:SALARY*S.mayor.length+(S.elder?.me?ELDERPAY:0),caps:sum(S.caps.map(c=>c.train?0:capWage(c))),inf:S.inf.length*INFPAY,htag:lawOn("flotte")?FLOTTEPAY*S.ships.length:0,interest:S.debt*.0012};
+ const L={crew:sum(S.ships.map(s=>s.crew*WAGE)),hulls:sum(S.ships.map(s=>s.cap/120)),kon:sum(kontors().map(kontorCost)),homes:sum(T.map((_,t)=>homeCost(t))),rent:sum(T.map((_,t)=>rentOf(t))),pay:SALARY*S.mayor.length+(S.elder?.me?ELDERPAY:0)+(RANKPAY[S.rank]||0),caps:sum(S.caps.map(c=>c.train?0:capWage(c))),inf:S.inf.length*INFPAY,htag:lawOn("flotte")?FLOTTEPAY*S.ships.length:0,interest:S.debt*.0012};
  for(const k in L)L[k]=Math.round(L[k]);for(const k of["crew","hulls","kon","homes","caps"])L[k]=Math.round(L[k]*dif("kost"));return L
 }
 function weeklyNet(){const L=costPlan();return (L.rent+L.pay)*7-fixedSum(L)-Math.round(S.debt*(1.0012**7-1))}
@@ -1766,6 +1792,8 @@ function cityArc(t){
  const goal=i===0?10+(t%4)*5:i===1?4+t%4:Math.max(3,Math.round(bizOut(g)*4));
  return {a,i,g,goal,n:i===1?Math.max(townLabor(t).tenants,townLabor(t).publicPeople):r.n,started:!!S.arcs?.[t]}
 }
+// Stadtgeschichte: Stufe 1 und 2 fest, Stufe 3 nach der Lohnregel (A3) mit einem Meisterbrief
+const arcPay=i=>i<2?[250,500][i]:lohn(1000,2);
 function arcAction(t){
  if(!CITY_ARCS[t]||!present(t))return "Du brauchst ein Schiff oder Kontor vor Ort.";
  const state=S.arcs??={},q=cityArc(t);
@@ -1774,9 +1802,9 @@ function arcAction(t){
  if(!q.started)return "Angenommen · "+q.a[0];
  if(!q.i)r.n+=taleCargo(t,q.g,q.goal-r.n);
  if(cityArc(t).n<q.goal)return "Noch offen · "+(q.goal-cityArc(t).n);
- const amount=[250,500,1000][r.i];postGold("Stadtgeschichten",amount);fame(t,2+r.i);
+ const amount=arcPay(r.i);postGold("Stadtgeschichten",amount);fame(t,2+r.i);if(r.i===2)S.jokers=(S.jokers||0)+1;
  r.i++;r.n=0;ev("stadtgeschichte",t);say(q.a[0]+" · "+r.i+"/3 geschafft.");
- return "Geschafft · "+amount+" Taler"
+ return "Geschafft · "+amount.toLocaleString("de-DE")+" Taler"+(r.i===3?" und ein Meisterbrief":"")
 }
 
 // Gemeindehäuser gehören der Stadt. Sie bringen keine privaten Mieteinnahmen.
@@ -1997,14 +2025,15 @@ function xrisk(stops,ships,mode){const pts=[XSTART,...stops.map(xat),XSTART];let
  const score=danger/Math.max(1,n)*Math.min(30,days/12)+short*25+(100-hp)*.35-(cap-3)*4-spare*8-Math.min(10,str/60);
  const loss=clamp(Math.round(score*.3),2,85),harm=clamp(Math.round(score*.55),5,95-loss);
  return{loss,harm,ok:100-loss-harm,days,km:Math.round(km),need,have,sup,reach:Math.round(sup*xkmday(ships)/2.6)}}
-function xWhy(ids,stops,mode,purse){if(!S.logbook||!S.mayor?.length)return"Erst das fremde Logbuch und ein Bürgermeisteramt.";if(S.exp?.cur)return"Es ist schon eine Expedition unterwegs.";
+function xWhy(ids,stops,mode,purse){if(!S.logbook||!S.mayor?.length)return"Erst das fremde Logbuch und ein Bürgermeisteramt.";if(xruns().length>=xMaxRuns())return`Höchstens ${xMaxRuns()} Expedition${xMaxRuns()>1?"en":""} gleichzeitig${S.rank<7?", mehr mit höherem Rang":""}.`;
  const ships=xfleet(ids);if(!ships.length)return"Wähle mindestens ein Schiff.";if(!stops.length)return"Lege auf der Karte mindestens ein Ziel fest.";
  for(const s of ships){if(s.at!==XPORT||s.away)return`Die ${s.name} liegt nicht in ${T[XPORT][0]}.`;if(s.work)return`Die ${s.name} liegt in der Werft.`;if(s.route)return`Die ${s.name} fährt eine Route.`;if(s.crew<KINDS[s.k][5])return`Auf der ${s.name} fehlen Leute.`;if(s.hp<60)return`Die ${s.name} ist zu beschädigt, mindestens 60 % Zustand.`}
  if(!capOf(ships[0]))return`Die ${ships[0].name} führt und braucht einen Kapitän.`;if(S.ships.filter(s=>!s.away).length<=ships.length)return"Mindestens ein Schiff muss zu Hause bleiben.";
  if(xrisk(stops,ships,mode).days<XMINDAYS)return"Eine Expedition dauert mindestens drei Monate. Wähle ein ferneres Ziel.";
  const crew=xcrew(ships);if(xhave(ships,XFOOD)*XEAT/crew<30)return`Zu wenig Essen an Bord: mindestens ${Math.ceil(crew*30/XEAT)} Fass Salzhering, Fisch, Getreide, Fleisch oder Käse für 30 Tage.`;
  if(xhave(ships,XDRINK)*XSIP/crew<30)return`Zu wenig zu trinken: mindestens ${Math.ceil(crew*30/XSIP)} Fass Bier, Wein oder Met für 30 Tage.`;if(S.gold<purse)return"So viel Geld hast du nicht für die Reisekasse.";return""}
-const xcur=()=>S.exp?.cur||null,xships=c=>xfleet(c.ships).filter(s=>s.away===c.id);
+// Mehrere Expeditionen: S.exp.runs, angezeigt wird S.exp.sel (null = neue planen). Anzahl nach Rang.
+const xruns=()=>S.exp?.runs||[],xMaxRuns=()=>S.rank>=8?4:S.rank>=7?3:S.rank>=6?2:1,xcur=()=>xruns().find(c=>c.id===S.exp?.sel)||null,xships=c=>xfleet(c.ships).filter(s=>s.away===c.id);
 function xlog(c,text){c.journal.push([Math.floor(S.t),text[0].toUpperCase()+text.slice(1)]);if(c.journal.length>150)c.journal.shift()}
 // Nächstes Ziel ansteuern; ohne Ziele geht es heim
 function xnext(c){const ships=xships(c);while(c.si<c.stops.length){const st=c.stops[c.si],w=xway(c.pos,xat(st));if(w){c.path=w;c.pi=1;c.home=0;xest(c,ships);return}xlog(c,`Kein Seeweg nach ${xname(st)}. Der Kapitän streicht das Ziel.`);c.si++}
@@ -2015,7 +2044,7 @@ function xest(c,ships){const v=xkmday(ships);let km=xpathKm(c.pos,c.path,c.pi),a
 function xStart(ids,stops,mode=0,purse=0){const w=xWhy(ids,stops,mode,purse);if(w)return w;const ships=xfleet(ids);
  for(const x of S.ships)if(x.lead&&(ids.includes(x.lead)||ids.includes(x.id)))x.lead=null;
  postGold("Expedition",-purse);const id=S.nid++,b=Math.floor(S.t),st=stops.map(s=>({p:s.p??null,at:s.at?s.at.slice():null,buy:(s.buy||[]).filter(x=>x[1]>0)}));
- const c=S.exp.cur={id,ships:ids.slice(),stops:st,mode,purse,cash:purse,si:0,pos:XSTART.slice(),path:[],pi:0,home:0,stay:0,calm:0,b,est:b+30,mor:80,eat:0,drink:0,water:0,land:b,sold:0,bought:0,rare:{},found:[],newkm:0,sc:-1,prizes:0,lost:[],journal:[],trail:[XSTART.slice()],km:0};
+ const c={id,ships:ids.slice(),stops:st,mode,purse,cash:purse,si:0,pos:XSTART.slice(),path:[],pi:0,home:0,stay:0,calm:0,b,est:b+30,mor:80,eat:0,drink:0,water:0,land:b,sold:0,bought:0,rare:{},found:[],newkm:0,sc:-1,prizes:0,lost:[],journal:[],trail:[XSTART.slice()],km:0};S.exp.runs.push(c);S.exp.sel=c.id;
  for(const s of ships){s.away=id;s.route=null;s.chase=null;s.work={w:"x",b,end:b+30}}
  xnext(c);
  xlog(c,`${ships.length>1?ships.slice(0,-1).map(s=>"die "+s.name).join(", ")+" und die "+ships.at(-1).name:"die "+ships[0].name} ${ships.length>1?"laufen":"läuft"} aus ${T[XPORT][0]} aus. Ziele: ${st.map(xname).join(", ")}. ${XMODES[mode][0]}, ${xcrew(ships)} Mann, Vorräte für etwa ${xsupDays(ships)} Tage.`);
@@ -2068,13 +2097,14 @@ function xspare(c,ships,g){const left=Math.max(30,c.est-S.t),crew=xcrew(ships),n
  const keep={1:n*10,17:n*4,32:n*4}[g]||0;return Math.max(0,h-keep)}
 function xBack(c){if(c.home)return;c.si=c.stops.length;c.stay=Math.min(c.stay,Math.floor(S.t)+1);xnext(c)}
 function xEnd(c,home){const ships=xships(c);for(const s of ships){delete s.away;delete s.work;s.at=s.from=s.to=XPORT;s.anchor=null;s.w=null;s.dist=0}
- S.exp.cur=null;const days=Math.floor(S.t)-c.b;
+ S.exp.runs=S.exp.runs.filter(x=>x!==c);if(S.exp.sel===c.id)S.exp.sel=null;const days=Math.floor(S.t)-c.b;
  if(home&&ships.length){postGold("Expedition",c.cash);for(const[n,v]of Object.entries(c.rare))S.exp.rare[n]=(S.exp.rare[n]||0)+v;gvXEnd(c)}
  const res=home&&ships.length?`Die Expedition ist nach ${days} Tagen und ${Math.round(c.km).toLocaleString("de-DE")} km zurück in ${T[XPORT][0]}. Reisekasse: ${c.cash} Taler (Einsatz ${c.purse}).${c.found.length?` Erstmals betreten: ${c.found.map(p=>XPL[p][0]).join(", ")}.`:""}${c.newkm>=50?` ${Math.round(c.newkm).toLocaleString("de-DE")} km durch unbekannte Gewässer.`:""}${c.prizes?` Prisen: ${c.prizes}.`:""}${c.lost.length?` Verloren: ${c.lost.join(", ")}.`:""}${Object.keys(c.rare).length?` Raritäten liegen im Rathaus von ${T[XPORT][0]}.`:""}`
   :`Von der Expedition kehrt niemand zurück. Verloren: ${c.lost.join(", ")||"alle Schiffe"}.`;
  xlog(c,res);S.exp.log.unshift({b:c.b,e:Math.floor(S.t),stops:c.stops.map(xname),mode:c.mode,cash:home?c.cash:0,purse:c.purse,lost:c.lost,prizes:c.prizes,found:c.found.map(p=>XPL[p][0]),journal:c.journal.slice(-60),trail:c.trail});S.exp.log.length=Math.min(S.exp.log.length,8);
  if(home&&ships.length)fame(XPORT,3+c.found.length*2);finMsg(res);ev("expeditionende",XPORT)}
-function xDay(){const c=xcur();if(!c)return;let ships=xships(c);if(!ships.length)return xEnd(c,false);
+function xDay(){for(const c of[...xruns()])xDay1(c)}
+function xDay1(c){let ships=xships(c);if(!ships.length)return xEnd(c,false);
  const crew=xcrew(ships),fresh=c.water>S.t;c.eat+=crew/XEAT;c.drink+=fresh?0:crew/XSIP;let hungry=0,thirsty=0;
  if(c.eat>=1){const n=Math.floor(c.eat);if(xtake(ships,XFOOD,n)<n)hungry=1;c.eat-=n}if(c.drink>=1){const n=Math.floor(c.drink);if(xtake(ships,XDRINK,n)<n)thirsty=1;c.drink-=n}
  c.mor=clamp(c.mor+(hungry?-2.5:0)+(thirsty?-3.5:0)+(!hungry&&!thirsty?.3:0),0,100);if(hungry||thirsty){if(!c.warned){c.warned=1;xlog(c,hungry?"Das Essen ist aus. Die Leute murren.":"Nichts mehr zu trinken. Die Leute murren.")}}else if(xhave(ships,XFOOD)&&(fresh||xhave(ships,XDRINK)))c.warned=0;
@@ -2121,7 +2151,8 @@ function xPostDay(){if(Math.floor(S.t)%90)return;for(const k of Object.keys(S.ex
 // Zustand anlegen. Stände von bk-138 (Gebiete statt Karte) und bk-139 (Nebel in Kästchen) werden übernommen, laufende Expeditionen fahren weiter
 const XOLD=[[[-15,47],-1],[[-19,64.8],0],[[-45,62],1],[[-58,50],3],[[-10,40],9],[[-6,36],11],[[33,34],32],[[-16.5,30],12],[[-3,5.5],17],[[2,70],2],[[-27,38.5],14]];
 const XOLDN=["Graue Weite","Eisinsel","Grünland","Nebelküste","Korkküste","Säulenstraße","Gewürzhafen","Zuckerinseln","Goldküste","Walgründe","Mitteninseln"];
-function xinit(){S.exp??={visited:[],posts:{},rare:{},rs:{},log:[],cur:null,treasure:null};const e=S.exp;if(e.sight&&e.known)return;
+function xinit(){xinit0();const e=S.exp;e.runs??=[];if(e.cur){e.runs.push(e.cur);e.sel??=e.cur.id}delete e.cur;if(e.sel!=null&&!e.runs.some(c=>c.id===e.sel))e.sel=null}
+function xinit0(){S.exp??={visited:[],posts:{},rare:{},rs:{},log:[],cur:null,treasure:null};const e=S.exp;if(e.sight&&e.known)return;
  e.sight=XSIGHT0.map(x=>x.slice());e.known??=[];e.sv=1;const old=e.seen||[],ov=e.visited||[];
  if(e.fog){for(let k=0;k<e.fog.length;k++)if(e.fog[k]==="2"){const i=k%113,j=Math.floor(k/113),p=[XW0+(i+.5)*2,XS0+(j+.5)*2];if(!xseen(p))e.sight.push([140,p[0],p[1]])}delete e.fog}
  if(e.seen){const map=r=>XOLD[r]?.[1]??-1;for(const r of ov)xreveal(null,XOLD[r][0],250);
