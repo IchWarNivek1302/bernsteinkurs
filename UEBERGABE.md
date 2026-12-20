@@ -64,7 +64,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 2. **Sicherung**: erledigt in bk-144 (Datei jede Woche, 7 Tageskopien im Browser). Später vielleicht zusätzlich online (z. B. privates Gist mit eigenem Schlüssel des Spielers, nie im öffentlichen Repo).
 3. **Wegweiser in der Stadt**: das Gebäude einer Aufgabe kurz leuchten lassen (auf der Karte gibt es die Ringe schon).
 4. **Überseekarte**: Zwei-Finger-Zoom erledigt in bk-144.
-5. **Preisverlauf** `S.ph` wird für alle Städte gespeichert, auch unbekannte, aber nicht gezeigt. Offene Frage an den Spieler: nur für besuchte Städte oder mit Informant zeigen, oder Aufzeichnung streichen.
+5. **Preisverlauf**: Aufzeichnung in bk-145 gestrichen (Idee unten unter Ideen für später).
 6. **Bilder optional**: Seegefecht streng von oben, weitere Stadtgebäude mit Winterfassung, Galionsfiguren, Tiere auf der Karte.
 7. **Handy-Messung**: Bildrate in großer Winterstadt und mit 60+ Händlern auf einem Mittelklasse-Handy.
 8. **Neue Häfen** nach Zeitplan (nur nach Rückfrage).
@@ -73,12 +73,15 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 11. **Ganz am Ende Balancing**: Startgeld je Schwierigkeit, Piraten erst ab Krämer, Miete der Häuser, Kontor-Preis, Verwalter-Menge, Lohn der Aufgaben im Verhältnis zum Vermögen, Großvorhaben (Lohn, Stärke der Festungen, Fristen), Expeditionen gegen normalen Handel, Jahreszeit-Aufgaben, Bürgermeistergehalt. Vorher ein Node-Skript, das viele Jahre mit einfachen Regeln spielt und Vermögen, Rang und Gewinn je Monat aufschreibt.
 
 ## 6. Ideen für später
-**Mehr Großvorhaben**
+**Mehr Großvorhaben** (vom Spieler ausdrücklich für später aufgehoben, Stand bk-144)
 - Hanse: „Die große Hungersnot“ (Getreide an fünf hungernde Städte in einem Winter), „Die Leuchtfeuerkette“ (Türme in sechs Küstenstädten), „Die Pest eindämmen“ (Quarantäne und Kräuter liefern), „Die Flussfahrt“ (Kölle und Remen über Jahre mit Baustoffen beliefern, danach fahren größere Schiffe den Fluss hinauf).
 - Piraten: „Der Kaperbrief“ (eine Stadt im Streit erlaubt das Kapern der Schiffe einer anderen, dann ohne Klage), „Hehlerware“ (Beute in einem bestimmten Hafen unter der Hand verkaufen), „Der Gefangenenaustausch“, „Der Verräter im Rat“ (Grete will, dass du einen Ratsherrn erpresst).
 - Übersee: „Die Gesandtschaft“ (einen Gesandten zum fernsten Ort und zurück bringen, er darf nicht sterben), „Der Botaniker“ (Pflanzen lebend heimbringen, brauchen Wasser), „Die verschollene Expedition“ (Wrack im Nebel finden, Gegend nur ungefähr), „Kartenrennen“ gegen die Entdecker eines Handelshauses.
 - Doppelspiel: Grete und der Rat wollen gleichzeitig etwas von dir, irgendwann musst du einen verraten. Ketten: „Der Herr ohne Namen“ hinter den Piratenaufträgen wird nach und nach enthüllt.
 - Folgen: Nach Piratenaufträgen jagt dich ein Kopfgeldjäger der Hanse, bis du ihn besiegst oder dich freikaufst.
+
+**Preisverlauf (optional)**
+- Wöchentliche Preise als kleine Kurve im Markt, aber nur für Städte, die man kennt: selbst dort gewesen (Preise vom Besuch) oder mit Informant (laufend). Die alte Aufzeichnung `S.ph` für alle Städte wurde in bk-145 gestrichen, weil sie auch Unbekanntes kannte.
 
 **Spiel allgemein**
 - Ruf als zwei Werte: Ansehen und „Gefürchtet“. Gefürchtet öffnet Schmugglerwissen und billigere Waffen, schließt Ämter.

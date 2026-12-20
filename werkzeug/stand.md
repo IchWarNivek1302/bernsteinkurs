@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-145
+- Preisaufzeichnung `S.ph` gestrichen (kannte auch Städte, in denen man nie war), alte Stände räumen sie in `defaults()` weg. Idee für später in UEBERGABE.md.
+
 ## 20.12.2026 · bk-144
 - Sicherung: Einmal pro Woche fragt das Spiel, ob der Stand als Datei gespeichert werden soll (`saveFile`, `backupCheck`, gemerkt in localStorage `kz-datei`/`kz-frag`/`kz-erst`). Zurückholen: Einstellungen → Sicherung laden → Datei wählen. Dazu jeden Tag eine Kopie im Browser (IndexedDB `kenilzia`, Speicher `sich`, die letzten 7, `snapshot`/`snapList`/`snapBox`). Dateiname ohne Umlaute (`fileName`).
 - Überseekarte: Zoomen mit zwei Fingern (`XPT`/`XPIN` in main.js).
