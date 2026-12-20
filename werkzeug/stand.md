@@ -1,6 +1,10 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-146
+- Test mit festem Zufall: `Math.random` bekommt im Test einen Startwert (Vorgabe 20261220, anders mit `SEED=…`), jeder Lauf ist gleich. Damit gefunden und behoben: Kontor-Test kaufte bei teurem Salz nur 10 statt 20 Fass (jetzt genug Geld und Ware), Expeditions-Test „fährt weiter“ scheiterte, wenn Korsaren die Flotte versenkten (zählt jetzt auch als unterwegs gewesen), Treibgut-Test scheiterte, wenn ein abgelaufener Fund zufällig wieder am selben Ort landete (prüft jetzt die alte Frist). 140 Startwerte geprüft. Der einmalige Ausfall beim Hansetag ließ sich in über 100 Läufen nicht nachstellen.
+- Ideen in UEBERGABE.md: Handelskrieg gegen ein Handelshaus ab 1 Mio Vermögen, Anteile und Übernahme, Kartell, Söldner, Zollkrieg, Lösegeld, Gerüchte, Sturmflut, Heringszüge, Privilegien, Wrackbergung.
+
 ## 20.12.2026 · bk-145
 - Preisaufzeichnung `S.ph` gestrichen (kannte auch Städte, in denen man nie war), alte Stände räumen sie in `defaults()` weg. Idee für später in UEBERGABE.md.
 

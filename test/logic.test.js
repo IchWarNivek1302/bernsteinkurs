@@ -1,5 +1,7 @@
 // Lädt world.js, logic.js und career.js ohne Browser und prüft die Spielregeln
 const fs=require("fs"),path=require("path"),assert=require("assert");
+// Fester Zufall: jeder Lauf gleich, kein Wackeln. Anderer Startwert zum Suchen: SEED=7 npm test
+let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const src=["world.js","welt.js","logic.js","career.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
 const run=new Function("assert","ok",src+`
@@ -112,7 +114,7 @@ fresh();s=S.ships[0];
 for(let k=0;k<300;k++){const d=R()<.4?{t:Math.floor(R()*T.length)}:{p:[R()*W,R()*H]};if(d.t===s.at)continue;order(s,d);assert(dry(wayOf(s)),"freier Weg führt über Land");for(let i=R()*60;i>0&&moving(s);i--)advance(.2);if(R()<.2&&moving(s))halt(s);assert(load(s)<=room(s));if(!S.ships.includes(s))s=S.ships[0]}
 ok("freies Segeln, Umkehren und Anhalten");
 
-fresh();s=S.ships[0];const ko=S.kon[HOME];S.gold=3000;trade(ko,3,20);assert.equal(ko.hold[3],20);
+fresh();s=S.ships[0];const ko=S.kon[HOME];S.gold=10000;S.stock[HOME][3]=300;trade(ko,3,20);assert.equal(ko.hold[3],20);
 assert.equal(shift(s,ko,3,-8),8);assert.equal(s.hold[3],8);assert.equal(shift(s,ko,3,8),8);assert.equal(ko.hold[3],20);
 S.gold=50000;assert(buildBiz(HOME,23));assert(!ko.biz[23],"Betrieb erst nach der Bauzeit");S.t+=20;tick();assert(ko.biz[23]===1,"Heringspackerei fertig gebaut");ko.hold[2]=100;ko.hold[3]=100;const tuch=ko.hold[23];for(let i=0;i<10;i++)work(ko);assert(ko.hold[23]>tuch&&ko.hold[2]<100,"Heringspackerei verarbeitet Fisch und Salz");
 assert(!buildBiz(HOME,0),"Getreide wächst nicht in Beckelü");
@@ -200,7 +202,7 @@ CARAUTO=true;freshCareer();{
  assert(lootMini(l));s.anchor=[l.x+800,l.y];S.t=l.lastSeen+27.99;assert(lootMini(l));S.t=l.lastSeen+28;assert(!lootMini(l)&&lootSeen(l));
  s.anchor=[l.x,l.y];advance(.05);assert(lootMini(l));CARON.amber();const q=S.loot.find(x=>x.quest);assert(q);
  upgrade(JSON.parse(JSON.stringify(S)));S.t=l.end-.01;renewLoot();assert(S.loot.some(o=>o.x===l.x&&o.y===l.y));
- S.t=l.end;renewLoot();assert(!S.loot.some(o=>o.x===l.x&&o.y===l.y));assert(S.loot.some(o=>o.quest&&o.x===q.x&&o.y===q.y));assert(S.loot.some(o=>!o.quest&&!lootMini(o)&&o.end===S.t+360));
+ S.t=l.end;renewLoot();assert(!S.loot.some(o=>o.x===l.x&&o.y===l.y&&o.end===l.end),"alter Fund weg (darf zufällig wieder dort landen, dann mit neuer Frist)");assert(S.loot.some(o=>o.quest&&o.x===q.x&&o.y===q.y));assert(S.loot.some(o=>!o.quest&&!lootMini(o)&&o.end===S.t+360));
  ok("Treibgut: 28 Spieltage auf der Minikarte, Ortswechsel nach einem Jahr, Quest geschützt")
 }
 fresh();{
@@ -919,7 +921,7 @@ new Function("assert",src+`
  const old=JSON.parse(JSON.stringify(S));old.exp={seen:[0,4,9,7],visited:[4,7],posts:{7:{b:1}},rare:{Kork:2},rs:{},log:[{b:1,e:9,stops:[4,7],lost:[],journal:[]}],cur:null,treasure:8};
  const ox=newShip(2,t);ox.crew=KINDS[2][5]+2;ox.hold[23]=200;ox.hold[4]=150;ox.away=77;ox.work={w:"x",b:0,end:S.t+100};old.ships.push(JSON.parse(JSON.stringify(ox)));
  old.exp.cur={id:77,ships:[ox.id],stops:[4,8],mode:0,purse:0,cash:500,route:[[0,0],[4,1],[7,0],[8,1],[0,0],[-1,0]],i:2,next:S.t+5,stay:0,b:0,est:S.t+100,mor:80,eat:0,drink:0,water:0,sold:0,bought:0,rare:{},found:[4],prizes:0,lost:[],journal:[[0,"Los"]]};
- upgrade(old);{const c=S.exp.cur;assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);for(let i=0;i<60;i++){S.t++;xDay()}assert(S.exp.cur&&xdist(S.exp.cur.pos,[-10,40])>30,"fährt weiter");S.exp.cur=null;S.ships=S.ships.filter(s=>!s.away)}
+ upgrade(old);{const c=S.exp.cur;assert(c&&c.pos&&c.stops.length===1&&c.stops[0].p===17&&c.path.length>1&&!c.route,"alte Expedition fährt weiter");assert(xdist(c.pos,[-10,40])<50);for(let i=0;i<20&&S.exp.cur;i++){S.t++;xDay()}assert(S.exp.cur?xdist(S.exp.cur.pos,[-10,40])>30:S.log.some(l=>/Expedition/.test(l[1])),"fährt weiter (oder unterwegs untergegangen)");S.exp.cur=null;S.ships=S.ships.filter(s=>!s.away)}
  assert(S.exp.visited.includes(9)&&S.exp.posts[12]&&S.exp.treasure===17&&S.exp.log[0].stops[0]==="Korkküste"&&xseen([-9.5,38.7])&&!S.exp.seen);
  // Fremde Bauweisen kommen in ihrer Gegend vor
  S.rank=RANKS.length-1;const c={id:1,ships:[],mode:3,est:S.t+50,journal:[],prizes:0};let nf=0;for(let i=0;i<60;i++){const n=xPrize(c,[-6,36]);if(n){if(foreign(n.k))nf++;S.ships.splice(S.ships.indexOf(n),1)}}assert(nf>=5,"Die Enge im Süden bringt fremde Bauweisen");

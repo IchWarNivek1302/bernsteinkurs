@@ -9,7 +9,7 @@ Für neue Sitzungen: zuerst `UEBERGABE.md` lesen (Stand, Wünsche, offene Punkte
 
 ## Starten und testen
 - `npm start` zeigt die Adressen für PC und Handy (nur Node, keine Pakete)
-- `npm test` prüft Wegsuche, Markt, Handel nur im Hafen, Kontore, Betriebe, Routen, Piraten, Ränge, Langzeitlauf und alte Spielstände (nur Node, keine Pakete)
+- `npm test` prüft Wegsuche, Markt, Handel nur im Hafen, Kontore, Betriebe, Routen, Piraten, Ränge, Langzeitlauf und alte Spielstände (nur Node, keine Pakete). Fester Zufall (`Math.random` mit Startwert), anderer Ablauf: `SEED=7 npm test`
 - Kein Build-Schritt, keine Abhängigkeiten. Schriften kommen von Google Fonts, mit Ersatzschrift.
 
 ## Git und Veröffentlichung

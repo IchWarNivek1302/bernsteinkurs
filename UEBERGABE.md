@@ -1,6 +1,9 @@
-# Übergabe: Kenilzia (Stand bk-143, 20.12.2026)
+# Übergabe: Kenilzia (Stand bk-146, 20.12.2026)
 
 Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
+
+**Für ein neues Chatfenster** diesen Satz als erste Nachricht schicken:
+> Wir arbeiten am Browserspiel Kenilzia im Repo IchWarNivek1302/bernsteinkurs. Lies zuerst `UEBERGABE.md` und `CLAUDE.md` und arbeite genau nach Abschnitt 2 der Übergabe. Sag mir dann kurz, wo wir stehen, und frag, womit wir weitermachen.
 
 ## 1. Worum es geht
 - **Kenilzia** ist ein endloses Handelsspiel im Browser, auf Deutsch, zuerst fürs Handy gebaut, als App installierbar. Früher hieß es Bernsteinkurs: Repo, Adresse und Speicherschlüssel heißen deshalb weiter `bernsteinkurs`.
@@ -13,9 +16,9 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Antworten auf Deutsch, locker und kurz. Fehler offen sagen. Einfache Dinge selbst entscheiden, bei sehr großen Umbauten kurz fragen. Sagt der Spieler „mach alles“, am Stück bauen.
 - Keine persönlichen Daten in Commits oder Anfragen nach außen.
 - In einem eigenen Branch bauen, vor jedem Commit `npm test`, dann Fast-Forward nach `main` und pushen. Push auf `main` testet und veröffentlicht über GitHub Pages (`.github/workflows/pages.yml`). Prüfen: `curl -s "https://api.github.com/repos/IchWarNivek1302/bernsteinkurs/actions/runs?per_page=1"`.
-- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `bk-143`, nächste `bk-144`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
+- Nach jeder Änderung `VERSION` in `sw.js` erhöhen (jetzt `bk-146`, nächste `bk-147`). Neue Spieldateien auch in `FILES`/`PIC` in `sw.js` und in den Kopierschritt des Workflows.
 - `werkzeug/stand.md` oben um einen Eintrag ergänzen.
-- Wenig testen (Wunsch des Spielers): `npm test` und höchstens ein kurzer Playwright-Blick bei 390 px. Keine zusätzlichen Testsysteme bauen. Lokal: `python3 -m http.server 8765` im Projektordner.
+- Wenig testen (Wunsch des Spielers): `npm test` und höchstens ein kurzer Playwright-Blick bei 390 px. Keine zusätzlichen Testsysteme bauen. Der Test nutzt festen Zufall (gleicher Ablauf bei jedem Lauf); mit `SEED=7 npm test` lässt sich ein anderer Ablauf prüfen. Nach dem Push die Actions prüfen: Meldet GitHub beim Veröffentlichen „try again later“, liegt es an GitHub, dann `gh run rerun <id> --failed`. Lokal: `python3 -m http.server 8765` im Projektordner.
 - Oberfläche auf Deutsch, Knöpfe mindestens 36 px hoch, bei 360 px Breite prüfen. Texte für Handy und PC verschieden: `{{Handy|PC}}`.
 - **Geheime Schiffstypen nie vor dem Fund nennen** (in Oberfläche und Texten): Sturmschwalbe, Eisenkrone, Sonnenfalke, Walrücken, Seegurke, Nachtrochen. In Aufgaben nur „ein Schiff fremder Bauweise“.
 - Neue Häfen nur nach Rückfrage. Balancing ganz am Ende. Eigene Städte gründen und Mehrspieler kommen später.
@@ -29,11 +32,17 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Wer ohne Repo-Zugriff arbeitet (z. B. ChatGPT): diese Datei, `CLAUDE.md` und die betroffene Datei aus `js/` hineinkopieren lassen, Änderungen als vollständige Funktionen zurückgeben, damit sie sich leicht einsetzen lassen.
 
 ## 4. Was zuletzt geändert wurde
+**bk-146**
+- Test mit festem Zufall (`SEED`), jeder Lauf gleich. Drei zufallsabhängige Tests repariert (Kontor, Expedition, Treibgut), 140 Startwerte geprüft. Der einmalige Ausfall beim Hansetag ließ sich nicht nachstellen; mit festem Zufall kann er nicht mehr zufällig kommen.
+- Ideen gesammelt: Handelskrieg gegen ein Handelshaus (Wunsch des Spielers) und weitere, siehe Abschnitt 6.
+
+**bk-145**
+- Preisaufzeichnung `S.ph` gestrichen (kannte auch Städte, in denen man nie war).
+
 **bk-144**
 - Sicherung: wöchentliche Erinnerung „Datei speichern“, Laden über Einstellungen → Sicherung laden; dazu jeden Tag eine Kopie im Browser (die letzten 7, „Kopien im Browser“).
 - Zwei-Finger-Zoom auf der Überseekarte.
 - Großvorhaben mit Gefahren und Strafen beim Scheitern (`gvRisk`, `gvHunter`, `gvEnd`), Meisterbriefe 1 bis 10 je Großvorhaben, dazu in schweren Karriere-Aufgaben und Geschichten.
-
 
 **bk-141**
 - Expeditionen: Tempo nach Wind und Strömung je Gegend, Goldküste etwa 1,5 Jahre, Indien höchstens 2 Jahre. Je weiter weg, desto mehr Ertrag (`xfar`). Ohne Sterne sieht die Flotte immer mindestens 20 km.
@@ -61,10 +70,10 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 
 ## 5. Was noch zu tun ist (Reihenfolge nach Nutzen)
 1. **Bilder für Silberflotte und Flaggschiffe** der Armada (eigene Kartenschiffe), Bild der Schwarzen Armada für die Quest-Karte.
-2. **Sicherung**: erledigt in bk-144 (Datei jede Woche, 7 Tageskopien im Browser). Später vielleicht zusätzlich online (z. B. privates Gist mit eigenem Schlüssel des Spielers, nie im öffentlichen Repo).
+2. **Handelskrieg** gegen ein Handelshaus ab 1 Mio Vermögen (Plan in Abschnitt 6), wenn der Spieler ihn bestellt. Sicherung ist erledigt (bk-144); später vielleicht zusätzlich online (privates Gist mit eigenem Schlüssel, nie im öffentlichen Repo).
 3. **Wegweiser in der Stadt**: das Gebäude einer Aufgabe kurz leuchten lassen (auf der Karte gibt es die Ringe schon).
-4. **Überseekarte**: Zwei-Finger-Zoom erledigt in bk-144.
-5. **Preisverlauf**: Aufzeichnung in bk-145 gestrichen (Idee unten unter Ideen für später).
+4. **Weitere Großvorhaben** und Ideen aus Abschnitt 6, nur wenn der Spieler sie bestellt (ausdrücklich für später aufgehoben).
+5. **Zwei-Finger-Zoom der Überseekarte** am echten Handy prüfen (in bk-144 gebaut, nur ohne Finger getestet).
 6. **Bilder optional**: Seegefecht streng von oben, weitere Stadtgebäude mit Winterfassung, Galionsfiguren, Tiere auf der Karte.
 7. **Handy-Messung**: Bildrate in großer Winterstadt und mit 60+ Händlern auf einem Mittelklasse-Handy.
 8. **Neue Häfen** nach Zeitplan (nur nach Rückfrage).
@@ -79,6 +88,25 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Übersee: „Die Gesandtschaft“ (einen Gesandten zum fernsten Ort und zurück bringen, er darf nicht sterben), „Der Botaniker“ (Pflanzen lebend heimbringen, brauchen Wasser), „Die verschollene Expedition“ (Wrack im Nebel finden, Gegend nur ungefähr), „Kartenrennen“ gegen die Entdecker eines Handelshauses.
 - Doppelspiel: Grete und der Rat wollen gleichzeitig etwas von dir, irgendwann musst du einen verraten. Ketten: „Der Herr ohne Namen“ hinter den Piratenaufträgen wird nach und nach enthüllt.
 - Folgen: Nach Piratenaufträgen jagt dich ein Kopfgeldjäger der Hanse, bis du ihn besiegst oder dich freikaufst.
+
+**Handelskrieg gegen ein Handelshaus** (Wunsch des Spielers, ab 1 Mio Vermögen; baut auf Häusern, Sympathie `mood`, Fehde `feudPirate` auf)
+- Erklärung in beide Richtungen: Du erklärst den Krieg (Kontorbuch, Lage; nur bei Fehde oder schlechter Haltung, kostet Ansehen in neutralen Städten). Oder das Haus erklärt ihn dir, wenn du ihm zu sehr schadest: Lieblingswaren wegkaufen, seine Schiffe kapern, es beim Hansetag überstimmen, seinen Platz unter den Häusern nehmen. Kriegserklärung kommt als Brief.
+- Im Krieg greift das Haus an: Seine bewaffneten Händler und angeheuerte Kaperer stellen deine Schiffe auf See (Begegnung wie bei Piraten, mit Hausflagge), Überfälle auf dein Kontor in seiner Heimat, Aufschlag auf alle Preise in seinen Städten, gesperrte Werft, gekaufte Stimmen beim Hansetag gegen dich.
+- Du kannst zurückschlagen: seine Schiffe ohne Klage kapern, seinen Heimathafen blockieren, ihm die Rohstoffe wegkaufen, Städte für dich gewinnen, über Informanten sabotieren, seinen Speicher anzünden.
+- Kriegsstand als Punkte (Prisen, versenkte Schiffe, Blockadetage, Vermögen des Hauses). Ende durch Frieden mit Bedingungen (Tribut, ein Kontor oder Schiffe, Handelsvorrecht in seiner Heimat) oder Untergang des Hauses (Schiffe gehen auf den Markt). Verlierst du: Kriegsentschädigung, Kontor in seiner Stadt weg.
+- Kriegsmüdigkeit auf beiden Seiten, andere Häuser wählen Seiten, der Hansetag kann Frieden erzwingen. Lohn bei Sieg auch Meisterbriefe.
+
+**Weitere Ideen** (gesammelt in bk-146)
+- Anteile an Handelshäusern kaufen (Gewinnanteil jedes Jahr), mit genug Anteilen feindliche Übernahme statt Krieg.
+- Kartell gegen dich: Ab etwa 5 Mio Vermögen sprechen sich die Häuser ab (gemeinsame Preise, Boykott), du musst es sprengen (ein Haus herauskaufen, Beweise beim Hansetag).
+- Söldner und Geleitschutz: bewaffnete Begleitschiffe mieten, oder selbst fremde Händler gegen Lohn begleiten.
+- Zollkrieg zwischen zwei Städten: Beide verlangen Strafzoll voneinander, du wählst eine Seite oder verdienst als Schmuggler an beiden.
+- Gefangene und Lösegeld: Kapitäne können gefangen werden; freikaufen, befreien oder tauschen.
+- Gerüchte des Rivalen: Ein Haus streut Lügen über dich (Ansehen sinkt in mehreren Städten), du widerlegst sie mit Zeugen aus der Schenke.
+- Sturmflut oder Großbrand zerstört einen Hafen für Monate: Preise schießen hoch, Wiederaufbau als Aufgabe.
+- Heringszüge: Fischschwärme wandern übers Jahr, wer sie findet, fischt billig (Kapitän mit Weitsicht).
+- Königliche Privilegien versteigert: Alleinrecht auf eine Ware für ein Jahr, Häuser bieten mit.
+- Wrackbergung mit Tauchern: versunkene eigene oder fremde Schiffe heben, Ladung teilweise retten.
 
 **Preisverlauf (optional)**
 - Wöchentliche Preise als kleine Kurve im Markt, aber nur für Städte, die man kennt: selbst dort gewesen (Preise vom Besuch) oder mit Informant (laufend). Die alte Aufzeichnung `S.ph` für alle Städte wurde in bk-145 gestrichen, weil sie auch Unbekanntes kannte.
