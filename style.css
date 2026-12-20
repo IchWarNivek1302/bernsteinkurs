@@ -523,15 +523,19 @@ button[data-layer][aria-pressed=true]{background:#104b54;color:white}
 /* Geöffnete Fenster liegen vor der Aufgabenliste, der freie Teil bleibt bedienbar. */
 body.sheeton #quests:not([hidden]){z-index:2}
 /* Überseekarte der Expeditionen */
-.xmap{width:100%;height:auto;display:block;border-radius:10px;border:2px solid #8a6d3b;margin:8px 0;background:#c8d6cf}
-.xmap .xsea{fill:#c3d4cf}.xmap .xland{fill:#e8d8ad;stroke:#8a6d3b;stroke-width:2}
-.xmap .xt{font:italic 700 26px "Alegreya",Georgia,serif;fill:#6b4f27;text-anchor:middle}
-.xmap .xc circle{fill:none;stroke:#6b4f27;stroke-width:2}.xmap .xc path{fill:#6b4f27}.xmap .xc text{font:700 20px Georgia,serif;fill:#6b4f27;text-anchor:middle}
-.xmap .xl{stroke:#6b4f27;stroke-width:2;stroke-dasharray:6 6;opacity:.55}.xmap .xu{opacity:.25}
-.xmap .xr{fill:none;stroke:#b3261e;stroke-width:5;stroke-linejoin:round;opacity:.85}.xmap .xa{stroke:#1d5f8a}
-.xmap .xh{fill:#1d5f8a;stroke:#fff;stroke-width:3}.xmap .xhn{font:700 26px "Alegreya Sans",system-ui,sans-serif;fill:#1d3b55}
-.xmap .xn{cursor:pointer}.xmap .xn circle+circle{fill:#f7efd8;stroke:#6b4f27;stroke-width:3}.xmap .xn text{font:700 27px "Alegreya Sans",system-ui,sans-serif;fill:#3b2a12;text-anchor:middle;paint-order:stroke;stroke:#f3e8cc;stroke-width:5px}
-.xmap .xq circle+circle{fill:#d9cba6;stroke-dasharray:4 4}.xmap .xs circle+circle{fill:#b3261e;stroke:#fff}
+.xwrap{position:relative;margin:8px 0}
+.xmap{width:100%;aspect-ratio:4/3;height:auto;display:block;border-radius:10px;border:2px solid #6b6d68;background:#8d8f8a;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.xzoom{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:4px}.xzoom button{min-width:40px;min-height:40px;padding:0;font-size:20px;opacity:.92}
+.xmap *{vector-effect:non-scaling-stroke}
+.xmap .xsea{fill:#b7cfd3}.xmap .xland{fill:#e6d7aa}.xmap .xrough{fill:#ddd0a8}.xmap .xcoast{fill:none;stroke:#7a6236;stroke-width:2.4;stroke-linejoin:round}
+.xmap .xgrid{stroke:#4a5b60;stroke-width:.6;opacity:.25;fill:none}
+.xmap .xreach{fill:none;stroke:#1d5f8a;stroke-width:2;stroke-dasharray:6 6}.xmap .xrl{font-family:"Alegreya Sans",system-ui,sans-serif;font-style:italic;fill:#1d3b55;text-anchor:middle;paint-order:stroke;stroke:#e9eef0;stroke-width:3px}
+.xmap .xold{fill:none;stroke:#3b5566;stroke-width:1.5;stroke-dasharray:3 4;opacity:.6}.xmap .xtrail{fill:none;stroke:#1d5f8a;stroke-width:3;stroke-linejoin:round}
+.xmap .xr{fill:none;stroke:#b3261e;stroke-width:3;stroke-dasharray:8 6;stroke-linejoin:round;opacity:.9}.xmap .xa{stroke:#1d5f8a}
+.xmap .xh{fill:#1d5f8a;stroke:#fff;stroke-width:2}.xmap .xhn{font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;fill:#1d3b55;paint-order:stroke;stroke:#e9eef0;stroke-width:3px}
+.xmap .xn{cursor:pointer}.xmap .xn circle+circle{fill:#f7efd8;stroke:#6b4f27;stroke-width:2}.xmap .xv circle+circle{fill:#6b4f27}.xmap .xn text{font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;fill:#3b2a12;text-anchor:middle;paint-order:stroke;stroke:#f3e8cc;stroke-width:3px}
+.xmap .xs circle+circle{fill:#b3261e;stroke:#fff}.xmap .xwp path{stroke:#b3261e;stroke-width:3}.xmap .xwp text{font-family:system-ui,sans-serif;font-weight:700;fill:#b3261e;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.xstops{padding-left:22px}.xstops li{margin:6px 0}.xbuy{margin:4px 0 8px;padding:4px 8px;border-left:3px solid #c9b58a}.xbuy .kv button{min-width:40px}.xbuy .xqn{min-width:34px;text-align:center}
 .xmap .xf{fill:#1d5f8a;stroke:#fff;stroke-width:3}.xmap .xpf{fill:#b3261e;stroke:#5b1a14;stroke-width:2}
 .xneed{width:100%;border-collapse:collapse;font-size:.9em}.xneed td,.xneed th{padding:3px 4px;border-bottom:1px solid #0002;text-align:left}.xneed .okc{color:#2c7a3a;font-weight:700}.xneed .noc{color:#b3261e;font-weight:700}
 .xlog{padding-left:1.2em;margin:4px 0;font-size:.92em}.xlog li{margin:3px 0}

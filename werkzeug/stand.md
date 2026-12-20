@@ -1,6 +1,15 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 20.12.2026 · bk-139
+- Expeditionen neu auf echter Weltkarte: `js/welt.js` aus Natural Earth (gemeinfrei) über `werkzeug/welt.py` (braucht shapely, numpy). Ausschnitt 100° W bis 125° O, 45° S bis 75° N. Pazifik, Schwarzes Meer und Suez sind nicht erreichbar. Engen von Hand offen (Gibraltar, Dover, Bab al-Mandab, Hormus, Malakka, Sund).
+- Nebel: alles grau ohne Küsten, bis die Flotte nah war (etwa 110 km genau, 320 km grob, mehr mit Weitsicht und bei Erkundungsfahrten). Bleibt für immer. Bekannt zu Beginn: Nordsee, Ostsee, Biskaya, grob Iberien und Island.
+- 33 Orte mit verdrehten Namen (`XPL`), Waren, Raritäten, Wasser, Niederlassungen. Halte mit Einkaufsliste (Waren und Raritäten erst nach dem ersten Besuch bekannt) oder freie Wegpunkte auf dem Meer.
+- Kapitän segelt selbst (A* über Wasserraster), Tempo wie Hauptkarte (`XKMDAY` = SPEED/1,2 ≈ 90 km am Tag). Donlon bis Lissabon-Ersatz etwa 21 Tage, Goldküste 78, Indien etwa 217 Tage einfach. Umkehr, wenn der Proviant nur noch für den Heimweg reicht, Wasser fassen an bekannten Orten unterwegs, Skorbut nach 90 Tagen ohne Landgang. Planung zeigt Umkehrgrenze als Kreis.
+- Karte: Mercator, Ziehen, Mausrad, Knöpfe für Zoom, Heimat und Flotte. Fahrspuren der letzten Reisen.
+- Alte Stände (bk-138): Gebiete werden auf Orte umgelegt, laufende Expedition kehrt sofort heim.
+- Offen: Balancing der Preise und Prämien, Pinch-Zoom.
+
 ## 20.12.2026 · bk-138
 - Schiffbau braucht Baustoffe (`shipMat`: Holz, Pech, Seile, Segeltuch). Erst aus eigenen Schiffen im Hafen und Kontor, Rest vom Markt mit 15 % Aufschlag (`matPlan`, `matTake`, `buildCost`, `buildWhy`). Fehlt es auf dem Markt, geht kein Neubau. Werftlohn `shipWage` = Preis ohne Baustoffe, Gesamtkosten ähnlich wie vorher. Umbau braucht Baustoffe für den zusätzlichen Laderaum (`umbauMat`).
 - Häuser kaufen Baustoffe am Werftort, den Rest bringen ihre Händler (`hbStock`, Vorrang in `rival`). Bauzeit läuft erst, wenn alles da ist, nach 120 Tagen ohne Baustoffe geben sie auf.

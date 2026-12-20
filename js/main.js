@@ -64,7 +64,9 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.rp&&own&&!repair(own,+(d.pt||100)))toast(repWhy(own)||"Dafür fehlt das Geld.");if(d.bribe!=null){if(bribe(+d.bribe)){sfx("coin");toast(S.log[0][1])}else toast("Das reicht nicht für die Ratsherren.")}if(d.rumor!=null){const r0=S.rep[t];if(rumor(+d.rumor)){sfx("coin");toast(S.log[0][1])}else toast("Dafür fehlt das Geld.")}if(d.cr&&own)hire(own,+d.n);if(d.kn){const x=byId(d.kn);if(x&&!knives(x,+d.n))toast("Dafür fehlt Geld, Laderaum oder Mannschaft.")}if(d.gn&&own)arm(own,+d.n,+(d.w??1));if(d.sl&&own){sellShip(own);cur=0}
  if(d.of){const n=buyOffer(t,+d.of);if(n){sfx("build");toast(S.log[0][1])}else if(!yardFree(t))toast(`Alle Neubauplätze der Werft sind belegt. Der nächste wird am ${dstr(yardNext(t))} frei.`)}
  if(d.rc){const v=byId(d.rc);if(v&&repairConvoy(v)){sfx("build");toast(S.log[0][1])}else if(v)toast(convRepWhy(v)||"Das geht gerade nicht.")}
- if(d.xr!=null){xToggle(+d.xr)}if(d.xrm!=null)XP.stops.splice(+d.xrm,1);if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
+ if(d.xr!=null){xToggle(+d.xr)}if(d.xrm!=null)XP.stops.splice(+d.xrm,1);
+ if(d.xb){const[i,j,n]=d.xb.split(":").map(Number),st=XP.stops[i];if(st?.p!=null){const X=XPL[st.p],k=[...X[3],...X[4].map(r=>r[0])][j],e=st.buy.find(x=>x[0]===k);if(e)e[1]=Math.max(0,e[1]+n);else if(n>0)st.buy.push([k,n]);st.buy=st.buy.filter(x=>x[1]>0)}}
+ if(d.xz){const z=d.xz;if(z==="in")xzoom(1/1.6);else if(z==="out")xzoom(1.6);else if(z==="home")xlook(XSTART,900);else if(z==="fleet"&&xcur())xlook(xcur().pos)}if(d.xm!=null)XP.mode=+d.xm;if(d.xp!=null)XP.purse=+d.xp;
  if(d.xs!=null){const id=+d.xs,i=XP.ships.indexOf(id);if(i>=0)XP.ships.splice(i,1);else XP.ships.push(id)}
  if(d.xgo!=null){const w=xStart(XP.ships,XP.stops,XP.mode,XPURSE[XP.purse]);if(w)toast(w);else{sfx("horn",.6);toast(S.log[0][1]);XP.ships=[];XP.stops=[]}}
  if(d.xback!=null&&xcur()){xBack(xcur());xlog(xcur(),"Befehl aus der Heimat: umkehren.");toast("Die Expedition kehrt um.")}
@@ -135,9 +137,17 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="new")return pickGame(false);
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();
  save();draw(true)};
-// Überseekarte: Gebiet antippen nimmt es in die Route auf oder wieder heraus
-function xToggle(r){if(xcur())return;const i=XP.stops.lastIndexOf(r);if(i>=0&&i===XP.stops.length-1)XP.stops.pop();else if(XP.stops.length<6)XP.stops.push(r);else toast("Höchstens sechs Ziele.")}
-$("body").addEventListener("click",e=>{const g=e.target.closest("g[data-xr]");if(!g)return;xToggle(+g.dataset.xr);draw(true)});
+// Überseekarte: bekannten Ort antippen nimmt ihn in die Route auf oder heraus, aufs Meer tippen setzt einen Wegpunkt, Ziehen verschiebt, Mausrad zoomt
+function xToggle(p){if(xcur())return;const i=XP.stops.findIndex(s=>s.p===p);if(i>=0)XP.stops.splice(i,1);else if(XP.stops.length<XMAXSTOP)XP.stops.push({p,buy:[]});else toast(`Höchstens ${XMAXSTOP} Ziele.`)}
+let XDR=null,XWT=0;
+const xsvgPt=(svg,e)=>{const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
+$("body").addEventListener("pointerdown",e=>{const svg=e.target.closest?.("svg.xmap");if(!svg||e.button>0)return;XDR={id:e.pointerId,x:e.clientX,y:e.clientY,v:{...xview()},svg,moved:false,k:xview().w/svg.getBoundingClientRect().width}});
+$("body").addEventListener("pointermove",e=>{if(!XDR||e.pointerId!==XDR.id)return;const dx=e.clientX-XDR.x,dy=e.clientY-XDR.y;if(!XDR.moved&&Math.hypot(dx,dy)<8)return;XDR.moved=true;XV.x=XDR.v.x-dx*XDR.k;XV.y=XDR.v.y-dy*XDR.k;xview();XDR.svg.setAttribute("viewBox",xvb())});
+$("body").addEventListener("pointerup",e=>{if(!XDR||e.pointerId!==XDR.id)return;const d=XDR;XDR=null;if(d.moved)return;const g=e.target.closest?.("g[data-xr]");if(g){xToggle(+g.dataset.xr);draw(true);return}if(xcur())return;
+ const ll=xunpj(xsvgPt(d.svg,e));if(ll[0]<XW0||ll[0]>XW1||ll[1]<XS0||ll[1]>XN0)return toast("Dort endet die Karte.");if(XP.stops.length>=XMAXSTOP)return toast(`Höchstens ${XMAXSTOP} Ziele.`);
+ XP.stops.push({at:[Math.round(ll[0]*10)/10,Math.round(ll[1]*10)/10]});sfx("bell",.3);draw(true)});
+$("body").addEventListener("pointercancel",()=>{XDR=null});
+$("body").addEventListener("wheel",e=>{const svg=e.target.closest?.("svg.xmap");if(!svg)return;e.preventDefault();xzoom(e.deltaY>0?1.25:.8,xsvgPt(svg,e));svg.setAttribute("viewBox",xvb());clearTimeout(XWT);XWT=setTimeout(()=>draw(true),250)},{passive:false});
 $("body").addEventListener("toggle",e=>{const d=e.target.dataset?.dt;if(d)e.target.open?openD.add(d):openD.delete(d)},true);
 // Neues Spiel: frei oder als Karriere
 // Spielstand auf ein anderes Gerät bringen: Code zeigen, kopieren, teilen, als Datei; Code oder Datei einfügen

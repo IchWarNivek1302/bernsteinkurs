@@ -14,7 +14,7 @@ Neu in Version 2:
 - Piraten kommen erst später, sind etwa so stark wie du, plündern auch andere Händler und sind nur aus der Nähe zu sehen.
 - Die Handelshäuser fahren mit eigenen Flotten, die mit der Zeit und mit deinem Erfolg wachsen. Verlorene Schiffe bauen sie in den Werften nach. Ab und zu kreuzt ein reicher, schwer bewachter Kauffahrer.
 - Neue Schiffe brauchen Holz, Pech, Seile und Segeltuch. Was der Markt nicht hat, musst du herbringen.
-- Spät im Spiel locken Expeditionen nach Übersee: monatelange Fahrten mit Proviant, Stürmen, Fieber, Korsaren und reichen Fernhäfen.
+- Spät im Spiel locken Expeditionen nach Übersee: Die Welt ist grau, bis eine Flotte dort war. Echte Küsten von Afrika, Amerika und Indien tauchen nach und nach auf. Wie weit man kommt, entscheidet der Proviant, also braucht man für lange Fahrten mehr Schiffe. In erkundeten Häfen kann man gezielt einkaufen lassen.
 - Werften haben drei Stufen: so viele Schiffe können dort gleichzeitig gebaut werden. Ein ganzer Geleitzug kann zusammen ausgebessert werden.
 - Seegefecht zum selbst Steuern: Wind, Breitseiten links und rechts, Entern. Schaden macht langsamer.
 - 5 Grundschiffe in der Werft. Durch Umbau werden daraus größere, schnellere oder wehrhaftere Schiffe, jeweils mit einem Nachteil (insgesamt 11 Typen), 8 Waffen mit eigener Reichweite, Schaden, Nachladezeit und Gewicht, je ein Platz an Deck.
