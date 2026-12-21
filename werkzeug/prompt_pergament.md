@@ -43,6 +43,18 @@ Du arbeitest am Browserspiel **Kenilzia** (Repo `IchWarNivek1302/bernsteinkurs`,
 - **Geldanzeige**: kleines Holz- oder Messingschild.
 - **Trennlinie**: Federstrich mit Schnörkel.
 
+**Lesbarkeit geht vor Stimmung:**
+- Nicht zu dunkel und nicht zu hell. Das normale Pergament ist ein warmes, helles Beige (nicht reinweiß, nicht vergilbt-dunkel). Die Schrift bleibt immer klar lesbar, auch bei Sonne am Handy.
+- Nicht unübersichtlich: wenig Flecken, keine Risse oder Muster im Textbereich, Verzierungen nur am Rand. Lieber schlicht als überladen. Viele Karten untereinander müssen ruhig wirken.
+- Eine schwarze oder sehr dunkle Rolle als Standard wäre falsch.
+
+**Sonderrollen für besondere Dinge (sparsam, jeweils mit gutem Kontrast):**
+- **Schwarze Rolle mit heller Schrift**: Piraten, Dunkle Ecke, geheime Großvorhaben.
+- **Weiße Urkunde mit schwarzer Schrift und Goldrand**: Meisteraufträge, Ränge, Ehren, Meisterbriefe.
+- **Rote Rolle mit hellem Text** (gedecktes Weinrot, kein Knallrot): Warnungen, Gefahr, Klagen, Fristen, die ablaufen.
+- **Seekarten-Rolle** (Pergament mit feinen Kartenlinien am Rand): Expeditionen und Übersee.
+- Gern weitere Vorschläge für Events, aber jede Sonderrolle braucht eine eigene, gut lesbare Schriftfarbe.
+
 **Regeln, die nicht brechen dürfen:**
 - Text muss gut lesbar bleiben: dunkle Tinte (etwa #2b1d0e) auf hellem Pergament, Kontrast mindestens 4,5 : 1. Keine Muster hinter dem Text, die unruhig sind.
 - Alle Knöpfe mindestens 36 px hoch, besser 40. Bei 360 px Breite prüfen, nichts darf überlaufen.
