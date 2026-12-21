@@ -880,3 +880,8 @@ dialog::backdrop{background:#160f09a6}
 #body .bit.gv.see>.gvpic{display:none}
 #sheet #body .mc .mb>button.lo:not(:disabled){background:#235734;color:white}
 #sheet #body .mc .mb>button.hi:not(:disabled){background:#84251b;color:white}
+/* Neben einem offenen Blatt bleibt das Aufgabenregister unter dem Geldschild. */
+@media(max-width:799px){
+ body.sheeton #quests:not([hidden]){top:calc(76px + env(safe-area-inset-top))!important}
+}
+#quests:not([hidden]) #questToggle{background:var(--hide);color:#fff3ce;font-size:13px;font-weight:700}
