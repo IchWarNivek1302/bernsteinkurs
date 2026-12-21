@@ -1060,3 +1060,17 @@ new Function("assert",src+`
  S.ma.act=[];assert.equal(maTake("M12"),"");upgrade(JSON.parse(JSON.stringify(S)));assert.equal(S.ma.act[0].id,"M12");
 `)(assert);
 ok("Meisteraufträge: Brett ab 1 Mio, höchstens zwei, Sperrzeiten, +15 % je Wiederholung, Lohn A5 und Meisterbriefe, Haken für Übersee und Kämpfe");
+new Function("assert",src+`
+ fresh();
+ for(let i=0;i<20000;i++){const q=rollQ();assert(q>=0&&q<=QMAX)}
+ assert.equal(qPrem(0),1);assert.equal(qPrem(5),1.05);assert(Math.abs(qPrem(10)-1.4)<1e-9);assert.equal(qPrem(15),3);assert(qPrem(30)>=qPrem(25)&&qPrem(25)>qPrem(20));
+ T.forEach((_,t)=>stockYard(t));assert(S.yard.flat().every(o=>o.q<=QMAX&&o.f<=1&&o.f>=.85));
+ const t=HOME;S.gold=1e7;S.rank=7;S.ylv={[t]:3};S.stock[t]=G.map(()=>1e5);S.jokers=0;
+ const o={id:S.nid++,k:0,q:27,tr:"cap",f:1};S.yard[t]=[o];assert(/Meisterbrief/.test(offerWhy(t,o)));assert(!buyOffer(t,o.id));
+ S.jokers=2;const g0=S.gold,c=offerCost(t,o);assert(c>=7*buildCost(t,0,27));assert(buyOffer(t,o.id));assert.equal(S.jokers,1);assert.equal(g0-S.gold,c);
+ const kb=BASE.at(-1),d={id:S.nid++,k:kb,q:5,tr:"cap",f:.86};S.yard[t]=[d];assert(offerCost(t,d)<buildCost(t,kb,0),"Angebot mit 105 % kann billiger sein");
+ // alte Stände: zu gute Angebote und Händler werden gekappt
+ S.yard[t]=[{id:S.nid++,k:0,q:90,tr:"cap"}];upgrade(JSON.parse(JSON.stringify(S)));assert.equal(S.yard[t][0].q,QMAX);
+ assert(gvDef("g7").pay.q<=QREWARD);
+`)(assert);
+ok("Güte: Werft und Funde höchstens 130 %, steiler Preis über 105 %, ab 125 % ein Meisterbrief, Belohnungen höchstens 160 %");
