@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · bk-155
+- Handelskrieg und Familie haben in `img/dinge/` vier transparente Symbole (kriegsbrief, kriegsflagge, hochzeit, wiege) und zwei Kopfbilder (krieg_szene, hochzeit_szene). Alle sechs WebP stehen in `PIC` im Offline-Cache. Offen bleibt die Anzeige in `warBox` und `famBox` in `js/panels.js`.
+
 ## 21.12.2026 · bk-154
 - Güte fremder Schiffe: Antippen sagt „aus Verbesserungen“ statt „aus Meisterwerken“ (`gradeInfo(...,npc)`). Prachtschiffe und Legenden auf der Karte mit Rumpfbild und Glanz nach Stufe (`fine` in `boat`).
 - Handelskrieg (`S.war`, `warWhy`, `warStart`, `warDay`, `warEnd`, `warPeace`, Kaperer `warRaider` mit `p.war`): ab 1 Mio, du erklärst ihn bei Fehde oder Sympathie unter −30, das Haus erklärt ihn dir bei Fehde und Sympathie ab −85. Kapern seiner Schiffe ohne Flagge und Klage, Kriegspreise in seiner Heimat (+25 %/−20 %), Überfälle aufs Kontor. Punkte: Prise +4, versenkt +3, Kaperer +5, Blockade +0,3 am Tag, Lieblingswaren kaufen; Minus: verlorene Gefechte −4, Kontor geplündert −1. Ab +40 Friedensangebot (15 % Tribut, 2 Meisterbriefe, ein Jahr Vorrecht 10 %, bei Untergang 2 Schiffe günstig in der Werft), ab −25 Entschädigung 5 % (sonst Kontor weg), Freikauf `warPrice`, nach 360 Tagen erzwingt der Hansetag Frieden, dann 360 Tage Pause. Anzeige `warBox` unter Lage. Ehre h53.
