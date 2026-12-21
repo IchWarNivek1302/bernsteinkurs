@@ -32,6 +32,9 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Wer ohne Repo-Zugriff arbeitet (z. B. ChatGPT): diese Datei, `CLAUDE.md` und die betroffene Datei aus `js/` hineinkopieren lassen, Änderungen als vollständige Funktionen zurückgeben, damit sie sich leicht einsetzen lassen.
 
 ## 4. Was zuletzt geändert wurde
+**bk-156**
+- Bilder für Handelskrieg und Familie eingebaut: Kopfbilder `krieg_szene`/`hochzeit_szene` in `warBox`/`famBox`, Symbole `kriegsflagge`, `kriegsbrief`, `hochzeit`, `wiege` (Klassen `kzscene`, `kzico`). Kinder heißen nie wie der Ehepartner.
+
 **bk-154**
 - Güte fremder Schiffe: Antippen sagt „aus Verbesserungen“ statt „aus Meisterwerken“ (`gradeInfo(...,npc)`). Prachtschiffe und Legenden auf der Karte mit Rumpfbild und Glanz nach Stufe (`fine` in `boat`).
 - Handelskrieg (`S.war`, `warWhy`, `warStart`, `warDay`, `warEnd`, `warPeace`, Kaperer `warRaider` mit `p.war`): ab 1 Mio, du erklärst ihn bei Fehde oder Sympathie unter −30, das Haus erklärt ihn dir bei Fehde und Sympathie ab −85. Kapern seiner Schiffe ohne Flagge und Klage, Kriegspreise in seiner Heimat (+25 %/−20 %), Überfälle aufs Kontor. Punkte: Prise +4, versenkt +3, Kaperer +5, Blockade +0,3 am Tag, Lieblingswaren kaufen; Minus: verlorene Gefechte −4, Kontor geplündert −1. Ab +40 Friedensangebot (15 % Tribut, 2 Meisterbriefe, ein Jahr Vorrecht 10 %, bei Untergang 2 Schiffe günstig in der Werft), ab −25 Entschädigung 5 % (sonst Kontor weg), Freikauf `warPrice`, nach 360 Tagen erzwingt der Hansetag Frieden, dann 360 Tage Pause. Anzeige `warBox` unter Lage. Ehre h53.
@@ -98,7 +101,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Chrome meldet den Spielstand als dauerhaft an (Browser löscht ihn dann nicht beim Aufräumen).
 
 ## 5. Was noch zu tun ist (Reihenfolge nach Nutzen)
-1. **Bilder (Rest)**: Winterbild für `kontor_gold`, Galionsfiguren, Bilder für Handelskrieg (Kriegsbrief, Hausflagge) und Familie (Hochzeit, Kinder). Silberflotte, Armada-Flaggschiffe und Seegefecht von oben sind fertig.
+1. **Bilder (Rest)**: Winterbild für `kontor_gold`, Galionsfiguren, Silberflotte, Armada-Flaggschiffe und Seegefecht von oben sind fertig.
 2. **Handelskrieg** ist gebaut (bk-154). Später vielleicht: Seiten wählende Häuser, Stimmenkauf am Hansetag, Speicher anzünden. Sicherung online (privates Gist) weiter offen.
 3. **Wegweiser in der Stadt**: das Gebäude einer Aufgabe kurz leuchten lassen (auf der Karte gibt es die Ringe schon).
 4. **Weitere Großvorhaben** und Ideen aus Abschnitt 6, nur wenn der Spieler sie bestellt (ausdrücklich für später aufgehoben).

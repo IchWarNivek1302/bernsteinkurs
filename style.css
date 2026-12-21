@@ -873,3 +873,6 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 }
 #quests:not([hidden]) #questToggle{background:var(--hide);color:#fff3ce;font-size:13px;font-weight:700}
 .card.war{border-left:4px solid #8b1e1e}.card.war .mood i{background:#8b1e1e}
+#body .card img.kzscene{display:block;width:100%;max-width:384px;aspect-ratio:2/1;object-fit:cover;margin:0 auto 6px;border-radius:6px}
+#body img.kzico{width:32px;height:32px;object-fit:contain;vertical-align:middle;margin-right:6px}
+#body img.kzico.sm{width:22px;height:22px;margin-right:4px}

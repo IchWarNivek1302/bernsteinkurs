@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · bk-156
+- Bilder für Handelskrieg und Familie eingebaut: Kopfbilder `krieg_szene`/`hochzeit_szene` in `warBox`/`famBox`, Symbole `kriegsflagge`, `kriegsbrief`, `hochzeit`, `wiege` (Klassen `kzscene`, `kzico`). Kinder heißen nie wie der Ehepartner.
+
 ## 21.12.2026 · bk-155
 - Handelskrieg und Familie haben in `img/dinge/` vier transparente Symbole (kriegsbrief, kriegsflagge, hochzeit, wiege) und zwei Kopfbilder (krieg_szene, hochzeit_szene). Alle sechs WebP stehen in `PIC` im Offline-Cache. Offen bleibt die Anzeige in `warBox` und `famBox` in `js/panels.js`.
 
