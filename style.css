@@ -564,7 +564,7 @@ dialog,#sheet,#toast,#tip{
 dialog{max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
 dialog::backdrop{background:#160e09a8}
 #fin>h2{text-align:center;line-height:1.04;font-size:clamp(26px,7vw,34px)}
-#grip,#fleet,#hud>*,#actions{background-color:var(--hud);background-image:var(--hide);border-radius:5px;color:#fff4d8;box-shadow:var(--edge)}
+#grip,#fleet,#hud>*,#speed,#actions{background-color:var(--hud);background-image:var(--hide);border-radius:5px;color:#fff4d8;box-shadow:var(--edge)}
 #grip{padding-bottom:8px;border-bottom:2px solid #cf9a43}
 #grip::before{background:#ecc782;box-shadow:0 1px 2px #190e07}
 #ttl small,#hud #purse small,#fleet button:not([aria-pressed=true]) small{color:#ffe6b5}
@@ -882,9 +882,18 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 #fleet [data-flz]{min-width:36px;min-height:36px;justify-content:center;padding:0 6px;font-size:18px}#dock.zu #acts,#dock.zu #fleet>button:not([data-flz],[data-fl]){display:none}#dock.zu #fleet{opacity:.85}#dock.zu{justify-items:start}
 #fleet.two [data-flz]{grid-row:span 2}
 /* Bedienelemente kleiner (Wunsch 12/2026): Geld, Stadtkarte, Tempo 60 %; Aufgaben, Aufgabenrolle, Flotte 70 %; Wind und Seekarte 40 % */
-#purse,#tbar #trow,#tbar .citytools,#speed{zoom:.6}
+#purse,#tbar #trow,#tbar .citytools{zoom:.6}#speed{zoom:.75}
 #questToggle,#car,#dock{zoom:.7}
-#wind,#tleave{zoom:.4}
+#tleave{zoom:.4}
 #tleave{position:absolute}#tleave::after{content:"";position:absolute;inset:-22px}
 /* Handy: Zoomen mit zwei Fingern, darum keine + und − Knöpfe */
 @media (pointer:coarse){#zoom{display:none}}
+
+/* Rechte Spalte: Tempo hochkant, darunter das Aufgabensymbol. Wind rund unten rechts. */
+#hud>#rcol{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:center;gap:12px;background:none;box-shadow:none;min-height:0;pointer-events:none}
+#rcol>*{pointer-events:auto}
+#speed{flex-direction:column;border-radius:11px}
+#rcol #car{position:relative;left:auto;top:auto}
+#hud #wind{position:fixed;right:max(6px,env(safe-area-inset-right));bottom:var(--windB,90px);width:22px;height:22px;min-height:0;border-radius:50%;opacity:.7;z-index:3;pointer-events:none}
+#wind svg{width:15px;height:15px}
+#rcol #zoom{position:static}
