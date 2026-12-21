@@ -1,7 +1,7 @@
 // Offline-Speicher für die installierte App: erst Netz, bei Funkloch aus dem Speicher.
 // Bei neuen Dateien VERSION erhöhen, dann wird der alte Speicher gelöscht.
 // Bilder: Ordner mit Namen, siehe img/
-const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal crown skull success",
+const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal crown skull success porto raider inn peril ledger charter royal chart oakkey greenkey redkey bonekey bindkey cogline night drops",
 "g147":"build c1 c2 c3 c4 c5 c6 c7 g g7 persons s1 s2 schmuck sea snow sonder stufe125 stufe150 stufe175 stufe200 top town wrecks",
 "schiffe/fremd":"sturmschwalbe eisenkrone sonnenfalke walruecken seegurke nachtrochen",
  "kapitaene":"p0 p1 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p2 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29 p3 p30 p31 p4 p5 p6 p7 p8 p9 x0 x1 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x2 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x3 x30 x31 x32 x33 x34 x35 x36 x37 x38 x39 x4 x40 x41 x42 x43 x44 x45 x46 x47 x5 x6 x7 x8 x9",
@@ -38,7 +38,7 @@ const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal cr
  "siegel":"schiff muenzen anker klingen fisch fass krone turm kompass totenkopf schnee glocke",
  "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel",
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser"};
-const VERSION="bk-151",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="bk-152",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","welt","logic","career","state","icons","art","mapview","texts","controls","city","deckprof","panels","battle","carui","main"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
