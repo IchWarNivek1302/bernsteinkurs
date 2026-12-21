@@ -97,9 +97,9 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  // Stürme
  for(const o of S.storms)if(on(o.x,o.y)){const r=o.r,a=still?0:now/900;cx.fillStyle="#1d2f3a44";cx.beginPath();cx.arc(o.x,o.y,r,0,7);cx.fill();cx.strokeStyle="#e6f2f499";cx.lineWidth=3;for(let i=0;i<3;i++){cx.beginPath();cx.arc(o.x,o.y,r*(.35+i*.22),a+i*2,a+i*2+2.2);cx.stroke()}}
  // Güte: über 100 goldener Schein, unter 100 trüber Schatten
- const aura=(v,p,k)=>{const g=plus(v);if(Math.abs(g)<8)return;const a=Math.min(1,Math.abs(g)/100),rr=(34+26*a)*k,gr=cx.createRadialGradient(p.x,p.y-14*k,4,p.x,p.y-14*k,rr);
+ const aura=(v,p,k)=>{const g=plus(v);if(v.legend&&!still){const t=now/600;cx.strokeStyle="#ffd24a";cx.lineWidth=3/V.z;cx.globalAlpha=.55+.45*Math.sin(t*2);cx.beginPath();cx.arc(p.x,p.y-14*k,(58+6*Math.sin(t*2))*k,0,7);cx.stroke();cx.globalAlpha=1}if(g>0?g<25:g>-15)return;const a=Math.min(1,Math.abs(g)/100),rr=(34+26*a)*k,gr=cx.createRadialGradient(p.x,p.y-14*k,4,p.x,p.y-14*k,rr);
   gr.addColorStop(0,g>0?`rgba(255,214,90,${.25+.5*a})`:`rgba(60,45,30,${.2+.35*a})`);gr.addColorStop(1,"rgba(0,0,0,0)");cx.fillStyle=gr;cx.beginPath();cx.arc(p.x,p.y-14*k,rr,0,7);cx.fill();
-  if(g>=50&&!still){const t=now/400+p.x;cx.fillStyle="#fff6c8";for(let m=0;m<3;m++){const q=t+m*2.1;cx.globalAlpha=.5+.5*Math.sin(q*1.7);cx.fillRect(p.x+Math.cos(q)*rr*.7-1.5,p.y-14*k+Math.sin(q*1.3)*rr*.5-1.5,3,3)}cx.globalAlpha=1}};
+  if(g>=50&&!still){const t=now/400+p.x;cx.fillStyle="#fff6c8";for(let m=0;m<(g>=75?6:3);m++){const q=t+m*2.1;cx.globalAlpha=.5+.5*Math.sin(q*1.7);cx.fillRect(p.x+Math.cos(q)*rr*.7-1.5,p.y-14*k+Math.sin(q*1.3)*rr*.5-1.5,3,3)}cx.globalAlpha=1}};
  // Verband: kleine Zahl über dem Führungsschiff
  const hat=(x,y,r)=>{cx.fillStyle="#f0b429";cx.strokeStyle="#10272d";cx.lineWidth=1.2;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.stroke();cx.fillStyle="#10272d";cx.beginPath();cx.ellipse(x,y+r*.28,r*.72,r*.2,0,0,7);cx.fill();cx.beginPath();cx.moveTo(x-r*.42,y+r*.25);cx.quadraticCurveTo(x-r*.45,y-r*.5,x,y-r*.5);cx.quadraticCurveTo(x+r*.45,y-r*.5,x+r*.42,y+r*.25);cx.fill()};
  const capHat=(v,p,k)=>{if(members(v).some(capOf))hat(p.x-15*k,p.y-44*k,6)};

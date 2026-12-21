@@ -5,7 +5,7 @@ let war=null;
 const AW=3200,AH=2200,BALL=300;
 // Einheit im Gefecht aus einem Schiff, Piraten, Händler oder einer Batterie
 function unitOf(x,side,o={}){const k=x.k??1,K=KINDS[k];return{x:0,y:0,a:0,v:0,side,ref:x,k,name:x.name||K[0],hp:x.hp??100,tough:tough(x),pool:60+K[1]*.3+K[7]*5,arms:WPN.map((_,i)=>x.arms?.[i]??(i===1?x.guns||0:0)),crew:x.crew??10,knives:x.knives??(x.pir||side===1&&S.pir?.includes(x)?Math.round((x.crew||10)*.5):0),min:K[5],
- spd:(x.spd||K[2])*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:plus(x),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
+ spd:(x.spd||K[2]*npcSpdF(x))*loadF(x),turn:1.9/(.7+K[1]/220),rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30+K[1]/6,wid:11+K[1]/25,glow:plus(x),col:K[4],sail:1,steer:0,dead:0,gone:false,still:false,...o}}
 function battery(x,y,arms,name){return{x,y,a:0,v:0,side:1,still:true,name,hp:100,tough:1.4,pool:90,arms,crew:20,min:0,rl:[NOARMS(),NOARMS()],burn:0,slow:0,len:30,wid:30,dead:0,gone:false,glow:0}}
 
 function startBattle(kind,s,foe){speed=.1;const W=S.wind,us=[s,...flock(s)].map((m,i)=>Object.assign(unitOf(m,0),{x:420-i*60,y:560+i*90,a:0,me:i===0}));let them=[],land=null;
@@ -100,7 +100,7 @@ function wstep(dt){war.t+=dt;meleeStep(dt);const m=me();for(const f of war.fog){
   }else if(u.go)steerGo(u);
   else if(u!==sel())u.steer=0;
   // Fliehende Händler werfen ab und zu Ladung ab, um schneller zu werden
-  if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2])*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
+  if(u.flee&&u.ref?.n>1&&R()<dt*.05){const q=here(war.s),m=jettison(u.ref,q[0],q[1]);u.spd=(u.ref.spd||KINDS[u.k][2]*npcSpdF(u.ref))*loadF(u.ref);war.msg=`Die Händler werfen ${m} ${G[u.ref.g][0]} über Bord und werden schneller!`}
   // Tempo: Wind, Segel, Schäden und Mannschaft
   const top=70*u.spd*u.sail*wf(u.a)*(u.slow?.45:1)*hpF(u.hp)*(u.crew>=u.min?1:.6);u.v+=(top-u.v)*Math.min(1,dt*.8);
   u.a+=u.steer*u.turn*(u.side===0?1.5:1)*dt*(.5+.5*Math.min(1,Math.abs(u.v)/50))*(.6+.4*u.hp/100);u.x+=Math.cos(u.a)*u.v*dt;u.y+=Math.sin(u.a)*u.v*dt;

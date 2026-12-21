@@ -1,6 +1,12 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · bk-150
+- Güte fremder Schiffe wirkt wie bei eigenen: Tempo (`npcSpdF`, in `foeSpd`, `pirMove`, Händler `r.spd`, Gefecht), Rumpf (`npcTough` in `rstr`/`pstr`), Laderaum (`npcCapF` in `rivHold`). Güte im Feindfenster (`foeBox`) antippbar, Karte leuchtet ab 125, dunkler Schatten ab 85. Prisen behalten die Veredelungen.
+- Prachtschiffe (Güte 140 bis 170, `makeFine`, `fineOk`): ab 500.000 Vermögen, höchstens 2 (`PRACHTMAX`), meist reiche Kauffahrer (1/20 der reichen, 1/120 der anderen, dann reich mit großem Verband), Piraten 1/150. Gerüchte in der Schenke. Ehre h51 „Prachtprise“.
+- Legenden (Güte 175 bis 200, `spawnLegend`, `legendDay`, Zustand `S.leg`): ab 1,5 Mio, höchstens eine, etwa einmal im Jahr (1/150 am Tag, danach `LEGGAP` 300 bis 420 Tage Pause), 60 bis 120 Tage auf See, Tempo +12 % extra, doppelte Wachen, eigener Name (`LEGN`, Piraten `LEGP`), goldener Ring auf der Karte, Gerücht in der Schenke. Nur durch Entern zu gewinnen, versenkt ist sie verloren. Ehre h52 „Legende gekapert“.
+- Reiche Häuser bessern ihre Schiffe nach (`rivUp`, `houseQ`, alle 30 Tage `houseUpDay`): ab 30.000 bis 400.000 Hausvermögen Güte 110 bis 135, nie Pracht.
+
 ## 21.12.2026 · bk-149
 - Güte antippen (Werftangebot, Werft, Schiff): Fenster zeigt, woher die Punkte kommen, je Wert von der Werft oder aus Meisterwerken, und welche Werte gewöhnlich sind (`gradeParts`, `gradeInfo`, `infoBox`, Knopf `data-gi` in `gradeTag(g,src)`). Karriere-Aufgabe „Güte“ erklärt das.
 

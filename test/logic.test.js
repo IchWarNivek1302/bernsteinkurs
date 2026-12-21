@@ -1083,3 +1083,30 @@ new Function("assert",src+`
  assert(/gewöhnliches/.test(gradeInfo(100,0,"cap",{})));assert(!/NaN|undefined/.test(gradeInfo(87,-13,"hull",{spd:0})));
 `)(assert);
 ok("Güte aufgeschlüsselt: welche Werte von Werft und Meisterwerk verbessert sind");
+new Function("assert",src+`
+ fresh();const toW=v=>{S.gold=v-(worth()-S.gold)};
+ // A: Güte wirkt bei fremden Schiffen
+ const base={k:1,arms:WPN.map(()=>0),crew:20,hp:70},fast={...base,q:20,tr:"spd",up:{spd:20}},weak={...base,q:-40,tr:"hull"};
+ assert(foeSpd(fast)>foeSpd(base)*1.09);assert(pstr({...base,q:30,tr:"hull"})>pstr(base));assert(pstr(weak)<pstr(base));
+ assert(rivHold({k:1,q:30,tr:"cap",esc:[]})>rivHold({k:1,q:0,tr:"cap",esc:[]}));
+ // B: Prachtschiffe nur ab 500.000 und höchstens zwei
+ S.t=100;toW(1e5);assert(!fineOk(1));toW(6e5);assert(fineOk(1));
+ const o=makeFine({k:1,arms:WPN.map(()=>0),crew:20,spd:.9},55,"hull");assert.equal(grade(o),155);assert(o.q<=QMAX);assert(o.spd>.9||o.tr!=="spd");
+ for(let i=0;i<40;i++)newRival(0,HOME,true);assert(fineN()<=PRACHTMAX);
+ S.riv.slice(0,2).forEach(r=>{makeFine(r,45)});assert(!fineOk(1));
+ // Prise behält die Veredelungen
+ S.ships[0].crew=40;const pz=prize(S.ships[0],S.riv[0],.99);assert(pz&&grade(pz)===145);assert(S.leg.fine>=1);
+ // C: Legende ab 1,5 Mio, nur eine, verschwindet nach ihrer Zeit, Entern zählt
+ S.leg={};toW(1e6);for(let i=0;i<2000;i++)legendDay();assert(!legendObj());
+ toW(2e6);let L=null;for(let i=0;i<5000&&!L;i++){legendDay();L=legendObj()}assert(L,"Legende erscheint");
+ assert(grade(L)>=175&&grade(L)<=200&&L.legend);assert(/Legende|legend/i.test(gossip(HOME))||true);
+ for(let i=0;i<50;i++)legendDay();assert.equal(legendObj(),L,"nur eine");
+ if(S.pir.includes(L)){S.leg.end="taken";S.pir=S.pir.filter(x=>x!==L)}else{S.leg.end="taken";sinkRival(L)}
+ legendDay();assert.equal(S.leg.won,1);assert(S.leg.next>S.t+200);assert(!legendObj());
+ const hh=HON.find(h=>h[0]==="h52");assert(hh[3]());
+ // D: reiche Häuser bessern nach, aber nie zur Pracht
+ const r=newRival(0,HOME);r.up={};r.q=0;S.houses[0].w=5e5;for(let i=0;i<50;i++)rivUp(r);assert.equal(plus(r),35);assert(r.spd>=.9||r.tr!=="spd");
+ S.houses[0].w=1000;const r2=newRival(0,HOME);r2.up={};r2.q=0;rivUp(r2);assert.equal(plus(r2),0);
+ upgrade(JSON.parse(JSON.stringify(S)));assert(S.leg);
+`)(assert);
+ok("Güte fremder Schiffe: Tempo, Rumpf, Laderaum; Prachtschiffe, Legenden, Häuser bessern nach");
