@@ -162,5 +162,6 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - `schnee.py`: Schneebilder für Stadtbilder ohne eigenes Winterbild.
 - `ausschneiden.py`, `ausschneiden_raster.py`: Bögen freistellen und schneiden.
 - `bildbogen/`: Rohbögen zum Neuschneiden.
+- `prompt_pergament.md`: Prompt für den Pergament-Stil der Oberfläche (ChatGPT).
 - `aufgaben.js`: Aufgabenbuch aus dem Spielcode, `node werkzeug/aufgaben.js datei.md`.
 - `stand.md`: Verlauf aller Änderungen.
