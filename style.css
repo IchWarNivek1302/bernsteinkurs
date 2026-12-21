@@ -872,3 +872,4 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
  body.sheeton #quests:not([hidden]){top:calc(76px + env(safe-area-inset-top))!important}
 }
 #quests:not([hidden]) #questToggle{background:var(--hide);color:#fff3ce;font-size:13px;font-weight:700}
+.card.war{border-left:4px solid #8b1e1e}.card.war .mood i{background:#8b1e1e}

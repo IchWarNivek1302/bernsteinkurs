@@ -1129,3 +1129,30 @@ new Function("assert",src+`
  upgrade(JSON.parse(JSON.stringify(S)));assert(S.leg);
 `)(assert);
 ok("Güte fremder Schiffe: Tempo, Rumpf, Laderaum; Prachtschiffe, Legenden, Häuser bessern nach");
+new Function("assert",src+`
+ fresh();const toW=v=>{S.gold=v-(worth()-S.gold)};S.t=200;
+ // Handelskrieg: Voraussetzungen
+ const i=1,h=S.houses[i];h.mood=0;h.feud=false;toW(5e5);assert(/1.000.000/.test(warWhy(i)));toW(2e6);assert(/Fehde|Sympathie/.test(warWhy(i)));h.mood=-50;assert.equal(warWhy(i),"");
+ const w0=h.w;assert.equal(warStart(i),"");assert(warOn(i)&&h.feud&&S.fear>=8);assert(S.pir.some(p=>p.war&&p.house===i));assert(/schon/.test(warWhy(2)));
+ // Kriegspreise in seiner Heimat, Kapern ohne Klage
+ assert(houseP(h.t,false)>1.2&&houseP(h.t,true)<.85);
+ const r=newRival(i,HOME);r.at=-1;r.anchor=[...here(S.ships[0])];S.ships[0].crew=40;const s0=S.suits?.length||0,p0=S.war.pts;rivalWon(S.ships[0],r,false);assert.equal(S.suits?.length||0,s0);assert.equal(S.war.pts,p0+3);
+ // Sieg: Angebot, Tribut, Meisterbriefe, Vorrecht
+ S.war.pts=WARWIN;warDay();assert.equal(S.war.offer.k,"win");const j0=S.jokers||0,g0=S.gold;warPeace();assert.equal(S.war.end,"win");assert.equal(S.jokers,j0+2);assert(S.gold>g0);assert(!h.feud);assert(houseP(h.t,false)<1);
+ assert(HON.find(x=>x[0]==="h53")[3]());assert(/duldet/.test(warWhy(i)));
+ // Niederlage nach Frist kostet das Kontor
+ S.warNext=0;h.mood=-50;warStart(i);S.kon[h.t]=S.kon[h.t]||newKontor(h.t);S.war.pts=WARLOSE;warDay();assert.equal(S.war.offer.k,"lose");S.t+=31;warDay();assert.equal(S.war.end,"lose");assert(!S.kon[h.t]);
+ // Hansetag erzwingt Frieden
+ S.warNext=0;h.mood=-50;warStart(i);S.t+=WARDAYS+1;warDay();assert.equal(S.war.end,"draw");
+ // Gefürchtet
+ S.fear=0;fear(150);assert.equal(S.fear,100);assert(fearOffice("mayor")&&fearOffice("elder"));assert(fearArm()<1);S.fear=10;assert.equal(fearArm(),1);assert(!fearOffice("elder"));
+ // Erinnerungen kommen nach einem Jahr zurück
+ S.mem=[];remember("blockade",HOME);S.mem[0].d=S.t-400;const g1=S.gold;for(let k=0;k<400&&!S.mem[0].done;k++){S.t+=1;echoDay()}assert(S.mem[0].done);assert(S.gold>g1);
+ // Familie
+ S.rank=4;assert(/Rang 5/.test(wedWhy(2)));S.rank=5;S.houses[2].mood=90;S.gold+=1e6;assert(/Hochzeit/.test(wed(2)));assert(S.fam.spouse.h===2);mood(2,-200);assert(S.houses[2].mood>=40);assert(/Familie/.test(warWhy(2)));
+ S.fam.next=0;for(let k=0;k<4000&&S.fam.kids.length<1;k++){S.t+=1;famDay()}assert(S.fam.kids.length>=1);
+ const kid=S.fam.kids[0];kid.b=S.t-16*360;famDay();assert(S.caps.some(c=>c.kin&&c.name===kid.n));
+ assert(/55/.test(handWhy()));S.t+=40*360;kid.b=S.t-20*360;const a0=myAge();assert(a0>=55);assert(/übernimmt/.test(handOver()));assert(S.fam.gen===2&&myAge()<a0);assert(HON.find(x=>x[0]==="h55")[3]());
+ upgrade(JSON.parse(JSON.stringify(S)));assert(S.fam.gen===2&&S.war);
+`)(assert);
+ok("Handelskrieg, Ruf „Gefürchtet“, Erinnerungen und Familie mit Erbe");

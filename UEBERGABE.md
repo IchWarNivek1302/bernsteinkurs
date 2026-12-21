@@ -32,6 +32,13 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Wer ohne Repo-Zugriff arbeitet (z. B. ChatGPT): diese Datei, `CLAUDE.md` und die betroffene Datei aus `js/` hineinkopieren lassen, Änderungen als vollständige Funktionen zurückgeben, damit sie sich leicht einsetzen lassen.
 
 ## 4. Was zuletzt geändert wurde
+**bk-154**
+- Güte fremder Schiffe: Antippen sagt „aus Verbesserungen“ statt „aus Meisterwerken“ (`gradeInfo(...,npc)`). Prachtschiffe und Legenden auf der Karte mit Rumpfbild und Glanz nach Stufe (`fine` in `boat`).
+- Handelskrieg (`S.war`, `warWhy`, `warStart`, `warDay`, `warEnd`, `warPeace`, Kaperer `warRaider` mit `p.war`): ab 1 Mio, du erklärst ihn bei Fehde oder Sympathie unter −30, das Haus erklärt ihn dir bei Fehde und Sympathie ab −85. Kapern seiner Schiffe ohne Flagge und Klage, Kriegspreise in seiner Heimat (+25 %/−20 %), Überfälle aufs Kontor. Punkte: Prise +4, versenkt +3, Kaperer +5, Blockade +0,3 am Tag, Lieblingswaren kaufen; Minus: verlorene Gefechte −4, Kontor geplündert −1. Ab +40 Friedensangebot (15 % Tribut, 2 Meisterbriefe, ein Jahr Vorrecht 10 %, bei Untergang 2 Schiffe günstig in der Werft), ab −25 Entschädigung 5 % (sonst Kontor weg), Freikauf `warPrice`, nach 360 Tagen erzwingt der Hansetag Frieden, dann 360 Tage Pause. Anzeige `warBox` unter Lage. Ehre h53.
+- Ruf „Gefürchtet“ `S.fear` (0 bis 100, `fear`, `fearWord`, sinkt 0,03 am Tag): Kapern +4, Krieg +8, Flagge +1. Ab 40 Waffen 15 % billiger (`fearArm`) und Entern leichter (`fearBoard`), ab 60 meiden dich Piraten und kein Eldermann, ab 80 kein Bürgermeister, Wahlchance sinkt (`fearVote`). Anzeige `rufBox`.
+- Erinnerungen `S.mem` (`remember`, `MEMK`, `ECHO`, `echoDay`): Kapern, Wahlen, Bündnisse, Blockaden, Stiftungen, Krieg, Klagen kommen nach einem Jahr oder später zurück (Witwe, Rächer „Der Sohn des Kapitäns“, Geschenke, Ehrungen).
+- Familie `S.fam` (`wed`, `famDay`, `handOver`, `famBox`): Heirat ab Rang 5 mit Bündnis oder Sympathie 60 (Fest 2 % Vermögen), Haus bleibt Freund (Sympathie mindestens 40, kein Krieg). Bis 4 Kinder, mit 16 Kapitän (`c.kin`), mit 55 Übergabe an ein Kind ab 18 (3 Meisterbriefe, Ehre h55). Ehre h54 für die Heirat.
+
 **bk-150**
 - Güte fremder Schiffe wirkt wie bei eigenen: Tempo (`npcSpdF`, in `foeSpd`, `pirMove`, Händler `r.spd`, Gefecht), Rumpf (`npcTough` in `rstr`/`pstr`), Laderaum (`npcCapF` in `rivHold`). Güte im Feindfenster (`foeBox`) antippbar, Karte leuchtet ab 125, dunkler Schatten ab 85. Prisen behalten die Veredelungen.
 - Prachtschiffe (Güte 140 bis 170, `makeFine`, `fineOk`): ab 500.000 Vermögen, höchstens 2 (`PRACHTMAX`), meist reiche Kauffahrer (1/20 der reichen, 1/120 der anderen, dann reich mit großem Verband), Piraten 1/150. Gerüchte in der Schenke. Ehre h51 „Prachtprise“.
@@ -91,8 +98,8 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Chrome meldet den Spielstand als dauerhaft an (Browser löscht ihn dann nicht beim Aufräumen).
 
 ## 5. Was noch zu tun ist (Reihenfolge nach Nutzen)
-1. **Bilder für Silberflotte und Flaggschiffe** der Armada (eigene Kartenschiffe), Bild der Schwarzen Armada für die Quest-Karte.
-2. **Handelskrieg** gegen ein Handelshaus ab 1 Mio Vermögen (Plan in Abschnitt 6), wenn der Spieler ihn bestellt. Sicherung ist erledigt (bk-144); später vielleicht zusätzlich online (privates Gist mit eigenem Schlüssel, nie im öffentlichen Repo).
+1. **Bilder (Rest)**: Winterbild für `kontor_gold`, Galionsfiguren, Bilder für Handelskrieg (Kriegsbrief, Hausflagge) und Familie (Hochzeit, Kinder). Silberflotte, Armada-Flaggschiffe und Seegefecht von oben sind fertig.
+2. **Handelskrieg** ist gebaut (bk-154). Später vielleicht: Seiten wählende Häuser, Stimmenkauf am Hansetag, Speicher anzünden. Sicherung online (privates Gist) weiter offen.
 3. **Wegweiser in der Stadt**: das Gebäude einer Aufgabe kurz leuchten lassen (auf der Karte gibt es die Ringe schon).
 4. **Weitere Großvorhaben** und Ideen aus Abschnitt 6, nur wenn der Spieler sie bestellt (ausdrücklich für später aufgehoben).
 5. **Zwei-Finger-Zoom der Überseekarte** am echten Handy prüfen (in bk-144 gebaut, nur ohne Finger getestet).
