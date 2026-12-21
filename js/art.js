@@ -28,7 +28,7 @@ const shipView=a=>{const t=((a%6.2832)+6.2832)%6.2832/(Math.PI/4),s=Math.round(t
 function picDraw(c,p,x,y,w,ax=.5,ay=1){const i=pic(p);if(!i.complete||!i.naturalWidth)return false;const h=w*i.naturalHeight/i.naturalWidth;c.drawImage(i,x-w*ax,y-h*ay,w,h);return true}
 // Schiffsbilder je Typ (Reihenfolge wie KINDS)
 const SHIPIMG=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
-const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","holk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
+const MAPSHIP=["schnigge","kogge","holk","kraweel","karacke","ewer","kaperjolle","hulk","orlog","windlaeufer","kriegsholk","sturmschwalbe","eisenkrone","sonnenfalke","walruecken","seegurke","nachtrochen"];
 // Ort auf der Karte nach Größe und Lage
 const townImg=i=>i===HOME?"heimat":ICY.includes(i)?"schneestadt":[19,20,21].includes(i)?"flussstadt":T[i][5]>=6000?"grossstadt":T[i][5]>=4400?"mauerstadt":T[i][5]>=3000?"hafen":"dorf";
 // Treibgut: Bernstein, Pelz und Kostbares bekommen eigene Bilder
@@ -42,38 +42,15 @@ const HULL_MODELS={
  kaperjolle:[1,"black",0,0,9,13,2],orlog:[3,"linen",1,0,12,17,7],windlaeufer:[3,"linen",0,0,9,13,3],
  kriegsholk:[3,"red",0,0,14,18,8],pirat:[3,"black",0,0,14,17,6]
 };
-const hullImages=new Map(),hullTurns=new WeakMap();
-function easedCourse(owner,angle,now,still){
- const prev=hullTurns.get(owner);
- if(!still&&prev&&now>=prev.time&&now-prev.time<400){
-  const delta=Math.atan2(Math.sin(angle-prev.a),Math.cos(angle-prev.a)),step=(now-prev.time)*.0038;
-  angle=prev.a+Math.max(-step,Math.min(step,delta))
- }
- hullTurns.set(owner,{a:angle,time:now});return angle
-}
-function shipBanner(g,x,y,w){
- const lv=shipTier(g);if(!lv)return "";
- return `<g transform="translate(${x} ${y}) scale(${w/20})"><path d="M0 0H20V25L10 19 0 25Z" fill="${lv===4?"#842923":"#154457"}" stroke="#ffce65" stroke-width="1.5"/>${Array.from({length:lv},(_,i)=>`<path d="M4 ${6+i*4}l6 -3 6 3" fill="none" stroke="#ffdf82" stroke-width="2"/>`).join("")}</g>`
-}
-function drawHullView(ctx,name,angle,width,tier=0){
- const index=(Math.round(angle*36/Math.PI)%72+72)%72,scale=width>85?2:1,key=name+"/"+tier+"/"+index+"/"+scale;
- let img=hullImages.get(key);
- if(!img){
-  img=document.createElement("canvas");img.width=144*scale;img.height=160*scale;
-  const c=img.getContext("2d");c.scale(scale,scale);c.translate(68,115);
-  projectHull(c,name,index*Math.PI/36,tier);
-  if(hullImages.size>=160)hullImages.delete(hullImages.keys().next().value);
- }else hullImages.delete(key);
- hullImages.set(key,img);
- const k=width/110;ctx.drawImage(img,-68*k,-115*k,144*k,160*k)
-}
+
 function projectHull(c,name,angle,tier=0){
  if(RARE_MODELS[name])return projectRareHull(c,name,angle,tier);
  const [masts,cloth,cross,lateen,castle,beam,guns]=HULL_MODELS[name]||HULL_MODELS.kogge;
  const tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a);
  const project=([x,y,z])=>[x*co-y*si,(x*si+y*co)*tilt-z*.88];
- const outline="#402918",rope="#483221",gold="#dbad60",black=cloth==="black",red=cloth==="red";
- const palette={linen:["#c4ac87","#ebddbc","#fff3d4"],red:["#712720","#a43c30","#cc6040"],black:["#1b2024","#373938","#50514c"],tan:["#865032","#ad7446","#ca9260"]}[cloth];
+ const outline="#402918",rope="#483221",gold=tier>=3?"#ffdb65":"#dbad60",black=cloth==="black",red=cloth==="red";
+ let palette={linen:["#c4ac87","#ebddbc","#fff3d4"],red:["#712720","#a43c30","#cc6040"],black:["#1b2024","#373938","#50514c"],tan:["#865032","#ad7446","#ca9260"]}[cloth];
+ if(tier>=2||vessel>=17)palette=rich(palette);
  c.lineJoin="round";c.lineCap="round";
  function path(points,fill=null,ink=outline,w=.85){
   c.beginPath();points.forEach((v,i)=>{const [x,y]=project(v);if(i)c.lineTo(x,y);else c.moveTo(x,y)});
@@ -82,7 +59,7 @@ function projectHull(c,name,angle,tier=0){
  }
  const line=(u,v,color=rope,w=.72)=>path([u,v],null,color,w);
  const ring=(scale,h)=>[[-46,-.57],[-30,-.91],[-5,-1],[19,-.9],[38,-.55],[52,0],[38,.55],[19,.9],[-5,1],[-30,.91],[-46,.57]].map(([x,y])=>[x*scale,y*beam*scale,h+Math.pow(Math.abs(x)/52,3)*7]);
- path(ring(1.09,-2),"#103b4555","#fff7da88",2);
+ 
  for(let j=0;j<4;j++){
   const lo=ring(.82+j*.045,j*3),hi=ring(.865+j*.045,j*3+3);
   for(let i=0;i<lo.length;i++){
@@ -94,7 +71,11 @@ function projectHull(c,name,angle,tier=0){
  path(ring(1,12),"#cf9957",outline,1.4);
  for(let i=-8;i<=8;i+=4)line([-41,i,16],[36,i,15],"#986034",.6);
  path(ring(1,13),null,tier?"#ffdb68":gold,tier?2.8:1);
- if(tier>=2)path(ring(.96,6),null,"#116574",3);
+ if(tier>=2)path(ring(.96,6),null,bright,3);
+ if(tier>=3)path(ring(.935,3),null,"#ffca60",1.55);
+ if(name==='hulk'||name==='ewer'||name==='schnigge')for(let x of [-27,-15,14,24])tower(x,9,5,14,5);
+ if(name==='kaperjolle')for(let x=-25;x<30;x+=11)for(let d of [-1,1])line([x,d*7,16],[x-12,d*28,0],'#b97f39',2);
+ 
  const side=co>0?1:-1;
  for(let j=0;j<guns;j++){
   const x=-29+57*(j+.5)/guns,y=side*beam*(.95-.00014*x*x);
@@ -112,31 +93,53 @@ function projectHull(c,name,angle,tier=0){
     line([...p,z],[...p,z+h+2],i%2?outline:gold,1.1)
    }
   }
-  path(top,"#b68142",gold,1)
+  
+ path(top,tier>=3?deep:"#b68142",gold,1);
+ if(tier>=2&&x<-30){
+  for(let d of [-1,1]){
+    line([x,d*b,z+1],[x+l,d*b,z+1],gold,1.9);line([x,d*b,z+h],[x+l,d*b,z+h],gold,1.9)
+    for(let i=1;i<5;i++){let u=x+i*l/5;line([u,d*b,z+3],[u,d*b,z+h-2],tier===4?"#fff0a5":bright,1.6)}
+  }
+  for(let i=-2;i<=2;i++){let y=i*b*.4;line([x,y,z+1],[x,y,z+h],i%2===0?gold:bright,1.9)}
+  line([x,-b,z+1],[x,b,z+1],gold,1.6);line([x,-b,z+h],[x,b,z+h],gold,2)
+  if(tier>=3){
+    for(let d of [-1,1])path([top[d===1?3:0],top[d===1?2:1],[x+l-2,0,z+h+7],[x+2,0,z+h+7]],deep,gold,1.4);
+    if(tier===4)for(let y of [b,-b]){line([x,y,z+h],[x,y,z+h+11],gold,1.6);path([[x-2,y,z+h+7],[x+2,y,z+h+7],[x+2,y,z+h+11],[x-2,y,z+h+11]],"#fff2a1",gold,.9)}
+  }
+ }
+
  }
  line([31,0,13],[63,0,29],outline,2.4);
  line([31,0,14],[63,0,30],gold,.7);
  if(tier>=2){
+  if(tier>=2)for(let j=0;j<6;j++){let x=j*11-29,y=side*beam*(.95-.00014*x*x);path([[x-3,y,13],[x+3,y,13],[x+2.5,y,9],[x,y,6],[x-2.5,y,9]],j%2?deep:bright,"#ffdd77",1.3)}
   line([56,0,26],[56,0,43],outline,1.8);
   path([[56,0,43],[39,1,39],[56,0,35]],tier===4?"#ffcf35":"#147984",outline,1)
+ }
+ 
+ if(tier>=3){
+  for(let d of [-1,1]){
+   for(let j=0;j<4;j++)path([[49-j*3,0,21-j],[64-j*3,d*(3+j),31+j*.6],[55-j*3,d*(5+j),19-j*.4]],j%2?"#ffc741":"#ffdf79","#78391d",.75);
+  }
+  path([[52,0,23],[59,0,34],[66,0,35],[71,0,31],[64,0,31],[62,0,26],[63,0,20]],"#ffe37f","#8d491c",1)
  }
  const spars=masts===1?[[0,84,48]]:masts===2?[[-11,89,43],[24,63,31]]:[[-30,61,24],[-3,91,40],[26,68,31]];
  const pieces=[[-38,()=>tower(-46,17,beam*.65,16,castle+(tier>=3?7:0))],[38,()=>tower(31,11,beam*.42,16,castle*.42)]];
  for(const [x,h,b] of spars){
   const main=h>=84;
   pieces.push([x,()=>{
-   const base=[x,0,13],peak=[x,0,h];
+   const base=[x,0,13],peak=[x,0,h]; if(tier>=2){line(peak,[x,0,h+8],gold,1.4);path([[x,0,h+8],[x-11,1,h+10],[x-28,1,h+3],[x-16,3,h+3],[x-24,2,h],[x-10,1,h+1],[x,0,h-1]],bright,"#ffdc82",1)}
    line(base,peak,outline,3);line([x-1,0,13],[x-1,0,h],gold,.8);
    line(peak,[x<0?-45:51,0,19]);line([x,0,h-10],[x>0?62:-38,0,25]);
    for(const dir of [-1,1])for(const offset of [-8,-3,2])line([x,0,h-12],[x+offset,dir*beam*.8,14],"#443120cc",.65);
    if(main&&castle>8)tower(x-3,6,3,h-10,4);
-   const flag=black?"#252423":red?"#efb03e":"#ae3426";
+   const flag=tier>=2?bright:black?"#252423":red?"#efb03e":"#ae3426";
    path([peak,[x-7,1,h+1],[x-16,0,h-2],[x-7,1,h-4],[x,0,h-5]],flag,outline,.55);
    line([x,0,h-2],[x-9,1,h-1],black?"#eee3c5":"#ffe6a1",1);
    if(lateen||masts===3&&x===-30&&!red&&!black){
     line([x-15,0,h],[x+12,0,23],outline,2);
     path([[x-14,0,h-2],[x+9,0,25],[x-4,5,26],[x-15,1,30]],palette[1],outline,.9);
-    if(main&&tier>=3)line([x-13,1,h-8],[x-13,1,31],tier===4?"#ffbf35":"#146479",3);
+    if(main&&tier>=2)line([x-13,1,h-8],[x-13,1,31],tier===4?"#ffe68a":"#ffbe40",3);
     line([x-12,0,h-6],[x-5,4,28],palette[0],1);return
    }
    function sail(top,depth,width,emblem){
@@ -149,12 +152,19 @@ function projectHull(c,name,angle,tier=0){
      path(poly,palette[i===0||i===7?0:i<4?2:1],"#51351e60",.45)
     }
     for(const u of [-.5,.5])path(Array.from({length:7},(_,i)=>sheet(u,i/6)),null,outline,.85);
-    if(main&&tier>=3){
-     for(const u of [-.42,.42])path(Array.from({length:7},(_,i)=>sheet(u,i/6)),null,tier===4?"#e99e18":"#146479",2.5);
+    
+ if(tier>=2){for(const v of [.04,.96])path(Array.from({length:11},(_,i)=>sheet(-.5+i*.1,v)),null,"#ffcf60",tier>=3?1.7:1.0)}
+ if(tier===4){for(const u of [-.32,.32])path(Array.from({length:8},(_,i)=>sheet(u,i/7)),null,"#ffe987",.8);
+ for(const u of [-.4,.4])for(let j of [.2,.5,.8])path([[u-.04,j],[u,j-.09],[u+.04,j],[u,j+.09]].map(([u,v])=>sheet(u,v)),"#fff4c0",null)}
+ if(main&&vessel>=17){
+ let styl=emblems[(vessel-17)%emblems.length];
+ path(styl.map(([u,v])=>sheet(u*.36,.51+v*.39)),"#fff8df",gold,.65);
+ }if(main&&tier>=3){
+     for(const u of [-.42,.42])path(Array.from({length:7},(_,i)=>sheet(u,i/6)),null,tier===4?"#fff38b":"#ffcb50",2.5);
     }
-    if(main&&tier===4&&!emblem)path([[0,.18],[.24,.5],[0,.82],[-.24,.5]].map(([u,v])=>sheet(u,v)),"#a53626","#ffce55",1.6);
+    if(main&&tier>=2&&!emblem&&vessel<17)path([[0,.18],[.24,.5],[0,.82],[-.24,.5]].map(([u,v])=>sheet(u,v)),"#fff2ce","#ffce55",1.6);
     if(emblem){
-     const paint="#a53626";
+     const paint=tier>=2?(vessel===10?"#221420":"#ae1a24"):"#a53626";
      path([[-.07,.08],[.07,.08],[.05,.4],[.31,.35],[.31,.56],[.05,.52],[.08,.88],[-.08,.88],[-.05,.52],[-.31,.56],[-.31,.35],[-.05,.4]].map(([u,v])=>sheet(u,v)),paint,null)
     }
    }
@@ -175,10 +185,12 @@ const RARE_MODELS={
  nachtrochen:{beam:6,depth:9,colors:["#382f31","#5e4d44","#8b7555"],trim:"#e2c888",sail:["#10182e","#243356","#3e4d79"],rig:"crab",masts:[[-21,79],[18,72]],double:true}
 };
 const rareNames=Object.keys(RARE_MODELS);
-function rarePortrait(k){return "img/schiffe/fremd/"+rareNames[k-nativeCount]+".webp"}
+
 function projectRareHull(c,name,angle,tier=0){
- const m=RARE_MODELS[name],tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a),len=m.length||1;
+ const m={...RARE_MODELS[name]},tilt=.54,a=Math.atan2(Math.sin(angle)/tilt,Math.cos(angle)),co=Math.cos(a),si=Math.sin(a),len=m.length||1;
  const P=([x,y,z])=>[x*co-y*si,(x*si+y*co)*tilt-z*.88],D=([x,y,z])=>(x*si+y*co)*.88+z*tilt;
+ if(tier>=1)m.trim=tier>=3?'#ffe075':'#edb554';
+ if(tier>=2){m.colors=[deep,blend(deep,'#231006',.3),blend(m.colors[2],bright,.22)];m.sail=rich(m.sail,true)}
  const ink="#30251c",rope="#60432e",trim=m.trim,cloth=m.sail,faces=[];
  function poly(p,fill,stroke=ink,w=.65,bias=0){
   p=p.map(([x,y,z])=>[x*len,y,z]);faces.push({p,fill,stroke,w,d:p.reduce((s,v)=>s+D(v),0)/p.length+bias})
@@ -206,7 +218,7 @@ function projectRareHull(c,name,angle,tier=0){
  }
  if(m.double){hull(-17,m.beam);hull(17,m.beam);for(const x of [-32,-5,25])box(x,-0,10,5,39,2,"#8d643b");box(-19,0,12,36,19,2,"#c09258")}
  else hull(0,m.beam);
- const deck=m.depth;
+ const deck=m.depth;if(tier>=2){for(let y of m.double?[-17,17]:[0]){poly(ring(y,m.beam,deck*.65,.94),null,bright,2.4,1);poly(ring(y,m.beam,deck*.69,.94),null,"#ffea99",1,1.5)}}
  // Pforten und Ornamente verfolgen die Rumpfkontur; Eisenkrone mit zwei Reihen.
  if(m.guns)for(const d of [-1,1])for(let row=0;row<(name==="eisenkrone"?2:1);row++)for(let i=0;i<m.guns;i++){
   const x=-35+(i+.5)*68/m.guns,z=(name==="eisenkrone"?4+row*7:5),y=d*m.beam*(.72+.28*z/m.depth)*(.98-.00015*x*x);
@@ -246,7 +258,7 @@ function projectRareHull(c,name,angle,tier=0){
   const mastY=m.double?(mi?3:-3):0;
   line([x,mastY,deck],[x,mastY,h],ink,2.6,.5);line([x-.7,mastY,deck],[x-.7,mastY,h],trim,.7,1);
   for(const d of [-1,1])line([x,mastY,h-7],[x-8,d*(m.double?22:m.beam*.8),deck+3],rope,.7);
-  const flag=name==="sonnenfalke"?"#254c8e":name==="sturmschwalbe"?"#208f88":name==="seegurke"?"#738344":name==="nachtrochen"?"#273661":"#b63c22";
+  const flag=tier>=2?bright:name==="sonnenfalke"?"#254c8e":name==="sturmschwalbe"?"#208f88":name==="seegurke"?"#738344":name==="nachtrochen"?"#273661":"#b63c22";
   poly([[x,mastY,h],[x-8,mastY+2,h+1],[x-16,mastY,h-3],[x-8,mastY+1,h-5],[x,mastY,h-3]],flag,trim,.65,2);
   function sail(top,depth,width,emblem){
    const special=m.rig==="lateen"||m.rig==="crab"||m.rig==="rag",junk=m.rig==="junk";
@@ -256,7 +268,11 @@ function projectRareHull(c,name,angle,tier=0){
    }
    for(const u of [0,1])poly(Array.from({length:8},(_,j)=>S(u,j/7)),null,trim,.8,.9);
    for(let j=0;j<=(junk?6:1);j++)line(S(0,j/(junk?6:1)),S(1,j/(junk?6:1)),rope,junk?1.2:1.7,1);
-   const motif=(pts,color,edge=null)=>poly(pts.map(([u,v])=>S(u,v)),color,edge,.6,3);
+   
+ if(tier>=2)for(let u of [.05,.95])poly(Array.from({length:8},(_,j)=>S(u,j/7)),null,trim,tier>=3?2.3:1.3,1.8);
+ if(tier>=3)for(let v of [.07,.94])poly(Array.from({length:9},(_,j)=>S(j/8,v)),null,"#ffda67",1.6,2.1);
+ if(tier===4)for(let v of [.22,.5,.78])for(let u of [.12,.88])poly([S(u-.052,v),S(u,v-.07),S(u+.052,v),S(u,v+.07)],"#ffffc8",trim,.5,2.7);
+ const motif=(pts,color,edge=null)=>poly(pts.map(([u,v])=>S(u,v)),color,edge,.6,3);
    if(emblem&&name==="sturmschwalbe"){motif([[.05,.34],[.95,.34],[.95,.68],[.05,.68]],"#e7e2ca");motif([[.18,.44],[.44,.50],[.29,.34],[.55,.47],[.70,.41],[.86,.51],[.64,.55],[.43,.68],[.46,.56]],"#143e4a")}
    if(emblem&&name==="eisenkrone"){motif([[.24,.42],[.31,.64],[.69,.64],[.76,.42],[.61,.53],[.5,.32],[.39,.53]],"#e8bd54","#f6d677");motif([[.31,.67],[.69,.67],[.66,.72],[.34,.72]],"#f9d775")}
    if(emblem&&name==="sonnenfalke"){motif(Array.from({length:24},(_,i)=>[.5+Math.cos(i*Math.PI/12)*(i%2?.13:.24),.48+Math.sin(i*Math.PI/12)*(i%2?.16:.26)]),"#d79b26","#f6dd8c");motif([[.16,.37],[.37,.52],[.5,.44],[.63,.52],[.84,.37],[.72,.60],[.5,.73],[.28,.6]],"#ae6e1d")}
@@ -266,10 +282,121 @@ function projectRareHull(c,name,angle,tier=0){
   if(m.rig==="square"){sail(h-8,20,b*.68,false);sail(h-30,Math.max(14,h-deck-34),b,true)}
   else sail(h-8,Math.max(22,h-deck-(m.rig==="lateen"?31:m.rig==="crab"?26:16)),m.rig==="lateen"?36:m.rig==="crab"?35:m.rig==="rag"?31:b,mi===0||mi===1);
  }
+ if(tier>=2){for(const [x,h] of m.masts){line([x,0,h],[x,0,h+6],trim,1.3,1);poly([[x,0,h+6],[x-21,0,h+5],[x-17,1,h+1],[x-24,0,h-2],[x,0,h]],bright,trim,.6,1)}
+  if(tier>=3)for(let y of m.double?[-17,17]:[0]){for(let dir of [-1,1]) for(let j=0;j<5;j++){let x=-30+14*j,w=dir*m.beam*.91+y;poly([[x-4,w,deck],[x,w,deck+4],[x+4,w,deck],[x,w,deck-6]],deep,trim,1.6,3)}}
+ }
  if(tier)line([-36,0,deck+4],[-36,0,deck+18],trim,2,1);
  faces.sort((u,v)=>u.d-v.d);
  c.lineJoin="round";c.lineCap="round";
  for(const o of faces){c.beginPath();o.p.forEach((v,i)=>{const [x,y]=P(v);i?c.lineTo(x,y):c.moveTo(x,y)});if(o.fill){c.closePath();c.fillStyle=o.fill;c.fill()}if(o.stroke){c.strokeStyle=o.stroke;c.lineWidth=o.w;c.stroke()}}
+}
+function rarePortrait(k){return "img/schiffe/fremd/"+rareNames[k-nativeCount]+".webp"}
+
+const models=['schnigge','kogge','holk','kraweel','karacke','ewer','kaperjolle','hulk','orlog','windlaeufer','kriegsholk','u1','u2','u3','u4','u5','u6','silberflotte','rabenkrone','eiserner-hai','schwarzes-segel','witwenmacherin','pirat1','pirat2','pirat3','pirat4','pirat5','pirat6','pirat7','pirat8'];
+const colors=['23baff','ffbb13','ff3233','00f6ac','c836ff','93fa25','b755fc','ff9c12','ff2859','45d9ff','ff4a14','23fcff','ff234f','ffbe04','23ff52','ff8521','9e4aff','78dbff','ba1025','259db3','814ed2','da143c','4aebb4','ba713c','4aa3cd','a0a9b3','e73823','e25896','e1a44e','7b42bb'].map(x=>'#'+x);
+const dark=['084784','ad3511','99232a','085d43','452273','337322','462270','7d351b','b81c30','2476a2','861412','006665','921027','584519','066633','b74612','261252','267394','181a28','16243a','100f25','400e1e','084535','843d1a','25475e','3a3b46','580f0c','4e1232','5e3b15','24153a'].map(x=>'#'+x)
+const blend=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join(''); 
+const emblems=[[[0,-1],[.28,-.38],[.94,0],[.28,.38],[0,1],[-.28,.38],[-.94,0],[-.28,-.38]], [[-1,-.8],[-.28,-.45],[0,-.8],[.28,-.45],[1,-.8],[.49,.22],[.17,.23],[.35,.95],[0,.66],[-.35,.95],[-.17,.23],[-.49,.22]], [[-.97,0],[-.26,-.32],[.36,-.9],[.16,-.28],[.98,0],[.06,.4],[-.3,.16],[-1,.64]], [[0,-1],[.23,-.27],[1,0],[.23,.26],[0,1],[-.23,.27],[-1,0],[-.23,-.27]], [[-.9,-.9],[-.32,-.4],[.88,-1],[.18,0],[.85,.99],[0,.42],[-.9,.98],[-.16,0]]];
+let vessel=0,bright=colors[0],deep=dark[0];
+function rich(p,rare=false){
+ if(vessel===17)return ['#6190b7','#c7e4f1','#f6ffff']
+ if(vessel>=18)return ['#080e16',deep,blend(deep,bright,.24)];
+ if(rare)return [blend(p[0],deep,.28),blend(p[1],bright,.19),blend(p[2],'#ffecaf',.19)];
+ if([1,2,7,8,9].includes(vessel))return [deep,'#ffe9b9','#fff8de'];
+ return [blend(deep,'#100d17',.47),blend(deep,bright,.28),blend(deep,bright,.62)]
+}
+
+HULL_MODELS.hulk=[1,'tan',0,0,9,23,1];HULL_MODELS.windlaeufer[3]=1;
+[[3,0,18,18,3],[3,0,20,20,7],[2,0,12,16,10],[3,0,10,16,4],[3,0,24,21,9],[1,0,7,12,1],[2,1,6,14,4],[3,1,8,15,4],[1,0,15,16,6],[3,0,15,18,7],[2,0,11,15,3],[1,1,9,15,1],[3,0,21,21,10]].forEach(([n,l,h,b,g],i)=>HULL_MODELS[models[17+i]]=[n,i?'black':'linen',0,l,h,b,g])
+HULL_MODELS.kriegsholk[2]=1;
+const KZ147=(()=>{
+const D=192,pi=Math.PI,TAU=2*pi;
+function halo(c,tier,id,phase=0){
+ c.save();let t=phase*TAU;
+ let pow=tier===4?1:.64,x=0,y=-30;
+ c.scale(pow*.32+.68,pow*.25+.75)
+ const grad=c.createRadialGradient(0,-29,5,0,-29,78);grad.addColorStop(0,'#fffdec88');grad.addColorStop(.58,bright+(tier===4?'c0':'44'));grad.addColorStop(1,bright+'00');c.fillStyle=grad;c.fillRect(-90,-110,180,158);
+ if(tier===4){
+  for(let i=0;i<42;i++){
+   let ang=i*2.3999+t*.027,r=54+9*Math.sin(i+id+t),xx=r*Math.cos(ang),yy=r*Math.sin(ang)-30;
+   c.beginPath();c.arc(xx,yy,(i%7===0?2:1)*(.72+.28*Math.sin(i*4+t)),0,TAU);c.fillStyle="#fff9cd";c.fill()
+  }
+  for(let d of [-1,1])for(let i=0;i<8;i++){
+   let x=d*(21+4*i),u=Math.sin(t+id+3*i+d*2),v=Math.cos(t+id+3*i),z=15+u*6-3*i,b=39+v*17+5*i;
+   c.beginPath();c.moveTo(x*.7,z);c.quadraticCurveTo(x*1.29,z-b*.36,x*1.05+u*10,z-b);c.quadraticCurveTo(x*.96+v*10,z-b*.48,x*.6,z-2);c.fillStyle=bright+'a5';c.fill();
+   c.strokeStyle=blend(bright,'#ffffff',.4)+'bb';c.lineWidth=.85;c.stroke()
+  }
+ }
+ c.shadowBlur=tier===4?8:4;c.shadowColor=bright;
+ for(let dir of [-1,1]){
+  c.beginPath();for(let j=0;j<=61;j++){
+   let v=j/61,a=v*3.12-.12,fl=Math.sin(j*23+id+t+dir*6)*2.1+Math.cos(j*j*0.71+t+dir*id)*2.3,r=pow*(v>.35?1.8:1.6)*fl
+   let x=dir*((61+4*Math.sin(t))*Math.sin(a)+r*.53),y=-33+(58+4*Math.cos(t))*Math.cos(a)+r
+   if(!j)c.moveTo(x,y);else if(tier===4||j<34)c.lineTo(x,y)
+  }
+  for(const [w,col] of [[6,bright+'61'],[3,bright],[1.1,'#ffffee']]){c.lineWidth=w*pow;c.strokeStyle=col;c.stroke()}
+ }
+ c.restore()
+}
+function surf(c,tier,id,phase=0){
+ c.save();let t=phase*TAU;
+ for(let i=0;i<3;i++){c.beginPath();c.ellipse(0,2,58+3*i+Math.sin(t*2+i)*2,25+i*2,0,0.04,Math.PI-.04);c.shadowColor=bright;c.shadowBlur=6;c.lineWidth=i===0?2:1.5;c.strokeStyle=i===0?'#ffffdd':bright;c.stroke()}
+ c.shadowBlur=0;for(let i=0;i<(tier===4?64:19);i++){
+  let h=(i*.618+phase)%1,a=TAU*(i*.382+.019*Math.cos(t+id+i)),r=51+12*Math.sin(i+id+t),x=r*Math.cos(a),y=-h*90+18+Math.sin(a)*8,w=(i%7===0?3.7:1.5)*Math.sin(h*pi);
+  c.fillStyle=i%3?'#fffbd9':bright;c.beginPath();c.moveTo(x-w,y);c.lineTo(x-.23*w,y-.18*w);c.lineTo(x,y-1.6*w);c.lineTo(x+.23*w,y-.18*w);c.lineTo(x+w,y);c.lineTo(x+.2*w,y+.2*w);c.lineTo(x,y+1.6*w);c.lineTo(x-.2*w,y+.2*w);c.fill()
+ }c.restore()
+}
+
+function light(c,id,t){
+ c.save();let glow=c.createRadialGradient(0,-29,18,0,-29,60);glow.addColorStop(0,bright+'b9');glow.addColorStop(.64,bright+Math.round(87+Math.sin(t*TAU)*37).toString(16));glow.addColorStop(1,bright+'00');c.fillStyle=glow;c.fillRect(-63,-94,126,126);
+ c.shadowBlur=6;c.shadowColor=bright;c.beginPath();c.ellipse(0,0,57+1.8*Math.sin(t*TAU),23+1.5*Math.sin(t*TAU),0,0,TAU);c.strokeStyle=bright;c.lineWidth=2;c.stroke();c.restore()
+}
+
+ const select=id=>{vessel=id;bright=colors[id];deep=dark[id]};
+ const layers=new Map();
+ function power(c,id,tier,k,front){
+  const step=typeof calm!=="undefined"&&calm.matches?0:Math.floor(performance.now()/90)%12;
+  const key=[id,tier,step,front].join("/");
+  let tile=layers.get(key);
+  if(!tile){
+   tile=document.createElement("canvas");tile.width=tile.height=192;
+   const t=tile.getContext("2d");t.translate(96,135);t.scale(1.105,1.105);
+   if(tier===2)light(t,id,step/12);else if(front)surf(t,tier,id,step/12);else halo(t,tier,id,step/12);
+   if(layers.size>=168)layers.delete(layers.keys().next().value);
+   layers.set(key,tile)
+  }
+  k/=1.105;c.drawImage(tile,-96*k,-135*k,192*k,192*k)
+ }
+ return {models,select,power}
+})();
+const hullImages=new Map(),hullTurns=new WeakMap();
+function easedCourse(owner,angle,now,still){
+ const prev=hullTurns.get(owner);
+ if(!still&&prev&&now>=prev.time&&now-prev.time<400){
+  const delta=Math.atan2(Math.sin(angle-prev.a),Math.cos(angle-prev.a)),step=(now-prev.time)*.0038;
+  angle=prev.a+Math.max(-step,Math.min(step,delta))
+ }
+ hullTurns.set(owner,{a:angle,time:now});return angle
+}
+function shipBanner(g,x,y,w){
+ const lv=shipTier(g);if(!lv)return "";
+ return `<g transform="translate(${x} ${y}) scale(${w/20})"><path d="M0 0H20V25L10 19 0 25Z" fill="${lv===4?"#842923":"#154457"}" stroke="#ffce65" stroke-width="1.5"/>${Array.from({length:lv},(_,i)=>`<path d="M4 ${6+i*4}l6 -3 6 3" fill="none" stroke="#ffdf82" stroke-width="2"/>`).join("")}</g>`
+}
+function drawHullView(ctx,name,angle,width,tier=0){
+ const id=KZ147.models.indexOf(name),v=id<0?11+rareNames.indexOf(name):id;
+ KZ147.select(v);
+ const index=(Math.round(angle*36/Math.PI)%72+72)%72,scale=width>85?2:1,key=name+"/"+tier+"/"+index+"/"+scale;
+ let img=hullImages.get(key);
+ if(!img){
+  img=document.createElement("canvas");img.width=160*scale;img.height=176*scale;
+  const c=img.getContext("2d");c.scale(scale,scale);c.translate(78,128);
+  projectHull(c,name,index*Math.PI/36,tier);
+  if(hullImages.size>=160)hullImages.delete(hullImages.keys().next().value);
+ }else hullImages.delete(key);
+ hullImages.set(key,img);
+ const k=width/110;if(tier>=2)KZ147.power(ctx,v,tier,k,false);
+ ctx.drawImage(img,-78*k,-128*k,160*k,176*k);
+ if(tier>=3)KZ147.power(ctx,v,tier,k,true)
 }
 function rareDeck(k){
  const m=RARE_MODELS[MAPSHIP[k]],col=m.colors[1],t=m.trim,deck=m.double?

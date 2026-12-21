@@ -106,7 +106,10 @@ function paint(now){const r=cv.width/V.w,z=V.z*r,A=V.x-100,B=V.x+V.w/V.z+100,D=V
  const badge=(p,n,k)=>{if(n<2)return;const x=p.x+14*k,y=p.y-44*k;cx.fillStyle="#10272d";cx.strokeStyle="#f0b429";cx.lineWidth=1.2;cx.beginPath();cx.roundRect(x-6,y-6,12,12,3);cx.fill();cx.stroke();cx.fillStyle="#fff";cx.font='700 9px "Alegreya Sans",system-ui,sans-serif';cx.textAlign="center";cx.textBaseline="middle";cx.fillText(n,x,y+.5);cx.textBaseline="alphabetic"};
  const boat=(o,p,k,i,img,owner,mine=false)=>{
   k*=SHIPK;cx.save();cx.translate(p.x,p.y+bob(i*1.7)*1.2);
-  if(!S.layers?.classicShips||mine&&foreign(owner.k)){
+  if(owner.silver)img="silberflotte";
+ if(img==="pirat"){const j=["Die Rabenkrone","Der Eiserne Hai","Schwarzes Segel","Die Witwenmacherin"].indexOf(owner.name);img=KZ147.models[j<0?22+Math.abs(owner.id||i)%8:18+j]}
+ const special=KZ147.models.indexOf(img)>=17;
+ if(!S.layers?.classicShips||special||mine&&(foreign(owner.k)||grade(owner)>=150)){
    const angle=easedCourse(owner,p.ang||0,now,still);
    cx.scale(k,k);cx.rotate(bob(i)*.026);drawHullView(cx,img,angle,63,mine?shipTier(grade(owner)):0)
   }else{
