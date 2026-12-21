@@ -60,7 +60,7 @@ const carLehr=()=>`<div class="carbrief"><b>Lehrbrief</b><p>Die Hanse bezeugt: I
 function carTab(){const c=S.car;if(!c)return`<p>Dieses Spiel läuft ohne Karriere.</p>${carOpt()}`;const ids=carMain(),side=carSide();
  const kaps=CARKAP.slice(1).map((n,i)=>{const k=i+1,all=CAR.filter(m=>m.kap===k&&!m.opt),d=all.filter(m=>c.done[m.id]).length;return`<li class="${all.length&&d===all.length?"ok":""}"><span>${k}. ${n}</span><b>${all.length?`${d}/${all.length}`:"bald"}</b></li>`}).join("");
  const learnt=Object.keys(CARLEARN).filter(k=>c.kap[k]).map(k=>`<details><summary>Kapitel ${k}: ${CARKAP[k]}</summary><ul class="help">${CARLEARN[k].map(x=>`<li>${dv(x)}</li>`).join("")}</ul></details>`).join("");
- return`${!c.quick&&!c.kap[2]&&!c.done.L22&&S.jobs.length<4&&present(10)&&!carMain().some(id=>CARM[id].kap>2)?'<button data-briefstart>Kurzstart · Kapitel 1 und 2 durch eine Salzfahrt ersetzen</button>':""}${taleJournal()}<h3>Deine Aufgaben (${ids.length} von ${CARSLOTS})</h3>${ids.length?ids.map(x=>carMini(x,"act")).join(""):`<p>${c.offer.length?"Gerade keine Aufgabe angenommen.":c.shelf.length?"Gerade keine Aufgabe. In der Mappe liegt noch etwas.":"Alles erledigt, was es bisher gibt. Die nächsten Kapitel kommen mit einem der nächsten Updates."}</p>`}
+ return`${!c.quick&&!c.kap[2]&&!c.done.L22&&S.jobs.length<4&&present(CAREER_HOME)&&!carMain().some(id=>CARM[id].kap>2)?'<button data-briefstart>Kurzstart · Kapitel 1 und 2 durch eine Salzfahrt ersetzen</button>':""}${taleJournal()}<h3>Deine Aufgaben (${ids.length} von ${CARSLOTS})</h3>${ids.length?ids.map(x=>carMini(x,"act")).join(""):`<p>${c.offer.length?"Gerade keine Aufgabe angenommen.":c.shelf.length?"Gerade keine Aufgabe. In der Mappe liegt noch etwas.":"Alles erledigt, was es bisher gibt. Die nächsten Kapitel kommen mit einem der nächsten Updates."}</p>`}
  ${c.offer.length?`<h3>Neu angeboten</h3>${c.offer.map(x=>carMini(x,"offer")).join("")}`:""}${carPostList()}${traitList()}
  ${side.length?`<details class="carside" ${side.includes(carOpenId)?"open":""}><summary>Nebenbei: ${side.length} Vertiefung${side.length>1?"en":""}</summary><p><small>Laufen von selbst mit, ohne einen Platz zu belegen. Lohn gibt es, sobald du es nebenbei schaffst.</small></p>${side.map(x=>carMini(x,"side")).join("")}</details>`:""}
  <h3>Mappe im Rathaus von ${T[HOME][0]}</h3>${c.shelf.length?`<ul class="carmap">${c.shelf.map(x=>`<li><span>${CARM[x].ti}<small>Kapitel ${CARM[x].kap}: ${CARKAP[CARM[x].kap]}</small></span><button data-cardrop="${x}">Ablehnen</button></li>`).join("")}</ul><small>Wieder aufnehmen im Rathaus von ${T[HOME][0]}, mit einem Schiff im Hafen oder einem Kontor. Ablehnen streicht eine Aufgabe für immer.</small>`:`<small>Leer. Was du auf später legst, hebt der Stadtschreiber dort auf, bis du es erledigst oder ablehnst.</small>`}
@@ -69,7 +69,7 @@ function carTab(){const c=S.car;if(!c)return`<p>Dieses Spiel läuft ohne Karrier
  <h3>Kapitel</h3><ul class="carkap">${kaps}</ul>${learnt?`<h3>Das hast du gelernt</h3>${learnt}`:""}
  <div class="row"><button data-carstory="1">Vorgeschichte ansehen</button>${c.dark===0?`<button data-cardark="1">Dunkle Seite lernen</button>`:""}${carBrief()?"":`<button data-carskip="1">Lernteil überspringen</button>`}</div>`}
 // In den Einstellungen und im Reiter: Karriere im laufenden Spiel zuschalten
-const carOpt=()=>S.car?"":HOME!==10?`<h3>Karriere</h3><p>Die Karriere spielt in Beckelü. Mit ${T[HOME][0]} als Heimat gibt es sie nicht, starte dafür ein neues Spiel als Karriere.</p>`:`<h3>Karriere</h3><p>Schalte die Karriere zu: Aufgaben von Leuten aus ${T[HOME][0]}, die dir das Spiel Stück für Stück zeigen. Was du schon kannst, wird abgehakt, ohne Taler und mit halbem Ansehen.</p><div class="row"><button data-carjoin="1">Karriere zuschalten</button></div>`;
+const carOpt=()=>S.car?"":HOME!==CAREER_HOME?`<h3>Karriere</h3><p>Die Karriere spielt in ${CAREER_CITY}. Mit ${T[HOME][0]} als Heimat gibt es sie nicht, starte dafür ein neues Spiel als Karriere.</p>`:`<h3>Karriere</h3><p>Schalte die Karriere zu: Aufgaben von Leuten aus ${T[HOME][0]}, die dir das Spiel Stück für Stück zeigen. Was du schon kannst, wird abgehakt, ohne Taler und mit halbem Ansehen.</p><div class="row"><button data-carjoin="1">Karriere zuschalten</button></div>`;
 // Mappe des Stadtschreibers im Rathaus der Heimatstadt
 function carMappe(t){const c=S.car;if(!c||t!==HOME||!c.shelf.length)return"";const here=atTown(HOME);
  return`<h3>Mappe des Stadtschreibers</h3><p><small>${CARF.jost[0]} hebt alles auf, bis du es erledigst oder ablehnst.${here?"":" Abholen nur mit einem Schiff im Hafen oder einem Kontor."}</small></p><ul class="carmap">${c.shelf.map(x=>`<li><span>${CARM[x].ti}<small>Kapitel ${CARM[x].kap}: ${CARKAP[CARM[x].kap]}</small></span><span class="row"><button data-cartake="${x}" ${here?"":"disabled"}>Wieder aufnehmen</button><button data-cardrop="${x}">Ablehnen</button></span></li>`).join("")}</ul>`}
@@ -105,7 +105,7 @@ function carNews(start){const c=S.car,d=$("fin");if(!c||d.open)return;const ne=c
  d.onclick=e=>{const q=e.target.closest("[data-cardark]");if(q){e.stopPropagation();carDark(q.dataset.cardark==="1");$("cardq").innerHTML=`<p>${S.car.dark?"Mette nickt: „Gut. Wir sehen uns in der Schenke.“":"Mette zuckt mit den Schultern: „Dann eben nicht. Du weißt, wo du mich findest.“"}</p>`;$("caroff").innerHTML=offers();lab();save();return}const b=e.target.closest("[data-carx]");if(b&&carShelve(b.dataset.carx)){sfx("page",.5);$("caroff").innerHTML=offers();lab();save()}};
  // Ein verspätetes „close“ vom vorigen Inhalt (z. B. der Geschichte) nicht mitzählen: nur wenn wirklich zu und noch dieses Fenster
  const gen=d._g=(d._g||0)+1;d.addEventListener("close",function h(){if(d._g!==gen||d.open)return;d.removeEventListener("close",h);d.onclick=null;draw(true)});
- if($("quickStart"))$("quickStart").onclick=()=>{if(quickVoyage()){d.close();save();draw(true);open(10,"markt")}else toast("Kurzstart nur mit freiem Auftrag in Beckelü.")};
+ if($("quickStart"))$("quickStart").onclick=()=>{if(quickVoyage()){d.close();save();draw(true);open(CAREER_HOME,"markt")}else toast(`Kurzstart nur mit freiem Auftrag in ${CAREER_CITY}.`)};
  $("carok").onclick=()=>{carAcceptAll();d.close();save()};if($("cartab"))$("cartab").onclick=()=>{d.close();save();book("karriere")};$("carok").focus()}
 // Vorgeschichte als Bilderbuch (ohne Bilder nur Text), überspringbar
 function carStory(i=0,then){const d=$("fin"),n=CARSTORY.length,[ti,tx]=CARSTORY[i];
@@ -313,7 +313,7 @@ function taleAt(t,place){
 }
 $("body").addEventListener("click",e=>{
  if(e.target.closest("[data-briefstart]")){
-  askBox("Offene Übungen aus Kapitel 1 und 2 durch die Lieferung nach Stockrost ersetzen?",()=>{if(quickVoyage()){save();draw(true);open(10,"markt")}},"Zurück","Kurzstart");return
+  askBox("Offene Übungen aus Kapitel 1 und 2 durch die Lieferung nach Stockrost ersetzen?",()=>{if(quickVoyage()){save();draw(true);open(CAREER_HOME,"markt")}},"Zurück","Kurzstart");return
  }
  const d=e.target.closest("[data-tbegin],[data-tact],[data-tmap],[data-tplace]")?.dataset;
  if(!d||!S.car)return;
