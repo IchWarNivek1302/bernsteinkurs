@@ -1075,3 +1075,11 @@ new Function("assert",src+`
  assert(gvDef("g7").pay.q<=QREWARD);
 `)(assert);
 ok("Güte: Werft und Funde höchstens 130 %, steiler Preis über 105 %, ab 125 % ein Meisterbrief, Belohnungen höchstens 160 %");
+new Function("assert",src+`
+ fresh();
+ const a=gradeParts(24,"cap",{});assert.equal(a.rows.length,1);assert(/Laderaum \\+24 %/.test(a.rows[0]));assert.deepEqual(a.plain,["Rumpf","Tempo","Waffenplätze"]);
+ const b=gradeParts(10,"spd",{hull:20,arm:20});assert.equal(b.rows.length,3);assert(/Tempo \\+2,5 %/.test(b.rows[0]));assert(/\\+4 Waffenplätze/.test(b.rows[2]));assert.deepEqual(b.plain,["Laderaum"]);
+ const s=newShip(1,HOME,24,"cap");assert(/Güte 124/.test(gradeInfo(grade(s),s.q,s.tr,s.up))&&/Laderaum \\+24 %/.test(gradeInfo(grade(s),s.q,s.tr,s.up)));
+ assert(/gewöhnliches/.test(gradeInfo(100,0,"cap",{})));assert(!/NaN|undefined/.test(gradeInfo(87,-13,"hull",{spd:0})));
+`)(assert);
+ok("Güte aufgeschlüsselt: welche Werte von Werft und Meisterwerk verbessert sind");

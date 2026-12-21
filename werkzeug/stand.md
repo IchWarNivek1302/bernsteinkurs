@@ -1,6 +1,9 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · bk-149
+- Güte antippen (Werftangebot, Werft, Schiff): Fenster zeigt, woher die Punkte kommen, je Wert von der Werft oder aus Meisterwerken, und welche Werte gewöhnlich sind (`gradeParts`, `gradeInfo`, `infoBox`, Knopf `data-gi` in `gradeTag(g,src)`). Karriere-Aufgabe „Güte“ erklärt das.
+
 ## 21.12.2026 · bk-148
 - Mehrere Expeditionen gleichzeitig (`S.exp.runs`, Anzeige `S.exp.sel`, Reiter `xRunTabs`): Rang Ratsältester 2, Bundesvogt 3, ab Herr der Ostsee 4. Alte Stände mit `exp.cur` werden in `xinit` umgezogen.
 - Fremde Bauweisen: Lernen nur auf Auftrag („Lern das“), das Schiff bleibt 90 bis 120 Tage in der Werft (`s.work.w:"lern"`, `KINDS[k][12]`). Neubau 300 bis 540 Tage (`[14]`), nur Werftstufe 3, je Werft ein fremder Neubau, Meisterbriefe je Bau 1/2/5 (`[15]`, `foreignBriefs`).

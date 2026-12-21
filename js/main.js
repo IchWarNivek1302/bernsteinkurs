@@ -50,6 +50,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.sendfleet){fleetNote=fleetChosen.size?fleetOrder([...fleetChosen],fleetDest):["Wähle zuerst ein Schiff."];fleetChosen.clear()}
  if(d.filter)tradeFilter=d.filter;
  if(d.fav!=null){const g=+d.fav;S.favs??=[];S.favs=S.favs.includes(g)?S.favs.filter(i=>i!==g):[...S.favs,g]}
+ if(d.gi){const[k,a]=[d.gi[0],d.gi.slice(1)];if(k==="s"){const v=byId(a);if(v)infoBox(gradeInfo(grade(v),v.q||0,v.tr,v.up))}else{const[tt,id]=a.split(":").map(Number),o=(S.yard[tt]||[]).find(x=>x.id===id);if(o)infoBox(gradeInfo(100+o.q,o.q,o.tr,{}))}return}
  if(d.mat){const e=maTake(d.mat);toast(e||"Meisterauftrag angenommen.");if(!e)sfx("page",.6);save();draw(true);return}
  if(d.mag){const e=maGive(d.mag);toast(e||"Das Schiff ist übergeben.");save();draw(true);return}
  if(d.gv){const e=gvTake(d.gv);if(e)toast(e);else{sfx("page",.6);toast(S.log[0][1])}save();draw(true);return}

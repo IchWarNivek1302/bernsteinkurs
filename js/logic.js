@@ -47,6 +47,14 @@ const bonus=(s,tr)=>clamp((s.tr===tr?s.q||0:0)+(s.up?.[tr]||0),-50,100),plus=s=>
 const tough=s=>(KINDS[s.k]?.[9]??1)*(1+bonus(s,"hull")/100);
 const refit=s=>{const K=KINDS[s.k];s.cap=Math.round(K[1]*(1+bonus(s,"cap")/100));s.spd=K[2]*(1+bonus(s,"spd")/400)};
 const label=s=>KINDS[s.k][0]+" "+grade(s);
+// Woher die Güte kommt: je Wert die Punkte von der Werft (q, tr) und aus Meisterwerken (up). Gibt Zeilen und die nicht verbesserten Werte.
+const traitEffect=(k,v)=>k==="spd"?`Tempo ${v>0?"+":"−"}${String(Math.abs(v/4)).replace(".",",")} %`:k==="arm"?`${v>=10?"+"+2*Math.floor(v/10)+" Waffenplätze (je Seite "+Math.floor(v/10)+")":"noch kein zusätzlicher Waffenplatz, erst ab 10 Punkten"}`:`${TRAIT[k]} ${v>0?"+":"−"}${Math.abs(v)} %`;
+function gradeParts(q=0,tr="cap",up={}){const rows=[],done=new Set();
+ if(q){rows.push(`${q>0?"+":"−"}${Math.abs(q)} Punkte ab Werft: ${traitEffect(tr,q)}`);done.add(tr)}
+ for(const k of["cap","hull","spd","arm"]){const v=up?.[k]||0;if(!v)continue;rows.push(`${v>0?"+":"−"}${Math.abs(v)} Punkte aus Meisterwerken: ${traitEffect(k,v)}`);done.add(k)}
+ return{rows,plain:["cap","hull","spd","arm"].filter(k=>!done.has(k)).map(k=>TRAIT[k])}}
+function gradeInfo(g,q,tr,up){const{rows,plain}=gradeParts(q,tr,up);
+ return`<b>Güte ${g}</b><br>${g===100?"Ein gewöhnliches Schiff.":`${g>100?"+":"−"}${Math.abs(g-100)} Punkte gegenüber einem gewöhnlichen Schiff:`}${rows.length?"<br>· "+rows.join("<br>· "):""}${plain.length&&g!==100?`<br><br>Gewöhnlich, nicht verbessert: ${plain.join(", ")}.`:""}<br><br><small>Die Güte ist die Summe der Punkte. Jeder Punkt wirkt nur auf seinen Wert: Laderaum und Rumpf +1 % je Punkt, Tempo +¼ %, Geschützdeck je 10 Punkte zwei Waffenplätze. Höher kommt ein Schiff nur über das Meisterwerk der Werft.</small>`}
 const bonusText=(q,tr)=>q?`Güte ${100+q}: ${TRAIT[tr]} ${q>0?"+":"−"}${Math.abs(tr==="spd"?Math.round(q/4):q)} %`:"Güte 100, gewöhnlich";
 // Waffe: Name, Preis, Laderaum, Reichweite, Schaden, Nachladen in Sekunden, Wucht (Schnellkampf), Waffenplätze, Besonderheit, Beschreibung. Nur hinten anhängen.
 const WPN=[["Steinschleuder",150,3,200,6,3.2,4,1,"","Billig und robust, aber kurze Reichweite."],["Kanone",1200,4,310,8,2.6,6,1,"","Der Allrounder: gute Reichweite, ordentlicher Schaden."],["Bombarde",2100,8,180,16,4.4,9,1,"","Schwer und wuchtig, schlägt große Lecks.."],

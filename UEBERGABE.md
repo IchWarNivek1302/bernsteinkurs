@@ -1,4 +1,4 @@
-# Übergabe: Kenilzia (Stand bk-148, 21.12.2026)
+# Übergabe: Kenilzia (Stand bk-149, 21.12.2026)
 
 Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md` (mit Arbeitsweise Suchen und Ersetzen). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
 
@@ -32,6 +32,9 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Wer ohne Repo-Zugriff arbeitet (z. B. ChatGPT): diese Datei, `CLAUDE.md` und die betroffene Datei aus `js/` hineinkopieren lassen, Änderungen als vollständige Funktionen zurückgeben, damit sie sich leicht einsetzen lassen.
 
 ## 4. Was zuletzt geändert wurde
+**bk-149**
+- Güte antippen (Werftangebot, Werft, Schiff): Fenster zeigt, woher die Punkte kommen, je Wert von der Werft oder aus Meisterwerken, und welche Werte gewöhnlich sind (`gradeParts`, `gradeInfo`, `infoBox`, Knopf `data-gi` in `gradeTag(g,src)`). Karriere-Aufgabe „Güte“ erklärt das.
+
 **bk-148**
 - Mehrere Expeditionen gleichzeitig (`S.exp.runs`, Anzeige `S.exp.sel`, Reiter `xRunTabs`): Rang Ratsältester 2, Bundesvogt 3, ab Herr der Ostsee 4. Alte Stände mit `exp.cur` werden in `xinit` umgezogen.
 - Fremde Bauweisen: Lernen nur auf Auftrag („Lern das“), das Schiff bleibt 90 bis 120 Tage in der Werft (`s.work.w:"lern"`, `KINDS[k][12]`). Neubau 300 bis 540 Tage (`[14]`), nur Werftstufe 3, je Werft ein fremder Neubau, Meisterbriefe je Bau 1/2/5 (`[15]`, `foreignBriefs`).
