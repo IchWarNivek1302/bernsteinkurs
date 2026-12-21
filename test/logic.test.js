@@ -4,6 +4,25 @@ const fs=require("fs"),path=require("path"),assert=require("assert");
 let seed=+(process.env.SEED||20261220);Math.random=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const src=["world.js","welt.js","logic.js","career.js"].map(f=>fs.readFileSync(path.join(__dirname,"../js",f),"utf8")).join("\n");
 const ok=m=>console.log("ok  "+m);
+// Den Namen nur in der Städteliste ändern. Auch bereits beim Laden erzeugte Missionstexte müssen mitziehen.
+{
+ const alternate=src.replace(/(const T=\[[\s\S]*?)(?=;)/,table=>{
+  const towns=JSON.parse(table.slice("const T=".length));
+  towns[10][0]="Probeheim";return "const T="+JSON.stringify(towns)
+ });
+ new Function("assert",alternate+`
+  freshCareer();assert.equal(HOME,10);assert.equal(CAREER_CITY,"Probeheim");
+  assert(CARF.gesche[1].includes(CAREER_CITY)&&CARSTORY[0][0].includes(CAREER_CITY));
+  assert(CARKAP[11].includes(CAREER_CITY)&&CARM.L09.tx.includes(CAREER_CITY));
+  const saved=JSON.parse(JSON.stringify(S));delete saved.careerCityName;
+  saved.log=[[0,"Ankunft in Beckelü"]];saved.cash=[{parts:{"Kontor · Beckelü":[24,5]}}];
+  saved.ships[0].name="Beckelü";upgrade(saved);
+  assert.equal(S.log[0][1],"Ankunft in Probeheim");assert.equal(S.ships[0].name,"Beckelü");
+  assert.deepEqual(S.cash[0].parts["Kontor · Probeheim"],[24,5]);
+  fresh(13);assert.equal(HOME,13);assert.equal(CAREER_CITY,"Probeheim");
+ `)(assert);
+ ok("Karrierestadt aus der Städteliste, alte Buchungen und frei gewählte Heimat")
+}
 const run=new Function("assert","ok",src+`
 {
  fresh();const s=S.ships[0],t=s.at,k=S.kon[t],v=newShip(1,t);S.ships.push(v);assert(joinConv(v,s));
@@ -117,7 +136,7 @@ ok("freies Segeln, Umkehren und Anhalten");
 fresh();s=S.ships[0];const ko=S.kon[HOME];S.gold=10000;S.stock[HOME][3]=300;trade(ko,3,20);assert.equal(ko.hold[3],20);
 assert.equal(shift(s,ko,3,-8),8);assert.equal(s.hold[3],8);assert.equal(shift(s,ko,3,8),8);assert.equal(ko.hold[3],20);
 S.gold=50000;assert(buildBiz(HOME,23));assert(!ko.biz[23],"Betrieb erst nach der Bauzeit");S.t+=20;tick();assert(ko.biz[23]===1,"Heringspackerei fertig gebaut");ko.hold[2]=100;ko.hold[3]=100;const tuch=ko.hold[23];for(let i=0;i<10;i++)work(ko);assert(ko.hold[23]>tuch&&ko.hold[2]<100,"Heringspackerei verarbeitet Fisch und Salz");
-assert(!buildBiz(HOME,0),"Getreide wächst nicht in Beckelü");
+assert(!buildBiz(HOME,0),"Getreide wächst nicht in der Karrierestadt");
 ok("Kontor, Umladen und Betriebe:",Math.round(ko.hold[23]-tuch),"Salzhering in 10 Tagen");
 
 fresh();s=S.ships[0];S.gold=1500;startRoute(s,[{t:10,load:[3],mode:"sell"},{t:14,load:[12],mode:"sell"}]);for(let i=0;i<400;i++)advance(.25);assert(s.route.earn>0);
@@ -236,7 +255,7 @@ CARAUTO=true;freshCareer();{const c=S.car;assert(c&&S.gold===2000&&!S.kon[HOME]&
  assert.deepEqual(c.offer,["L06"],"die nächste Pflichtaufgabe wird nur angeboten");assert.deepEqual(carMain(),["L02","L05"]);
  carUI("weltkarte");assert(carStep().includes("L04")&&carMain().length===2&&c.offer.length===1,"Vertiefung zählt nebenbei, ohne Platz");
  const s=S.ships[0];trade(s,3,5);carGo("L13");assert.deepEqual(carMain(),["L13"]);assert.deepEqual(c.offer,["L15","L17"]);carAcceptAll();
- assert.equal(carStep().length,0,"Kauf vor Aufgabenbeginn zählt nicht");trade(s,3,10);assert(carStep().includes("L13"),"zehn Salz in Beckelü erfüllen L13");
+ assert.equal(carStep().length,0,"Kauf vor Aufgabenbeginn zählt nicht");trade(s,3,10);assert(carStep().includes("L13"),"zehn Salz in der Karrierestadt erfüllen L13");
  assert(!carShelve("L01")&&!carShelve("L05"),"Fertiges und Feste lassen sich nicht ablegen");
  const a=carMain()[0];assert(carShelve(a)&&c.shelf.includes(a)&&!c.act[a]&&carMain().length+c.offer.length===3,"Später legt in die Mappe, der Platz wird neu angeboten");
  carAcceptAll();assert(carMain().length===3&&/schon 3/.test(carTake(a)),"Wieder aufnehmen braucht einen freien Platz");
@@ -291,7 +310,7 @@ freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=11)c
 freshCareer();{const c=S.car;c.dark=0;c.askd=1;for(const m of CAR)if(m.kap<=12)c.done[m.id]=1;c.act={};c.offer=[];S.rank=3;S.houses[3].w=1e9;carFill();assert(c.offer[0]==="F21","Kapitel 13 beginnt mit der Herausforderung");
  assert(!carMet("F21"),"noch ärmer als die Tamms");S.houses[3].w=10;assert(carMet("F21"),"reicher als die Tamms");
  ok("Karriere Kapitel 13: Haus gegen Haus")}
-// Tresen: winziges Ansehen, einmal am Tag, mit Grund; während „Baurecht“ in Beckelü mehr
+// Tresen: winziges Ansehen, einmal am Tag, mit Grund; während „Baurecht“ in der Karrierestadt mehr
 fresh();{const s=S.ships[0],t=s.at;S.gold=1000;const r0=S.rep[t];assert(drink(t,2)&&Math.abs(S.rep[t]-r0-.05)<1e-9,"Runde gibt nur 0,05");assert(!drink(t,0)&&/morgen/i.test(drinkWhy(t,0)),"einmal am Tag, mit Grund");
  S.ships[0].at=-1;S.kon=S.kon.map(()=>null);assert(/Schiff/.test(drinkWhy(t,0)),"ohne Schiff oder Kontor: Grund");
  freshCareer();S.ships[0].at=HOME;carBegin("L57");const r1=S.rep[HOME];drink(HOME,0);assert(Math.abs(S.rep[HOME]-r1-.01)<1e-9,"Auch für Baurecht kein Sonderbonus");
@@ -340,9 +359,9 @@ fresh();{const s=S.ships[0];s.hold.fill(0);S.gold=1e6;S.stock[s.at][1]=5000;S.st
  assert(fits(s,1)===Math.floor(free/BULK[1]),"Holz passt seltener");const k=trade(s,1,9999)[0];assert(k===Math.floor(free/BULK[1])&&Math.abs(load(s)-k*BULK[1])<.01,"Holz füllt den Laderaum nach Gewicht");
  assert(fits(s,19)===0||space(s)<1,"voll ist voll");s.hold[1]=0;assert(fits(s,19)===Math.floor(free/.2),"Gewürze passen fünfmal so oft");
  ok("Sperrige Ware: Laderaum nach Gewicht")}
-// Heimatstadt wählbar; Karriere immer in Beckelü; zweites Kontor zählt nur weit weg
+// Heimatstadt wählbar; Karriere immer in Hafen 10; zweites Kontor zählt nur weit weg
 fresh(21);assert(HOME===21&&S.home===21&&S.kon[21]&&S.ships[0].at===21&&S.rep[21]===20,"Heimat Kölle");{const o=JSON.stringify(S);fresh(5);S=JSON.parse(o);defaults();assert(HOME===21,"Heimat kommt mit dem Spielstand")}
-freshCareer();assert(HOME===10,"Karriere in Beckelü");S.kon[13]=newKontor(13);assert(CARHAT.konfar()===0,"Stockrost ist zu nah");S.kon[11]=newKontor(11);assert(CARHAT.konfar()===1,"Dansk ist weit genug");
+freshCareer();assert(HOME===10,"Karriere beginnt in Hafen 10");S.kon[13]=newKontor(13);assert(CARHAT.konfar()===0,"Stockrost ist zu nah");S.kon[11]=newKontor(11);assert(CARHAT.konfar()===1,"Dansk ist weit genug");
 ok("Heimatstadt wählbar, fernes zweites Kontor")
 // Bitten der Städte und Jahreszeit-Aufgaben
 fresh();S.car=null;{const t=HOME;for(let i=0;i<BIT.length;i++){const b=BIT[i];if(b[4]&&!b[4](t))continue;const m=b[3](t);assert(m.go.length&&m.d>0,"Vorlage "+b[0])}

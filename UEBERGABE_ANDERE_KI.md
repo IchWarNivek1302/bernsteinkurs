@@ -11,7 +11,7 @@ Kann die KI Links öffnen, findet sie jede Datei roh unter
 `https://raw.githubusercontent.com/IchWarNivek1302/bernsteinkurs/main/<pfad>`, zum Beispiel `.../main/UEBERGABE.md`, `.../main/CLAUDE.md`, `.../main/js/logic.js`.
 
 ## Das Spiel in Kürze
-- Endloses Handelsspiel: 24 Häfen (Heimat Beckelü), 37 Waren mit Warenketten, Kontore, Betriebe, Häuser, Bürgermeister, Eldermann, Hansetag mit Gesetzen, sechs Handelshäuser als Gegenspieler mit eigenen Flotten, Piraten, Seegefechte zum Selbststeuern, Kapitäne mit sechs Fähigkeiten, Expeditionen nach Übersee auf echter Weltkarte, Karriere mit 240 Aufgaben, 32 Geschichten, Ehrentafel, Großvorhaben ab 200.000 bis 10 Millionen Vermögen.
+- Endloses Handelsspiel: 24 Häfen (Heimat Lübeck), 37 Waren mit Warenketten, Kontore, Betriebe, Häuser, Bürgermeister, Eldermann, Hansetag mit Gesetzen, sechs Handelshäuser als Gegenspieler mit eigenen Flotten, Piraten, Seegefechte zum Selbststeuern, Kapitäne mit sechs Fähigkeiten, Expeditionen nach Übersee auf echter Weltkarte, Karriere mit 240 Aufgaben, 32 Geschichten, Ehrentafel, Großvorhaben ab 200.000 bis 10 Millionen Vermögen.
 - Alles ist selbst gemacht (Name, Welt, Bilder, Texte). Nichts aus anderen Spielen übernehmen, nur allgemeine Ideen. Echte Geografie ist erlaubt.
 - Zuletzt gebaut (bk-144 bis bk-146): Sicherung als Datei jede Woche plus 7 Tageskopien im Browser, Zwei-Finger-Zoom auf der Überseekarte, Gefahren und Strafen bei Großvorhaben, Meisterbriefe für schwere Aufgaben, Test mit festem Zufall.
 
