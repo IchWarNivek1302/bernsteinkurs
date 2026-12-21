@@ -138,6 +138,7 @@ $("body").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)retur
  if(d.act==="go"&&D&&routeWhy(s)){toast(routeWhy(s));return}
  if(d.act==="go"&&D){startRoute(s,D.map(x=>({...x,load:[...new Set(x.load.filter(g=>g>=0))]})));if(s.route)say(`Die ${s.name} fährt jetzt eine feste Route.`);save();shut();setSpeed(speed||last);return}
  if(d.df){const[k,v]=d.df.split(":");S.diff[k]=+v;carUI("einstellung");save();toast(`${DIFF.find(x=>x[0]===k)[1]}: ${DLV.find(x=>x[1]&&x[0]===+v)[1]}`)}
+ if(d.act==="lay"){shut();layEdit(true);return}
  if(d.act==="snd"){carUI("einstellung");try{localStorage.setItem("bk-ton",muted()?"1":"0")}catch{}audioScene(true);sfx("coin")}
  if(d.act==="new")return pickGame(false);
  if(d.act==="xout")return codeOut();if(d.act==="xin")return codeIn();if(d.act==="xsave")return saveFile().then(()=>draw(true));if(d.act==="xsnap")return snapBox();
