@@ -1,6 +1,15 @@
 # Stand der Nachtarbeit (Kenilzia)
 
 Diese Datei sagt, was fertig ist und was als Nächstes kommt. Bei „weiter“: hier lesen und am ersten offenen Punkt weitermachen, ohne nachzufragen.
+## 21.12.2026 · bk-148
+- Mehrere Expeditionen gleichzeitig (`S.exp.runs`, Anzeige `S.exp.sel`, Reiter `xRunTabs`): Rang Ratsältester 2, Bundesvogt 3, ab Herr der Ostsee 4. Alte Stände mit `exp.cur` werden in `xinit` umgezogen.
+- Fremde Bauweisen: Lernen nur auf Auftrag („Lern das“), das Schiff bleibt 90 bis 120 Tage in der Werft (`s.work.w:"lern"`, `KINDS[k][12]`). Neubau 300 bis 540 Tage (`[14]`), nur Werftstufe 3, je Werft ein fremder Neubau, Meisterbriefe je Bau 1/2/5 (`[15]`, `foreignBriefs`).
+- Lohnregel `lohn(pay,a)`: max(Grundlohn × F, Anteil × Rechenwert), Aufwand A1 bis A5 (`AUFWAND`), über 2 Mio zählt das Vermögen nur zu einem Viertel (`rechenwert`), kein Deckel. A4 1 Meisterbrief, A5 2 bis 3 (`lohnBriefe`). Gilt für Karriere (`carTier`, `CARTIER`, Briefe in `S.car.briefe`), Geschichten (`taleLohn`), Stadtgeschichte Stufe 3 (`arcPay`, 1 Meisterbrief), Ehrenaufgaben (je 1 Meisterbrief). Lieferaufträge: Warenwert ohne F (`o.ware`), höchstens einer je 30 Tage (`S.liefT`, `LIEFGAP`). Bitten ebenso (`b.ware`, `bitReward`).
+- Ränge 8 bis 10: Herr der Ostsee, Fürst der Kaufleute, Erster der Hanse (1,5/3/6 Mio, Ansehen 85/90/95, Meisterbriefe 3/5/8 in `RANKS[i][3]`). Rangsold `RANKPAY`, Sundzoll je Rang 10 % billiger. Neue Ehren h45 bis h50. Werftstufe 4 und 5 mit Meisterbriefen (`YARDBRIEF`, `YARDMAX`).
+- 15 Meisteraufträge `MA` (Ende von `logic.js`): Brett im Rathaus der Hansehauptstadt ab 1 Mio (`maBoard`), höchstens 2 (`MAMAX`), Wiederholung nach 180 Tagen +15 % schwerer, nach Scheitern 60 Tage Pause. Lohn `lohn(MAG,4)` plus 1 oder 2 Meisterbriefe. 7 mit Expedition (Haken `maXEnd`, `maArrive`), Festung `maFort`, Kopfgeld `maHunter`, Hansetag `maLaw`, Prachtschiff `maGive`. Laufende unter Lage (`maList`).
+- Fehler: Versiegelte Briefe kommen nach Vermögen (täglich `unsealLetters`), Jahresbilanz verlangt +20 %, höchstens +max(100.000, 5 %), Text „Die Flotte des Königs“ sagt jetzt, dass der Lohn der Kaufpreis ist, Startbildschirm zeigt Geld und Hinweis erst nach der Wahl.
+- Neu: `werkzeug/aufgaben.js` schreibt das Aufgabenbuch aus dem Spielcode (Lohn bei drei Vermögen).
+
 ## 21.12.2026 · bk-147
 - Neue Schiffsporträts, Gütestufen, animierte Aura und besondere Flotten auf der Karte. Szenen für Karriere, Stadtgeschichten, Geschichten und Großvorhaben, Werftbilder und Wracks. Keine Änderung der Spielwerte.
 
