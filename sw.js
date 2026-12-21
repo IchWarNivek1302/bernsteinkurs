@@ -37,7 +37,7 @@ const PIC={"g147":"build c1 c2 c3 c4 c5 c6 c7 g g7 persons s1 s2 schmuck sea sno
  "siegel":"schiff muenzen anker klingen fisch fass krone turm kompass totenkopf schnee glocke",
  "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel",
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser"};
-const VERSION="bk-147",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="bk-148",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","welt","logic","career","state","icons","art","mapview","texts","controls","city","deckprof","panels","battle","carui","main"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

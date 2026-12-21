@@ -1,4 +1,4 @@
-# Übergabe: Kenilzia (Stand bk-147, 21.12.2026)
+# Übergabe: Kenilzia (Stand bk-148, 21.12.2026)
 
 Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder andere). Für eine KI ohne Repo-Zugriff gibt es die kürzere Fassung `UEBERGABE_ANDERE_KI.md` (mit Arbeitsweise Suchen und Ersetzen). Danach `CLAUDE.md` lesen (Aufbau und Regeln im Code), Verlauf steht in `werkzeug/stand.md`.
 
@@ -32,7 +32,7 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Wer ohne Repo-Zugriff arbeitet (z. B. ChatGPT): diese Datei, `CLAUDE.md` und die betroffene Datei aus `js/` hineinkopieren lassen, Änderungen als vollständige Funktionen zurückgeben, damit sie sich leicht einsetzen lassen.
 
 ## 4. Was zuletzt geändert wurde
-**bk-147**
+**bk-148**
 - Mehrere Expeditionen gleichzeitig (`S.exp.runs`, Anzeige `S.exp.sel`, Reiter `xRunTabs`): Rang Ratsältester 2, Bundesvogt 3, ab Herr der Ostsee 4. Alte Stände mit `exp.cur` werden in `xinit` umgezogen.
 - Fremde Bauweisen: Lernen nur auf Auftrag („Lern das“), das Schiff bleibt 90 bis 120 Tage in der Werft (`s.work.w:"lern"`, `KINDS[k][12]`). Neubau 300 bis 540 Tage (`[14]`), nur Werftstufe 3, je Werft ein fremder Neubau, Meisterbriefe je Bau 1/2/5 (`[15]`, `foreignBriefs`).
 - Lohnregel `lohn(pay,a)`: max(Grundlohn × F, Anteil × Rechenwert), Aufwand A1 bis A5 (`AUFWAND`), über 2 Mio zählt das Vermögen nur zu einem Viertel (`rechenwert`), kein Deckel. A4 1 Meisterbrief, A5 2 bis 3 (`lohnBriefe`). Gilt für Karriere (`carTier`, `CARTIER`, Briefe in `S.car.briefe`), Geschichten (`taleLohn`), Stadtgeschichte Stufe 3 (`arcPay`, 1 Meisterbrief), Ehrenaufgaben (je 1 Meisterbrief). Lieferaufträge: Warenwert ohne F (`o.ware`), höchstens einer je 30 Tage (`S.liefT`, `LIEFGAP`). Bitten ebenso (`b.ware`, `bitReward`).
@@ -41,6 +41,9 @@ Diese Datei reicht, um mit einer neuen KI weiterzuarbeiten (Claude, ChatGPT oder
 - Fehler: Versiegelte Briefe kommen nach Vermögen (täglich `unsealLetters`), Jahresbilanz verlangt +20 %, höchstens +max(100.000, 5 %), Text „Die Flotte des Königs“ sagt jetzt, dass der Lohn der Kaufpreis ist, Startbildschirm zeigt Geld und Hinweis erst nach der Wahl.
 - Güte: Werftangebote, Händler, Piraten und Funde höchstens 130 % (`QMAX`, `rollQ`), mehr nur über das Meisterwerk mit Risiko. Werftangebote über 105 % steil teurer (`QPRICE`/`qPrem`: 110 % = 1,4-fach, 115 % = 3-fach, 130 % = 12-fach), manchmal mit Nachlass (`o.f`, `offerCost`/`offerWhy`), ab 125 % zusätzlich ein Meisterbrief (`QBRIEF`). Höchste Güte im Angebot nach Werftstufe (`YARDQ`, `yardQ`): Stufe 1 bis 115 %, 2 bis 120 %, 3 und 4 bis 125 %, voll ausgebaut bis 130 %. Belohnungsschiffe höchstens 160 % (`QREWARD`, Schwarze Armada jetzt 160 statt 200). Alte Stände: zu gute Angebote, Händler und Piraten werden auf 130 % gekappt, eigene Schiffe behalten ihre Güte.
 - Neu: `werkzeug/aufgaben.js` schreibt das Aufgabenbuch aus dem Spielcode (Lohn bei drei Vermögen).
+
+**bk-147**
+- Neue Schiffsporträts, Gütestufen mit Aura (125/150/175/200), besondere Flotten auf der Karte, Szenen für Karriere, Stadtgeschichten, Geschichten und Großvorhaben, Werftbilder (`img/g147/`), Wracks. Keine Änderung der Spielwerte.
 
 **bk-146**
 - Test mit festem Zufall (`SEED`), jeder Lauf gleich. Drei zufallsabhängige Tests repariert (Kontor, Expedition, Treibgut), 140 Startwerte geprüft. Der einmalige Ausfall beim Hansetag ließ sich nicht nachstellen; mit festem Zufall kann er nicht mehr zufällig kommen.
