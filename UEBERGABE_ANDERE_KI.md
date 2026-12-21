@@ -1,4 +1,9 @@
-# Übergabe für eine andere KI (ohne Zugriff aufs Repo)
+# Übergabe für eine andere KI
+
+> **Neu (21.12.2026):** Das Hauptspiel liegt jetzt im Repo **kenilzia** (mit Mehrspieler und Cloudflare).
+> Die aktuelle Übergabe steht dort: https://raw.githubusercontent.com/IchWarNivek1302/kenilzia/main/UEBERGABE_ANDERE_KI.md
+> Dieses Repo (bernsteinkurs) ist das Einzelspieler-Original und dient zum Testen. Änderungen für beide Spiele zuerst hier bauen, dann nach kenilzia übernehmen.
+
 
 Für ChatGPT, Gemini oder jede KI, die nicht selbst ins Repo schreiben kann. Stand bk-146, 20.12.2026.
 Die ausführliche Übergabe mit allen offenen Punkten und Ideen steht in `UEBERGABE.md`, die Regeln im Code in `CLAUDE.md`.
