@@ -1065,6 +1065,7 @@ new Function("assert",src+`
  for(let i=0;i<20000;i++){const q=rollQ();assert(q>=0&&q<=QMAX)}
  assert.equal(qPrem(0),1);assert.equal(qPrem(5),1.05);assert(Math.abs(qPrem(10)-1.4)<1e-9);assert.equal(qPrem(15),3);assert(qPrem(30)>=qPrem(25)&&qPrem(25)>qPrem(20));
  T.forEach((_,t)=>stockYard(t));assert(S.yard.flat().every(o=>o.q<=QMAX&&o.f<=1&&o.f>=.85));
+ S.ylv={};let m1=0;for(let i=0;i<3000;i++){stockYard(HOME);m1=Math.max(m1,...S.yard[HOME].map(o=>o.q))}assert(m1<=15&&m1>=10,"Stufe 1 bis 115");S.ylv[HOME]=5;let m5=0;for(let i=0;i<3000;i++){stockYard(HOME);m5=Math.max(m5,...S.yard[HOME].map(o=>o.q))}assert(m5>25&&m5<=30,"voll ausgebaut bis 130");
  const t=HOME;S.gold=1e7;S.rank=7;S.ylv={[t]:3};S.stock[t]=G.map(()=>1e5);S.jokers=0;
  const o={id:S.nid++,k:0,q:27,tr:"cap",f:1};S.yard[t]=[o];assert(/Meisterbrief/.test(offerWhy(t,o)));assert(!buyOffer(t,o.id));
  S.jokers=2;const g0=S.gold,c=offerCost(t,o);assert(c>=7*buildCost(t,0,27));assert(buyOffer(t,o.id));assert.equal(S.jokers,1);assert.equal(g0-S.gold,c);

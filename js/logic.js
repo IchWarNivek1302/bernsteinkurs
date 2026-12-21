@@ -37,6 +37,8 @@ const SLOTX=[2,6,10,12,15,1,5,4,8,6,15,1,20,12,0,0,4],SLOTCAP=40,slotTop=k=>2*SL
    Belohnungsschiffe höchstens 160 % (QREWARD). Werftangebote: über 105 % steil teurer (QPRICE), ab 125 % ein Meisterbrief (QBRIEF). */
 const QMAX=30,QREWARD=60,QBRIEF=25,QPRICE=[[0,1],[5,1.05],[10,1.4],[15,3],[20,5],[25,8],[30,12]];
 const qPrem=q=>{if(q<=0)return 1;for(let i=1;i<QPRICE.length;i++){const[a,x]=QPRICE[i-1],[b,y]=QPRICE[i];if(q<=b)return x+(y-x)*(q-a)/(b-a)}return QPRICE.at(-1)[1]};
+// Werftangebote nach Ausbau: Stufe 1 bis 115 %, 2 bis 120 %, 3 und 4 bis 125 %, voll ausgebaut (5) bis 130 %. Hohe Güte bleibt Glückssache.
+const YARDQ=[0,15,20,25,25,30],yardQ=t=>{const cap=YARDQ[yardLv(t)]??QMAX;let q=rollQ();for(let i=0;q>cap&&i<50;i++)q=rollQ();return Math.min(q,cap)};
 const rollQ=()=>R()<.35?0:Math.max(1,Math.round(QMAX*R()**3)),rollTr=()=>pick(["cap","hull","spd"]);
 const shipPrice=(k,q=0)=>Math.round(KINDS[k][3]*(1+q/100*.8)/50)*50;
 // Gesamtbonus eines Merkmals: Bonus ab Werft plus Veredelungen, höchstens +100
@@ -282,7 +284,7 @@ function umbau(s,k){if(!(UMBAU[s.k]||[]).some(o=>o[0]===k)||umbauWhy(s,k))return
  say(`Die Werft beginnt den Umbau der ${s.name} zur ${KINDS[k][0]}. Fertig am ${dstr(end)}.`);return true}
 function doUmbau(s,k){const old=KINDS[s.k][0];s.k=k;refit(s);s.val=Math.round(shipPrice(k,s.q)*.6);s.crew=Math.min(s.crew,KINDS[k][6]);s.hp=100;
  finMsg(`Die Werft hat die ${s.name} umgebaut: aus der ${old} wurde eine ${KINDS[k][0]}.`);return true}
-function stockYard(t){const big=S.pop[t]>=4500,ks=BASE.filter(k=>big||KINDS[k][3]<=9000);S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:rollQ(),tr:rollTr(),f:R()<.4?Math.round((.85+R()*.12)*100)/100:1}))}
+function stockYard(t){const big=S.pop[t]>=4500,ks=BASE.filter(k=>big||KINDS[k][3]<=9000);S.yard[t]=Array.from({length:3},()=>({id:S.nid++,k:pick(ks),q:yardQ(t),tr:rollTr(),f:R()<.4?Math.round((.85+R()*.12)*100)/100:1}))}
 // Werftangebot: Preis mit Aufschlag für Güte und manchmal Nachlass (o.f), ab Güte 125 ein Meisterbrief
 const offerCost=(t,o)=>Math.round(buildCost(t,o.k,o.q)*qPrem(o.q)*(o.f||1)/50)*50;
 function offerWhy(t,o){const w=buildWhy(t,o.k,o.q);if(w&&w!=="Zu wenig Geld.")return w;if(S.gold<offerCost(t,o))return"Zu wenig Geld.";if(o.q>=QBRIEF&&!(S.jokers>0))return`Ab Güte ${100+QBRIEF} verlangt die Werft einen Meisterbrief.`;return""}
