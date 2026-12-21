@@ -1,7 +1,8 @@
 // Offline-Speicher für die installierte App: erst Netz, bei Funkloch aus dem Speicher.
 // Bei neuen Dateien VERSION erhöhen, dann wird der alte Speicher gelöscht.
 // Bilder: Ordner mit Namen, siehe img/
-const PIC={"g147":"build c1 c2 c3 c4 c5 c6 c7 g g7 persons s1 s2 schmuck sea snow sonder stufe125 stufe150 stufe175 stufe200 top town wrecks",
+const PIC={"ui":"paper aged soot tavern gold wine green leather oak roll seal crown skull success",
+"g147":"build c1 c2 c3 c4 c5 c6 c7 g g7 persons s1 s2 schmuck sea snow sonder stufe125 stufe150 stufe175 stufe200 top town wrecks",
 "schiffe/fremd":"sturmschwalbe eisenkrone sonnenfalke walruecken seegurke nachtrochen",
  "kapitaene":"p0 p1 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p2 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29 p3 p30 p31 p4 p5 p6 p7 p8 p9 x0 x1 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x2 x20 x21 x22 x23 x24 x25 x26 x27 x28 x29 x3 x30 x31 x32 x33 x34 x35 x36 x37 x38 x39 x4 x40 x41 x42 x43 x44 x45 x46 x47 x5 x6 x7 x8 x9",
  "stadt/lauf":"bauer_0_0 bauer_0_1 bauer_0_2 bauer_0_3 bauer_1_0 bauer_1_1 bauer_1_2 bauer_1_3 bauer_2_0 bauer_2_1 bauer_2_2 bauer_2_3 bauer_3_0 bauer_3_1 bauer_3_2 bauer_3_3 dame_0_0 dame_0_1 dame_0_2 dame_0_3 dame_1_0 dame_1_1 dame_1_2 dame_1_3 dame_2_0 dame_2_1 dame_2_2 dame_2_3 dame_3_0 dame_3_1 dame_3_2 dame_3_3 fischer_0_0 fischer_0_1 fischer_0_2 fischer_0_3 fischer_1_0 fischer_1_1 fischer_1_2 fischer_1_3 fischer_2_0 fischer_2_1 fischer_2_2 fischer_2_3 fischer_3_0 fischer_3_1 fischer_3_2 fischer_3_3 haendler_0_0 haendler_0_1 haendler_0_2 haendler_0_3 haendler_1_0 haendler_1_1 haendler_1_2 haendler_1_3 haendler_2_0 haendler_2_1 haendler_2_2 haendler_2_3 haendler_3_0 haendler_3_1 haendler_3_2 haendler_3_3 junge_0_0 junge_0_1 junge_0_2 junge_0_3 junge_1_0 junge_1_1 junge_1_2 junge_1_3 junge_2_0 junge_2_1 junge_2_2 junge_2_3 junge_3_0 junge_3_1 junge_3_2 junge_3_3 magd_0_0 magd_0_1 magd_0_2 magd_0_3 magd_1_0 magd_1_1 magd_1_2 magd_1_3 magd_2_0 magd_2_1 magd_2_2 magd_2_3 magd_3_0 magd_3_1 magd_3_2 magd_3_3 marktfrau_0_0 marktfrau_0_1 marktfrau_0_2 marktfrau_0_3 marktfrau_1_0 marktfrau_1_1 marktfrau_1_2 marktfrau_1_3 marktfrau_2_0 marktfrau_2_1 marktfrau_2_2 marktfrau_2_3 marktfrau_3_0 marktfrau_3_1 marktfrau_3_2 marktfrau_3_3 matrose_0_0 matrose_0_1 matrose_0_2 matrose_0_3 matrose_1_0 matrose_1_1 matrose_1_2 matrose_1_3 matrose_2_0 matrose_2_1 matrose_2_2 matrose_2_3 matrose_3_0 matrose_3_1 matrose_3_2 matrose_3_3 zimmermann_0_0 zimmermann_0_1 zimmermann_0_2 zimmermann_0_3 zimmermann_1_0 zimmermann_1_1 zimmermann_1_2 zimmermann_1_3 zimmermann_2_0 zimmermann_2_1 zimmermann_2_2 zimmermann_2_3 zimmermann_3_0 zimmermann_3_1 zimmermann_3_2 zimmermann_3_3",
@@ -37,7 +38,7 @@ const PIC={"g147":"build c1 c2 c3 c4 c5 c6 c7 g g7 persons s1 s2 schmuck sea sno
  "siegel":"schiff muenzen anker klingen fisch fass krone turm kompass totenkopf schnee glocke",
  "dinge":"rolle urkunde kette ring truhe pelz fernrohr kompass glocke schluessel perlen banner kranz feder briefe stempel",
  "stadt/boden":"eis gras pflaster pflaster_w planken schnee wasser"};
-const VERSION="bk-150",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
+const VERSION="bk-151",FILES=["./","index.html","style.css","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","img/map.webp",
  ...Object.entries(PIC).flatMap(([d,n])=>n.split(" ").map(x=>`img/${d}/${x}.webp`)),
  ...["world","welt","logic","career","state","icons","art","mapview","texts","controls","city","deckprof","panels","battle","carui","main"].map(n=>`js/${n}.js`)];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});

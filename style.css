@@ -542,3 +542,151 @@ button.xship{display:block;width:100%;text-align:left;margin:4px 0;min-height:44
 
 .mc .gain{display:block;text-align:right;font-size:12px;font-weight:700}.mc .gain.up{color:light-dark(#1f7a3a,#7ddc8f)}.mc .gain.dn{color:light-dark(#b0322a,#ff8a80)}
 #foe p.legend{margin:4px 0;padding:4px 8px;border-radius:6px;background:linear-gradient(90deg,#f0b429,#fff1b8,#f0b429);color:#3b2a00;font-weight:600}
+
+/* Hanse – Materialien. Die aktive Registerkarte gibt dem Blatt seine Bindung. */
+:root{
+ --bg:light-dark(#f5e4c4,#302219);--pane:light-dark(#ead1a5,#493325);
+ --ink:light-dark(#2b1d0e,#fff2d6);--soft:light-dark(#573c24,#ead3b0);
+ --line:light-dark(#ac8351,#99744d);--hud:#392216;--red:#812123;
+ --veil:light-dark(#fff2d555,#25190fea);
+ --paper:linear-gradient(var(--veil),var(--veil)),url(img/ui/paper.webp);
+ --hide:linear-gradient(#2b100765,#2b100765),url(img/ui/leather.webp);
+ --wine:linear-gradient(#630f19aa,#460c11aa),url(img/ui/wine.webp);
+ --forest:linear-gradient(#0b3522aa,#06261baa),url(img/ui/green.webp);
+ --wood:linear-gradient(#ffd889bb,#e8983c99),url(img/ui/oak.webp);
+ --action:var(--wood);--letter:#281406;
+ --edge:inset 0 0 0 1px #ffefb680,inset 0 0 14px #7f421d36,0 1px 3px #37190344
+}
+dialog,#sheet,#toast,#tip{
+ background-color:var(--bg);background-image:var(--paper);color:var(--ink);border:1px solid #916332;
+ border-radius:6px;box-shadow:var(--edge),0 6px 24px #170e0880
+}
+dialog{max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
+dialog::backdrop{background:#160e09a8}
+#dlg,#fin{padding:36px 18px;background-image:url(img/ui/roll.webp),url(img/ui/roll.webp),var(--paper);
+ background-position:center top,center bottom,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat;
+ background-size:100% 30px,100% 30px,auto,auto}
+#dlg h2,#fin>h2{text-align:center;line-height:1.04;font-size:clamp(26px,7vw,34px)}
+#dlg .pick>p>b{font:600 23px/1.1 'Grenze Gotisch',serif}
+#dlg .pick small{font-size:15px}
+#dlg .pick>p{padding-top:7px;border-top:1px solid var(--line)}
+#dlg #yescar{background-image:url(img/ui/seal.webp),var(--action);background-position:right 5px center,center,center;background-repeat:no-repeat,repeat,repeat;background-size:34px,auto,auto;padding:6px 42px;font-size:18px;min-height:48px}
+#grip,#fleet,#hud>*,#actions{background-color:var(--hud);background-image:var(--hide);border-radius:5px;color:#fff4d8;box-shadow:var(--edge)}
+#grip{padding-bottom:8px;border-bottom:2px solid #cf9a43}
+#grip::before{background:#ecc782;box-shadow:0 1px 2px #190e07}
+#ttl small,#hud #purse small,#fleet button:not([aria-pressed=true]) small{color:#ffe6b5}
+#hud #purse b,#hud #purse #rank{color:#ffdc84}
+#hud #purse{box-shadow:inset 0 0 0 2px #bf8d47,inset 0 0 0 3px #4e3015,0 2px 6px #0005}
+#fleet button[aria-pressed=true],#speed button[aria-pressed=true]{background:var(--wood);color:#271708}
+#fleet button[aria-pressed=true] small{color:#39210b}
+#sheet:has(#tabs [aria-pressed=true]:is([data-tab=markt],[data-tab=kontor],[data-tab=lage],[data-tab=besitz],[data-tab=chronik])){
+ --action:var(--forest);--letter:#fff7de;
+ border-left:6px ridge #87432b;box-shadow:inset 3px 0 #b99250,var(--edge),0 4px 18px #24170f88
+}
+#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]){
+ --action:var(--wine);--letter:#fff7de;--veil:light-dark(#fffaf0ba,#241910ed);
+ border:3px double #b98932
+}
+#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]) #grip{background-image:var(--wine)}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]){
+ --paper:linear-gradient(var(--veil),var(--veil)),url(img/ui/tavern.webp);
+ background-size:auto,100% auto;box-shadow:inset 0 0 24px #56230199,0 -3px 15px #1e0e0880
+}
+#sheet:has(#tabs [data-tab=werft][aria-pressed=true]) #grip{background-image:linear-gradient(#311605ac,#311605ac),url(img/ui/oak.webp)}
+#sheet #tabs button[aria-pressed=true]{background:var(--action);color:var(--letter);border-bottom-color:#b08137}
+#body .top,.cart{background-color:var(--bg);background-image:var(--paper)}
+:is(dialog,#body,#acts) :where(button,select):not(.go,.danger,.grade,[aria-pressed=true],[class*=carface]){
+ border-radius:4px;background:var(--pane) linear-gradient(#fff2,transparent 58%,#48250018);
+ color:var(--ink);box-shadow:inset 0 0 0 1px var(--line),inset 0 0 0 2px #ffe4ab45,0 1px 2px #34140036
+}
+:is(dialog,#body,#acts) button.go{
+ background:var(--action);color:var(--letter);border-radius:5px;
+ box-shadow:inset 0 0 0 1px #653910,inset 0 0 0 2px #efc16b,inset 0 0 0 3px #69401788,0 2px 3px #31170155
+}
+:is(dialog,#body,#acts) button.go small{color:inherit}
+:is(dialog,#sheet,#acts) button:active:not(:disabled){filter:brightness(.85);transform:translateY(1px)}
+:is(dialog,#sheet,#acts) button{min-height:36px;overflow-wrap:anywhere}
+:is(dialog,#sheet) button.go{min-height:40px}
+#body :is(.card,.bit,.carcard,.carmini,.job,.kind,.biz),dialog .carcard{
+ border:1px solid var(--line);border-radius:4px;box-shadow:var(--edge);
+ background-color:var(--bg);background-image:var(--paper);color:var(--ink);overflow-wrap:anywhere
+}
+#body :is(.job,.kind,.biz){margin-block:7px;padding:8px 6px}
+#body :is(.job,.kind,.biz)>*{min-width:0}
+#body summary{padding-block:7px;min-height:36px;cursor:pointer}
+#body details:not(.carmini){border-bottom:1px solid var(--line)}
+.carface{outline:2px solid #b68942;outline-offset:1px;border-radius:48% 48% 6px 6px}
+.bar,.cargoal i{box-shadow:inset 0 0 0 1px #623c1a89;border-radius:2px}
+.bar:not(.bad) i{background:var(--forest)}
+.grade{border:1px solid #906531;border-radius:50% / 24%;box-shadow:var(--edge)}
+.grade.good{background:linear-gradient(125deg,#b46837,#ffe3a2,#bd7b44);color:#331804}
+.grade.epic{background:#efc668 url(img/ui/gold.webp);color:#351806}
+#body .bit.gv,#body .card.delivery:has([data-letter],[data-lettershow]),#body .job:has(.tag),#body .carmini.vor{
+ color-scheme:light;--ink:#351e06;--soft:#55320b;--pane:#ffe5a7;--line:#996010;
+ background-image:linear-gradient(#fff2c177,#fff2c177),url(img/ui/gold.webp);
+ border:3px double #996010;color:var(--ink);box-shadow:var(--edge),inset 0 0 15px #ac60024d
+}
+#body .bit.gv:not(.pirat,.see)>.gvpic{content:url(img/ui/crown.webp);width:42px}
+#body :is(.bit.gv.see,[data-dt=seaDesk],[data-dt=xstat]){
+ color-scheme:light;--ink:#153639;--soft:#24464a;--pane:#e6d3ac;--line:#856731;
+ color:var(--ink);padding:10px;border:3px double #517273;
+ background:repeating-linear-gradient(32deg,#31686f1a 0 1px,transparent 1px 24px),url(img/ui/paper.webp)
+}
+#body [data-dt=seaDesk]>summary::before{content:"✥ ";color:#874014}
+#body .bit.gv.pirat,#body .carcard:has([data-shy]),#body .job:has([data-hunt]),#enc,#body .carcard:has([data-cardark]),dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37],[data-id=F85],[data-id=F100]){
+ color-scheme:dark;--ink:#fff1ce;--soft:#f7d8ab;--pane:#473329;--line:#b48855;
+ background-image:linear-gradient(#180e09ad,#180e09ad),url(img/ui/soot.webp);
+ border:2px solid #88613f;color:var(--ink);--action:var(--wine);--letter:#fff6dc
+}
+#body .bit.gv.pirat>.gvpic{content:url(img/ui/skull.webp)}
+#enc>h2::before{content:"";display:inline-block;width:38px;height:38px;vertical-align:middle;background:url(img/ui/skull.webp) center/contain no-repeat;margin-right:8px}
+#enc .danger b,#body .bit.gv.pirat .gvrisk{color:#ffcb98}
+#ask:has(.hullAlert),#body .warn,#body .carmini:is([data-id=F28a],[data-id=L77]){
+ color-scheme:dark;--ink:#fff6df;--soft:#ffe3bf;--pane:#60251c;color:var(--ink);background:var(--wine);
+ border:1px solid #c78d47;border-radius:4px
+}
+#body .warn{padding:7px 10px}
+#body .warn::before{content:"⚠ "}
+/* Buchregister, saisonale Aushänge und versiegelte Nachrichten */
+#body .desk{background:var(--forest);color:#fff3ce;border-radius:4px;box-shadow:var(--edge)}
+#body .desk>summary{color:inherit}
+#body .desk[open]{background:var(--paper);color:var(--ink)}
+#body .bit.jz{border-left:4px solid #61733b;background-image:linear-gradient(#7898401a,#7898401a),var(--paper)}
+#body .card.delivery:has([data-letter],[data-lettershow])>b:first-child{padding:7px 38px 7px 0;background:url(img/ui/seal.webp) right center/34px no-repeat}
+#body .card:has([data-arc]){border:3px double #b98932}
+#body .card:has([data-arc]) h3{margin-block:4px;font-size:23px}
+#body .carcard:has([data-shy]) .carface{outline-color:#cea466}
+#body .carcard:has([data-shy]) .carwho{color:#ffe1a0}
+#body .job:has([data-hunt])>div>b{display:block;color:#ffdd97}
+#body .job:has([data-hunt])>div>b::before{content:"";float:left;width:32px;height:32px;background:url(img/ui/skull.webp) center/contain no-repeat;margin-right:5px}
+#body .bit.gv.hanse>small:first-of-type{font-weight:700;letter-spacing:.04em}
+#body .bit.gv.hanse>b{font:600 22px/1.1 'Grenze Gotisch',serif}
+#body .bit.gv.hanse{background-size:auto,100% 100%}
+#body .bit.gv:has([data-gvi]){background-size:auto,240px}
+#body .bit.gv:has([data-gvi]):not(.pirat,.see){background-image:var(--paper);color-scheme:inherit;--soft:light-dark(#573c24,#ead3b0);--ink:light-dark(#2b1d0e,#fff2d6)}
+#body .bit.gv:has([data-gvi]):not(.pirat,.see) button{--pane:light-dark(#ead1a5,#493325)}
+#body .desk:has(.ok)>summary::before{content:"";float:right;width:24px;height:24px;background:url(img/ui/success.webp) center/contain no-repeat}
+#body .carmini:has(.cargoal .ok):not(:has(.cargoal li:not(.ok)))>summary{background:url(img/ui/success.webp) right 3px center/26px no-repeat;padding-right:30px}
+#body .mc{border-radius:4px}
+#body .mc.cheap:not(.want){background:light-dark(#e2edca,#223421)}
+#body .mc:not(.want):is(.dear,.expensive){background:light-dark(#f4d4b8,#42221c)}
+#body .chips [aria-pressed=true]{background:var(--forest);color:#fff3ce}
+#body .q button{white-space:nowrap;padding-inline:7px}
+#body .top{flex-wrap:wrap}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]) #body{
+ background:radial-gradient(circle at 102% 26%,transparent 38px,#672b0036 39px 41px,transparent 43px 45px,#672b0024 46px,transparent 48px)
+}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]){--veil:light-dark(#fff0cc70,#2b1d10da);background-size:auto,190% auto;background-position:0 0,0 30px}
+#sheet:has(#tabs [data-tab=werft][aria-pressed=true]){background-image:linear-gradient(var(--veil),var(--veil)),url(img/ui/aged.webp);--veil:light-dark(#fff3d4b8,#26190cee)}
+#body .grade.good:is([aria-label^="Güte 125:"],[aria-label^="Güte 13"],[aria-label^="Güte 14"],[aria-label^="Güte 126:"],[aria-label^="Güte 127:"],[aria-label^="Güte 128:"],[aria-label^="Güte 129:"]){background:linear-gradient(120deg,#a4a39e,#fff,#a9b0b3);color:#24221c}
+#body .grade.epic{box-shadow:var(--edge)}
+#body .grade.epic:is([aria-label^="Güte 175:"],[aria-label^="Güte 176:"],[aria-label^="Güte 177:"],[aria-label^="Güte 178:"],[aria-label^="Güte 179:"],[aria-label^="Güte 18"],[aria-label^="Güte 19"],[aria-label^="Güte 200:"]){box-shadow:0 0 9px #efb52f,inset 0 0 0 2px #fff3a7}
+#enc:has([data-en=sink]){background-image:var(--wine)}
+#enc:has([data-en=sink]) h2::before{background-image:url(img/ui/seal.webp)}
+#enc .vs>div{border:1px solid #b18b5f;border-radius:4px}
+#ask .hullAlert{color:#fff1b7}
+#fin:has([data-carok]) h2::before{content:"";display:inline-block;width:28px;height:28px;background:url(img/ui/success.webp) center/contain no-repeat;vertical-align:middle;margin-right:6px}
+@media(max-width:620px){
+ #sheet #tabs:has([data-tab=guide]) button{flex:1 0 15%;min-width:0}
+ #sheet #tabs:has([data-tab=karriere]) button{flex-basis:24%}
+}
