@@ -881,3 +881,8 @@ dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37
 
 #fleet [data-flz]{min-width:36px;min-height:36px;justify-content:center;padding:0 6px;font-size:18px}#dock.zu #acts,#dock.zu #fleet>button:not([data-flz],[data-fl]){display:none}#dock.zu #fleet{opacity:.85}#dock.zu{justify-items:start}
 #fleet.two [data-flz]{grid-row:span 2}
+/* Bedienelemente kleiner (Wunsch 12/2026): Geld, Stadtkarte, Tempo 60 %; Aufgaben, Aufgabenrolle, Flotte 70 %; Wind und Seekarte 40 % */
+#purse,#tbar #trow,#tbar .citytools,#speed{zoom:.6}
+#questToggle,#car,#dock{zoom:.7}
+#wind,#tleave{zoom:.4}
+#tleave{position:absolute}#tleave::after{content:"";position:absolute;inset:-22px}
