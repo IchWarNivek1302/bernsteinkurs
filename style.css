@@ -563,14 +563,7 @@ dialog,#sheet,#toast,#tip{
 }
 dialog{max-height:92dvh;overflow:auto;overflow-wrap:anywhere}
 dialog::backdrop{background:#160e09a8}
-#dlg,#fin{padding:36px 18px;background-image:url(img/ui/roll.webp),url(img/ui/roll.webp),var(--paper);
- background-position:center top,center bottom,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat;
- background-size:100% 30px,100% 30px,auto,auto}
-#dlg h2,#fin>h2{text-align:center;line-height:1.04;font-size:clamp(26px,7vw,34px)}
-#dlg .pick>p>b{font:600 23px/1.1 'Grenze Gotisch',serif}
-#dlg .pick small{font-size:15px}
-#dlg .pick>p{padding-top:7px;border-top:1px solid var(--line)}
-#dlg #yescar{background-image:url(img/ui/seal.webp),var(--action);background-position:right 5px center,center,center;background-repeat:no-repeat,repeat,repeat;background-size:34px,auto,auto;padding:6px 42px;font-size:18px;min-height:48px}
+#fin>h2{text-align:center;line-height:1.04;font-size:clamp(26px,7vw,34px)}
 #grip,#fleet,#hud>*,#actions{background-color:var(--hud);background-image:var(--hide);border-radius:5px;color:#fff4d8;box-shadow:var(--edge)}
 #grip{padding-bottom:8px;border-bottom:2px solid #cf9a43}
 #grip::before{background:#ecc782;box-shadow:0 1px 2px #190e07}
@@ -579,20 +572,6 @@ dialog::backdrop{background:#160e09a8}
 #hud #purse{box-shadow:inset 0 0 0 2px #bf8d47,inset 0 0 0 3px #4e3015,0 2px 6px #0005}
 #fleet button[aria-pressed=true],#speed button[aria-pressed=true]{background:var(--wood);color:#271708}
 #fleet button[aria-pressed=true] small{color:#39210b}
-#sheet:has(#tabs [aria-pressed=true]:is([data-tab=markt],[data-tab=kontor],[data-tab=lage],[data-tab=besitz],[data-tab=chronik])){
- --action:var(--forest);--letter:#fff7de;
- border-left:6px ridge #87432b;box-shadow:inset 3px 0 #b99250,var(--edge),0 4px 18px #24170f88
-}
-#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]){
- --action:var(--wine);--letter:#fff7de;--veil:light-dark(#fffaf0ba,#241910ed);
- border:3px double #b98932
-}
-#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]) #grip{background-image:var(--wine)}
-#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]){
- --paper:linear-gradient(var(--veil),var(--veil)),url(img/ui/tavern.webp);
- background-size:auto,100% auto;box-shadow:inset 0 0 24px #56230199,0 -3px 15px #1e0e0880
-}
-#sheet:has(#tabs [data-tab=werft][aria-pressed=true]) #grip{background-image:linear-gradient(#311605ac,#311605ac),url(img/ui/oak.webp)}
 #sheet #tabs button[aria-pressed=true]{background:var(--action);color:var(--letter);border-bottom-color:#b08137}
 #body .top,.cart{background-color:var(--bg);background-image:var(--paper)}
 :is(dialog,#body,#acts) :where(button,select):not(.go,.danger,.grade,[aria-pressed=true],[class*=carface]){
@@ -673,15 +652,9 @@ dialog::backdrop{background:#160e09a8}
 #body .chips [aria-pressed=true]{background:var(--forest);color:#fff3ce}
 #body .q button{white-space:nowrap;padding-inline:7px}
 #body .top{flex-wrap:wrap}
-#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]) #body{
- background:radial-gradient(circle at 102% 26%,transparent 38px,#672b0036 39px 41px,transparent 43px 45px,#672b0024 46px,transparent 48px)
-}
-#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]){--veil:light-dark(#fff0cc70,#2b1d10da);background-size:auto,190% auto;background-position:0 0,0 30px}
-#sheet:has(#tabs [data-tab=werft][aria-pressed=true]){background-image:linear-gradient(var(--veil),var(--veil)),url(img/ui/aged.webp);--veil:light-dark(#fff3d4b8,#26190cee)}
 #body .grade.good:is([aria-label^="Güte 125:"],[aria-label^="Güte 13"],[aria-label^="Güte 14"],[aria-label^="Güte 126:"],[aria-label^="Güte 127:"],[aria-label^="Güte 128:"],[aria-label^="Güte 129:"]){background:linear-gradient(120deg,#a4a39e,#fff,#a9b0b3);color:#24221c}
 #body .grade.epic{box-shadow:var(--edge)}
 #body .grade.epic:is([aria-label^="Güte 175:"],[aria-label^="Güte 176:"],[aria-label^="Güte 177:"],[aria-label^="Güte 178:"],[aria-label^="Güte 179:"],[aria-label^="Güte 18"],[aria-label^="Güte 19"],[aria-label^="Güte 200:"]){box-shadow:0 0 9px #efb52f,inset 0 0 0 2px #fff3a7}
-#enc:has([data-en=sink]){background-image:var(--wine)}
 #enc:has([data-en=sink]) h2::before{background-image:url(img/ui/seal.webp)}
 #enc .vs>div{border:1px solid #b18b5f;border-radius:4px}
 #ask .hullAlert{color:#fff1b7}
@@ -690,3 +663,220 @@ dialog::backdrop{background:#160e09a8}
  #sheet #tabs:has([data-tab=guide]) button{flex:1 0 15%;min-width:0}
  #sheet #tabs:has([data-tab=karriere]) button{flex-basis:24%}
 }
+
+/* Die Rahmen bestehen aus neun Bereichen. Die Ecken behalten dabei ihre Maße,
+   die Mitte passt sich dem Inhalt an. Alle Bedienelemente bleiben im DOM. */
+:root{
+ --rolle:url(img/ui/porto.webp);
+ --knopf:url(img/ui/oakkey.webp);
+ --buch:url(img/ui/ledger.webp);
+ --seite:url(img/ui/charter.webp);
+ --warnrolle:url(img/ui/peril.webp);
+ --schwarz:url(img/ui/raider.webp);
+ --karte:url(img/ui/chart.webp);
+ --dunkel:brightness(1)
+}
+@media(prefers-color-scheme:dark){
+ :root:not([data-theme=light]){--rolle:url(img/ui/night.webp);--dunkel:brightness(.32) saturate(1.35)}
+}
+:root[data-theme=dark]{--rolle:url(img/ui/night.webp);--dunkel:brightness(.32) saturate(1.35)}
+
+/* Willkommensrolle, Karriere und Nachrichten */
+:is(#dlg,#ask,#fin,#enc){
+ background:none;border:0 solid transparent;box-shadow:none;border-radius:0;
+ border-image:var(--rolle) 38% 21% 21% fill / 91px 49px 51px;
+ padding:44px 25px 48px;max-width:min(420px,98vw);scrollbar-width:thin;
+ filter:drop-shadow(0 5px 5px #140b0780)
+}
+dialog::backdrop{background:#160f09a6}
+#dlg{
+ width:min(402px,98vw);border-image-width:116px 62px 65px;
+ padding:53px 0 62px;padding-inline:clamp(25px,8vw,35px);text-align:center
+}
+#dlg #dlgh{
+ font:600 clamp(35px,10.5vw,46px)/.98 'Grenze Gotisch',Georgia,serif;
+ max-width:9em;padding:0 20px;margin:auto;text-wrap:balance
+}
+#dlg #dlgh::after{content:"";display:block;width:100%;height:39px;margin:6px auto 0;
+ background:url(img/ui/cogline.webp) center/contain no-repeat;filter:drop-shadow(0 0 1px #ffedc8)}
+#dlg #dlgw{font-size:16px;line-height:1.16}
+#dlg .pick>p{margin:8px 0 0;padding:0 4px;border:0}
+#dlg .pick>p>b{font:600 28px/1.1 "Grenze Gotisch",Georgia,serif;display:inline-flex;align-items:center;gap:8px}
+#dlg .pick>p>b::before,#dlg .pick>p>b::after{content:"";width:31px;height:1px;background:var(--line)}
+#dlg .pick small{font-size:16px;color:var(--ink);line-height:1.16}
+#dlg .pick .homepick{font-size:18px;font-weight:700;margin:7px 0}
+#dlg .pick .row{gap:7px;margin-top:8px}
+#dlg .pick .row button{font-size:16px;min-height:44px;line-height:1.05}
+#dlg .pick #yescar{position:relative;padding-inline:32px;min-height:51px;font-size:23px}
+#dlg #yescar::after{content:"";position:absolute;right:4px;top:50%;transform:translateY(-46%);
+ width:41px;height:44px;background:url(img/ui/seal.webp) center/contain no-repeat;filter:drop-shadow(0 2px 1px #46120780)}
+#fin>h2,#ask>h2{padding-inline:20px;text-align:center}
+#fin:has(.carbrief){border-image:var(--seite) 29% fill / 44px;padding:31px}
+#enc,#ask:has(.hullAlert){
+ --knopf:url(img/ui/redkey.webp);--letter:#fff7de;
+ border-image:var(--schwarz) 22% 16% fill / 51px 39px;
+ padding:47px 31px;max-width:min(460px,99vw)
+}
+#ask:has(.hullAlert),#enc:has([data-en=sink]){background:none;border-image:var(--warnrolle) 32% 28% fill / 65px 54px}
+#enc>h2{text-align:center;font-size:32px}
+#enc .vs>div{background:#170d0980}
+#enc .row button{flex-basis:110px}
+
+/* Das Buch liegt hinter Kopfleiste, Registern und dem scrollbaren Text.
+   Nur der Rahmen wird im Nachtmodus abgedunkelt. */
+#sheet{
+ --rahmen:var(--rolle) 38% 21% 21% fill / 75px 43px 45px;
+ --ton:brightness(1);--abstand:31px 17px 41px;
+ background:none;box-shadow:none;border:0;border-radius:0;
+ isolation:isolate;padding:var(--abstand);max-height:73dvh
+}
+#sheet::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border-image:var(--rahmen);filter:drop-shadow(0 3px 4px #16080088) var(--ton)
+}
+#sheet:has(#tabs :is([data-tab=markt],[data-tab=kontor],[data-tab=pfand],[data-tab=lage],[data-tab=besitz],[data-tab=chronik],[data-tab=opt],[data-tab=guide])[aria-pressed=true]){
+ --rahmen:var(--buch) 48% 22% 45% 22% fill / 168px 48px 149px 48px stretch round;
+ --abstand:12px 17px 29px 42px;--ton:var(--dunkel);
+ --knopf:url(img/ui/greenkey.webp);--action:var(--forest);--letter:#fff7de
+}
+#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]){
+ --rahmen:var(--seite) 30% fill / 55px;--abstand:15px 15px 26px;--ton:var(--dunkel);
+ --knopf:url(img/ui/redkey.webp);--action:var(--wine);--letter:#fff7de
+}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]){
+ --rahmen:url(img/ui/inn.webp) 20% 18% 29% fill / 52px 36px 70px;
+ --abstand:34px 20px 36px;--ton:var(--dunkel);
+ --paper:linear-gradient(var(--veil),var(--veil)),url(img/ui/tavern.webp)
+}
+#sheet:has(#tabs :is([data-tab=atlas],[data-tab=route])[aria-pressed=true]){
+ --rahmen:var(--karte) 29% 27% fill / 65px 59px;--abstand:24px 16px 27px;--ton:var(--dunkel)
+}
+#sheet #grip{
+ padding:10px 8px 6px 17px;gap:4px;
+ background:none;border:0;color:var(--ink);box-shadow:none;
+ border-bottom:1px solid var(--line)
+}
+#sheet #grip::before{top:4px;background:var(--line);height:3px}
+#sheet #ttl small{color:var(--soft);text-align:center;font-size:13px;font-weight:500}
+#sheet #ttl h2{justify-content:center;text-align:center;font-size:29px;line-height:1.05}
+#sheet #close{background:none;color:var(--ink);font:700 29px/1 Georgia,serif;min-width:36px;width:36px;height:40px}
+#sheet #body{padding:10px 7px 16px;scrollbar-width:thin;scrollbar-color:#91603288 transparent}
+#sheet #tabs{margin-inline:4px}
+#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]) #grip{padding-inline:30px 11px}
+#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]) #ttl h2{color:light-dark(#771d19,#ffe5a0)}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]) #ttl small{color:var(--ink)}
+#sheet:has(#tabs [data-tab=werft][aria-pressed=true]) #body{padding-inline:6px}
+@media(min-width:800px){#sheet{max-height:none}}
+@media(max-height:540px){#sheet{max-height:95dvh}}
+
+/* Besondere Post, selbst innerhalb einer langen Liste */
+#body .bit.gv:not(.pirat,.see):not(:has([data-gvi])),#body .card.delivery:has([data-letter],[data-lettershow]),#body .carmini.vor{
+ background:none;border:0;border-image:url(img/ui/royal.webp) 29% fill / 44px;
+ box-shadow:none;padding:23px 24px;color:#351e06
+}
+#body .bit.gv.hanse:not(:has([data-gvi]))>.gvpic{width:37px;margin:6px 6px 3px}
+#body .bit.gv.hanse>small:first-of-type{padding-left:12px}
+#body .bit.gv.hanse>b{display:block;font-size:24px;line-height:1.04;margin-bottom:6px}
+#body :is(.bit.gv.see,[data-dt=seaDesk],[data-dt=xstat]){
+ background:none;box-shadow:none;border:0;border-image:var(--karte) 29% fill / 50px;
+ padding:25px 16px 21px
+}
+#body .bit.gv.see>small:first-of-type,#body [data-dt=seaDesk]>summary{padding-right:33px}
+#body .bit.gv.pirat,#body .carcard:has([data-shy],[data-cardark]),#body .job:has([data-hunt]),dialog .carcard:has([data-cardark]),#body .carmini:is([data-id=L53],[data-id=F37],[data-id=F85],[data-id=F100]){
+ background:none;box-shadow:none;border:0;border-image:var(--schwarz) 23% 17% fill / 33px 25px;
+ padding:24px 20px;--knopf:url(img/ui/redkey.webp);--letter:#fff7de
+}
+#body .card:has([data-sp]),#body .carmini:is([data-id=F28a],[data-id=L77]){
+ color-scheme:dark;--ink:#fff5da;--soft:#ffdfbd;--pane:#621e13;color:var(--ink);
+ background:none;box-shadow:none;border:0;border-image:var(--warnrolle) 32% 28% fill / 46px 39px;
+ padding:26px 23px
+}
+#body .card:has(>img.gvpic),.carbrief{
+ background:none;box-shadow:none;border:0;border-image:var(--seite) 29% fill / 36px;
+ padding:21px 22px;color-scheme:light;--ink:#321e0c;--soft:#593515;color:var(--ink)
+}
+#body .bit.gv .gvrisk{margin-top:5px;font-weight:700}
+#body .bit.gv:not(.pirat) .gvrisk{color:#721514}
+#body .bit.gv:has([data-gvi]){font-weight:500}
+
+/* Dehnbare Holz- und Lederschilder */
+:is(#dlg,#fin,#ask,#enc,#body,#acts) button.go,#sheet #tabs button[aria-pressed=true]{
+ background:none;box-shadow:none;border:0;border-image:var(--knopf) 28% 10% fill / 10px 19px;
+ color:var(--letter);padding-inline:17px
+}
+#sheet #tabs button[aria-pressed=true]{padding:4px 2px;border-image-width:7px 8px}
+:is(#dlg,#ask,#fin,#enc) button:not(.go,.danger,.grade,[aria-pressed=true]),
+#body :is(.card,.job,.bit,.carcard) button:not(.go,.grade,.danger,[aria-pressed=true],.mini,[data-gi]),#dlg #homesel{
+ color:#301d0b;background:none;box-shadow:none;border:0;
+ border-image:url(img/ui/bonekey.webp) 28% 9% fill / 10px 18px
+}
+#dlg #homesel{padding:5px 14px}
+#hud #purse,#fleet{
+ background:none;box-shadow:none;border:0;
+ border-image:url(img/ui/bindkey.webp) 31% 9% fill / 12px 19px;
+ padding-inline:15px
+}
+#hud #purse{padding-block:6px}
+#fleet button[aria-pressed=true]{border-image:url(img/ui/bonekey.webp) 28% 9% fill / 10px 18px;background:none}
+#body .card>button.go{justify-self:stretch}
+#sheet #body .desk:not([open]){background:none;box-shadow:none;border:0;border-image:url(img/ui/greenkey.webp) 28% 10% fill / 12px 23px;padding-inline:21px}
+#body .desk:not([open])>summary{padding:12px 0}
+#body .mc button.go{padding-inline:5px;border-image-width:8px}
+
+/* Die Schrift bleibt innerhalb der ruhigen Mitte, abseits von Bändern und Brandkanten. */
+#ask:not(:has(.hullAlert)){border-image-width:68px 35px 43px;padding:38px 34px 43px}
+#fin{border-image-width:82px 39px 47px;padding:41px 34px 46px}
+#enc .danger .kk small{opacity:1;color:#ffedc8;font-size:13px}
+#enc .vs small{color:#ffebc1;font-size:14px}
+#enc .danger b{color:#ffdc95}
+#enc p,#ask p{font-size:16px;line-height:1.28}
+#enc:not(:has([data-en=sink]))>h2{position:relative;padding-inline:27px}
+#enc:not(:has([data-en=sink]))>h2::after,
+#body .bit.gv.pirat:has([data-gvi])::before{
+ content:"";pointer-events:none;background:url(img/ui/drops.webp) center/contain no-repeat;
+ filter:brightness(1.45) saturate(1.45);width:43px;height:43px;position:absolute;right:-5px;top:-7px
+}
+#body .bit.gv.pirat:has([data-gvi]){position:relative;padding-right:37px}
+#body .bit.gv.pirat:has([data-gvi])::before{width:26px;height:26px;right:13px;top:21px}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]){
+ --ink:light-dark(#1d1007,#fff5db);--soft:light-dark(#2d1907,#ffebc8)
+}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]) #body>p{font-weight:500;font-size:15px}
+#body .bit.gv:not(.pirat,.see):not(:has([data-gvi])){--soft:#412303}
+#body .bit.gv.see{--soft:#132824}
+#body .bit.gv.pirat{--soft:#ffe6bb}
+#body .bit.gv small{font-size:14px;font-weight:500}
+#body .bit.gv.see>small:first-child{padding-left:9px}
+#sheet #ttl small{font-weight:700}
+#sheet #body .card:has(>img.gvpic){padding-bottom:30px}
+#body .bit.gv:not(.pirat,.see):not(:has([data-gvi])){padding-bottom:27px}
+#sheet #body .card button small,#sheet #body .job button small{color:inherit}
+#sheet #body .card button:disabled:not(.go),#sheet #body .mc button:disabled{
+ opacity:1;color:light-dark(#5d492b,#dfcbb1);background:var(--pane);border-image:none;
+ box-shadow:inset 0 0 0 1px var(--line);text-decoration:none
+}
+#sheet #body button.go:disabled{background:var(--pane);color:var(--soft);border-image:none;opacity:1;box-shadow:inset 0 0 0 1px var(--line)}
+#sheet #body button:disabled{cursor:not-allowed}
+#dlg #yescar{color:#160a01;text-shadow:0 1px 2px #ffd784;filter:brightness(1.23) saturate(.86)}
+#dlg #yescar:active{filter:brightness(1.06)}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]) #grip{
+ background:radial-gradient(ellipse at 50% 50%,light-dark(#ffe8bce6,#221307c7) 25%,transparent 75%);
+ padding-top:17px
+}
+#sheet:has(#tabs [data-tab=schenke][aria-pressed=true]) #close{
+ color:light-dark(#150900,#fff2ce);text-shadow:0 0 3px light-dark(#fff0cc,#241408);
+ background:radial-gradient(light-dark(#ffe3a7,#301509),transparent 72%)
+}
+#sheet:has(#tabs [data-tab=rathaus][aria-pressed=true]) #ttl h2{color:light-dark(#3b0905,#ffedb9)}
+#sheet #body .mc .mb>button:not(:disabled){color:light-dark(#241406,#fff5de);font-weight:700}
+#sheet #body .mc.want .mb>button:not(:disabled){color:#fff5de}
+#sheet #body .mc .bord{color:light-dark(#251303,#fff7d9)}
+#sheet #body .mc.want .bord{color:#fff}
+#sheet #body .mc>small{font-size:12px}
+#sheet #body .mc .mb>button:disabled{background:light-dark(#dac5a5,#382a21);color:light-dark(#503b27,#ddc6a9)}
+#sheet #body .mc .mb>button:not(:disabled){background:light-dark(#ffedcd,#503421)}
+#sheet #body .mc.want .mb>button:not(:disabled){background:#5c2518}
+#body .mc:not(.want) i{color:light-dark(#104d21,#abecc0)}
+#body .bit.gv.see>.gvpic{display:none}
+#sheet #body .mc .mb>button.lo:not(:disabled){background:#235734;color:white}
+#sheet #body .mc .mb>button.hi:not(:disabled){background:#84251b;color:white}
